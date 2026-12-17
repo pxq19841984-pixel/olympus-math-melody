@@ -2,8 +2,8 @@
 // 三步预习架构：① 学例题（按对边平行分平行四边形与梯形 · 拉动空间站折叠框架看包含关系 · 点亮四边形家族韦恩图 · 电动伸缩门不稳定性对比）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.21–22 及预习辅材 p.22–23，融入光伏/水坝/空间站/电动伸缩门/智能泊车/激光精密切割等科技与生活实景
 
-import { audio } from '../audio.js?v=70';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=70';
+import { audio } from '../audio.js?v=71';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=71';
 
 const TOTAL_STEPS = 9;
 
@@ -314,6 +314,7 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
 
     // Step 3: Electric folding gate vs triangle tower
     s3Toggled: false,
+    s3Width: 108,
     s3Ans: null, // 'flex' | 'rigid'
 
     // Step 4: 理知识 (4 word slots)
@@ -351,9 +352,18 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
   };
 
   let animRafId = null;
+  let gateRafId = null;
   let animTimers = [];
 
+  function stopGateAnim() {
+    if (gateRafId) {
+      cancelAnimationFrame(gateRafId);
+      gateRafId = null;
+    }
+  }
+
   function stopCelebrationAnim() {
+    stopGateAnim();
     if (animRafId) {
       cancelAnimationFrame(animRafId);
       animRafId = null;
@@ -501,6 +511,7 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
   }
 
   function goNextStep() {
+    stopGateAnim();
     local.feedback = null;
     if (local.step < TOTAL_STEPS - 1) {
       local.step += 1;
@@ -999,9 +1010,10 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
      STEP 4 (index 3): 生活科技对比 · 电动伸缩门（平行四边形不稳定性 vs 三角形稳定性）
      ======================================================================== */
   function renderStep3FlexGate(mainEl, footerEl) {
+    stopGateAnim();
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const gateW = local.s3Toggled ? 42 : 108;
+    const gateW = local.s3Width;
     const gateStep = gateW / 3;
     const gx0 = 24 + (108 - gateW) / 2;
     let gateLines = '';
@@ -1009,8 +1021,8 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
       const x1 = gx0 + i * gateStep;
       const x2 = x1 + gateStep;
       gateLines += `
-        <line x1="${x1.toFixed(1)}" y1="22" x2="${x2.toFixed(1)}" y2="74" stroke="#1E5D9B" stroke-width="2.8" stroke-linecap="round"/>
-        <line x1="${x2.toFixed(1)}" y1="22" x2="${x1.toFixed(1)}" y2="74" stroke="#C48B28" stroke-width="2.8" stroke-linecap="round"/>
+        <line data-gbay-b="${i}" x1="${x1.toFixed(1)}" y1="22" x2="${x2.toFixed(1)}" y2="74" stroke="#1E5D9B" stroke-width="2.8" stroke-linecap="round"/>
+        <line data-gbay-g="${i}" x1="${x2.toFixed(1)}" y1="22" x2="${x1.toFixed(1)}" y2="74" stroke="#C48B28" stroke-width="2.8" stroke-linecap="round"/>
       `;
     }
 
@@ -1020,40 +1032,57 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
       <h1 class="duo-prompt-stem">小区和高铁站的电动伸缩门为什么爱用「平行四边形」格架，而高压铁塔爱用「三角形」？按下遥控器试试！</h1>
 
       <div class="duo-stage" style="gap:10px;">
-        <div class="duo-board-card ${!local.s3Toggled ? 'is-next-row' : ''}">
+        <div class="duo-board-card ${!local.s3Toggled ? 'is-next-row' : ''}" id="s3-board-card">
           <div class="duo-stab-grid">
             <div class="duo-stab-box">
               <div class="duo-geo-label">电动伸缩门(平行四边形)</div>
               <svg viewBox="0 0 156 90" width="142" height="82" aria-label="电动伸缩门格架">
                 <line x1="12" y1="78" x2="144" y2="78" stroke="#D5C5A6" stroke-width="2"/>
-                <line x1="${gx0.toFixed(1)}" y1="20" x2="${gx0.toFixed(1)}" y2="78" stroke="#1A2B45" stroke-width="4" stroke-linecap="round"/>
-                <line x1="${(gx0 + gateW).toFixed(1)}" y1="20" x2="${(gx0 + gateW).toFixed(1)}" y2="78" stroke="#1A2B45" stroke-width="4" stroke-linecap="round"/>
+                <line id="s3-post-l" x1="${gx0.toFixed(1)}" y1="20" x2="${gx0.toFixed(1)}" y2="78" stroke="#1A2B45" stroke-width="4" stroke-linecap="round"/>
+                <line id="s3-post-r" x1="${(gx0 + gateW).toFixed(1)}" y1="20" x2="${(gx0 + gateW).toFixed(1)}" y2="78" stroke="#1A2B45" stroke-width="4" stroke-linecap="round"/>
                 ${gateLines}
-                ${local.s3Toggled ? `<text x="78" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="#1E5D9B">→ 轻松收拢通道 ←</text>` : ''}
+                <text id="s3-gate-hint" x="78" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="#1E5D9B" opacity="${local.s3Toggled ? 1 : 0}" style="transition:opacity 0.25s ease;">→ 缓慢向中间收拢 ←</text>
               </svg>
-              <span class="duo-stab-tag ${local.s3Toggled ? 'is-good' : 'is-idle'}">${local.s3Toggled ? '灵活折叠伸缩 ✓' : '待机中'}</span>
+              <span id="s3-gate-tag" class="duo-stab-tag ${local.s3Toggled ? 'is-good' : 'is-idle'}">${local.s3Toggled ? '灵活折叠伸缩 ✓' : '待机中'}</span>
             </div>
 
             <div class="duo-stab-box">
               <div class="duo-geo-label">高压铁塔架(三角形)</div>
-              <svg viewBox="0 0 156 90" width="142" height="82" aria-label="三角形稳固支架">
+              <svg viewBox="0 0 156 90" width="142" height="82" aria-label="三角形稳固支架与大风测试">
                 <line x1="12" y1="78" x2="144" y2="78" stroke="#D5C5A6" stroke-width="2"/>
-                <polygon points="34,76 122,76 78,20" fill="rgba(42,125,86,0.12)" stroke="#2A7D56" stroke-width="3" stroke-linejoin="round"/>
-                <line x1="56" y1="48" x2="100" y2="48" stroke="#2A7D56" stroke-width="2.2"/>
-                <line x1="56" y1="48" x2="78" y2="76" stroke="#2A7D56" stroke-width="2.2"/>
-                <line x1="100" y1="48" x2="78" y2="76" stroke="#2A7D56" stroke-width="2.2"/>
-                ${local.s3Toggled ? `<text x="78" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="#2A7D56">推不动 · 牢牢锁死</text>` : ''}
+                <!-- Continuous animated wind gusts blowing from left against the tower -->
+                <g id="s3-wind-layer" class="duo-wind-layer ${local.s3Toggled ? 'is-blowing' : ''}">
+                  <g class="duo-wind-gust g1">
+                    <path d="M 6 30 H 32 C 38 30 40 24 35 23 C 31 22 30 26 33 27" fill="none" stroke="#4D9BE6" stroke-width="2.1" stroke-linecap="round"/>
+                    <line x1="16" y1="36" x2="40" y2="36" stroke="#75B5F0" stroke-width="1.6" stroke-linecap="round"/>
+                  </g>
+                  <g class="duo-wind-gust g2">
+                    <path d="M 4 50 H 36 C 42 50 44 44 39 43 C 35 42 34 46 37 47" fill="none" stroke="#3684D2" stroke-width="2.2" stroke-linecap="round"/>
+                    <line x1="14" y1="56" x2="34" y2="56" stroke="#75B5F0" stroke-width="1.6" stroke-linecap="round"/>
+                  </g>
+                  <g class="duo-wind-gust g3">
+                    <path d="M 8 67 H 34 C 39 67 41 62 36 61" fill="none" stroke="#4D9BE6" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="94" y1="30" x2="128" y2="30" stroke="#75B5F0" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+                    <line x1="104" y1="54" x2="136" y2="54" stroke="#75B5F0" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+                  </g>
+                </g>
+                <!-- Rock-solid Triangle Tower (never moves a single pixel!) -->
+                <polygon points="44,76 126,76 85,20" fill="rgba(42,125,86,0.12)" stroke="#2A7D56" stroke-width="3" stroke-linejoin="round"/>
+                <line x1="64.5" y1="48" x2="105.5" y2="48" stroke="#2A7D56" stroke-width="2.2"/>
+                <line x1="64.5" y1="48" x2="85" y2="76" stroke="#2A7D56" stroke-width="2.2"/>
+                <line x1="105.5" y1="48" x2="85" y2="76" stroke="#2A7D56" stroke-width="2.2"/>
+                <text id="s3-tower-hint" x="78" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="#2A7D56" opacity="${local.s3Toggled ? 1 : 0}" style="transition:opacity 0.25s ease;">大风吹过 · 纹丝不动</text>
               </svg>
-              <span class="duo-stab-tag ${local.s3Toggled ? 'is-bad' : 'is-idle'}">${local.s3Toggled ? '无法收拢(稳定性)' : '待机中'}</span>
+              <span id="s3-tower-tag" class="duo-stab-tag ${local.s3Toggled ? 'is-good' : 'is-idle'}">${local.s3Toggled ? '怎么吹都不动(稳定性)' : '待机中'}</span>
             </div>
           </div>
 
           <button class="duo-action-pill" id="btn-s3-gate" type="button" style="width:100%;">
-            ${local.s3Toggled ? '↺ 复位门框再看一次' : '▶ 按下遥控器：收拢伸缩门'}
+            ${local.s3Toggled ? '↺ 缓慢展开复位' : '▶ 按下遥控器：收拢伸缩门 & 刮大风'}
           </button>
         </div>
 
-        <div class="duo-seg-row ${qPulse ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div class="duo-seg-row ${qPulse ? 'is-next-row' : ''}" id="s3-q-row" style="flex-direction:column;align-items:stretch;gap:8px;">
           <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">电动伸缩门、折叠升降台利用了平行四边形的什么特性？</span>
           <div class="duo-trial-btns" style="grid-template-columns:1fr;">
             <button class="duo-seg-btn ${checked ? (local.s3Ans === 'flex' ? 'correct' : '') : (local.s3Ans === 'flex' ? 'selected' : '')}" data-s3a="flex" type="button" ${locked ? 'disabled' : ''}>容易变形（不稳定性），方便灵活伸缩</button>
@@ -1063,10 +1092,88 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
       </div>
     `;
 
+    // Smooth in-place SVG geometry updater (zero DOM rebuild, crisp 60fps slow glide!)
+    const applyGateWidth = (w) => {
+      local.s3Width = w;
+      const stepW = w / 3;
+      const x0 = 24 + (108 - w) / 2;
+      const postL = mainEl.querySelector('#s3-post-l');
+      const postR = mainEl.querySelector('#s3-post-r');
+      if (postL) {
+        postL.setAttribute('x1', x0.toFixed(1));
+        postL.setAttribute('x2', x0.toFixed(1));
+      }
+      if (postR) {
+        const xr = (x0 + w).toFixed(1);
+        postR.setAttribute('x1', xr);
+        postR.setAttribute('x2', xr);
+      }
+      for (let i = 0; i < 3; i++) {
+        const x1 = (x0 + i * stepW).toFixed(1);
+        const x2 = (x0 + (i + 1) * stepW).toFixed(1);
+        const lb = mainEl.querySelector(`[data-gbay-b="${i}"]`);
+        const lg = mainEl.querySelector(`[data-gbay-g="${i}"]`);
+        if (lb) {
+          lb.setAttribute('x1', x1);
+          lb.setAttribute('x2', x2);
+        }
+        if (lg) {
+          lg.setAttribute('x1', x2);
+          lg.setAttribute('x2', x1);
+        }
+      }
+    };
+
+    const animateGateTo = (targetW, duration = 1250) => {
+      stopGateAnim();
+      const startW = local.s3Width;
+      const startT = performance.now();
+      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const tick = (now) => {
+        const p = Math.min(1, (now - startT) / duration);
+        const curW = startW + (targetW - startW) * easeInOutCubic(p);
+        applyGateWidth(curW);
+        if (p < 1) {
+          gateRafId = requestAnimationFrame(tick);
+        } else {
+          gateRafId = null;
+        }
+      };
+      gateRafId = requestAnimationFrame(tick);
+    };
+
     mainEl.querySelector('#btn-s3-gate').addEventListener('click', () => {
       audio.tap();
       local.s3Toggled = !local.s3Toggled;
-      render();
+      const active = local.s3Toggled;
+
+      // Update labels, wind layer & pulse highlights IN PLACE without re-rendering DOM!
+      const btn = mainEl.querySelector('#btn-s3-gate');
+      const boardCard = mainEl.querySelector('#s3-board-card');
+      const qRow = mainEl.querySelector('#s3-q-row');
+      const windLayer = mainEl.querySelector('#s3-wind-layer');
+      const gateHint = mainEl.querySelector('#s3-gate-hint');
+      const towerHint = mainEl.querySelector('#s3-tower-hint');
+      const gateTag = mainEl.querySelector('#s3-gate-tag');
+      const towerTag = mainEl.querySelector('#s3-tower-tag');
+
+      if (btn) btn.textContent = active ? '↺ 缓慢展开复位' : '▶ 按下遥控器：收拢伸缩门 & 刮大风';
+      if (boardCard) boardCard.classList.toggle('is-next-row', !active);
+      if (qRow) qRow.classList.toggle('is-next-row', active && !local.s3Ans);
+      if (windLayer) windLayer.classList.toggle('is-blowing', active);
+      if (gateHint) gateHint.setAttribute('opacity', active ? '1' : '0');
+      if (towerHint) towerHint.setAttribute('opacity', active ? '1' : '0');
+      if (gateTag) {
+        gateTag.textContent = active ? '灵活折叠伸缩 ✓' : '待机中';
+        gateTag.className = `duo-stab-tag ${active ? 'is-good' : 'is-idle'}`;
+      }
+      if (towerTag) {
+        towerTag.textContent = active ? '怎么吹都不动(稳定性)' : '待机中';
+        towerTag.className = `duo-stab-tag ${active ? 'is-good' : 'is-idle'}`;
+      }
+
+      // Slowly glide electric gate inward (36) or back open (108) over 1.25s!
+      animateGateTo(active ? 36 : 108, 1250);
     });
 
     mainEl.querySelectorAll('[data-s3a]').forEach((b) => {
