@@ -2,8 +2,8 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=78';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=78';
+import { audio } from '../audio.js?v=79';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=79';
 
 const TOTAL_STEPS = 9;
 
@@ -596,9 +596,9 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
     const layer = local.s1Layer; // 0=right(blue), 1=twoPar(gold), 2=quad(green), 3=pick max
 
     const layerGuides = [
-      '第 1 步：点选所有「有直角」的图形，用蓝笔画圈',
-      '第 2 步：点选所有「两组对边分别平行」的图形，用金笔画圈',
-      '第 3 步：点选所有「四边形」，用绿笔画圈',
+      '第 1 步：点击所有有直角的图形。',
+      '第 2 步：点击所有两组对边分别平行的图形。',
+      '第 3 步：点击所有四边形。',
       '3 支彩笔都圈完啦！数一数每个图形被圈了几次：'
     ];
     const unfoldCls = local.s1UnfoldFinal ? 'is-unfolding' : '';
@@ -621,7 +621,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
 
     mainEl.innerHTML = `
       ${pencilFilterSvg}
-      <h1 class="duo-prompt-stem">雅典娜准备了蓝、金、绿 3 支彩笔：请依次圈出「有直角的图形」「两组对边分别平行的图形」和「四边形」，看看哪几个图形被圈的次数最多！</h1>
+      <h1 class="duo-prompt-stem">雅典娜邀请你探索图形的秘密！按照不同的条件选择图形，每选中一次，图形上就会增加一个对应颜色的圆圈。看看哪些图形获得的圆圈最多吧！</h1>
 
       <div class="duo-stage" style="gap:10px;">
         <div class="duo-board-card ${layer < 3 ? 'is-next-row' : ''}" style="gap:9px;">
@@ -684,7 +684,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
           <div class="duo-accordion-reveal ${unfoldCls}">
             <div class="duo-accordion-inner">
               <div class="duo-seg-row ${!locked ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:6px;">
-                <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">最后一步：哪 2 个图形被彩笔圈的次数最多（右上角集齐了 3 支彩笔）？在上面点选它们！</span>
+                <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">最后一步：哪 2 个图形被彩笔圈的次数最多？在上面点选它们！</span>
               </div>
             </div>
           </div>
