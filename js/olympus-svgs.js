@@ -692,6 +692,15 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
     </g>
   `;
 
+  const athenaShieldEngraving = `
+    <g fill="none" stroke="#FFF8DE" stroke-linecap="round" stroke-linejoin="round" opacity="0.78">
+      <path d="M90 57 C102 61 110 64 114 66 C114 91 104 109 90 123 C76 109 66 91 66 66 C70 64 78 61 90 57 Z" stroke-width="1.25" opacity="0.58"/>
+      <!-- Engraved Athena geometric prism (triangle + diamond symmetry) -->
+      <polygon points="90,67 107,97 73,97" stroke-width="1.45" fill="#FFF8DE" fill-opacity="0.22"/>
+      <polygon points="90,77 99,92 90,107 81,92" stroke-width="1.25" opacity="0.82"/>
+    </g>
+  `;
+
   const fallbackCenter = `
     <g transform="translate(27,27) scale(3.5)">
       <path d="M18 9.2 L20.2 15.6 L26.6 18 L20.2 20.4 L18 26.8 L15.8 20.4 L9.4 18 L15.8 15.6 Z"/>
@@ -708,7 +717,7 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
           ? detailedCompass
           : (badgeKey === 'spark'
             ? detailedSpark
-            : (badgeKey === 'shield'
+            : ((badgeKey === 'shield' || badgeKey === 'athena_shield')
               ? detailedShield
               : (badgeKey === 'poly'
                 ? detailedPoly
@@ -727,11 +736,13 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
             ? sparkEngraving
             : (badgeKey === 'shield'
               ? shieldEngraving
-              : (badgeKey === 'poly'
-                ? polyEngraving
-                : (badgeKey === 'triangle'
-                  ? triangleEngraving
-                  : (badgeKey === 'rhombus' ? rhombusEngraving : ''))))))));
+              : (badgeKey === 'athena_shield'
+                ? athenaShieldEngraving
+                : (badgeKey === 'poly'
+                  ? polyEngraving
+                  : (badgeKey === 'triangle'
+                    ? triangleEngraving
+                    : (badgeKey === 'rhombus' ? rhombusEngraving : '')))))))));
 
   return `
     <svg class="victory-medal-svg" viewBox="0 0 180 180" width="124" height="124" aria-label="通关荣耀金币勋章">

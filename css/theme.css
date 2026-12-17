@@ -5575,3 +5575,24 @@ body.keypad-is-open .duo-shell {
     transform: translateX(30px);
   }
 }
+
+/* Unit 2 Lesson 4: Multi-Layer Filter Badges (Textbook p.24 Q1 Three-Color Ring Overlay) */
+.duo-ring-dots {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  display: flex;
+  gap: 3px;
+}
+
+.duo-ring-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 3px rgba(15, 29, 50, 0.2);
+}
+
+.duo-ring-dot.c-blue { background: #1E5D9B; }
+.duo-ring-dot.c-gold { background: #C48B28; }
+.duo-ring-dot.c-green { background: #2A7D56; }
