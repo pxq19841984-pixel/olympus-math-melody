@@ -5645,3 +5645,17 @@ body.keypad-is-open .duo-shell {
   background: #2A7D56;
   color: #FFFFFF;
 }
+
+/* Unit 2 Lesson 4: Cute Delivery Scooter Rider Animation on City Grid Map */
+.duo-rider-group {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.duo-rider-bob {
+  animation: riderBob 0.72s ease-in-out infinite;
+}
+
+@keyframes riderBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.8px); }
+}

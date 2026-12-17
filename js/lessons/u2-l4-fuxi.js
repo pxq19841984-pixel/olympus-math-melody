@@ -2,8 +2,8 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=75';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=75';
+import { audio } from '../audio.js?v=76';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=76';
 
 const TOTAL_STEPS = 9;
 
@@ -211,12 +211,14 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
       t3a: null, t3s: null
     },
 
-    // Step 4: Delivery Zone 6-card single-board 2-phase sorting
-    s4Phase: 0, // 0: pick parallelograms, 1: pick trapezoids on SAME board!
+    // Step 4: Delivery Zone 6-card single-board 2-phase sorting + live scooter rider
+    s4Phase: 0, // 0: pick parallelograms, 1: pick trapezoids on SAME city grid map!
     s4SelPara: [],
     s4SelTrap: [],
     s4ParaDone: false,
     s4TrapDone: false,
+    s4RiderX: 58,
+    s4RiderDir: 1, // 1 = facing right, -1 = facing left
 
     // Step 5: Garden Bamboo Fence & Folding Phone Stand (accordion)
     s5Fence: null, // 'tri' | 'grid'
@@ -1010,50 +1012,135 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
   }
 
   /* ========================================================================
-     STEP 5 (index 4): 外卖骑手商圈网格 · 同板两步分拣四边形（课本 p.25 题 2(2)，零重复零混淆！）
+     STEP 5 (index 4): 外卖骑手商圈网格 · 实景派单地图 + 互动小骑手（课本 p.25 题 2(2)）
      ======================================================================== */
   function renderStep4DeliveryZones(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
-    const phase = local.s4Phase; // 0: pick parallelograms, 1: pick trapezoids on SAME board
+    const phase = local.s4Phase; // 0: pick parallelograms, 1: pick trapezoids on SAME city grid map
+
+    const zoneLayout = [
+      { id: 1, x: 10, y: 10, cx: 58 },
+      { id: 2, x: 117, y: 10, cx: 165 },
+      { id: 3, x: 224, y: 10, cx: 272 },
+      { id: 4, x: 10, y: 140, cx: 58 },
+      { id: 5, x: 117, y: 140, cx: 165 },
+      { id: 6, x: 224, y: 140, cx: 272 }
+    ];
+
+    // Tiny subtle dot-grid background inside each delivery block (like textbook p.25 dot grid!)
+    const miniDots = [];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 4; c++) {
+        miniDots.push(`<circle cx="${20 + c * 18}" cy="${22 + r * 16}" r="1.1" fill="#C9BCA3"/>`);
+      }
+    }
+    const miniDotStr = miniDots.join('');
+
+    const curRiderX = local.s4RiderX;
+    const prevRiderX = local.s4PrevRiderX != null ? local.s4PrevRiderX : curRiderX;
+    const riderDir = local.s4RiderDir || 1;
+    local.s4PrevRiderX = curRiderX;
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">外卖平台把城市划成 6 块配送网格来给骑手派单，请在这同一块网格图上分两步完成识别：</h1>
+      <h1 class="duo-prompt-stem">外卖平台把城市划成 6 块配送网格，点选对应形状的商圈，派小骑手出发接单吧！</h1>
 
       <div class="duo-stage" style="gap:10px;">
-        <div class="duo-method-card ${!locked ? 'is-next-row' : ''}">
-          <div class="duo-method-head">
-            <span class="duo-method-title">
-              ${phase === 0
-                ? '第 1 步：点选所有「平行四边形」网格（别漏掉特殊成员！）'
-                : '第 2 步：②④⑥已锁定！在剩下的 ①③⑤ 中点选所有「梯形」网格'}
-            </span>
+        <div class="duo-board-card ${!locked ? 'is-next-row' : ''}" style="gap:8px;">
+          <div style="width:100%;font-size:13.5px;font-weight:800;color:#1D2E46;line-height:1.45;">
+            ${phase === 0
+              ? '第 1 步：点选所有「平行四边形」网格派单（别漏掉特殊成员！）'
+              : '第 2 步：②④⑥已派单！在剩下的 ①③⑤ 中点选所有「梯形」网格'}
           </div>
 
-          <div class="duo-geo-grid">
-            ${STEP4_ZONES.map((z) => {
+          <!-- Stylized City Delivery Grid Map + Cute Moving Scooter Rider -->
+          <svg class="duo-svg-board" viewBox="0 0 330 232" aria-label="外卖商圈网格地图与小骑手">
+            <!-- City map backdrop -->
+            <rect x="2" y="2" width="326" height="228" rx="14" fill="#EFE9DA" stroke="#D8CBB0" stroke-width="1.4"/>
+            <!-- Vertical connector streets -->
+            <rect x="108" y="4" width="7" height="224" fill="#FFFFFF"/>
+            <rect x="215" y="4" width="7" height="224" fill="#FFFFFF"/>
+            <!-- Main horizontal Delivery Avenue (generous 40px lane for the scooter rider!) -->
+            <rect x="4" y="96" width="322" height="40" fill="#FFFFFF"/>
+            <line x1="6" y1="96" x2="324" y2="96" stroke="#DDD1B8" stroke-width="1.2"/>
+            <line x1="6" y1="136" x2="324" y2="136" stroke="#DDD1B8" stroke-width="1.2"/>
+            <line x1="12" y1="116" x2="318" y2="116" stroke="#D5C6A7" stroke-width="1.4" stroke-dasharray="7 6"/>
+            <!-- Subtle street label on far left & right -->
+            <text x="26" y="108" font-size="7.5" font-weight="800" fill="#B2A388">外卖干道</text>
+            <text x="274" y="108" font-size="7.5" font-weight="800" fill="#B2A388">智慧派单</text>
+
+            <!-- 6 Clickable Delivery Grid Blocks -->
+            ${zoneLayout.map((zl) => {
+              const z = STEP4_ZONES.find((it) => it.id === zl.id);
               const isParaLocked = local.s4ParaDone && z.kind === 'para';
               const isTrapDone = local.s4TrapDone && z.kind === 'trap';
               const sel = phase === 0 ? local.s4SelPara.includes(z.id) : local.s4SelTrap.includes(z.id);
+              const done = isParaLocked || isTrapDone;
 
-              let cls = '';
-              if (isParaLocked || isTrapDone) cls = 'correct';
-              else if (sel) cls = 'selected';
+              const fillBg = done ? '#E5F5EC' : (sel ? '#DCECFB' : '#FFFDF8');
+              const strokeCol = done ? '#2A7D56' : (sel ? '#1E5D9B' : '#D9CCB3');
+              const strokeW = done || sel ? 2.2 : 1.2;
 
               return `
-                <button class="duo-geo-card ${cls}" data-s4z="${z.id}" type="button" ${isParaLocked || locked ? 'disabled' : ''}>
-                  <span class="duo-geo-num">${z.num}</span>
-                  <svg viewBox="0 0 100 68" width="70" height="48" aria-hidden="true">
-                    <polygon points="${z.pts}" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2.2" stroke-linejoin="round"/>
-                    ${z.rightMark ? `<polyline points="${z.rightMark}" fill="none" stroke="#C48B28" stroke-width="1.8"/>` : ''}
-                  </svg>
-                  ${(isParaLocked || isTrapDone || (locked && z.kind === 'other')) ? `<span class="duo-geo-label">${z.name}</span>` : ''}
-                </button>
+                <g class="duo-svg-hit" data-s4z="${z.id}" transform="translate(${zl.x}, ${zl.y})">
+                  <rect x="0" y="0" width="96" height="82" rx="11" fill="${fillBg}" stroke="${strokeCol}" stroke-width="${strokeW}"/>
+                  ${miniDotStr}
+                  <text x="9" y="16" font-size="10.5" font-weight="800" fill="#7D6C52">${z.num}</text>
+                  ${done ? `<text x="86" y="16" text-anchor="end" font-size="9.5" font-weight="800" fill="#2A7D56">✓ 已派单</text>` : ''}
+                  <g transform="translate(15, 11) scale(0.66)">
+                    <polygon points="${z.pts}" fill="${done ? 'rgba(42,125,86,0.18)' : '#EAF2FB'}" stroke="#1E3F6B" stroke-width="2.9" stroke-linejoin="round"/>
+                    ${z.rightMark ? `<polyline points="${z.rightMark}" fill="none" stroke="#C48B28" stroke-width="2.5"/>` : ''}
+                  </g>
+                  ${(done || (locked && z.kind === 'other')) ? `
+                    <text x="48" y="75" text-anchor="middle" font-size="10" font-weight="800" fill="${done ? '#1C6442' : '#7D6C52'}">${z.name}</text>
+                  ` : ''}
+                </g>
               `;
             }).join('')}
-          </div>
+
+            <!-- Cute Animated Delivery Scooter Rider cruising on the central avenue! -->
+            <g id="s4-rider" class="duo-rider-group" style="transform:translate(${prevRiderX}px, 118px);">
+              <g class="duo-rider-bob">
+                <g transform="scale(${riderDir}, 1)">
+                  <!-- Soft ground shadow -->
+                  <ellipse cx="0" cy="11" rx="17" ry="3.2" fill="rgba(26,43,69,0.16)"/>
+                  <!-- Speed wind trails behind scooter -->
+                  <line x1="-25" y1="-2" x2="-19" y2="-2" stroke="#89B4DE" stroke-width="1.5" stroke-linecap="round"/>
+                  <line x1="-28" y1="3" x2="-20" y2="3" stroke="#C8A25A" stroke-width="1.4" stroke-linecap="round"/>
+                  <!-- Rear & Front Wheels -->
+                  <circle cx="-10" cy="7.5" r="4.5" fill="#1D2E46"/>
+                  <circle cx="-10" cy="7.5" r="1.8" fill="#E8DFCE"/>
+                  <circle cx="11" cy="7.5" r="4.5" fill="#1D2E46"/>
+                  <circle cx="11" cy="7.5" r="1.8" fill="#E8DFCE"/>
+                  <!-- Scooter Body Frame (Aegean Blue) -->
+                  <path d="M-12,6 L-4,6 L4,6 L9,-4 L13,-4 L11,7" fill="none" stroke="#1E5D9B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M-13,4 Q-6,1 2,5 L10,5" fill="#2A6FB0"/>
+                  <!-- Front Headlight glow -->
+                  <circle cx="13.5" cy="-3" r="2.2" fill="#FFE082"/>
+                  <!-- Golden Insulated Delivery Box on rear rack! -->
+                  <rect x="-17" y="-9.5" width="12" height="11" rx="2.4" fill="#DFA236" stroke="#8C5E14" stroke-width="1.1"/>
+                  <line x1="-17" y1="-5" x2="-5" y2="-5" stroke="#FFF4CE" stroke-width="1.2"/>
+                  <!-- Rider Torso (Aegean Blue Jacket) & Arms holding handlebars -->
+                  <path d="M-2,2 L1,-7 L6,-6 L4,3 Z" fill="#1A4575"/>
+                  <line x1="3" y1="-5" x2="10" y2="-5" stroke="#1A4575" stroke-width="2.2" stroke-linecap="round"/>
+                  <!-- Rider Head + Warm Golden Helmet + Visor -->
+                  <circle cx="3" cy="-12.5" r="4.6" fill="#FFE0C2"/>
+                  <path d="M-1.8,-13 A5,5 0 0 1 8,-13 Z" fill="#E0A132" stroke="#8C5E14" stroke-width="0.9"/>
+                  <line x1="5.5" y1="-13" x2="9.2" y2="-13" stroke="#1D2E46" stroke-width="1.4" stroke-linecap="round"/>
+                </g>
+              </g>
+            </g>
+          </svg>
         </div>
       </div>
     `;
+
+    // Trigger silky scooter glide to target column right after DOM paints!
+    if (prevRiderX !== curRiderX) {
+      requestAnimationFrame(() => {
+        const rEl = mainEl.querySelector('#s4-rider');
+        if (rEl) rEl.style.transform = `translate(${curRiderX}px, 118px)`;
+      });
+    }
 
     mainEl.querySelectorAll('[data-s4z]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1061,6 +1148,14 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
         const id = Number(btn.dataset.s4z);
         if (local.s4ParaDone && STEP4_ZONES.find((z) => z.id === id)?.kind === 'para') return;
         audio.tap();
+        const target = zoneLayout.find((zl) => zl.id === id);
+        if (target) {
+          if (target.cx !== local.s4RiderX) {
+            local.s4RiderDir = target.cx > local.s4RiderX ? 1 : -1;
+            local.s4PrevRiderX = local.s4RiderX;
+            local.s4RiderX = target.cx;
+          }
+        }
         const arr = phase === 0 ? local.s4SelPara : local.s4SelTrap;
         const i = arr.indexOf(id);
         if (i >= 0) arr.splice(i, 1);
