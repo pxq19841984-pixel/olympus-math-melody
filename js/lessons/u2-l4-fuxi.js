@@ -2,8 +2,8 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=72';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=72';
+import { audio } from '../audio.js?v=73';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=73';
 
 const TOTAL_STEPS = 9;
 
@@ -19,7 +19,7 @@ const HL_3D = '<span class="kp-text-gold">雅典娜终极试炼</span>';
 
 const STEP_KP_BANNERS = [
   `★ 梳理图谱：雅典娜全单元拼图 · 分类要标准统一、${HL_MAP}`,
-  `★ 巩固应用 1：导航与外卖多层筛选 · 用三色叠圈看${HL_RING}`,
+  `★ 巩固应用 1：无人送餐站地图选址 · 三色叠圈看${HL_RING}`,
   `★ 巩固应用 2：快递智能分拣机 · 立体图形按${HL_SOLID}分类`,
   `★ 综合应用 3：手机导航三角定位 · 同时看清${HL_DUAL}`,
   `★ 综合应用 4：外卖骑手商圈网格 · 快速分拣${HL_QUAD}`,
@@ -559,60 +559,116 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
   }
 
   /* ========================================================================
-     STEP 2 (index 1): 巩固应用 1 · 导航/外卖「三层滤镜叠圈」（课本 p.24 第 1 题）
+     STEP 2 (index 1): 巩固应用 1 · 无人送餐站实景地图「三色滤镜叠圈选址」（课本 p.24 第 1 题）
      ======================================================================== */
   function renderStep1ThreeRings(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const layer = local.s1Layer; // 0=right(blue), 1=twoPar(gold), 2=quad(green), 3=pick max
-    const layerTitles = [
-      '第 1 层蓝滤镜：点选所有「有直角」的地块',
-      '第 2 层金滤镜：点选所有「两组对边分别平行」的地块',
-      '第 3 层绿滤镜：点选所有「四边形」地块',
-      '3 层滤镜叠加完成！观察右上角彩色徽章点：'
+
+    const layerGuides = [
+      '条件 1（蓝圈）：充电桩必须靠 90° 墙角安装 → 在地图上点选所有「有直角」的空地',
+      '条件 2（金圈）：送餐车需笔直进出 → 在地图上点选所有「两组对边分别平行」的空地',
+      '条件 3（绿圈）：要划出进/出/充电/待命 4 条边 → 在地图上点选所有「四边形」空地',
+      '3 层地图筛选已全部叠加！看看哪几块空地同时套上了蓝·金·绿 3 层彩环：'
     ];
     const unfoldCls = local.s1UnfoldFinal ? 'is-unfolding' : '';
 
+    // 6 clickable street plots placed cleanly inside a stylized Delivery App city street map (330x218)
+    const mapPlots = [
+      { id: 1, num: '①', name: '斜角地', bx: 12, by: 16 },
+      { id: 2, num: '②', name: '河岸坡', bx: 118, by: 16 },
+      { id: 3, num: '③', name: '东广场', bx: 224, by: 16 },
+      { id: 4, num: '④', name: '斜交区', bx: 12, by: 120 },
+      { id: 5, num: '⑤', name: '中心坪', bx: 118, by: 120 },
+      { id: 6, num: '⑥', name: '转盘角', bx: 224, by: 120 }
+    ];
+
+    const p1Cls = local.s1Blue.length ? 'is-on-blue' : (layer === 0 ? 'is-cur' : '');
+    const p2Cls = local.s1Gold.length ? 'is-on-gold' : (layer === 1 ? 'is-cur' : '');
+    const p3Cls = local.s1Green.length ? 'is-on-green' : (layer === 2 ? 'is-cur' : '');
+
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">导航和外卖 App 筛选餐厅时，后台会一层层叠圈找交集！请依次给这 6 块街区地块叠上 3 层几何滤镜：</h1>
+      <h1 class="duo-prompt-stem">社区要给无人送餐车选停靠站，地图上有 6 块空地，必须同时满足 3 个硬件条件！请依次在地图上叠加 3 层筛选圈，帮系统找出唯一达标的黄金站点：</h1>
 
       <div class="duo-stage" style="gap:10px;">
-        <div class="duo-method-card ${layer < 3 ? 'is-next-row' : ''}">
-          <div class="duo-method-head">
-            <span class="duo-method-title">${layerTitles[layer]}</span>
+        <div class="duo-board-card ${layer < 3 ? 'is-next-row' : ''}" style="gap:9px;">
+          <!-- Realistic App Filter Pills synced live with each geometry filter -->
+          <div class="duo-map-filters">
+            <div class="duo-map-pill ${p1Cls}">${local.s1Blue.length ? '✓ ' : ''}① 有直角·装桩</div>
+            <div class="duo-map-pill ${p2Cls}">${local.s1Gold.length ? '✓ ' : ''}② 对边平行·直行</div>
+            <div class="duo-map-pill ${p3Cls}">${local.s1Green.length ? '✓ ' : ''}③ 四边形·4区</div>
           </div>
 
-          <div class="duo-geo-grid">
-            ${STEP1_SHAPES.map((s) => {
-              const sel = layer < 3 ? local.s1Pick.includes(s.id) : local.s1MaxPick.includes(s.id);
-              const dots = [];
-              if (local.s1Blue.includes(s.id)) dots.push('<span class="duo-ring-dot c-blue" title="有直角"></span>');
-              if (local.s1Gold.includes(s.id)) dots.push('<span class="duo-ring-dot c-gold" title="两组对边平行"></span>');
-              if (local.s1Green.includes(s.id)) dots.push('<span class="duo-ring-dot c-green" title="四边形"></span>');
+          <div style="width:100%;font-size:13px;font-weight:700;color:#1D2E46;line-height:1.45;">
+            ${layerGuides[layer]}
+          </div>
 
-              let cls = '';
-              if (locked && (s.id === 3 || s.id === 5)) cls = 'correct';
-              else if (sel) cls = 'selected';
+          <!-- Stylized Interactive Delivery App City Street Map -->
+          <svg class="duo-svg-board" viewBox="0 0 330 220" aria-label="无人送餐站实景选址地图">
+            <!-- Soft map city terrain -->
+            <rect x="2" y="2" width="326" height="216" rx="14" fill="#F4EFE2" stroke="#DCD0B6" stroke-width="1.4"/>
+            <!-- Subtle green park corners -->
+            <rect x="6" y="6" width="318" height="208" rx="11" fill="#EFEAD9"/>
+            <!-- Main horizontal & vertical city avenues (like Amap / Meituan map) -->
+            <rect x="6" y="102" width="318" height="14" fill="#FFFFFF"/>
+            <line x1="6" y1="109" x2="324" y2="109" stroke="#DFD5BF" stroke-width="1.2" stroke-dasharray="6 5"/>
+            <rect x="106" y="6" width="11" height="208" fill="#FFFFFF"/>
+            <rect x="212" y="6" width="11" height="208" fill="#FFFFFF"/>
+            <!-- Street road labels -->
+            <text x="165" y="112" text-anchor="middle" font-size="8.5" font-weight="800" fill="#9A8A6E" letter-spacing="1.5">智 慧 配 送 大 道</text>
+
+            ${mapPlots.map((mp) => {
+              const s = STEP1_SHAPES.find((it) => it.id === mp.id);
+              const sel = layer < 3 ? local.s1Pick.includes(s.id) : local.s1MaxPick.includes(s.id);
+              const hasB = local.s1Blue.includes(s.id);
+              const hasY = local.s1Gold.includes(s.id);
+              const hasG = local.s1Green.includes(s.id);
+              const ringCount = (hasB ? 1 : 0) + (hasY ? 1 : 0) + (hasG ? 1 : 0);
+              const isWinnerLocked = locked && (s.id === 3 || s.id === 5);
 
               return `
-                <button class="duo-geo-card ${cls}" data-s1id="${s.id}" type="button" ${locked ? 'disabled' : ''}>
-                  <span class="duo-geo-num">${s.num}</span>
-                  ${dots.length ? `<span class="duo-ring-dots">${dots.join('')}</span>` : ''}
-                  <svg viewBox="0 0 100 68" width="70" height="48" aria-hidden="true">
-                    <polygon points="${s.pts}" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2.2" stroke-linejoin="round"/>
-                    ${s.rightMark ? `<polyline points="${s.rightMark}" fill="none" stroke="#C48B28" stroke-width="1.8"/>` : ''}
-                  </svg>
-                  ${layer === 3 ? `<span class="duo-geo-label">叠了 ${dots.length} 圈</span>` : ''}
-                </button>
+                <g class="duo-svg-hit" data-s1id="${s.id}" transform="translate(${mp.bx}, ${mp.by})">
+                  <!-- Plot block base -->
+                  <rect x="0" y="0" width="94" height="82" rx="11"
+                    fill="${isWinnerLocked ? '#E5F5EC' : (sel ? '#DCECFB' : '#FFFDF8')}"
+                    stroke="${isWinnerLocked ? '#2A7D56' : (sel ? '#1E5D9B' : '#D8CCB4')}"
+                    stroke-width="${sel || isWinnerLocked ? 2.2 : 1.2}"/>
+
+                  <!-- Real 3-Color Concentric Filter Rings right on the map! -->
+                  ${hasG ? `<rect x="2.5" y="2.5" width="89" height="77" rx="9.5" fill="none" stroke="#2A7D56" stroke-width="1.8" stroke-dasharray="4 2.5"/>` : ''}
+                  ${hasY ? `<rect x="6" y="6" width="82" height="70" rx="7.5" fill="none" stroke="#C48B28" stroke-width="1.8"/>` : ''}
+                  ${hasB ? `<rect x="9.5" y="9.5" width="75" height="63" rx="6" fill="none" stroke="#1E5D9B" stroke-width="1.9"/>` : ''}
+
+                  <!-- Plot number -->
+                  <text x="12" y="20" font-size="10.5" font-weight="800" fill="#6F5F46">${mp.num}</text>
+
+                  <!-- Top-right ring count pill once layer 3 or any rings exist -->
+                  ${ringCount > 0 ? `
+                    <rect x="60" y="9" width="24" height="14" rx="7" fill="${ringCount === 3 ? '#2A7D56' : '#1E3F6B'}"/>
+                    <text x="72" y="19" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">${ringCount}/3</text>
+                  ` : ''}
+
+                  <!-- Crisp geometric plot outline inside the street block -->
+                  <g transform="translate(15, 16) scale(0.64)">
+                    <polygon points="${s.pts}" fill="${isWinnerLocked ? 'rgba(42,125,86,0.18)' : '#EAF2FB'}" stroke="#1E3F6B" stroke-width="3" stroke-linejoin="round"/>
+                    ${s.rightMark ? `<polyline points="${s.rightMark}" fill="none" stroke="#C48B28" stroke-width="2.6"/>` : ''}
+                  </g>
+
+                  <!-- Plot name or Winner Pin -->
+                  ${isWinnerLocked
+                    ? `<rect x="16" y="62" width="62" height="15" rx="7.5" fill="#2A7D56"/><text x="47" y="72.5" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">✓ 最佳站点</text>`
+                    : `<text x="47" y="74" text-anchor="middle" font-size="9.5" font-weight="700" fill="${ringCount === 3 && layer === 3 ? '#1C6442' : '#58677D'}">${layer === 3 ? `${s.name}(${ringCount}圈)` : mp.name}</text>`}
+                </g>
               `;
             }).join('')}
-          </div>
+          </svg>
         </div>
 
         ${layer === 3 ? `
           <div class="duo-accordion-reveal ${unfoldCls}">
             <div class="duo-accordion-inner">
               <div class="duo-seg-row ${!locked ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:6px;">
-                <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">终极发现：哪 2 个图形同时拥有蓝·金·绿 3 枚徽章（被圈的次数最多）？在上面点选它们！</span>
+                <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">选址揭晓：哪 2 块空地同时套上了蓝·金·绿 3 层彩环（3/3 全部达标）？请在上方地图点选它们！</span>
               </div>
             </div>
           </div>
@@ -654,8 +710,8 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
           local.feedback = {
             ok: false,
             canRetry: true,
-            head: '再找找带 90° 直角符号的图形哦',
-            msg: '只有③长方形和⑤正方形有直角！'
+            head: '再找找地图上带 90° 直角符号的空地哦',
+            msg: '只有③东广场（长方形）和⑤中心坪（正方形）有 90° 直角墙角，能贴墙装充电桩！'
           };
         }
         render();
@@ -675,7 +731,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
             ok: false,
             canRetry: true,
             head: '别漏掉特殊的平行四边形哦',
-            msg: '③长方形、④平行四边形和⑤正方形，都有两组对边分别平行！'
+            msg: '③长方形、④平行四边形和⑤正方形，都有两组对边分别平行，方便送餐车直行进出！'
           };
         }
         render();
@@ -696,7 +752,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
             ok: false,
             canRetry: true,
             head: '数清边数：4 条边才是四边形',
-            msg: '①～⑤都有 4 条边是四边形，⑥只有 3 条边是三角形，不要选它哦！'
+            msg: '①～⑤都有 4 条边是四边形；⑥转盘角只有 3 条边是三角形，放不下 4 个功能区！'
           };
         }
         render();
@@ -708,16 +764,16 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
           audio.correct();
           local.feedback = {
             ok: true,
-            head: '✦ 三层交集秒懂！长方形和正方形叠了 3 圈！',
-            msg: '③长方形和⑤正方形同时满足「四边形 + 两组对边平行 + 有直角」，这就是 App 后台多条件交集筛选的数学原理！'
+            head: '✦ 黄金送餐站点锁定！长方形和正方形叠满 3 圈！',
+            msg: '只有③长方形和⑤正方形同时满足「有直角 + 两组对边平行 + 四边形」（3/3 交集）——这就是外卖/地图 App 多条件筛选的底层逻辑！'
           };
         } else {
           audio.gentleWrong();
           local.feedback = {
             ok: false,
             canRetry: true,
-            head: '看看哪两个图形右上角同时亮了 3 颗彩点',
-            msg: '③长方形和⑤正方形都叠了 3 圈，点选它们两个吧！'
+            head: '看看地图上哪 2 块空地套满了蓝·金·绿 3 层彩环（3/3）',
+            msg: '只有③东广场（长方形）和⑤中心坪（正方形）3 项条件全达标，在地图上点选它们吧！'
           };
         }
         render();
