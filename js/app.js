@@ -6,21 +6,21 @@
 //     Even (02,04,06,08):   [Temple Info + Inline Highlightable Chapters on LEFT] | [Temple + God on RIGHT edge]
 // - Wise Ancient Greek Dorian Lyre Home BGM (fades out when studying, returns on Home!)
 
-import { audio } from './audio.js?v=77';
+import { audio } from './audio.js?v=78';
 import {
   TEMPLES,
   HIDDEN_ISLAND,
   SUMMIT_TRIAL,
   getWisdomLevel,
   getTempleMaxStars
-} from './olympus-data.js?v=77';
+} from './olympus-data.js?v=78';
 import {
   renderMythSymbolSVG,
   renderSculpturalTempleSVG,
   renderSculpturalGodSVG,
   renderEmbossedCoinSVG,
   renderMonumentCloudWorldSVG
-} from './olympus-svgs.js?v=77';
+} from './olympus-svgs.js?v=78';
 import {
   loadState,
   saveState,
@@ -30,17 +30,17 @@ import {
   exportProgressCode,
   importProgressCode,
   resetProgress
-} from './storage.js?v=77';
-import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=77';
-import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=77';
-import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=77';
-import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=77';
-import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=77';
-import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=77';
-import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=77';
-import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=77';
-import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=77';
-import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=77';
+} from './storage.js?v=78';
+import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=78';
+import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=78';
+import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=78';
+import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=78';
+import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=78';
+import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=78';
+import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=78';
+import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=78';
+import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=78';
+import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=78';
 
 const PLAYABLE_LESSONS = {
   't01-l1': mountUnit1Lesson1Juanjiu,

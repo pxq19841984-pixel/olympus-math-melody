@@ -5597,53 +5597,56 @@ body.keypad-is-open .duo-shell {
 .duo-ring-dot.c-gold { background: #C48B28; }
 .duo-ring-dot.c-green { background: #2A7D56; }
 
-/* Unit 2 Lesson 4: Interactive Delivery Map Filter Bar */
-.duo-map-filters {
+/* Unit 2 Lesson 4: Flat 3-Step Pen Stepper (mirrors top phase tabs, non-button) */
+.duo-pen-stepper {
   width: 100%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  border-bottom: 1.5px solid #E5DAC4;
+  gap: 4px;
 }
 
-.duo-map-pill {
-  font-size: 11.5px;
-  font-weight: 800;
-  padding: 6px 4px;
-  border-radius: 10px;
+.duo-pen-step {
+  padding: 5px 2px 7px;
   text-align: center;
-  border: 1.5px dashed #D4C5A8;
-  background: rgba(255, 252, 246, 0.72);
-  color: #7D6D54;
-  transition: all 0.2s ease;
+  font-size: 12px;
+  font-weight: 700;
+  color: #938670;
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: -1.5px;
   white-space: nowrap;
+  transition: color 0.18s ease, border-color 0.18s ease;
 }
 
-.duo-map-pill.is-cur {
-  border-style: solid;
-  border-color: #1E5D9B;
-  background: #EDF5FE;
-  color: #16487D;
+.duo-pen-step.is-cur-blue {
+  color: #1E5D9B;
+  font-weight: 800;
+  border-bottom-color: #1E5D9B;
 }
 
-.duo-map-pill.is-on-blue {
-  border-style: solid;
-  border-color: #1E5D9B;
-  background: #1E5D9B;
-  color: #FFFFFF;
+.duo-pen-step.is-cur-gold {
+  color: #A87018;
+  font-weight: 800;
+  border-bottom-color: #C48B28;
 }
 
-.duo-map-pill.is-on-gold {
-  border-style: solid;
-  border-color: #C48B28;
-  background: #C48B28;
-  color: #FFFFFF;
+.duo-pen-step.is-cur-green {
+  color: #216E4A;
+  font-weight: 800;
+  border-bottom-color: #2A7D56;
 }
 
-.duo-map-pill.is-on-green {
-  border-style: solid;
-  border-color: #2A7D56;
-  background: #2A7D56;
-  color: #FFFFFF;
+.duo-pen-step.is-done-blue { color: #1E5D9B; }
+.duo-pen-step.is-done-gold { color: #A87018; }
+.duo-pen-step.is-done-green { color: #216E4A; }
+
+.duo-pen-badges {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
 /* Unit 2 Lesson 4: Cute Delivery Scooter Rider Animation on City Grid Map */

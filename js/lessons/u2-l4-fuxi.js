@@ -2,8 +2,8 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=77';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=77';
+import { audio } from '../audio.js?v=78';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=78';
 
 const TOTAL_STEPS = 9;
 
@@ -571,41 +571,72 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
   }
 
   /* ========================================================================
-     STEP 2 (index 1): 巩固应用 1 · 雅典娜三色彩笔叠圈（100% 直观还原课本 p.24 第 1 题）
+     STEP 2 (index 1): 巩固应用 1 · 雅典娜三色彩铅叠圈（100% 还原课本 p.24 第 1 题）
      ======================================================================== */
+  function renderMiniPencilSVG(bodyColor, darkColor) {
+    return `
+      <svg viewBox="0 0 18 18" width="14" height="14" aria-hidden="true" style="display:block;">
+        <g transform="rotate(42 9 9)">
+          <!-- Eraser cap -->
+          <rect x="6.5" y="1.4" width="5" height="2.4" rx="1" fill="#F2D7A8" stroke="${darkColor}" stroke-width="0.7"/>
+          <!-- Colored pencil barrel -->
+          <rect x="6.5" y="3.8" width="5" height="8.6" fill="${bodyColor}" stroke="${darkColor}" stroke-width="0.7"/>
+          <line x1="8.3" y1="4.2" x2="8.3" y2="12" stroke="rgba(255,255,255,0.45)" stroke-width="0.9"/>
+          <!-- Wood cone tip -->
+          <polygon points="6.5,12.4 11.5,12.4 9,16.8" fill="#F6DFB7" stroke="${darkColor}" stroke-width="0.7" stroke-linejoin="round"/>
+          <!-- Colored lead point -->
+          <polygon points="8.1,15.1 9.9,15.1 9,16.8" fill="${bodyColor}"/>
+        </g>
+      </svg>
+    `;
+  }
+
   function renderStep1ThreeRings(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const layer = local.s1Layer; // 0=right(blue), 1=twoPar(gold), 2=quad(green), 3=pick max
 
     const layerGuides = [
-      '第 1 步（拿蓝笔）：点选所有「有直角」的图形，用蓝笔画圈',
-      '第 2 步（拿金笔）：点选所有「两组对边分别平行」的图形，用金笔画圈',
-      '第 3 步（拿绿笔）：点选所有「四边形」，用绿笔画圈',
+      '第 1 步：点选所有「有直角」的图形，用蓝笔画圈',
+      '第 2 步：点选所有「两组对边分别平行」的图形，用金笔画圈',
+      '第 3 步：点选所有「四边形」，用绿笔画圈',
       '3 支彩笔都圈完啦！数一数每个图形被圈了几次：'
     ];
     const unfoldCls = local.s1UnfoldFinal ? 'is-unfolding' : '';
 
-    const p1Cls = local.s1Blue.length ? 'is-on-blue' : (layer === 0 ? 'is-cur' : '');
-    const p2Cls = local.s1Gold.length ? 'is-on-gold' : (layer === 1 ? 'is-cur' : '');
-    const p3Cls = local.s1Green.length ? 'is-on-green' : (layer === 2 ? 'is-cur' : '');
+    const s1Cls = local.s1Blue.length ? 'is-done-blue' : (layer === 0 ? 'is-cur-blue' : '');
+    const s2Cls = local.s1Gold.length ? 'is-done-gold' : (layer === 1 ? 'is-cur-gold' : '');
+    const s3Cls = local.s1Green.length ? 'is-done-green' : (layer === 2 ? 'is-cur-green' : '');
+
+    // Shared hidden SVG filter for grainy, organic colored-pencil hand-drawn strokes!
+    const pencilFilterSvg = `
+      <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+        <defs>
+          <filter id="u2CrayonGrain" x="-12%" y="-12%" width="124%" height="124%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="7" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.9" xChannelSelector="R" yChannelSelector="G"/>
+          </filter>
+        </defs>
+      </svg>
+    `;
 
     mainEl.innerHTML = `
+      ${pencilFilterSvg}
       <h1 class="duo-prompt-stem">雅典娜准备了蓝、金、绿 3 支彩笔：请依次圈出「有直角的图形」「两组对边分别平行的图形」和「四边形」，看看哪几个图形被圈的次数最多！</h1>
 
       <div class="duo-stage" style="gap:10px;">
         <div class="duo-board-card ${layer < 3 ? 'is-next-row' : ''}" style="gap:9px;">
-          <!-- 3 Color Pens Status Bar (crystal-clear textbook rules, zero jargon) -->
-          <div class="duo-map-filters">
-            <div class="duo-map-pill ${p1Cls}">${local.s1Blue.length ? '✓ ' : ''}蓝笔 · 有直角</div>
-            <div class="duo-map-pill ${p2Cls}">${local.s1Gold.length ? '✓ ' : ''}金笔 · 两组平行</div>
-            <div class="duo-map-pill ${p3Cls}">${local.s1Green.length ? '✓ ' : ''}绿笔 · 四边形</div>
+          <!-- Flat Non-Button 3-Step Pen Stepper -->
+          <div class="duo-pen-stepper" aria-label="三步画圈进度">
+            <div class="duo-pen-step ${s1Cls}">${local.s1Blue.length ? '✓ ' : '① '}选有直角</div>
+            <div class="duo-pen-step ${s2Cls}">${local.s1Gold.length ? '✓ ' : '② '}选两组平行</div>
+            <div class="duo-pen-step ${s3Cls}">${local.s1Green.length ? '✓ ' : '③ '}选四边形</div>
           </div>
 
           <div style="width:100%;font-size:13.5px;font-weight:700;color:#1D2E46;line-height:1.45;">
             ${layerGuides[layer]}
           </div>
 
-          <!-- Clean 3x2 Shape Cards with concentric pen-drawn ellipses strictly around the shape (never overlapping text!) -->
+          <!-- Clean 3x2 Shape Cards: NO pre-drawn right-angle spoilers, grainy solid hand-drawn pencil loops, and mini colored-pencil icons! -->
           <div class="duo-geo-grid">
             ${STEP1_SHAPES.map((s) => {
               const sel = layer < 3 ? local.s1Pick.includes(s.id) : local.s1MaxPick.includes(s.id);
@@ -619,24 +650,25 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
               else if (sel) cls = 'selected';
 
               return `
-                <button class="duo-geo-card ${cls}" data-s1id="${s.id}" type="button" style="padding:8px 4px 7px;gap:3px;" ${locked ? 'disabled' : ''}>
+                <button class="duo-geo-card ${cls}" data-s1id="${s.id}" type="button" style="padding:10px 4px 7px;gap:3px;" ${locked ? 'disabled' : ''}>
                   <span class="duo-geo-num">${s.num}</span>
                   ${ringCount > 0 ? `
-                    <span class="duo-ring-dots">
-                      ${hasB ? '<span class="duo-ring-dot c-blue"></span>' : ''}
-                      ${hasY ? '<span class="duo-ring-dot c-gold"></span>' : ''}
-                      ${hasG ? '<span class="duo-ring-dot c-green"></span>' : ''}
+                    <span class="duo-pen-badges" aria-label="已用${ringCount}支彩笔圈出">
+                      ${hasB ? renderMiniPencilSVG('#2466AD', '#143D6B') : ''}
+                      ${hasY ? renderMiniPencilSVG('#D69324', '#86580E') : ''}
+                      ${hasG ? renderMiniPencilSVG('#2B875A', '#175235') : ''}
                     </span>
                   ` : ''}
-                  <svg viewBox="0 0 116 80" width="90" height="62" aria-hidden="true">
-                    <!-- Concentric hand-drawn colored pen rings around the shape itself -->
-                    ${hasG ? `<ellipse cx="58" cy="40" rx="53" ry="35" fill="none" stroke="#2A7D56" stroke-width="2" stroke-dasharray="5 3"/>` : ''}
-                    ${hasY ? `<ellipse cx="58" cy="40" rx="47" ry="30" fill="none" stroke="#C48B28" stroke-width="2"/>` : ''}
-                    ${hasB ? `<ellipse cx="58" cy="40" rx="41" ry="25" fill="none" stroke="#1E5D9B" stroke-width="2.1"/>` : ''}
-                    <!-- Crisp polygon centered safely inside all 3 rings -->
-                    <g transform="translate(23, 16) scale(0.70)">
+                  <svg viewBox="0 0 120 82" width="94" height="64" aria-hidden="true">
+                    <!-- Textured grainy hand-drawn colored-pencil loops (ALL solid organic loops, slight overlap at end!) -->
+                    <g filter="url(#u2CrayonGrain)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                      ${hasG ? `<path d="M 62,6 C 95,4 116,18 115,41 C 114,65 92,77 59,76 C 24,75 5,62 6,39 C 7,17 29,6 68,8" stroke="#2B875A" stroke-width="2.6" stroke-opacity="0.92"/>` : ''}
+                      ${hasY ? `<path d="M 55,11 C 87,10 109,22 108,42 C 107,61 87,72 58,71 C 28,70 12,59 13,40 C 14,21 33,10 62,13" stroke="#D49122" stroke-width="2.6" stroke-opacity="0.94"/>` : ''}
+                      ${hasB ? `<path d="M 60,16 C 85,15 102,25 101,41 C 100,57 83,66 57,65 C 33,64 19,54 20,40 C 21,25 38,15 66,18" stroke="#2466AD" stroke-width="2.6" stroke-opacity="0.95"/>` : ''}
+                    </g>
+                    <!-- Clean polygon with NO pre-marked right angles so the child truly finds them! -->
+                    <g transform="translate(26, 17) scale(0.68)">
                       <polygon points="${s.pts}" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2.8" stroke-linejoin="round"/>
-                      ${s.rightMark ? `<polyline points="${s.rightMark}" fill="none" stroke="#C48B28" stroke-width="2.4"/>` : ''}
                     </g>
                   </svg>
                   <span class="duo-geo-label" style="color:${ringCount === 3 && layer === 3 ? '#1C6442' : '#4E5E74'};">
@@ -652,7 +684,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
           <div class="duo-accordion-reveal ${unfoldCls}">
             <div class="duo-accordion-inner">
               <div class="duo-seg-row ${!locked ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:6px;">
-                <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">最后一步：哪 2 个图形被彩笔圈的次数最多（足足被圈了 3 次）？在上面点选它们！</span>
+                <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">最后一步：哪 2 个图形被彩笔圈的次数最多（右上角集齐了 3 支彩笔）？在上面点选它们！</span>
               </div>
             </div>
           </div>
