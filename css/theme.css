@@ -5648,7 +5648,7 @@ body.keypad-is-open .duo-shell {
 
 /* Unit 2 Lesson 4: Cute Delivery Scooter Rider Animation on City Grid Map */
 .duo-rider-group {
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .duo-rider-bob {

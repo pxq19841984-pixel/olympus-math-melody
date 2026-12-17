@@ -2,8 +2,8 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=76';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=76';
+import { audio } from '../audio.js?v=77';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=77';
 
 const TOTAL_STEPS = 9;
 
@@ -211,13 +211,13 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
       t3a: null, t3s: null
     },
 
-    // Step 4: Delivery Zone 6-card single-board 2-phase sorting + live scooter rider
+    // Step 4: Delivery Zone 6-card single-board 2-phase sorting + live scooter rider (dispatches on correct!)
     s4Phase: 0, // 0: pick parallelograms, 1: pick trapezoids on SAME city grid map!
     s4SelPara: [],
     s4SelTrap: [],
     s4ParaDone: false,
     s4TrapDone: false,
-    s4RiderX: 58,
+    s4RiderX: 38,
     s4RiderDir: 1, // 1 = facing right, -1 = facing left
 
     // Step 5: Garden Bamboo Fence & Folding Phone Stand (accordion)
@@ -1134,11 +1134,13 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
       </div>
     `;
 
-    // Trigger silky scooter glide to target column right after DOM paints!
+    // Trigger silky scooter dispatch glide across the avenue right after DOM paints!
     if (prevRiderX !== curRiderX) {
       requestAnimationFrame(() => {
-        const rEl = mainEl.querySelector('#s4-rider');
-        if (rEl) rEl.style.transform = `translate(${curRiderX}px, 118px)`;
+        requestAnimationFrame(() => {
+          const rEl = mainEl.querySelector('#s4-rider');
+          if (rEl) rEl.style.transform = `translate(${curRiderX}px, 118px)`;
+        });
       });
     }
 
@@ -1148,14 +1150,6 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
         const id = Number(btn.dataset.s4z);
         if (local.s4ParaDone && STEP4_ZONES.find((z) => z.id === id)?.kind === 'para') return;
         audio.tap();
-        const target = zoneLayout.find((zl) => zl.id === id);
-        if (target) {
-          if (target.cx !== local.s4RiderX) {
-            local.s4RiderDir = target.cx > local.s4RiderX ? 1 : -1;
-            local.s4PrevRiderX = local.s4RiderX;
-            local.s4RiderX = target.cx;
-          }
-        }
         const arr = phase === 0 ? local.s4SelPara : local.s4SelTrap;
         const i = arr.indexOf(id);
         if (i >= 0) arr.splice(i, 1);
@@ -1176,6 +1170,10 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
           audio.correct();
           local.s4ParaDone = true;
           local.s4Phase = 1;
+          // Dispatch rider smoothly from left to right across ④→②→⑥!
+          local.s4PrevRiderX = local.s4RiderX;
+          local.s4RiderDir = 1;
+          local.s4RiderX = 282;
           local.feedback = null;
         } else {
           audio.gentleWrong();
@@ -1195,9 +1193,13 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
         if (ok) {
           audio.correct();
           local.s4TrapDone = true;
+          // Turn around and dispatch rider smoothly across ⑤→①!
+          local.s4PrevRiderX = local.s4RiderX;
+          local.s4RiderDir = -1;
+          local.s4RiderX = 58;
           local.feedback = {
             ok: true,
-            head: '✦ 外卖商圈网格调度满分！',
+            head: '✦ 派单成功，小骑手全速送达！',
             msg: '①是竖放的直角梯形（左右边平行），⑤是等腰梯形（上下边平行）；③四条边互不平行，是一般四边形！'
           };
         } else {
