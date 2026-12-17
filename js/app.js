@@ -6,21 +6,21 @@
 //     Even (02,04,06,08):   [Temple Info + Inline Highlightable Chapters on LEFT] | [Temple + God on RIGHT edge]
 // - Wise Ancient Greek Dorian Lyre Home BGM (fades out when studying, returns on Home!)
 
-import { audio } from './audio.js?v=82';
+import { audio } from './audio.js?v=83';
 import {
   TEMPLES,
   HIDDEN_ISLAND,
   SUMMIT_TRIAL,
   getWisdomLevel,
   getTempleMaxStars
-} from './olympus-data.js?v=82';
+} from './olympus-data.js?v=83';
 import {
   renderMythSymbolSVG,
   renderSculpturalTempleSVG,
   renderSculpturalGodSVG,
   renderEmbossedCoinSVG,
   renderMonumentCloudWorldSVG
-} from './olympus-svgs.js?v=82';
+} from './olympus-svgs.js?v=83';
 import {
   loadState,
   saveState,
@@ -30,17 +30,17 @@ import {
   exportProgressCode,
   importProgressCode,
   resetProgress
-} from './storage.js?v=82';
-import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=82';
-import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=82';
-import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=82';
-import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=82';
-import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=82';
-import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=82';
-import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=82';
-import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=82';
-import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=82';
-import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=82';
+} from './storage.js?v=83';
+import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=83';
+import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=83';
+import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=83';
+import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=83';
+import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=83';
+import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=83';
+import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=83';
+import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=83';
+import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=83';
+import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=83';
 
 const PLAYABLE_LESSONS = {
   't01-l1': mountUnit1Lesson1Juanjiu,
@@ -58,7 +58,7 @@ const PLAYABLE_LESSONS = {
 if (!document.querySelector('link[href*="olympus-map.css"]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/olympus-map.css?v=82';
+  link.href = './css/olympus-map.css?v=83';
   document.head.appendChild(link);
 }
 document.body.classList.add('olympus-dark-body');
@@ -779,7 +779,7 @@ function openParentDashboardModal() {
 
   openModal(`
     <div class="modal-head">
-      <h3>家长圣殿 · 验收预览与防丢设置</h3>
+      <h3>学习档案与设置</h3>
       <button class="modal-close" type="button" aria-label="关闭">✕</button>
     </div>
 
@@ -798,18 +798,8 @@ function openParentDashboardModal() {
       </div>
     </div>
 
-    <div style="margin-bottom:16px;padding:12px;border-radius:12px;background:#FBF4E3;border:1px solid #D8B46C;">
-      <div style="font-size:13px;font-weight:700;color:#7D581B;">✦ 首页光影与小节逐个高亮 · 一键实机演示</div>
-      <div style="font-size:12px;color:#5F4922;margin-top:2px;">点击任意模式立即查看首页对应状态：</div>
-      <div class="preset-row">
-        <button class="preset-btn" data-preset="initial" type="button">① 初始态<br><span style="font-size:10.5px;color:#7C8492;">仅宙斯微光</span></button>
-        <button class="preset-btn" data-preset="midway" type="button">② 攀登中<br><span style="font-size:10.5px;color:#7C8492;">亮2殿+半亮第3</span></button>
-        <button class="preset-btn" data-preset="allLit" type="button">③ 全山璀璨<br><span style="font-size:10.5px;color:#7C8492;">9殿+庆祝</span></button>
-      </div>
-    </div>
-
     <div style="margin-bottom:16px;padding:12px;border-radius:12px;background:#F6F0E3;border:1px solid #DFD2BA;">
-      <div style="font-size:13px;font-weight:600;color:#14253D;margin-bottom:4px;">自定义 Melody 头像（仅存本机）</div>
+      <div style="font-size:13px;font-weight:600;color:#14253D;margin-bottom:4px;">自定义头像（仅存本机）</div>
       <div class="inline-row" style="margin-top:6px;">
         <label class="btn-primary" style="padding:8px 14px;font-size:12.5px;cursor:pointer;">
           更换照片
@@ -827,52 +817,10 @@ function openParentDashboardModal() {
       </div>
     </div>
 
-    <div style="margin-bottom:14px;">
-      <div style="font-size:13px;font-weight:600;color:#14253D;margin-bottom:4px;">防丢数据 · 跨设备进度码（iPhone ↔ iPad）</div>
-      <textarea class="code-textarea" id="progress-code-box" readonly>${progressCode}</textarea>
-      <div class="inline-row" style="margin-top:8px;">
-        <button class="btn-gold" id="btn-copy-code" type="button" style="padding:8px 16px;font-size:13px;">一键复制进度码</button>
-      </div>
-    </div>
-
-    <div>
-      <div style="font-size:13px;font-weight:600;color:#14253D;margin-bottom:6px;">粘贴进度码恢复</div>
-      <textarea class="code-textarea" id="import-code-box" placeholder="粘贴 OLYMPUS2- 开头的进度码..."></textarea>
-      <div class="inline-row" style="margin-top:8px;">
-        <button class="btn-primary" id="btn-import-code" type="button" style="padding:8px 16px;font-size:13px;">恢复进度</button>
-        <button class="btn-outline" id="btn-reset-all" type="button" style="color:#AF4B3C;border-color:rgba(175,75,60,0.4);padding:8px 14px;font-size:13px;">重置记录</button>
-      </div>
+    <div style="padding-top:10px;border-top:1px solid #E8DEC8;display:flex;justify-content:flex-end;">
+      <button class="btn-outline" id="btn-reset-all" type="button" style="color:#AF4B3C;border-color:rgba(175,75,60,0.4);padding:8px 14px;font-size:13px;">重置学习记录</button>
     </div>
   `, (root, close) => {
-    root.querySelector('#btn-preview-victory')?.addEventListener('click', () => {
-      close();
-      openFullScreenLesson('t01-l1', { previewVictory: true });
-    });
-
-    root.querySelectorAll('[data-preset]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const mode = btn.dataset.preset;
-        state = applyPreviewPreset(state, mode);
-        userHasScrolled = false;
-        close();
-        renderHome(mode === 'initial');
-        if (mode === 'allLit') {
-          userHasScrolled = true;
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          setTimeout(() => triggerAllLitCelebrationSparks(), 320);
-        } else if (mode === 'midway') {
-          userHasScrolled = true;
-          audio.chime();
-          const t3 = document.querySelector('[data-temple-node="t03"]');
-          if (t3) t3.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          showToast('已切换为「攀登中」：前 2 殿璀璨点亮，第 3 殿前两小节已高亮！');
-        } else {
-          audio.tap();
-          showToast('已恢复「初始态」：仅宙斯雷霆圣殿泛起微光，其余八殿沉睡。');
-        }
-      });
-    });
-
     root.querySelector('#avatar-file-input')?.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -891,7 +839,7 @@ function openParentDashboardModal() {
           state.customAvatar = canvas.toDataURL('image/jpeg', 0.86);
           saveState(state);
           audio.correct();
-          showToast('已更新 Melody 头像！');
+          showToast('已更新头像！');
           close();
           renderHome(false);
         };
@@ -916,33 +864,6 @@ function openParentDashboardModal() {
       audio.correct();
       showToast(`已更新称呼为 ${val}`);
       renderHome(false);
-    });
-
-    root.querySelector('#btn-copy-code')?.addEventListener('click', async () => {
-      const box = root.querySelector('#progress-code-box');
-      try {
-        await navigator.clipboard.writeText(box.value);
-        audio.correct();
-        showToast('进度码已复制，可发到微信收藏备份！');
-      } catch {
-        box.select();
-        document.execCommand('copy');
-        showToast('进度码已选中复制！');
-      }
-    });
-
-    root.querySelector('#btn-import-code')?.addEventListener('click', () => {
-      try {
-        state = importProgressCode(root.querySelector('#import-code-box').value);
-        audio.setEnabled(state.soundEnabled);
-        audio.correct();
-        showToast('进度恢复成功！');
-        close();
-        renderHome(false);
-      } catch (err) {
-        audio.gentleWrong();
-        showToast(err.message || '恢复失败');
-      }
     });
 
     let resetArmed = false;
