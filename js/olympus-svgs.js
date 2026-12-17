@@ -675,6 +675,23 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
     </g>
   `;
 
+  const detailedRhombus = `
+    <!-- Sculpted classical golden parallelogram/quadrilateral matching 四边形分类 Home coin -->
+    <g>
+      <polygon points="64,58 126,64 116,122 54,116"/>
+    </g>
+  `;
+
+  const rhombusEngraving = `
+    <g fill="none" stroke="#FFF8DE" stroke-linecap="round" stroke-linejoin="round" opacity="0.76">
+      <polygon points="71,66 118,71 109,114 62,109" stroke-width="1.25" opacity="0.64"/>
+      <!-- Parallel-side classical inlaid chevrons -->
+      <polyline points="91,65 95,68.5 91,71.5" stroke-width="1.2"/>
+      <polyline points="82,108 86,111.5 82,114.5" stroke-width="1.2"/>
+      <line x1="71" y1="66" x2="109" y2="114" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.58"/>
+    </g>
+  `;
+
   const fallbackCenter = `
     <g transform="translate(27,27) scale(3.5)">
       <path d="M18 9.2 L20.2 15.6 L26.6 18 L20.2 20.4 L18 26.8 L15.8 20.4 L9.4 18 L15.8 15.6 Z"/>
@@ -695,7 +712,9 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
               ? detailedShield
               : (badgeKey === 'poly'
                 ? detailedPoly
-                : (badgeKey === 'triangle' ? detailedTriangle : fallbackCenter)))))));
+                : (badgeKey === 'triangle'
+                  ? detailedTriangle
+                  : (badgeKey === 'rhombus' ? detailedRhombus : fallbackCenter))))))));
   const centerEngraving = badgeKey === 'tree'
     ? treeEngraving
     : (badgeKey === 'book'
@@ -710,7 +729,9 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
               ? shieldEngraving
               : (badgeKey === 'poly'
                 ? polyEngraving
-                : (badgeKey === 'triangle' ? triangleEngraving : '')))))));
+                : (badgeKey === 'triangle'
+                  ? triangleEngraving
+                  : (badgeKey === 'rhombus' ? rhombusEngraving : ''))))))));
 
   return `
     <svg class="victory-medal-svg" viewBox="0 0 180 180" width="124" height="124" aria-label="通关荣耀金币勋章">

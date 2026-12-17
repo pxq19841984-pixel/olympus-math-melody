@@ -5474,3 +5474,55 @@ body.keypad-is-open .duo-shell {
   background: #F4ECDD;
   color: #7D6A4E;
 }
+
+/* Unit 2 Lesson 3: Tilt-Angle Control Pills & Venn Map Helpers */
+.duo-angle-pills {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.duo-angle-btn {
+  padding: 9px 6px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1.5px solid #DED1B7;
+  font-size: 13px;
+  font-weight: 800;
+  color: #2B3D57;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.duo-angle-btn:active {
+  transform: scale(0.96);
+}
+
+.duo-angle-btn.is-active {
+  background: #1B3B63;
+  border-color: #1B3B63;
+  color: #FFE49E;
+  box-shadow: 0 3px 10px rgba(27, 59, 99, 0.22);
+}
+
+.duo-angle-btn.is-next-hint {
+  border: 2px solid #1E5D9B;
+  background: #F0F7FF;
+  color: #184C82;
+  animation: slotFocusPulse 1.35s ease-in-out infinite;
+}
+
+.duo-venn-hit {
+  cursor: pointer;
+  transition: opacity 0.16s ease, stroke-width 0.16s ease;
+}
+
+.duo-venn-hit.is-pulse {
+  animation: vennPulse 1.35s ease-in-out infinite;
+}
+
+@keyframes vennPulse {
+  0%, 100% { stroke-opacity: 1; fill-opacity: 0.22; }
+  50% { stroke-opacity: 0.55; fill-opacity: 0.08; }
+}
