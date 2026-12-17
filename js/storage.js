@@ -78,10 +78,10 @@ export function applyPreviewPreset(state, mode) {
   }
 
   if (mode === 'midway') {
-    // Temples 01 & 02 fully lit; Temple 03 studying; 04-09 dormant
+    // Temples 01 & 02 fully lit; Temple 03 ready at Lesson 1 (天平中的代换 highlighted, temple still dormant); 04-09 locked
     fresh.templeProgress.t01 = { status: 'lit', stars: getTempleMaxStars(TEMPLES[0]), completedLessons: TEMPLES[0].lessons.map((l) => l.id), unitTestPassed: true };
     fresh.templeProgress.t02 = { status: 'lit', stars: getTempleMaxStars(TEMPLES[1]), completedLessons: TEMPLES[1].lessons.map((l) => l.id), unitTestPassed: true };
-    fresh.templeProgress.t03 = { status: 'studying', stars: 6, completedLessons: ['t03-l1', 't03-l2'], unitTestPassed: false };
+    fresh.templeProgress.t03 = { status: 'ready-first', stars: 0, completedLessons: [], unitTestPassed: false };
     fresh.energy = 120;
     saveState(fresh);
     return fresh;

@@ -466,31 +466,21 @@ body.olympus-dark-body {
   filter: blur(26px);
 }
 
-/* State 1: Initial Zeus Temple — soft atmospheric diffused golden breathing mist */
-.temple-node.state-ready-first .temple-aura {
-  background: radial-gradient(
-    ellipse 58% 52% at 50% 52%,
-    rgba(246, 206, 114, 0.38) 0%,
-    rgba(232, 182, 86, 0.2) 26%,
-    rgba(205, 152, 62, 0.07) 52%,
-    rgba(184, 134, 52, 0.015) 70%,
-    transparent 84%
-  );
-  animation: zeusBreathGlow 4.2s ease-in-out infinite;
+/* States 1, 2, 3 (Dormant / Ready-First / Studying):
+   Until ALL lessons in the unit are completed ('lit'), BOTH the 3D Temple & Guardian God
+   stay unawakened solid white-clay sculptures ("白模") in mist — only the active chapter row highlights! */
+.temple-node.state-ready-first .temple-aura,
+.temple-node.state-studying .temple-aura {
+  opacity: 0;
+  animation: none;
 }
 
-@keyframes zeusBreathGlow {
-  0%, 100% { opacity: 0.28; transform: scale(0.96); }
-  50% { opacity: 0.92; transform: scale(1.04); }
-}
-
-.temple-node.state-ready-first .temple-img {
-  filter: drop-shadow(0 8px 22px rgba(232, 192, 108, 0.28));
-}
-
-/* State 2: Dormant / Locked — SOLID 100% OPAQUE White-Clay / Plaster Sculpture ("白模") floating cleanly in morning mist! */
 .temple-node.state-locked .temple-img,
-.temple-node.state-locked .temple-svg-art {
+.temple-node.state-locked .temple-svg-art,
+.temple-node.state-ready-first .temple-img,
+.temple-node.state-ready-first .temple-svg-art,
+.temple-node.state-studying .temple-img,
+.temple-node.state-studying .temple-svg-art {
   opacity: 1;
   filter: grayscale(1) brightness(0.95) contrast(1.06) drop-shadow(0 12px 18px rgba(38, 56, 86, 0.28));
 }
@@ -510,7 +500,9 @@ body.olympus-dark-body {
   opacity: 0;
 }
 
-.temple-node.state-locked .temple-mist {
+.temple-node.state-locked .temple-mist,
+.temple-node.state-ready-first .temple-mist,
+.temple-node.state-studying .temple-mist {
   opacity: 1;
   animation: mistDrift 7.5s ease-in-out infinite;
 }
@@ -518,23 +510,6 @@ body.olympus-dark-body {
 @keyframes mistDrift {
   0%, 100% { transform: translateX(-7px); opacity: 0.68; }
   50% { transform: translateX(8px); opacity: 0.92; }
-}
-
-/* State 3: Studying — Soft Diffused Warm Golden Glimmer */
-.temple-node.state-studying .temple-aura {
-  opacity: 0.68;
-  background: radial-gradient(
-    ellipse 56% 50% at 50% 52%,
-    rgba(242, 198, 104, 0.34) 0%,
-    rgba(218, 168, 76, 0.14) 34%,
-    transparent 74%
-  );
-}
-
-.temple-node.state-studying .temple-img,
-.temple-node.state-studying .temple-svg-art {
-  opacity: 1;
-  filter: drop-shadow(0 8px 18px rgba(223, 190, 120, 0.34));
 }
 
 /* State 4: Lit — Radiant Diffused Golden Brilliance */
@@ -622,16 +597,15 @@ body.olympus-dark-body {
   }
 }
 
-/* Solid White-Clay / Plaster Sculpture ("白模"): 100% opaque, crisp, soft ambient float shadow! */
+/* Solid White-Clay / Plaster Sculpture ("白模") until the entire unit is lit! */
 .temple-node.state-locked .god-img,
-.temple-node.state-locked .god-svg-art {
+.temple-node.state-locked .god-svg-art,
+.temple-node.state-ready-first .god-img,
+.temple-node.state-ready-first .god-svg-art,
+.temple-node.state-studying .god-img,
+.temple-node.state-studying .god-svg-art {
   opacity: 1;
   filter: grayscale(1) brightness(1.02) contrast(1.06) drop-shadow(0 10px 16px rgba(34, 52, 82, 0.34));
-}
-
-.temple-node.state-ready-first .god-img {
-  opacity: 1;
-  filter: drop-shadow(0 8px 16px rgba(42, 58, 86, 0.34)) drop-shadow(0 0 12px rgba(245, 206, 112, 0.42));
 }
 
 .temple-node.state-lit .god-img,
@@ -652,7 +626,9 @@ body.olympus-dark-body {
   white-space: nowrap;
 }
 
-.temple-node.state-locked .god-name-tag {
+.temple-node.state-locked .god-name-tag,
+.temple-node.state-ready-first .god-name-tag,
+.temple-node.state-studying .god-name-tag {
   color: rgba(154, 174, 204, 0.74);
   border-color: rgba(154, 174, 204, 0.22);
 }
@@ -711,7 +687,9 @@ body.olympus-dark-body {
   }
 }
 
-.temple-node.state-locked .info-temple-name {
+.temple-node.state-locked .info-temple-name,
+.temple-node.state-ready-first .info-temple-name,
+.temple-node.state-studying .info-temple-name {
   color: #C7D4E5;
 }
 
@@ -723,7 +701,9 @@ body.olympus-dark-body {
   line-height: 1.3;
 }
 
-.temple-node.state-locked .info-unit-line {
+.temple-node.state-locked .info-unit-line,
+.temple-node.state-ready-first .info-unit-line,
+.temple-node.state-studying .info-unit-line {
   color: rgba(164, 182, 206, 0.8);
 }
 
@@ -825,9 +805,23 @@ body.olympus-dark-body {
   }
 }
 
-.chapter-coin-row.is-done .chapter-coin-title,
-.chapter-coin-row.is-next .chapter-coin-title {
+.chapter-coin-row.is-done .chapter-coin-title {
   color: #FFF7E0;
+  font-weight: 700;
+}
+
+/* Current / Next lesson to learn: crisp golden progress highlight row even inside a dormant temple */
+.chapter-coin-row.is-next {
+  background: rgba(235, 196, 108, 0.14);
+  border: 1px solid rgba(235, 196, 108, 0.40);
+  border-radius: 10px;
+  padding: 4px 6px;
+  margin: 0 -4px;
+  width: calc(100% + 8px);
+}
+
+.chapter-coin-row.is-next .chapter-coin-title {
+  color: #FFE49E;
   font-weight: 700;
 }
 

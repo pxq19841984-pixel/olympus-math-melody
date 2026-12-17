@@ -6,21 +6,21 @@
 //     Even (02,04,06,08):   [Temple Info + Inline Highlightable Chapters on LEFT] | [Temple + God on RIGHT edge]
 // - Wise Ancient Greek Dorian Lyre Home BGM (fades out when studying, returns on Home!)
 
-import { audio } from './audio.js?v=79';
+import { audio } from './audio.js?v=80';
 import {
   TEMPLES,
   HIDDEN_ISLAND,
   SUMMIT_TRIAL,
   getWisdomLevel,
   getTempleMaxStars
-} from './olympus-data.js?v=79';
+} from './olympus-data.js?v=80';
 import {
   renderMythSymbolSVG,
   renderSculpturalTempleSVG,
   renderSculpturalGodSVG,
   renderEmbossedCoinSVG,
   renderMonumentCloudWorldSVG
-} from './olympus-svgs.js?v=79';
+} from './olympus-svgs.js?v=80';
 import {
   loadState,
   saveState,
@@ -30,17 +30,17 @@ import {
   exportProgressCode,
   importProgressCode,
   resetProgress
-} from './storage.js?v=79';
-import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=79';
-import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=79';
-import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=79';
-import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=79';
-import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=79';
-import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=79';
-import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=79';
-import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=79';
-import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=79';
-import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=79';
+} from './storage.js?v=80';
+import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=80';
+import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=80';
+import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=80';
+import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=80';
+import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=80';
+import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=80';
+import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=80';
+import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=80';
+import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=80';
+import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=80';
 
 const PLAYABLE_LESSONS = {
   't01-l1': mountUnit1Lesson1Juanjiu,
@@ -58,7 +58,7 @@ const PLAYABLE_LESSONS = {
 if (!document.querySelector('link[href*="olympus-map.css"]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/olympus-map.css?v=8';
+  link.href = './css/olympus-map.css?v=80';
   document.head.appendChild(link);
 }
 document.body.classList.add('olympus-dark-body');
@@ -167,7 +167,7 @@ function drawSPathSVG() {
     const cx = (r.left + r.right) / 2 - colRect.left;
     const cy = (r.top + r.bottom) / 2 - colRect.top;
     const st = state.templeProgress[t.id]?.status || 'locked';
-    points.push({ x: cx, y: cy, lit: st === 'lit' || st === 'studying' || st === 'ready-first' });
+    points.push({ x: cx, y: cy, lit: st === 'lit' });
   });
 
   const summitEl = document.getElementById('summit-visual-btn');
@@ -196,7 +196,7 @@ function drawSPathSVG() {
   svg.innerHTML = pathsHtml;
 }
 
-function renderTempleNode(temple, idxFromFoot) {
+function renderTempleNode(temple, idxFromFoot, isCurrentActive = false) {
   const prog = state.templeProgress[temple.id] || { status: 'locked', stars: 0, completedLessons: [] };
   const completedSet = new Set(prog.completedLessons || []);
   const meta = statusMeta(prog.status);
@@ -210,13 +210,12 @@ function renderTempleNode(temple, idxFromFoot) {
     ? `<img class="god-img" src="${temple.godImg}?v=30" alt="${temple.godName}" decoding="async" />`
     : renderSculpturalGodSVG(temple.godSvgKey);
 
-  // Highlight the first unlearned lesson inside an active/ready temple with a golden coin + "进入 ›" like Image 4!
+  // Highlight ONLY the single next unlearned lesson in the current active unlit temple!
   let nextMarked = false;
-  const isActiveTemple = prog.status === 'ready-first' || prog.status === 'studying';
 
   const chapterRowsHtml = temple.lessons.map((l) => {
     const isDone = completedSet.has(l.id);
-    const isNext = !isDone && isActiveTemple && !nextMarked;
+    const isNext = !isDone && isCurrentActive && !nextMarked;
     if (isNext) nextMarked = true;
     const isGoldCoin = isDone || isNext;
     return `
@@ -268,7 +267,25 @@ function scrollToMountainFoot() {
   window.scrollTo({ top: maxY, behavior: 'instant' });
 }
 
+function syncTempleStatuses() {
+  let foundCurrent = false;
+  TEMPLES.forEach((t) => {
+    const p = state.templeProgress[t.id];
+    if (!p) return;
+    const doneCount = (p.completedLessons || []).length;
+    if (doneCount >= t.lessons.length || p.unitTestPassed) {
+      p.status = 'lit';
+    } else if (!foundCurrent) {
+      foundCurrent = true;
+      p.status = doneCount > 0 ? 'studying' : 'ready-first';
+    } else {
+      p.status = doneCount > 0 ? 'studying' : 'locked';
+    }
+  });
+}
+
 function renderHome(scrollToFoot = false) {
+  syncTempleStatuses();
   audio.enterHome();
 
   const totalStars = getTotalStars(state);
@@ -276,12 +293,13 @@ function renderHome(scrollToFoot = false) {
   const allLit = litCount === TEMPLES.length;
   const wisdom = getWisdomLevel(totalStars);
 
+  const currentActiveTempleId = TEMPLES.find((t) => state.templeProgress[t.id]?.status !== 'lit')?.id || null;
   const descendingTemples = [...TEMPLES].reverse();
 
   let templesMarkup = '';
   descendingTemples.forEach((t, revIdx) => {
     const idxFromFoot = TEMPLES.length - 1 - revIdx;
-    templesMarkup += renderTempleNode(t, idxFromFoot);
+    templesMarkup += renderTempleNode(t, idxFromFoot, t.id === currentActiveTempleId);
 
     if (t.id === 't06') {
       templesMarkup += `
