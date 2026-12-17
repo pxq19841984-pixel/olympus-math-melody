@@ -5281,16 +5281,16 @@ body.keypad-is-open .duo-shell {
   gap: 8px;
 }
 
-/* Visual Classification Tree Card */
+/* Non-interactive Visual Classification Tree (translucent dashed reference — clearly NOT clickable!) */
 .duo-tree-card {
   width: 100%;
-  background: #FFFFFF;
-  border: 1.5px solid #E5DAC5;
-  border-radius: 16px;
-  padding: 12px;
+  background: rgba(244, 238, 226, 0.42);
+  border: 1px dashed #D1C1A3;
+  border-radius: 14px;
+  padding: 11px 10px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .duo-tree-branches {
@@ -5300,9 +5300,9 @@ body.keypad-is-open .duo-shell {
 }
 
 .duo-tree-node {
-  background: #FAF6EE;
-  border: 1.5px solid #DFD3BC;
-  border-radius: 12px;
+  background: rgba(255, 252, 246, 0.38);
+  border: 1px dashed #CFC0A4;
+  border-radius: 11px;
   padding: 8px 6px;
   display: flex;
   flex-direction: column;
@@ -5311,8 +5311,8 @@ body.keypad-is-open .duo-shell {
 }
 
 .duo-tree-node.is-lit {
-  background: #F4F9FF;
-  border-color: #3B73AD;
+  background: rgba(236, 244, 252, 0.45);
+  border: 1px dashed #7EA5CC;
 }
 
 .duo-tree-tag {
