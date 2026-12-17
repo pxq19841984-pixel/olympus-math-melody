@@ -2,8 +2,8 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=74';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=74';
+import { audio } from '../audio.js?v=75';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=75';
 
 const TOTAL_STEPS = 9;
 
@@ -21,7 +21,7 @@ const STEP_KP_BANNERS = [
   `★ 梳理图谱：雅典娜全单元拼图 · 分类要标准统一、${HL_MAP}`,
   `★ 巩固应用 1：三色彩笔叠圈 · 直观发现图形的${HL_RING}`,
   `★ 巩固应用 2：快递智能分拣机 · 立体图形按${HL_SOLID}分类`,
-  `★ 综合应用 3：手机导航三角定位 · 同时看清${HL_DUAL}`,
+  `★ 综合应用 3：三角形双名字 · 看清角与边长，按角与按边各选 1 个`,
   `★ 综合应用 4：外卖骑手商圈网格 · 快速分拣${HL_QUAD}`,
   `★ 综合应用 5：屋顶菜园与折叠手机支架 · 巧用${HL_LIFE}`,
   `★ 综合应用 6：扫地机器人回充路径 · 点子图画${HL_ISO}`,
@@ -56,35 +56,45 @@ const STEP2_PARCELS = [
   { id: 4, num: '④', name: '篮球包裹', curved: true, kind: 'sphere' }
 ];
 
-// Step 3: 3 Triangle cards for dual classification (Angle + Side)
+// Step 3: 3 mathematically exact integer-side triangles covering all 6 Angle+Side classes!
 const STEP3_TRIS = [
   {
     id: 't1',
     num: '①',
-    label: 'A 号定位三角',
-    pts: '20,16 20,56 60,56',
-    rightMark: '20,48 28,48 28,56',
-    ticks: ['M16,36 H24', 'M40,52 V60'],
+    pts: '22,22 22,58 70,58',
+    rightMark: '22,50 30,50 30,58',
+    sideLabels: [
+      { x: 12, y: 44, v: '3' },
+      { x: 46, y: 71, v: '4' },
+      { x: 52, y: 36, v: '5' }
+    ],
     ansAngle: 'right',
-    ansSide: 'iso'
+    ansSide: 'scalene'
   },
   {
     id: 't2',
     num: '②',
-    label: 'B 号定位三角',
-    pts: '50,14 24,56 76,56',
-    ticks: ['M34,33 L40,37', 'M66,33 L60,37', 'M50,52 V60'],
+    pts: '50,14 24,59 76,59',
+    sideLabels: [
+      { x: 28, y: 36, v: '6' },
+      { x: 72, y: 36, v: '6' },
+      { x: 50, y: 72, v: '6' }
+    ],
     ansAngle: 'acute',
     ansSide: 'equil'
   },
   {
     id: 't3',
     num: '③',
-    label: 'C 号定位三角',
-    pts: '18,54 44,26 86,54',
-    obtuseArc: 'M36,35 A12,12 0 0 0 53,32',
+    pts: '50,26 12,56 88,56',
+    obtuseArc: 'M40,34 A13,13 0 0 0 60,34',
+    sideLabels: [
+      { x: 24, y: 37, v: '5' },
+      { x: 76, y: 37, v: '5' },
+      { x: 50, y: 70, v: '8' }
+    ],
     ansAngle: 'obtuse',
-    ansSide: 'scalene'
+    ansSide: 'iso'
   }
 ];
 
@@ -870,14 +880,14 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
   }
 
   /* ========================================================================
-     STEP 4 (index 3): 手机导航三角定位 · 三角形按角+按边双标准排查（课本 p.25 题 2(1)）
+     STEP 4 (index 3): 三角形双名字 · 按角分与按边分各选 1 个（课本 p.25 题 2(1)）
      ======================================================================== */
   function renderStep3NavTriangles(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const p = local.s3Picks;
 
-    // Find first incomplete card for breathing pulse
+    // First incomplete card gets the rounded breathing pulse guide
     const nextCardId = (!checked && !locked)
       ? STEP3_TRIS.find((t) => !p[`${t.id}a`] || !p[`${t.id}s`])?.id
       : null;
@@ -894,40 +904,65 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
     ];
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">手机导航定位要靠 3 座信号基站连成三角形来算位置！请给这 3 个定位三角形同时贴上「按角」和「按边」两张标签：</h1>
+      <h1 class="duo-prompt-stem">同一个三角形可以有「按角」和「按边」两个名字！看图上的角和边长（单位：cm），给每个三角形在两排里各选 1 个名字：</h1>
 
       <div class="duo-stage" style="gap:10px;">
         ${STEP3_TRIS.map((t) => {
           const ka = `${t.id}a`;
           const ks = `${t.id}s`;
+          const hasA = Boolean(p[ka]);
+          const hasS = Boolean(p[ks]);
+          const isCur = nextCardId === t.id;
+          let statusTag = '两排各选 1 个';
+          let tagCls = 'is-idle';
+          if (hasA && hasS) {
+            statusTag = '✓ 已选 2 个名字';
+            tagCls = 'is-good';
+          } else if (hasA && !hasS) {
+            statusTag = '还差「按边」没选 ↓';
+            tagCls = 'is-idle';
+          } else if (!hasA && hasS) {
+            statusTag = '还差「按角」没选 ↑';
+            tagCls = 'is-idle';
+          }
+
           return `
-            <div class="duo-seg-row ${nextCardId === t.id ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:7px;">
+            <div class="duo-seg-row ${isCur ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:7px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-size:13px;font-weight:800;color:#1D2E46;">${t.num} 号三角形</span>
+                <span class="duo-stab-tag ${tagCls}" style="font-size:11px;">${statusTag}</span>
+              </div>
               <div style="display:flex;align-items:center;gap:10px;">
-                <svg viewBox="0 0 100 68" width="72" height="50" style="flex-shrink:0;background:#FAF6EC;border:1px solid #E2D6BE;border-radius:10px;" aria-hidden="true">
+                <svg viewBox="0 0 100 76" width="84" height="64" style="flex-shrink:0;background:#FAF6EC;border:1px solid #E2D6BE;border-radius:10px;" aria-hidden="true">
                   <polygon points="${t.pts}" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2.2" stroke-linejoin="round"/>
-                  ${t.rightMark ? `<polyline points="${t.rightMark}" fill="none" stroke="#C48B28" stroke-width="1.8"/>` : ''}
-                  ${t.obtuseArc ? `<path d="${t.obtuseArc}" fill="none" stroke="#C75645" stroke-width="2"/>` : ''}
-                  ${(t.ticks || []).map((d) => `<path d="${d}" stroke="#C48B28" stroke-width="2" stroke-linecap="round"/>`).join('')}
+                  ${t.rightMark ? `<polyline points="${t.rightMark}" fill="none" stroke="#C48B28" stroke-width="1.9"/>` : ''}
+                  ${t.obtuseArc ? `<path d="${t.obtuseArc}" fill="none" stroke="#C75645" stroke-width="2.1"/>` : ''}
+                  ${t.sideLabels.map((lb) => `<text x="${lb.x}" y="${lb.y}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E3F6B">${lb.v}</text>`).join('')}
                 </svg>
-                <div style="flex:1;display:flex;flex-direction:column;gap:5px;">
-                  <div style="font-size:12.5px;font-weight:800;color:#273A55;">${t.num} ${t.label}（短金杠表示等长边）</div>
-                  <div class="duo-trial-btns cols-3" style="gap:6px;">
-                    ${angleOpts.map((o) => {
-                      let cls = '';
-                      if (checked) {
-                        if (p[ka] === o.v) cls = o.v === t.ansAngle ? 'correct' : 'wrong';
-                      } else if (p[ka] === o.v) cls = 'selected';
-                      return `<button class="duo-seg-btn ${cls}" data-s3k="${ka}" data-s3v="${o.v}" type="button" style="height:31px;font-size:12px;white-space:nowrap;" ${locked ? 'disabled' : ''}>${o.t}</button>`;
-                    }).join('')}
+                <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="flex-shrink:0;font-size:11.5px;font-weight:800;padding:3px 6px;border-radius:6px;background:${isCur && !hasA ? '#1E5D9B' : '#EFE7D6'};color:${isCur && !hasA ? '#FFFFFF' : '#6A5B42'};">按角</span>
+                    <div class="duo-trial-btns cols-3" style="gap:5px;">
+                      ${angleOpts.map((o) => {
+                        let cls = '';
+                        if (checked) {
+                          if (p[ka] === o.v) cls = o.v === t.ansAngle ? 'correct' : 'wrong';
+                        } else if (p[ka] === o.v) cls = 'selected';
+                        return `<button class="duo-seg-btn ${cls}" data-s3k="${ka}" data-s3v="${o.v}" type="button" style="height:31px;font-size:12px;white-space:nowrap;" ${locked ? 'disabled' : ''}>${o.t}</button>`;
+                      }).join('')}
+                    </div>
                   </div>
-                  <div class="duo-trial-btns cols-3" style="gap:6px;">
-                    ${sideOpts.map((o) => {
-                      let cls = '';
-                      if (checked) {
-                        if (p[ks] === o.v) cls = o.v === t.ansSide ? 'correct' : 'wrong';
-                      } else if (p[ks] === o.v) cls = 'selected';
-                      return `<button class="duo-seg-btn ${cls}" data-s3k="${ks}" data-s3v="${o.v}" type="button" style="height:31px;font-size:12px;white-space:nowrap;" ${locked ? 'disabled' : ''}>${o.t}</button>`;
-                    }).join('')}
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span style="flex-shrink:0;font-size:11.5px;font-weight:800;padding:3px 6px;border-radius:6px;background:${isCur && hasA && !hasS ? '#1E5D9B' : '#EFE7D6'};color:${isCur && hasA && !hasS ? '#FFFFFF' : '#6A5B42'};">按边</span>
+                    <div class="duo-trial-btns cols-3" style="gap:5px;">
+                      ${sideOpts.map((o) => {
+                        let cls = '';
+                        if (checked) {
+                          if (p[ks] === o.v) cls = o.v === t.ansSide ? 'correct' : 'wrong';
+                        } else if (p[ks] === o.v) cls = 'selected';
+                        return `<button class="duo-seg-btn ${cls}" data-s3k="${ks}" data-s3v="${o.v}" type="button" style="height:31px;font-size:12px;white-space:nowrap;" ${locked ? 'disabled' : ''}>${o.t}</button>`;
+                      }).join('')}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -956,16 +991,16 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
         audio.correct();
         local.feedback = {
           ok: true,
-          head: '✦ 导航三角双标准全部精准匹配！',
-          msg: '同一个三角形可以同时拥有两个身份：①是等腰直角三角形，②是等边锐角三角形（也是特殊的等腰三角形），③是三边不等的钝角三角形！'
+          head: '✦ 3 个三角形的双重名字全对啦！',
+          msg: '①(3,4,5) 是直角+三边不等；②(6,6,6) 是锐角+等边（也是特殊等腰）；③(5,5,8) 是钝角+等腰！'
         };
       } else {
         audio.gentleWrong();
         local.feedback = {
           ok: false,
           canRetry: true,
-          head: '标红的标签再核对一下哦',
-          msg: '看图上提示：直角符号 ┐ 是直角，短金杠个数代表几条边相等（2 条=等腰，3 条=等边，无标记=三边不等）！'
+          head: '标红的标签再对照数字检查一下哦',
+          msg: '按角看最大角（┐ 是直角，红弧是钝角）；按边看数字（3、4、5 全不等；6、6、6 三边等；5、5、8 两边等）！'
         };
       }
       render();
