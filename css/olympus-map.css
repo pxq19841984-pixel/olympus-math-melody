@@ -810,16 +810,6 @@ body.olympus-dark-body {
   font-weight: 700;
 }
 
-/* Current / Next lesson to learn: crisp golden progress highlight row even inside a dormant temple */
-.chapter-coin-row.is-next {
-  background: rgba(235, 196, 108, 0.14);
-  border: 1px solid rgba(235, 196, 108, 0.40);
-  border-radius: 10px;
-  padding: 4px 6px;
-  margin: 0 -4px;
-  width: calc(100% + 8px);
-}
-
 .chapter-coin-row.is-next .chapter-coin-title {
   color: #FFE49E;
   font-weight: 700;
