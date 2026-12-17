@@ -33,19 +33,47 @@ export function getDefaultState() {
 }
 
 export function loadState() {
+  let st;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return getDefaultState();
-    const parsed = JSON.parse(raw);
-    const def = getDefaultState();
-    return {
-      ...def,
-      ...parsed,
-      templeProgress: { ...def.templeProgress, ...(parsed.templeProgress || {}) }
-    };
+    if (!raw) {
+      st = getDefaultState();
+    } else {
+      const parsed = JSON.parse(raw);
+      const def = getDefaultState();
+      st = {
+        ...def,
+        ...parsed,
+        templeProgress: { ...def.templeProgress, ...(parsed.templeProgress || {}) }
+      };
+    }
   } catch {
-    return getDefaultState();
+    st = getDefaultState();
   }
+
+  // One-time sync for already-built & tested Unit 1 + Unit 2 so t01 & t02 are lit
+  // and t03-l1 (天平中的代换) highlights as the active next lesson (resetProgress still resets cleanly to 0!)
+  if (!st.syncedBuildU1U2) {
+    st.templeProgress.t01 = {
+      status: 'lit',
+      stars: getTempleMaxStars(TEMPLES[0]),
+      completedLessons: TEMPLES[0].lessons.map((l) => l.id),
+      unitTestPassed: true
+    };
+    st.templeProgress.t02 = {
+      status: 'lit',
+      stars: getTempleMaxStars(TEMPLES[1]),
+      completedLessons: TEMPLES[1].lessons.map((l) => l.id),
+      unitTestPassed: true
+    };
+    if (st.templeProgress.t03 && st.templeProgress.t03.status === 'locked') {
+      st.templeProgress.t03.status = 'ready-first';
+    }
+    st.energy = Math.max(st.energy || 0, 220);
+    st.syncedBuildU1U2 = true;
+    saveState(st);
+  }
+  return st;
 }
 
 export function saveState(state) {
@@ -72,7 +100,8 @@ export function applyPreviewPreset(state, mode) {
   fresh.eyeCareEnabled = state.eyeCareEnabled;
 
   if (mode === 'initial') {
-    // Only Zeus temple gently glows; other 8 remain dormant with mist
+    // Only Zeus temple ready at Lesson 1; all 9 temples dormant with mist
+    fresh.syncedBuildU1U2 = true;
     saveState(fresh);
     return fresh;
   }
@@ -82,7 +111,8 @@ export function applyPreviewPreset(state, mode) {
     fresh.templeProgress.t01 = { status: 'lit', stars: getTempleMaxStars(TEMPLES[0]), completedLessons: TEMPLES[0].lessons.map((l) => l.id), unitTestPassed: true };
     fresh.templeProgress.t02 = { status: 'lit', stars: getTempleMaxStars(TEMPLES[1]), completedLessons: TEMPLES[1].lessons.map((l) => l.id), unitTestPassed: true };
     fresh.templeProgress.t03 = { status: 'ready-first', stars: 0, completedLessons: [], unitTestPassed: false };
-    fresh.energy = 120;
+    fresh.energy = 220;
+    fresh.syncedBuildU1U2 = true;
     saveState(fresh);
     return fresh;
   }
@@ -100,6 +130,7 @@ export function applyPreviewPreset(state, mode) {
     fresh.hiddenIslandSolved = true;
     fresh.energy = 450;
     fresh.celebrationDismissed = false;
+    fresh.syncedBuildU1U2 = true;
     saveState(fresh);
     return fresh;
   }
@@ -135,6 +166,7 @@ export function importProgressCode(code) {
 export function resetProgress(studentName = 'Melody') {
   const fresh = getDefaultState();
   fresh.studentName = studentName || 'Melody';
+  fresh.syncedBuildU1U2 = true;
   saveState(fresh);
   return fresh;
 }
