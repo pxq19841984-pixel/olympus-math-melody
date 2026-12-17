@@ -5433,3 +5433,44 @@ body.keypad-is-open .duo-shell {
   transform-origin: top center;
   animation: accordionUnfoldPlane 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* Unit 2 Lesson 2: Stability Push Demo & Angle Comparison Helpers */
+.duo-stab-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.duo-stab-box {
+  background: rgba(255, 252, 246, 0.55);
+  border: 1px dashed #D0C0A2;
+  border-radius: 13px;
+  padding: 10px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.duo-stab-tag {
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.duo-stab-tag.is-bad {
+  background: #FCECE9;
+  color: #A93827;
+}
+
+.duo-stab-tag.is-good {
+  background: #E5F5EC;
+  color: #1C6442;
+}
+
+.duo-stab-tag.is-idle {
+  background: #F4ECDD;
+  color: #7D6A4E;
+}
