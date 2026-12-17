@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（维度分类 · 平面二次分类 · 线段围成底层定义 · 多视角分类）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.16–17 及预习辅材 p.17–18
 
-import { audio } from '../audio.js?v=66';
-import { keypad } from '../keypad.js?v=66';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=66';
+import { audio } from '../audio.js?v=67';
+import { keypad } from '../keypad.js?v=67';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=67';
 
 const TOTAL_STEPS = 9;
 
@@ -152,6 +152,7 @@ export function mountUnit2Lesson1Fenlei(container, ctx) {
     // Step 1: Two-stage classification tree for 5 plane shapes
     s1Rule1: null, // 'curve' | 'size'
     s1Rule2: null, // 'sides' | 'angle'
+    s1UnfoldStep2: false,
 
     // Step 2: Pick true polygons (3 or 4 closed segments)
     s2Picks: [],
@@ -580,6 +581,8 @@ export function mountUnit2Lesson1Fenlei(container, ctx) {
     const checked = Boolean(local.feedback);
     const r1Ok = local.s1Rule1 === 'curve';
     const r2Ok = local.s1Rule2 === 'sides';
+    const playUnfold = local.s1UnfoldStep2;
+    if (local.s1UnfoldStep2) local.s1UnfoldStep2 = false;
 
     const btnCls = (cur, val, expected) => {
       if (cur !== val) return '';
@@ -615,25 +618,29 @@ export function mountUnit2Lesson1Fenlei(container, ctx) {
         </div>
 
         ${r1Ok ? `
-          <div class="duo-tree-card" style="margin-top:4px;">
-            <div style="font-size:12px;font-weight:800;color:#8A7A62;text-align:center;">第 2 次分：把「线段围成」的 4 个图形继续分开</div>
-            <div class="duo-tree-branches">
-              <div class="duo-tree-node ${r2Ok ? 'is-lit' : ''}">
-                <span class="duo-tree-tag">${r2Ok ? '3 条边 · 三角形' : '？类'}</span>
-                <div class="duo-tree-shapes">${shapeSVG('tri', 38)}</div>
+          <div class="duo-accordion-reveal ${playUnfold ? 'is-unfolding' : ''}">
+            <div class="duo-accordion-inner">
+              <div class="duo-tree-card" style="margin-top:2px;">
+                <div style="font-size:12px;font-weight:800;color:#8A7A62;text-align:center;">第 2 次分：把「线段围成」的 4 个图形继续分开</div>
+                <div class="duo-tree-branches">
+                  <div class="duo-tree-node ${r2Ok ? 'is-lit' : ''}">
+                    <span class="duo-tree-tag">${r2Ok ? '3 条边 · 三角形' : '？类'}</span>
+                    <div class="duo-tree-shapes">${shapeSVG('tri', 38)}</div>
+                  </div>
+                  <div class="duo-tree-node ${r2Ok ? 'is-lit' : ''}">
+                    <span class="duo-tree-tag">${r2Ok ? '4 条边 · 四边形' : '？类'}</span>
+                    <div class="duo-tree-shapes">${shapeSVG('para', 34)}${shapeSVG('rect', 34)}${shapeSVG('sq', 34)}</div>
+                  </div>
+                </div>
               </div>
-              <div class="duo-tree-node ${r2Ok ? 'is-lit' : ''}">
-                <span class="duo-tree-tag">${r2Ok ? '4 条边 · 四边形' : '？类'}</span>
-                <div class="duo-tree-shapes">${shapeSVG('para', 34)}${shapeSVG('rect', 34)}${shapeSVG('sq', 34)}</div>
-              </div>
-            </div>
-          </div>
 
-          <div class="duo-seg-row ${!r2Ok && !locked ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:7px;">
-            <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">第 2 步是按什么标准继续分的？</span>
-            <div class="duo-trial-btns cols-3" style="grid-template-columns:1fr 1fr;">
-              <button class="duo-seg-btn ${btnCls(local.s1Rule2, 'sides', 'sides')}" data-s1r2="sides" type="button" style="height:36px;" ${locked ? 'disabled' : ''}>边的条数（3 条 vs 4 条）</button>
-              <button class="duo-seg-btn ${btnCls(local.s1Rule2, 'angle', 'sides')}" data-s1r2="angle" type="button" style="height:36px;" ${locked ? 'disabled' : ''}>有没有直角</button>
+              <div class="duo-seg-row ${!r2Ok && !locked ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:7px;">
+                <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">第 2 步是按什么标准继续分的？</span>
+                <div class="duo-trial-btns cols-3" style="grid-template-columns:1fr 1fr;">
+                  <button class="duo-seg-btn ${btnCls(local.s1Rule2, 'sides', 'sides')}" data-s1r2="sides" type="button" style="height:36px;" ${locked ? 'disabled' : ''}>边的条数（3 条 vs 4 条）</button>
+                  <button class="duo-seg-btn ${btnCls(local.s1Rule2, 'angle', 'sides')}" data-s1r2="angle" type="button" style="height:36px;" ${locked ? 'disabled' : ''}>有没有直角</button>
+                </div>
+              </div>
             </div>
           </div>
         ` : ''}
@@ -644,10 +651,15 @@ export function mountUnit2Lesson1Fenlei(container, ctx) {
       btn.addEventListener('click', () => {
         if (locked) return;
         const val = btn.dataset.s1r1;
+        const wasOk = local.s1Rule1 === 'curve';
         local.s1Rule1 = val;
         local.feedback = null;
-        if (val === 'curve') audio.tap();
-        else audio.gentleWrong();
+        if (val === 'curve') {
+          if (!wasOk) local.s1UnfoldStep2 = true;
+          audio.tap();
+        } else {
+          audio.gentleWrong();
+        }
         render();
       });
     });

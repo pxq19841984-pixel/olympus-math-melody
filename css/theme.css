@@ -5382,3 +5382,54 @@ body.keypad-is-open .duo-shell {
 .duo-svg-hit {
   cursor: pointer;
 }
+
+/* Silky Accordion / Scroll Unfold Reveal (line -> plane smooth cubic-bezier easing) */
+@keyframes accordionUnfoldGrid {
+  0% {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@keyframes accordionUnfoldPlane {
+  0% {
+    transform: perspective(900px) rotateX(-18deg) scaleY(0.84);
+    opacity: 0;
+  }
+  100% {
+    transform: perspective(900px) rotateX(0deg) scaleY(1);
+    opacity: 1;
+  }
+}
+
+.duo-accordion-reveal {
+  width: 100%;
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.duo-accordion-reveal.is-unfolding {
+  animation: accordionUnfoldGrid 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.duo-accordion-inner {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 7px;
+  margin: -7px;
+}
+
+.duo-accordion-reveal.is-unfolding .duo-accordion-inner {
+  transform-origin: top center;
+  animation: accordionUnfoldPlane 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
