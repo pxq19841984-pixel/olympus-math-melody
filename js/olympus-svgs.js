@@ -644,6 +644,22 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
     </g>
   `;
 
+  const detailedPoly = `
+    <!-- Sculpted classical Greek hexagon prism matching 图形分类 Home coin -->
+    <g>
+      <polygon points="90,50 124,70 124,110 90,130 56,110 56,70"/>
+    </g>
+  `;
+
+  const polyEngraving = `
+    <g fill="none" stroke="#FFF8DE" stroke-linecap="round" stroke-linejoin="round" opacity="0.72">
+      <polygon points="90,58 117,74 117,106 90,122 63,106 63,74" stroke-width="1.25" opacity="0.58"/>
+      <line x1="90" y1="58" x2="90" y2="90" stroke-width="1.35"/>
+      <line x1="117" y1="106" x2="90" y2="90" stroke-width="1.35"/>
+      <line x1="63" y1="106" x2="90" y2="90" stroke-width="1.35"/>
+    </g>
+  `;
+
   const fallbackCenter = `
     <g transform="translate(27,27) scale(3.5)">
       <path d="M18 9.2 L20.2 15.6 L26.6 18 L20.2 20.4 L18 26.8 L15.8 20.4 L9.4 18 L15.8 15.6 Z"/>
@@ -660,7 +676,9 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
           ? detailedCompass
           : (badgeKey === 'spark'
             ? detailedSpark
-            : (badgeKey === 'shield' ? detailedShield : fallbackCenter)))));
+            : (badgeKey === 'shield'
+              ? detailedShield
+              : (badgeKey === 'poly' ? detailedPoly : fallbackCenter))))));
   const centerEngraving = badgeKey === 'tree'
     ? treeEngraving
     : (badgeKey === 'book'
@@ -671,7 +689,9 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
           ? compassEngraving
           : (badgeKey === 'spark'
             ? sparkEngraving
-            : (badgeKey === 'shield' ? shieldEngraving : '')))));
+            : (badgeKey === 'shield'
+              ? shieldEngraving
+              : (badgeKey === 'poly' ? polyEngraving : ''))))));
 
   return `
     <svg class="victory-medal-svg" viewBox="0 0 180 180" width="124" height="124" aria-label="通关荣耀金币勋章">
