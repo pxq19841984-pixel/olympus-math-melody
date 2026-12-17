@@ -2,8 +2,8 @@
 // 三步预习架构：① 学例题（按对边平行分平行四边形与梯形 · 拉动空间站折叠框架看包含关系 · 点亮四边形家族韦恩图 · 电动伸缩门不稳定性对比）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.21–22 及预习辅材 p.22–23，融入光伏/水坝/空间站/电动伸缩门/智能泊车/激光精密切割等科技与生活实景
 
-import { audio } from '../audio.js?v=69';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=69';
+import { audio } from '../audio.js?v=70';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=70';
 
 const TOTAL_STEPS = 9;
 
@@ -783,9 +783,9 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
 
         <div class="duo-seg-row ${q1Pulse ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:8px;">
           <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">第 1 步：拉动支架变成不同角度的过程中，对边有什么不变的规律？</span>
-          <div class="duo-trial-btns">
-            <button class="duo-seg-btn ${local.s1Q1 === 'always' ? 'correct' : ''}" data-s1q1="always" type="button" ${local.s1Q1 === 'always' ? 'disabled' : ''}>两组对边始终平行</button>
-            <button class="duo-seg-btn ${local.s1Q1 === 'one' ? 'wrong' : ''}" data-s1q1="one" type="button" ${local.s1Q1 === 'always' ? 'disabled' : ''}>只有一组对边平行</button>
+          <div class="duo-trial-btns cols-2">
+            <button class="duo-seg-btn ${local.s1Q1 === 'always' ? 'correct' : ''}" data-s1q1="always" type="button" style="white-space:nowrap;" ${local.s1Q1 === 'always' ? 'disabled' : ''}>两组对边始终平行</button>
+            <button class="duo-seg-btn ${local.s1Q1 === 'one' ? 'wrong' : ''}" data-s1q1="one" type="button" style="white-space:nowrap;" ${local.s1Q1 === 'always' ? 'disabled' : ''}>只有一组对边平行</button>
           </div>
         </div>
 
@@ -794,9 +794,9 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
             <div class="duo-accordion-inner">
               <div class="duo-seg-row ${q2Pulse ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:8px;">
                 <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">第 2 步：拉成 90° 变长方形，若四条边还相等就是正方形。它们都是特殊的：</span>
-                <div class="duo-trial-btns">
-                  <button class="duo-seg-btn ${local.s1Q2 === 'para' ? 'correct' : ''}" data-s1q2="para" type="button" ${locked ? 'disabled' : ''}>平行四边形</button>
-                  <button class="duo-seg-btn ${local.s1Q2 === 'trap' ? 'wrong' : ''}" data-s1q2="trap" type="button" ${locked ? 'disabled' : ''}>梯形</button>
+                <div class="duo-trial-btns cols-2">
+                  <button class="duo-seg-btn ${local.s1Q2 === 'para' ? 'correct' : ''}" data-s1q2="para" type="button" style="white-space:nowrap;" ${locked ? 'disabled' : ''}>平行四边形</button>
+                  <button class="duo-seg-btn ${local.s1Q2 === 'trap' ? 'wrong' : ''}" data-s1q2="trap" type="button" style="white-space:nowrap;" ${locked ? 'disabled' : ''}>梯形</button>
                 </div>
               </div>
             </div>

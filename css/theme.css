@@ -4803,6 +4803,10 @@ body.keypad-is-open .duo-shell {
   width: 100%;
 }
 
+.duo-trial-btns.cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .duo-trial-btns.cols-3 {
   grid-template-columns: repeat(3, 1fr);
 }
