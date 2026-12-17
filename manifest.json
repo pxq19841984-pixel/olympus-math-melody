@@ -1,0 +1,19 @@
+{
+  "name": "奥林匹斯数学冒险 · Melody",
+  "short_name": "奥林匹斯冒险",
+  "description": "北师大版 2027春四年级下册数学 · 立体奥林匹斯九神殿沉浸式攀登冒险",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0A1526",
+  "theme_color": "#0A1526",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icons/olympus-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

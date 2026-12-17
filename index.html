@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A1526" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="奥林匹斯冒险" />
+  <title>奥林匹斯数学冒险 · Melody</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/olympus-icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/olympus-icon.svg" />
+  <link rel="stylesheet" href="./css/theme.css?v=63" />
+  <link rel="stylesheet" href="./css/olympus-map.css?v=63" />
+</head>
+<body class="olympus-dark-body">
+  <div id="app" class="app-shell">
+    <!-- Rendered dynamically by js/app.js -->
+  </div>
+
+  <!-- Built-in Classical Floating Numeric Keypad (ready for future lesson quizzes) -->
+  <div id="keypad-backdrop" class="keypad-backdrop hidden" aria-hidden="true"></div>
+  <aside id="classical-keypad" class="classical-keypad hidden" aria-label="古典数字键盘">
+    <div class="keypad-header">
+      <div class="keypad-preview">
+        <span class="keypad-label">输入答案</span>
+        <span id="keypad-display" class="keypad-display">—</span>
+      </div>
+      <button id="keypad-close" class="keypad-close-btn" type="button" aria-label="收起键盘">收起 ▾</button>
+    </div>
+    <div class="keypad-grid">
+      <button class="key-btn" data-key="7" type="button">7</button>
+      <button class="key-btn" data-key="8" type="button">8</button>
+      <button class="key-btn" data-key="9" type="button">9</button>
+      <button class="key-btn key-fn" data-key="backspace" type="button" aria-label="退格">⌫</button>
+      <button class="key-btn" data-key="4" type="button">4</button>
+      <button class="key-btn" data-key="5" type="button">5</button>
+      <button class="key-btn" data-key="6" type="button">6</button>
+      <button class="key-btn key-fn" data-key="clear" type="button">清空</button>
+      <button class="key-btn" data-key="1" type="button">1</button>
+      <button class="key-btn" data-key="2" type="button">2</button>
+      <button class="key-btn" data-key="3" type="button">3</button>
+      <button class="key-btn key-gold key-submit" data-key="submit" type="button">确认</button>
+      <button class="key-btn key-wide" data-key="0" type="button">0</button>
+      <button class="key-btn key-dot" data-key="." type="button">.</button>
+      <button class="key-btn key-var" data-key="x" type="button">x</button>
+    </div>
+  </aside>
+
+  <!-- Global Modal Host (Temple Chapter Drawer / Parent Sanctuary / Mistake Scroll / Celebration) -->
+  <div id="modal-root" class="modal-root hidden" role="dialog" aria-modal="true"></div>
+
+  <script type="module" src="./js/app.js?v=63"></script>
+</body>
+</html>

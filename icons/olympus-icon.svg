@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="65%">
+      <stop offset="0%" stop-color="#1D3557"/>
+      <stop offset="100%" stop-color="#0E1B2E"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0D28C"/>
+      <stop offset="50%" stop-color="#C89B52"/>
+      <stop offset="100%" stop-color="#9A7030"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="url(#gold)" stroke-width="4" opacity="0.85"/>
+  <circle cx="256" cy="256" r="176" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-dasharray="6 10" opacity="0.6"/>
+  <circle cx="256" cy="256" r="126" fill="none" stroke="url(#gold)" stroke-width="2" opacity="0.7"/>
+  <!-- Classical temple pediment & columns -->
+  <polygon points="256,120 364,182 148,182" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linejoin="round"/>
+  <line x1="158" y1="196" x2="354" y2="196" stroke="url(#gold)" stroke-width="5"/>
+  <line x1="184" y1="198" x2="184" y2="326" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+  <line x1="232" y1="198" x2="232" y2="326" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+  <line x1="280" y1="198" x2="280" y2="326" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+  <line x1="328" y1="198" x2="328" y2="326" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
+  <line x1="150" y1="336" x2="362" y2="336" stroke="url(#gold)" stroke-width="7" stroke-linecap="round"/>
+  <line x1="138" y1="354" x2="374" y2="354" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+  <!-- Golden star at apex -->
+  <polygon points="256,80 264,100 286,102 269,115 274,136 256,124 238,136 243,115 226,102 248,100" fill="url(#gold)"/>
+  <text x="256" y="422" text-anchor="middle" fill="#E8C983" font-family="Georgia, serif" font-size="38" letter-spacing="8" font-weight="600">MELODY</text>
+</svg>

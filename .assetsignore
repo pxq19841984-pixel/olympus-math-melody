@@ -1,0 +1,7 @@
+.netlify
+.cloudflare
+.edgeone
+.gitignore
+.assetsignore
+netlify.toml
+.DS_Store

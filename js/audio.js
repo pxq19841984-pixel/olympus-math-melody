@@ -1,0 +1,483 @@
+// 奥林匹斯数学冒险 · Concert-Hall Reverb Greek Harp & Warm Strings Nocturne + Tactile Chimes
+// Home Map: Flowing, lyrical, wise 3/4 classical harp & celestial strings piece (with real stereo reverb!)
+// Inside Lessons: BGM fades out cleanly — ONLY crisp click/answer feedback sounds play!
+
+class OlympusAudio {
+  constructor() {
+    this.ctx = null;
+    this.reverbNode = null;
+    this.enabled = true;
+    this.bgmEnabled = true;
+    this.isHomeActive = true;
+    this.bgmPlaying = false;
+    this.bgmMaster = null;
+    this.bgmTimer = null;
+    this.padNodes = [];
+    this.barIndex = 0;
+
+    // 8-bar graceful, memorable classical nocturne (A minor / F Lydian / C Major — noble, wise, soothing)
+    // Each bar has: pad chord [Hz], rolling 6-note harp arpeggio [Hz], and singing lyrical melody notes [{beat, hz, dur}]
+    this.score = [
+      {
+        pad: [110.00, 164.81, 220.00], // Am
+        arp: [220.00, 329.63, 440.00, 493.88, 523.25, 440.00], // A3 E4 A4 B4 C5 A4
+        mel: [{ step: 0, hz: 659.25, dur: 2.2 }, { step: 4, hz: 587.33, dur: 1.2 }] // E5 -> D5
+      },
+      {
+        pad: [87.31, 130.81, 174.61], // Fmaj7
+        arp: [174.61, 261.63, 349.23, 440.00, 523.25, 440.00], // F3 C4 F4 A4 C5 A4
+        mel: [{ step: 0, hz: 523.25, dur: 1.8 }, { step: 3, hz: 493.88, dur: 1.0 }, { step: 5, hz: 440.00, dur: 1.2 }] // C5 B4 A4
+      },
+      {
+        pad: [130.81, 196.00, 261.63], // Cmaj7
+        arp: [261.63, 329.63, 392.00, 493.88, 523.25, 392.00], // C4 E4 G4 B4 C5 G4
+        mel: [{ step: 0, hz: 523.25, dur: 1.4 }, { step: 2, hz: 587.33, dur: 1.4 }, { step: 4, hz: 659.25, dur: 1.6 }] // C5 D5 E5
+      },
+      {
+        pad: [98.00, 146.83, 196.00], // G6
+        arp: [196.00, 293.66, 392.00, 440.00, 493.88, 392.00], // G3 D4 G4 A4 B4 G4
+        mel: [{ step: 0, hz: 587.33, dur: 2.6 }] // D5 (serene breath)
+      },
+      {
+        pad: [146.83, 220.00, 261.63], // Dm9
+        arp: [293.66, 349.23, 440.00, 523.25, 659.25, 523.25], // D4 F4 A4 C5 E5 C5
+        mel: [{ step: 0, hz: 698.46, dur: 1.8 }, { step: 3, hz: 659.25, dur: 1.2 }, { step: 5, hz: 587.33, dur: 1.2 }] // F5 E5 D5
+      },
+      {
+        pad: [110.00, 164.81, 220.00], // Am/C
+        arp: [220.00, 329.63, 440.00, 523.25, 659.25, 523.25], // A3 E4 A4 C5 E5 C5
+        mel: [{ step: 0, hz: 523.25, dur: 2.0 }, { step: 4, hz: 440.00, dur: 1.4 }] // C5 -> A4
+      },
+      {
+        pad: [87.31, 130.81, 196.00], // Fadd9
+        arp: [174.61, 261.63, 392.00, 440.00, 523.25, 440.00], // F3 C4 G4 A4 C5 A4
+        mel: [{ step: 0, hz: 493.88, dur: 1.6 }, { step: 3, hz: 523.25, dur: 1.6 }] // B4 -> C5
+      },
+      {
+        pad: [164.81, 246.94, 329.63], // Em7 -> gentle resolution
+        arp: [164.81, 246.94, 329.63, 392.00, 493.88, 392.00], // E3 B3 E4 G4 B4 G4
+        mel: [{ step: 0, hz: 493.88, dur: 1.5 }, { step: 3, hz: 440.00, dur: 2.2 }] // B4 -> A4
+      }
+    ];
+  }
+
+  setEnabled(flag) {
+    this.enabled = Boolean(flag);
+    if (!this.enabled) {
+      this.stopHomeBgm(true);
+    } else if (this.isHomeActive && this.bgmEnabled) {
+      this.startHomeBgm();
+    }
+  }
+
+  _ensureContext() {
+    if (!this.enabled) return null;
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      this.ctx = new AudioCtx();
+      this.reverbNode = this._buildHallReverb(this.ctx, 2.7, 2.4);
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  // Lush procedural stereo marble-hall impulse response for warm acoustic concert harp sound
+  _buildHallReverb(ctx, seconds = 2.6, decay = 2.4) {
+    const rate = ctx.sampleRate;
+    const len = Math.floor(rate * seconds);
+    const impulse = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      let prev = 0;
+      for (let i = 0; i < len; i++) {
+        const env = Math.pow(1 - i / len, decay);
+        // Gentle low-pass filtered noise for silky warm marble hall tail (zero harsh metallic hiss)
+        const white = (Math.random() * 2 - 1) * env;
+        prev = prev * 0.72 + white * 0.28;
+        data[i] = prev * 0.55;
+      }
+    }
+    const conv = ctx.createConvolver();
+    conv.buffer = impulse;
+    return conv;
+  }
+
+  enterHome() {
+    this.isHomeActive = true;
+    if (this.enabled && this.bgmEnabled) {
+      this.startHomeBgm();
+    }
+  }
+
+  leaveHomeForStudy() {
+    this.isHomeActive = false;
+    this.stopHomeBgm(false);
+  }
+
+  unlockOnGesture() {
+    if (!this.enabled) return;
+    this._ensureContext();
+    if (this.isHomeActive && this.bgmEnabled && !this.bgmPlaying) {
+      this.startHomeBgm();
+    }
+  }
+
+  startHomeBgm() {
+    if (!this.enabled || !this.bgmEnabled || !this.isHomeActive || this.bgmPlaying) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+
+    this.bgmPlaying = true;
+    const now = ctx.currentTime;
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.linearRampToValueAtTime(0.78, now + 1.6);
+
+    // Parallel Dry + Warm Hall Reverb routing
+    const dryGain = ctx.createGain();
+    dryGain.gain.value = 0.52;
+    const wetGain = ctx.createGain();
+    wetGain.gain.value = 0.58;
+
+    master.connect(dryGain);
+    dryGain.connect(ctx.destination);
+    if (this.reverbNode) {
+      master.connect(this.reverbNode);
+      this.reverbNode.connect(wetGain);
+      wetGain.connect(ctx.destination);
+    }
+
+    this.bgmMaster = master;
+    this._playBar();
+  }
+
+  _playBar() {
+    if (!this.bgmPlaying || !this.bgmMaster || !this.ctx) return;
+    const ctx = this.ctx;
+    const bar = this.score[this.barIndex % this.score.length];
+    this.barIndex += 1;
+
+    const stepSec = 0.48; // Graceful ~62 BPM flowing 6/8 barcarolle
+    const barDuration = stepSec * 6;
+    const now = ctx.currentTime + 0.04;
+
+    // 1. Velvety Warm String Pad swelling gently across this chord
+    bar.pad.forEach((freq, idx) => {
+      this._warmPadNote(freq, now, barDuration + 0.45, idx === 0 ? 0.022 : 0.015, this.bgmMaster);
+    });
+
+    // 2. Flowing Left-Hand Concert Harp Broken-Chord Arpeggio
+    bar.arp.forEach((freq, i) => {
+      const jitter = (i % 2) * 0.008; // subtle human touch
+      const vel = i === 0 ? 0.046 : 0.032;
+      this._concertHarpNote(freq, now + i * stepSec + jitter, 2.3, vel, this.bgmMaster);
+    });
+
+    // 3. Singing Upper Lyrical Harp + Soft Celestial Flute Melody
+    bar.mel.forEach((m) => {
+      const start = now + m.step * stepSec;
+      this._concertHarpNote(m.hz, start, m.dur * 1.35, 0.052, this.bgmMaster);
+      this._softFluteNote(m.hz, start + 0.03, m.dur * 0.95, 0.019, this.bgmMaster);
+    });
+
+    this.bgmTimer = setTimeout(() => this._playBar(), barDuration * 1000);
+  }
+
+  _concertHarpNote(freq, startTime, duration, gainPeak, dest) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.exponentialRampToValueAtTime(gainPeak, startTime + 0.018);
+    env.gain.exponentialRampToValueAtTime(gainPeak * 0.35, startTime + 0.35);
+    env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    // Rich acoustic harp tone: pure fundamental + delicate 2nd & 3rd overtone shimmer
+    const o1 = ctx.createOscillator();
+    o1.type = 'sine';
+    o1.frequency.setValueAtTime(freq, startTime);
+
+    const o2 = ctx.createOscillator();
+    o2.type = 'triangle';
+    o2.frequency.setValueAtTime(freq * 2, startTime);
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.18, startTime);
+    g2.gain.exponentialRampToValueAtTime(0.004, startTime + duration * 0.45);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(2200, startTime);
+    filter.frequency.exponentialRampToValueAtTime(620, startTime + duration);
+
+    o1.connect(filter);
+    o2.connect(g2);
+    g2.connect(filter);
+    filter.connect(env);
+    env.connect(dest);
+
+    o1.start(startTime);
+    o2.start(startTime);
+    o1.stop(startTime + duration + 0.06);
+    o2.stop(startTime + duration + 0.06);
+  }
+
+  _softFluteNote(freq, startTime, duration, gainPeak, dest) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(gainPeak, startTime + 0.24);
+    env.gain.linearRampToValueAtTime(gainPeak * 0.72, startTime + duration * 0.65);
+    env.gain.linearRampToValueAtTime(0.0001, startTime + duration);
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    // Gentle lyrical vibrato
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.setValueAtTime(4.6, startTime);
+    lfoGain.gain.setValueAtTime(2.2, startTime);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    osc.connect(env);
+    env.connect(dest);
+
+    osc.start(startTime);
+    lfo.start(startTime);
+    osc.stop(startTime + duration + 0.06);
+    lfo.stop(startTime + duration + 0.06);
+  }
+
+  _warmPadNote(freq, startTime, duration, gainPeak, dest) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(gainPeak, startTime + 0.75);
+    env.gain.linearRampToValueAtTime(gainPeak * 0.85, startTime + duration - 0.65);
+    env.gain.linearRampToValueAtTime(0.0001, startTime + duration);
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = 'lowpass';
+    lpf.frequency.setValueAtTime(520, startTime);
+
+    osc.connect(lpf);
+    lpf.connect(env);
+    env.connect(dest);
+
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.08);
+  }
+
+  stopHomeBgm(immediate = false) {
+    if (this.bgmTimer) {
+      clearTimeout(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+    const wasPlaying = this.bgmPlaying;
+    this.bgmPlaying = false;
+    if (!wasPlaying || !this.ctx || !this.bgmMaster) return;
+
+    const now = this.ctx.currentTime;
+    const master = this.bgmMaster;
+    this.bgmMaster = null;
+
+    const fadeSec = immediate ? 0.06 : 0.55;
+    try {
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+      master.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
+      setTimeout(() => {
+        try { master.disconnect(); } catch {}
+      }, Math.ceil(fadeSec * 1000) + 120);
+    } catch {}
+  }
+
+  // Crisp UI feedback sounds (always play even inside silent study lessons)
+  _pluck(freq, startOffset = 0, duration = 0.75, gainPeak = 0.12) {
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime + startOffset;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    master.connect(ctx.destination);
+
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(2200, now);
+    filter.frequency.exponentialRampToValueAtTime(640, now + duration);
+    osc.connect(filter);
+    filter.connect(master);
+    osc.start(now);
+    osc.stop(now + duration + 0.05);
+  }
+
+  _chime(freq, startOffset = 0, duration = 0.65, gainPeak = 0.09) {
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime + startOffset;
+    [{ mult: 1, amp: 1 }, { mult: 2.756, amp: 0.22 }].forEach((p) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq * p.mult, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(gainPeak * p.amp, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.04);
+    });
+  }
+
+  tap() { this._pluck(523.25, 0, 0.14, 0.05); }
+  chime() { this._chime(880, 0, 0.65, 0.08); this._pluck(659.25, 0.06, 0.55, 0.075); }
+  correct() { this._pluck(523.25, 0, 0.7, 0.11); this._pluck(659.25, 0.09, 0.85, 0.12); this._chime(1046.5, 0.14, 0.8, 0.075); }
+  gentleWrong() { this._pluck(261.63, 0, 0.35, 0.075); this._pluck(233.08, 0.1, 0.45, 0.065); }
+  victory() {
+    [392.0, 493.88, 587.33, 783.99, 987.77].forEach((n, idx) => this._pluck(n, idx * 0.095, 1.35, 0.11));
+    this._chime(1174.66, 0.45, 1.4, 0.085);
+  }
+
+  _getNoiseBuffer(ctx) {
+    if (this._noiseBuf && this._noiseBuf.sampleRate === ctx.sampleRate) {
+      return this._noiseBuf;
+    }
+    const len = Math.floor(ctx.sampleRate * 0.6);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    this._noiseBuf = buf;
+    return buf;
+  }
+
+  // Festive firework bloom + sparkling crackle SFX (pure Web Audio, does not touch Home BGM)
+  fireworkBurst(intensity = 1) {
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const noiseBuf = this._getNoiseBuffer(ctx);
+
+    // 1. Warm muffled boom ("嘭")
+    const boomOsc = ctx.createOscillator();
+    const boomGain = ctx.createGain();
+    boomOsc.type = 'sine';
+    boomOsc.frequency.setValueAtTime(158 + Math.random() * 26, now);
+    boomOsc.frequency.exponentialRampToValueAtTime(42, now + 0.24);
+    boomGain.gain.setValueAtTime(0.0001, now);
+    boomGain.gain.linearRampToValueAtTime(0.16 * intensity, now + 0.012);
+    boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+    boomOsc.connect(boomGain);
+    boomGain.connect(ctx.destination);
+    boomOsc.start(now);
+    boomOsc.stop(now + 0.3);
+
+    // 2. Airy bloom whoosh ("砰沙~")
+    const bloomSrc = ctx.createBufferSource();
+    bloomSrc.buffer = noiseBuf;
+    const bloomFilter = ctx.createBiquadFilter();
+    bloomFilter.type = 'bandpass';
+    bloomFilter.frequency.setValueAtTime(980 + Math.random() * 280, now);
+    bloomFilter.Q.setValueAtTime(0.85, now);
+    const bloomGain = ctx.createGain();
+    bloomGain.gain.setValueAtTime(0.0001, now);
+    bloomGain.gain.linearRampToValueAtTime(0.12 * intensity, now + 0.014);
+    bloomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+    bloomSrc.connect(bloomFilter);
+    bloomFilter.connect(bloomGain);
+    bloomGain.connect(ctx.destination);
+    bloomSrc.start(now);
+    bloomSrc.stop(now + 0.32);
+
+    // 3. Sparkling crackle tail ("噼里啪啦")
+    const crackleCount = 7;
+    for (let i = 0; i < crackleCount; i++) {
+      const t = now + 0.1 + i * 0.055 + Math.random() * 0.04;
+      const cSrc = ctx.createBufferSource();
+      cSrc.buffer = noiseBuf;
+      const cFilter = ctx.createBiquadFilter();
+      cFilter.type = 'highpass';
+      cFilter.frequency.setValueAtTime(2600 + Math.random() * 1600, t);
+      const cGain = ctx.createGain();
+      cGain.gain.setValueAtTime(0.0001, t);
+      cGain.gain.linearRampToValueAtTime((0.045 + Math.random() * 0.03) * intensity, t + 0.004);
+      cGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      cSrc.connect(cFilter);
+      cFilter.connect(cGain);
+      cGain.connect(ctx.destination);
+      cSrc.start(t, Math.random() * 0.25, 0.06);
+    }
+  }
+
+  preloadCelebration() {
+    if (this._confettiRaw || this._confettiLoading) return;
+    this._confettiLoading = fetch('./assets/audio/confetti_celebrate.m4a?v=43')
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then((buf) => { if (buf) this._confettiRaw = buf; })
+      .catch(() => {});
+  }
+
+  stopVictoryAudio() {
+    if (this._activeFwSrc) {
+      try { this._activeFwSrc.stop(); } catch {}
+      this._activeFwSrc = null;
+    }
+  }
+
+  async playConfettiCelebration() {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+
+    this.stopVictoryAudio();
+    try {
+      if (!this._confettiDec) {
+        if (!this._confettiRaw) {
+          const res = await fetch('./assets/audio/confetti_celebrate.m4a?v=43');
+          if (res.ok) this._confettiRaw = await res.arrayBuffer();
+        }
+        if (this._confettiRaw) {
+          this._confettiDec = await ctx.decodeAudioData(this._confettiRaw.slice(0));
+        }
+      }
+      if (this._confettiDec) {
+        this.stopVictoryAudio();
+        const src = ctx.createBufferSource();
+        src.buffer = this._confettiDec;
+        const gain = ctx.createGain();
+        gain.gain.value = 0.92;
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(ctx.currentTime);
+        this._activeFwSrc = src;
+        return;
+      }
+    } catch {
+      this.victory();
+    }
+  }
+}
+
+export const audio = new OlympusAudio();
