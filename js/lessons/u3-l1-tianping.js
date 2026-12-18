@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=87';
-import { keypad } from '../keypad.js?v=87';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=87';
+import { audio } from '../audio.js?v=88';
+import { keypad } from '../keypad.js?v=88';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=88';
 
 const TOTAL_STEPS = 8;
 
@@ -76,10 +76,10 @@ function svgCrate(x, y, attrs = '', pop = false) {
   `;
 }
 
-// Fruit SVG helpers (watermelon, apple, orange)
-function svgWatermelon(x, y) {
+// Fruit SVG helpers (watermelon, apple, orange) — pop animation always on INNER <g> so translate() is never overridden!
+function svgWatermelon(x, y, scale = 1) {
   return `
-    <g transform="translate(${x},${y})">
+    <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}">
       <ellipse cx="22" cy="18" rx="20" ry="16" fill="#2E8B57" stroke="#1B5E39" stroke-width="1.6"/>
       <path d="M12,4 Q16,18 12,32 M22,2 Q25,18 22,34 M32,4 Q28,18 32,32" fill="none" stroke="#184C2E" stroke-width="1.8" opacity="0.65"/>
       <ellipse cx="15" cy="11" rx="4" ry="2.2" fill="rgba(255,255,255,0.28)" transform="rotate(-20 15 11)"/>
@@ -87,25 +87,29 @@ function svgWatermelon(x, y) {
   `;
 }
 
-function svgApple(x, y, glow = false) {
+function svgApple(x, y, attrs = '', pop = false, scale = 1) {
   return `
-    <g transform="translate(${x},${y})">
-      ${glow ? `<circle cx="9" cy="10" r="11" fill="rgba(232,182,76,0.32)"/>` : ''}
-      <circle cx="9" cy="10.5" r="8" fill="#D94F43" stroke="#962C23" stroke-width="1.3"/>
-      <path d="M9,2.8 Q11,0 13,1.5" fill="none" stroke="#5E401C" stroke-width="1.4" stroke-linecap="round"/>
-      <ellipse cx="12.2" cy="3.2" rx="2.8" ry="1.4" fill="#4E9B56" transform="rotate(-22 12.2 3.2)"/>
-      <circle cx="6.5" cy="8" r="1.8" fill="rgba(255,255,255,0.38)"/>
+    <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}" ${attrs}>
+      <g${pop ? ' class="duo-pan-pop"' : ''}>
+        <circle cx="8" cy="9.5" r="10.2" fill="transparent"/>
+        <circle cx="8" cy="9.5" r="7.2" fill="#DC463B" stroke="#96241C" stroke-width="1.2"/>
+        <path d="M8,2.5 Q9.8,0 11.6,1.3" fill="none" stroke="#5E401C" stroke-width="1.3" stroke-linecap="round"/>
+        <ellipse cx="11" cy="3" rx="2.6" ry="1.3" fill="#46984E" transform="rotate(-22 11 3)"/>
+        <circle cx="5.6" cy="7.2" r="1.7" fill="rgba(255,255,255,0.42)"/>
+      </g>
     </g>
   `;
 }
 
-function svgOrange(x, y, glow = false) {
+function svgOrange(x, y, attrs = '', pop = false, scale = 1) {
   return `
-    <g transform="translate(${x},${y})">
-      ${glow ? `<circle cx="7" cy="8" r="9" fill="rgba(232,182,76,0.34)"/>` : ''}
-      <circle cx="7" cy="8" r="6.4" fill="#F0982E" stroke="#AD610E" stroke-width="1.2"/>
-      <circle cx="5" cy="6" r="1.4" fill="rgba(255,255,255,0.42)"/>
-      <ellipse cx="8.5" cy="2.1" rx="2.2" ry="1.1" fill="#4E9B56" transform="rotate(-15 8.5 2.1)"/>
+    <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}" ${attrs}>
+      <g${pop ? ' class="duo-pan-pop"' : ''}>
+        <circle cx="7" cy="8" r="9.4" fill="transparent"/>
+        <circle cx="7" cy="8" r="6.2" fill="#F09428" stroke="#AD5C0A" stroke-width="1.15"/>
+        <circle cx="4.9" cy="5.9" r="1.4" fill="rgba(255,255,255,0.44)"/>
+        <ellipse cx="8.5" cy="2.1" rx="2.2" ry="1.1" fill="#46984E" transform="rotate(-16 8.5 2.1)"/>
+      </g>
     </g>
   `;
 }
@@ -203,9 +207,11 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     s0UnfoldQ: false,
     s0Ans: null, // 'mass' | 'count'
 
-    // Step 1: Supermarket mixed fruit scale (child picks swap mode + enters 6 apples & 12 oranges)
-    s1Mode: 'raw', // 'raw' | 'toApple' | 'toOrange'
-    s1Wobble: false,
+    // Step 1: Supermarket single-fruit live physics scale (tap apple/orange to add 1, tap fruit on right pan to remove 1!)
+    s1RightItems: [], // array of 'apple' | 'orange'
+    s1JustAdded: false,
+    s1PrevTilt: -13,
+    s1BalancedOnce: false,
     s1Inputs: { apple: '', orange: '' },
 
     // Step 2: Warehouse weights transitivity & equal-mass removal
@@ -905,37 +911,83 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
   }
 
   /* ========================================================================
-     STEP 2 (index 1): 尝试代换（较高辅助）· 超市同规格水果自主替换（教材 p.26 / 辅材 p.24）
+     STEP 2 (index 1): 尝试代换 · 单水果动手放入 + 点盘取下替换（左盘 1 西瓜=12，苹果=2，橘子=1）
      ======================================================================== */
   function renderStep1FruitSwap(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const mode = local.s1Mode;
+    const items = local.s1RightItems;
     const inp = local.s1Inputs;
 
-    const leftMarkup = svgWatermelon(24, 14);
+    // Live physics: 1 orange = 1, 1 apple = 2, 1 watermelon = 12
+    const cApple = items.filter((k) => k === 'apple').length;
+    const cOrange = items.filter((k) => k === 'orange').length;
+    const rightMass = cApple * 2 + cOrange;
+    const diff = rightMass - 12;
+    const curTilt = diff === 0 ? 0 : (diff < 0 ? Math.max(-13, diff * 1.35) : Math.min(13, diff * 1.8));
+    const prevTilt = local.s1PrevTilt;
+    local.s1PrevTilt = curTilt;
+    const isBalanced = rightMass === 12;
+    const isEmptyPan = items.length === 0;
+
+    // Left pan: 1 watermelon sitting flush on beam
+    const leftMarkup = svgWatermelon(26, 14);
+
+    // Right pan: apples neatly on bottom row(s) (6 per row), oranges neatly stacked above (or on beam if 0 apples)
+    // Tap ANY fruit on right pan to remove that single fruit!
+    const isPop = (idx) => local.s1JustAdded && idx === items.length - 1;
     let rightMarkup = '';
-    if (mode === 'raw') {
+    if (isEmptyPan) {
       rightMarkup = `
-        ${svgApple(4, 12)}${svgApple(22, 12)}${svgApple(4, 30)}${svgApple(22, 30)}
-        ${svgOrange(48, 15)}${svgOrange(64, 15)}${svgOrange(48, 32)}${svgOrange(64, 32)}
-      `;
-    } else if (mode === 'toApple') {
-      // 4 original apples + 2 new golden-glowing apples (from 4 oranges!)
-      rightMarkup = `
-        <g class="duo-pan-pop">
-          ${svgApple(6, 12)}${svgApple(28, 12)}${svgApple(50, 12, true)}
-          ${svgApple(6, 30)}${svgApple(28, 30)}${svgApple(50, 30, true)}
-        </g>
+        <rect class="duo-drop-pulse-box" x="0" y="-4" width="100" height="54" rx="10" fill="rgba(30,93,155,0.05)" stroke="#9BB4CE" stroke-width="1.5" stroke-dasharray="5 3"/>
+        <text x="50" y="19" text-anchor="middle" font-size="11" font-weight="800" class="duo-drop-pulse-text" pointer-events="none">点击下方水果</text>
+        <text x="50" y="35" text-anchor="middle" font-size="11" font-weight="800" class="duo-drop-pulse-text" pointer-events="none">放入右盘</text>
       `;
     } else {
-      // 8 golden-glowing oranges (from 4 apples) + 4 original oranges = 12 oranges!
-      rightMarkup = `
-        <g class="duo-pan-pop">
-          ${svgOrange(2, 10, true)}${svgOrange(17, 10, true)}${svgOrange(32, 10, true)}${svgOrange(47, 10, true)}${svgOrange(62, 10)}${svgOrange(77, 10)}
-          ${svgOrange(2, 28, true)}${svgOrange(17, 28, true)}${svgOrange(32, 28, true)}${svgOrange(47, 28, true)}${svgOrange(62, 28)}${svgOrange(77, 28)}
-        </g>
-      `;
+      const appleRows = Math.ceil(cApple / 6);
+      const oBaseY = cApple === 0 ? 33.5 : (31 - (appleRows - 1) * 16.5 - 15.5);
+      let aIdx = 0;
+      let oIdx = 0;
+      items.forEach((k, idx) => {
+        if (k === 'apple') {
+          const col = aIdx % 6;
+          const row = Math.floor(aIdx / 6);
+          const x = 2 + col * 16.5;
+          const y = 31 - row * 16.5;
+          aIdx += 1;
+          rightMarkup += svgApple(x, y, `class="duo-svg-hit" data-s1-rm="${idx}"`, isPop(idx));
+        } else {
+          const col = oIdx % 6;
+          const row = Math.floor(oIdx / 6);
+          const x = 3 + col * 16;
+          const y = oBaseY - row * 15;
+          oIdx += 1;
+          rightMarkup += svgOrange(x, y, `class="duo-svg-hit" data-s1-rm="${idx}"`, isPop(idx));
+        }
+      });
+    }
+    local.s1JustAdded = false;
+
+    // Combine "putting fruits from zero" with "equal-weight substitution" in concise live feedback
+    let statusHtml = '';
+    if (!isEmptyPan) {
+      if (isBalanced) {
+        let msg = '';
+        if (cApple === 6 && cOrange === 0) {
+          msg = '⚖️ 平衡啦！1 个西瓜 = 6 个苹果！点苹果取下、换橘子放上，试试全换成橘子要几个？';
+        } else if (cOrange === 12 && cApple === 0) {
+          msg = '⚖️ 平衡啦！1 个西瓜 = 12 个橘子！';
+        } else if (cApple === 4 && cOrange === 4) {
+          msg = '⚖️ 摆出题目平衡啦（4 苹果 + 4 橘子）！点掉 2 个橘子换 1 个苹果（或反过来），一步步统一成同一种水果试试！';
+        } else {
+          msg = `⚖️ 平衡啦（${cApple} 苹果 + ${cOrange} 橘子）！点右盘水果取下、换另一种放上，试着全换成同一种水果！`;
+        }
+        statusHtml = `<span class="duo-stab-tag is-good" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">${msg}</span>`;
+      } else if (rightMass > 12) {
+        statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">右盘超重下沉啦！直接点一下右盘上的水果就能取掉 1 个</span>`;
+      } else {
+        statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">左盘还重一些（右盘已有 ${cApple ? `${cApple} 苹果` : ''}${cApple && cOrange ? ' + ' : ''}${cOrange ? `${cOrange} 橘子` : ''}），继续放入或替换试试！</span>`;
+      }
     }
 
     const nextKey = !inp.apple ? 's1a' : (!inp.orange ? 's1o' : null);
@@ -945,24 +997,62 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
 
       <div class="duo-stage" style="gap:10px;">
         <div class="duo-board-card" style="gap:7px;">
-          <div class="duo-board-head">
-            <span class="duo-geo-label">已知：<strong>1 个苹果 = 2 个橘子</strong></span>
-            ${mode !== 'raw' ? '<button class="duo-board-reset" id="btn-s1-raw" type="button">还原混合盘</button>' : ''}
+          <!-- Top-left pictorial equation legend -->
+          <div style="width:100%;display:flex;flex-direction:column;gap:2px;padding-left:2px;">
+            <svg viewBox="0 0 218 22" width="206" height="21" aria-label="1个西瓜等于4个苹果加4个橘子">
+              ${svgWatermelon(2, 2, 0.52)}
+              <text x="30" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#1A2B45">=</text>
+              ${svgApple(39, 3, '', false, 0.88)}${svgApple(55, 3, '', false, 0.88)}${svgApple(71, 3, '', false, 0.88)}${svgApple(87, 3, '', false, 0.88)}
+              <text x="110" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#1A2B45">+</text>
+              ${svgOrange(120, 4, '', false, 0.92)}${svgOrange(135, 4, '', false, 0.92)}${svgOrange(150, 4, '', false, 0.92)}${svgOrange(165, 4, '', false, 0.92)}
+            </svg>
+            <svg viewBox="0 0 218 20" width="206" height="19" aria-label="1个苹果等于2个橘子">
+              ${svgApple(5, 2, '', false, 0.88)}
+              <text x="30" y="15" text-anchor="middle" font-size="13" font-weight="800" fill="#1A2B45">=</text>
+              ${svgOrange(40, 3, '', false, 0.92)}${svgOrange(56, 3, '', false, 0.92)}
+            </svg>
           </div>
-          ${renderBalanceSVG({
-            leftMarkup,
-            rightMarkup,
-            tiltDeg: 0,
-            wobble: local.s1Wobble,
-            label: '超市水果等量替换天平'
-          })}
-          <div class="duo-trial-btns cols-2">
-            <button class="duo-seg-btn ${mode === 'toApple' ? 'selected' : ''}" data-s1m="toApple" type="button" style="white-space:nowrap;font-size:12.5px;">把 4 个橘子换成苹果</button>
-            <button class="duo-seg-btn ${mode === 'toOrange' ? 'selected' : ''}" data-s1m="toOrange" type="button" style="white-space:nowrap;font-size:12.5px;">把 4 个苹果换成橘子</button>
+
+          <!-- Live Physics Balance Scale (no under-beam triangles; 清空右盘 right below right pan!) -->
+          <div class="duo-scale-stage">
+            <svg class="duo-svg-board" id="s1-scale-svg" viewBox="0 0 320 152" aria-label="超市水果自由放入与等量替换天平">
+              <!-- Base pedestal & fulcrum -->
+              <polygon points="142,138 178,138 160,100" fill="#7D8C9E"/>
+              <rect x="126" y="136" width="68" height="7" rx="3.5" fill="#5D6E82"/>
+              <!-- Live Tilting Beam -->
+              <g id="s1-beam" class="duo-beam-group" style="transform-origin:160px 102px;transform:rotate(${prevTilt}deg);">
+                <rect x="30" y="98" width="260" height="6" rx="3" fill="#6F8094"/>
+                <circle cx="160" cy="101" r="4.5" fill="#FFFDF7" stroke="#4D5E73" stroke-width="2"/>
+                <!-- Left Pan (fixed 1 watermelon) -->
+                <g transform="translate(34, 50)">
+                  ${leftMarkup}
+                </g>
+                <!-- Right Pan (tap any fruit here to remove 1!) -->
+                <g transform="translate(186, 50)">
+                  ${rightMarkup}
+                </g>
+              </g>
+              <circle cx="160" cy="116" r="4.2" fill="${isBalanced ? '#2A7D56' : '#C75645'}"/>
+            </svg>
+            ${items.length > 0 ? `<button class="duo-pan-clear-btn" id="btn-s1-clear" type="button">清空右盘</button>` : ''}
+          </div>
+
+          ${statusHtml}
+
+          <!-- Two single-fruit tap buttons -->
+          <div class="duo-fruit-shelf">
+            <button class="duo-fruit-btn" data-s1-add="apple" type="button">
+              <svg viewBox="0 0 22 22" width="28" height="28" aria-hidden="true">${svgApple(3, 2, '', false, 1.08)}</svg>
+              <span>点击放入 1 个</span>
+            </button>
+            <button class="duo-fruit-btn" data-s1-add="orange" type="button">
+              <svg viewBox="0 0 22 22" width="28" height="28" aria-hidden="true">${svgOrange(3.5, 3, '', false, 1.12)}</svg>
+              <span>点击放入 1 个</span>
+            </button>
           </div>
         </div>
 
-        <div class="duo-method-card ${!locked && (!inp.apple || !inp.orange) ? 'is-next-row' : ''}">
+        <div class="duo-method-card">
           <div style="display:flex;flex-direction:column;gap:9px;font-size:15px;font-weight:700;color:#1D2E46;">
             <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
               <span>1 个西瓜 =</span>
@@ -978,19 +1068,61 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         </div>
       </div>
     `;
-    local.s1Wobble = false;
 
-    mainEl.querySelectorAll('[data-s1m]').forEach((b) => {
+    // Smoothly animate beam from prevTilt -> curTilt right after DOM paints!
+    if (prevTilt !== curTilt) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const beam = mainEl.querySelector('#s1-beam');
+          if (beam) beam.style.transform = `rotate(${curTilt}deg)`;
+        });
+      });
+    }
+
+    // Add 1 apple or 1 orange to right pan
+    mainEl.querySelectorAll('[data-s1-add]').forEach((b) => {
       b.addEventListener('click', () => {
-        audio.tap();
-        local.s1Mode = b.dataset.s1m;
-        local.s1Wobble = true;
+        if (local.s1RightItems.length >= 18) {
+          audio.gentleWrong();
+          return;
+        }
+        const kind = b.dataset.s1Add;
+        local.s1RightItems.push(kind);
+        local.s1JustAdded = true;
+        const nA = local.s1RightItems.filter((k) => k === 'apple').length;
+        const nO = local.s1RightItems.filter((k) => k === 'orange').length;
+        if (nA * 2 + nO === 12) {
+          audio.correct();
+          local.s1BalancedOnce = true;
+        } else {
+          audio.tap();
+        }
         render();
       });
     });
-    mainEl.querySelector('#btn-s1-raw')?.addEventListener('click', () => {
+
+    // Click any single fruit on the right pan to remove it!
+    mainEl.querySelectorAll('[data-s1-rm]').forEach((g) => {
+      g.addEventListener('click', () => {
+        const idx = Number(g.dataset.s1Rm);
+        if (idx >= 0 && idx < local.s1RightItems.length) {
+          local.s1RightItems.splice(idx, 1);
+          const nA = local.s1RightItems.filter((k) => k === 'apple').length;
+          const nO = local.s1RightItems.filter((k) => k === 'orange').length;
+          if (nA * 2 + nO === 12) {
+            audio.correct();
+            local.s1BalancedOnce = true;
+          } else {
+            audio.tap();
+          }
+          render();
+        }
+      });
+    });
+
+    mainEl.querySelector('#btn-s1-clear')?.addEventListener('click', () => {
       audio.tap();
-      local.s1Mode = 'raw';
+      local.s1RightItems = [];
       render();
     });
 
@@ -1008,7 +1140,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         audio.correct();
         local.feedback = {
           ok: true,
-          head: '✦ 统一成同一种水果，秒算成功！',
+          head: '✦ 动手试出规律，统一代换秒算成功！',
           msg: '4 个橘子可换 2 个苹果 → 4 + 2 = 6 个苹果；4 个苹果可换 8 个橘子 → 8 + 4 = 12 个橘子！'
         };
       } else {
@@ -1016,8 +1148,8 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         local.feedback = {
           ok: false,
           canRetry: true,
-          head: '点上面的替换按钮看一看再算哦',
-          msg: '因为 1 个苹果 = 2 个橘子：4 个橘子 = 2 个苹果（共 6 个苹果）；6 个苹果 = 12 个橘子！'
+          head: '用天平亲手摆一摆、换一换再算哦',
+          msg: '因为 1 个苹果 = 2 个橘子：先摆 4 苹果 + 4 橘子平衡，再把 4 橘子换成 2 苹果就是 6 个苹果；6 个苹果换成橘子就是 12 个橘子！'
         };
       }
       render();

@@ -5843,3 +5843,36 @@ body.keypad-is-open .duo-shell {
   transform: translateX(-50%) scale(0.95);
   background: #DCEBFA;
 }
+
+.duo-fruit-shelf {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.duo-fruit-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 6px 7px;
+  border-radius: 13px;
+  background: #F2F7FD;
+  border: 1.4px solid #7BA1C7;
+  color: #1F3552;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.duo-fruit-btn:active {
+  transform: scale(0.96);
+  background: #E2EEF9;
+  box-shadow: 0 2px 8px rgba(30, 93, 155, 0.14);
+}
