@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=97';
-import { keypad } from '../keypad.js?v=97';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=97';
+import { audio } from '../audio.js?v=98';
+import { keypad } from '../keypad.js?v=98';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=98';
 
 const TOTAL_STEPS = 8;
 
@@ -26,14 +26,58 @@ const STEP_KP_BANNERS = [
   `★ 做练习 · ★★★ 神秘数的${HL_GRAPH}`
 ];
 
-// Step 4 rigorous summary chips (both 'mass1' and 'mass2' display '质量相等' and are interchangeable!)
+// Step 4 rigorous summary chips (both 'eq1' and 'eq2' display '相等' and are interchangeable!)
 const SUMMARY_CHIPS = [
   { id: 'bal', text: '平衡' },
-  { id: 'mass1', text: '质量相等' },
+  { id: 'eq1', text: '相等' },
   { id: 'swap', text: '替换' },
-  { id: 'mass2', text: '质量相等' }
+  { id: 'eq2', text: '相等' }
 ];
-const SUMMARY_ANS_TEXT = ['质量相等', '替换', '质量相等', '平衡'];
+const SUMMARY_ANS_TEXT = ['相等', '替换', '相等', '平衡'];
+
+// 2.5D Hexagonal Dumbbell SVG helper for Step 5 experiment (2 kg blue vs 1 kg pink; inner <g> pop-safe)
+function svgDumbbell(x, y, kg, attrs = '', pop = false) {
+  if (kg === 2) {
+    return `
+      <g transform="translate(${x},${y})" ${attrs}>
+        <g${pop ? ' class="duo-pan-pop"' : ''}>
+          <rect x="-2" y="-2" width="54" height="38" fill="transparent"/>
+          <!-- Soft pan shadow -->
+          <ellipse cx="26" cy="31.5" rx="22" ry="3.2" fill="rgba(26,45,70,0.12)"/>
+          <!-- Back blue hex head -->
+          <polygon points="31,4 43,4 48,12 43,21 31,21 26,12" fill="#5D9BD1" stroke="#2D6294" stroke-width="1.35" stroke-linejoin="round"/>
+          <polygon points="31,4 43,4 46,9 28,9" fill="#89BFE9" opacity="0.7"/>
+          <!-- Connecting bar -->
+          <line x1="16" y1="22" x2="36" y2="12.5" stroke="#3B74A8" stroke-width="8.5" stroke-linecap="round"/>
+          <line x1="16" y1="20.6" x2="35" y2="11.5" stroke="#8BC0EA" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+          <!-- Front blue hex head -->
+          <polygon points="7,12 21,12 27,21.5 21,31.5 7,31.5 1,21.5" fill="#4687C2" stroke="#255582" stroke-width="1.45" stroke-linejoin="round"/>
+          <polygon points="7,12 21,12 24.5,17.5 3.5,17.5" fill="#77B3E2" opacity="0.52"/>
+          <text x="14" y="25" text-anchor="middle" font-size="8.4" font-weight="800" fill="#FFFFFF" pointer-events="none">2 kg</text>
+        </g>
+      </g>
+    `;
+  }
+  return `
+    <g transform="translate(${x},${y})" ${attrs}>
+      <g${pop ? ' class="duo-pan-pop"' : ''}>
+        <rect x="-2" y="-2" width="44" height="32" fill="transparent"/>
+        <!-- Soft pan shadow -->
+        <ellipse cx="21" cy="25.5" rx="17" ry="2.8" fill="rgba(26,45,70,0.11)"/>
+        <!-- Back pink hex head -->
+        <polygon points="24,2 34,2 38,9 34,16 24,16 20,9" fill="#EAA3AC" stroke="#B05B66" stroke-width="1.25" stroke-linejoin="round"/>
+        <polygon points="24,2 34,2 36,6 22,6" fill="#F6C5CB" opacity="0.72"/>
+        <!-- Connecting bar -->
+        <line x1="13" y1="17.5" x2="29" y2="9.5" stroke="#D27884" stroke-width="6.8" stroke-linecap="round"/>
+        <line x1="13" y1="16.4" x2="28" y2="8.7" stroke="#F6C4CA" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
+        <!-- Front pink hex head -->
+        <polygon points="6,9.5 17.5,9.5 22.5,17.5 17.5,25.5 6,25.5 1,17.5" fill="#DC838E" stroke="#A14E59" stroke-width="1.35" stroke-linejoin="round"/>
+        <polygon points="6,9.5 17.5,9.5 20,14 3.5,14" fill="#F2B4BC" opacity="0.52"/>
+        <text x="11.8" y="20.3" text-anchor="middle" font-size="7.4" font-weight="800" fill="#FFFFFF" pointer-events="none">1 kg</text>
+      </g>
+    </g>
+  `;
+}
 
 // Clean kraft box SVG helpers with CLEAR size contrast & printed labels (小 / 大 / 货箱)!
 // Size ratios: 小 (18x15) << 大 (28x24) << 货箱 (64x44)
@@ -224,9 +268,10 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     // Step 3: Baking flour weight calculation (1 spoon = 20g, 6 spoons = 1 cup, 2 cups = 1 cake -> 120g, 240g)
     s3Inputs: { cup: '', cake: '' },
 
-    // Step 4: 理知识 — Micro-experiment (same count vs same mass) + rigorous 3-rule fill
-    s4ExpMode: 'init', // 'init' | 'sameCount' | 'sameMass'
-    s4TriedExp: false,
+    // Step 4: 理知识 — Hands-on dumbbell balance experiment (L: 2kg+1kg+1kg, R: 2kg+2kg) + 「我的发现」
+    s4RemovedIds: [], // stack of removed dumbbell IDs ('L0','L1','L2','R0','R1') for Undo & Reset
+    s4RestoredId: null,
+    s4PrevTilt: 0,
     s4Slots: [null, null, null, null],
     s4FocusSlot: 0,
 
@@ -1432,7 +1477,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
   }
 
   /* ========================================================================
-     STEP 5 (index 4): ② 理知识 · 「数量相同 vs 质量相等」对比微实验 + 严谨心法总结
+     STEP 5 (index 4): ② 理知识 · 哑铃天平自由小实验（点击拿走 + 撤销 + 重新实验）+ 「我的发现」
      ======================================================================== */
   function renderStep4Summary(mainEl, footerEl) {
     const slots = local.s4Slots;
@@ -1445,29 +1490,50 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       local.s4FocusSlot = nextEmpty >= 0 ? nextEmpty : -1;
     }
 
-    // Micro-experiment scale: 1 big = 2 small. Initial: Left = 1 big + 2 small (4u), Right = 2 big (4u).
-    const m = local.s4ExpMode;
-    let leftExp = '';
-    let rightExp = '';
-    let tiltDeg = 0;
-    let expTag = '<span class="duo-stab-tag is-idle">初始平衡（左右各相当于 4 个小包裹）</span>';
+    // 5 interactive dumbbells on U-arm scale: Left = 2kg + 1kg + 1kg (4kg), Right = 2kg + 2kg (4kg)
+    const DUMBBELLS = [
+      { id: 'L0', side: 'L', kg: 2, x: 18, y: 63 },
+      { id: 'L1', side: 'L', kg: 1, x: 68, y: 69 },
+      { id: 'L2', side: 'L', kg: 1, x: 110, y: 69 },
+      { id: 'R0', side: 'R', kg: 2, x: 200, y: 63 },
+      { id: 'R1', side: 'R', kg: 2, x: 258, y: 63 }
+    ];
+    const removed = local.s4RemovedIds;
+    const active = DUMBBELLS.filter((d) => !removed.includes(d.id));
+    const leftKg = active.filter((d) => d.side === 'L').reduce((s, d) => s + d.kg, 0);
+    const rightKg = active.filter((d) => d.side === 'R').reduce((s, d) => s + d.kg, 0);
+    const diff = rightKg - leftKg;
+    const curTilt = diff === 0 ? 0 : Math.max(-13, Math.min(13, diff * 4.5));
+    const prevTilt = local.s4PrevTilt;
+    local.s4PrevTilt = curTilt;
+    const isBalanced = diff === 0;
 
-    if (m === 'init') {
-      leftExp = `${svgBigBox(10, 24)}${svgSmallBox(44, 33)}${svgSmallBox(66, 33)}`;
-      rightExp = `${svgBigBox(16, 24)}${svgBigBox(50, 24)}`;
-      tiltDeg = 0;
-    } else if (m === 'sameCount') {
-      // Both sides remove 1 item (Left removes 1 small -> 3u left; Right removes 1 big -> 2u left) -> LEFT DROPS!
-      leftExp = `${svgBigBox(18, 24)}${svgSmallBox(52, 33)}`;
-      rightExp = `${svgBigBox(32, 24)}`;
-      tiltDeg = -10.5;
-      expTag = '<span class="duo-stab-tag is-bad">失衡！数量相同，但拿走的质量不同！</span>';
+    let dumbbellMarkup = '';
+    active.forEach((d) => {
+      dumbbellMarkup += svgDumbbell(
+        d.x,
+        d.y,
+        d.kg,
+        `class="duo-svg-hit" data-db-id="${d.id}"`,
+        local.s4RestoredId === d.id
+      );
+    });
+    local.s4RestoredId = null;
+
+    let statusText = `天平平衡（左右各 ${leftKg} kg）`;
+    let statusCls = 'is-good';
+    if (removed.length === 0) {
+      statusText = '天平平衡';
+      statusCls = 'is-idle';
+    } else if (isBalanced) {
+      statusText = leftKg === 0 ? '天平平衡（两盘都清空啦）' : `天平平衡（左右各 ${leftKg} kg）`;
+      statusCls = 'is-good';
+    } else if (leftKg > rightKg) {
+      statusText = `天平失衡 · 左边更重（左 ${leftKg} kg，右 ${rightKg} kg）`;
+      statusCls = 'is-bad';
     } else {
-      // Both sides remove equal mass (Left removes 2 small -> 2u; Right removes 1 big -> 2u) -> BALANCED!
-      leftExp = `${svgBigBox(32, 24)}`;
-      rightExp = `${svgBigBox(32, 24)}`;
-      tiltDeg = 0;
-      expTag = '<span class="duo-stab-tag is-good">平衡！两边拿走的质量相等！</span>';
+      statusText = `天平失衡 · 右边更重（左 ${leftKg} kg，右 ${rightKg} kg）`;
+      statusCls = 'is-bad';
     }
 
     const renderSlot = (idx) => {
@@ -1482,33 +1548,49 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     };
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">先做个小实验辨一辨「拿走数量相同」和「拿走质量相等」有什么区别，再补全天平平衡的三条心法！</h1>
+      <h1 class="duo-prompt-stem">做个天平小实验！天平两边各拿走一个哑铃，还能保持平衡吗？动手试一试。</h1>
 
-      <div class="duo-stage" style="gap:12px;">
-        <!-- 10-second Concept Contrast Micro-Experiment -->
-        <div class="duo-board-card ${!local.s4TriedExp ? 'is-next-row' : ''}" style="gap:7px;">
-          <div class="duo-board-head">
-            <span class="duo-geo-label">已知：<strong>1 个大包裹 = 2 个小包裹</strong></span>
-            ${m !== 'init' ? '<button class="duo-board-reset" data-exp="init" type="button">还原</button>' : ''}
-          </div>
-          ${renderBalanceSVG({ leftMarkup: leftExp, rightMarkup: rightExp, tiltDeg, label: '数量相同与质量相等对比实验' })}
-          ${expTag}
-          <div class="duo-trial-btns cols-2">
-            <button class="duo-seg-btn ${m === 'sameCount' ? 'selected' : ''}" data-exp="sameCount" type="button" style="font-size:12px;white-space:nowrap;">各拿走 1 个（数量相同）</button>
-            <button class="duo-seg-btn ${m === 'sameMass' ? 'selected' : ''}" data-exp="sameMass" type="button" style="font-size:12px;white-space:nowrap;">左拿 2 小·右拿 1 大（等重）</button>
+      <div class="duo-stage" style="gap:10px;">
+        <!-- Dumbbell Balance Experiment Card (NO outer border blinking — clean focus!) -->
+        <div class="duo-board-card" style="padding:10px 10px 11px;gap:6px;background:linear-gradient(180deg,#F5FAFF 0%,#FFFFFF 100%);">
+          <div style="width:100%;font-size:12.5px;font-weight:700;color:#2B425E;">点击天平上的哑铃，将它拿走。</div>
+
+          <svg class="duo-svg-board" id="s4-scale-svg" viewBox="0 18 340 144" style="max-width:360px;" aria-label="哑铃天平平衡小实验">
+            <!-- Fixed Base & Fulcrum -->
+            <polygon points="145,152 195,152 170,110" fill="#7D8C9E"/>
+            <rect x="132" y="150" width="76" height="8" rx="4" fill="#5D6E82"/>
+            <!-- Live Tilting U-Arm Beam + Dumbbells -->
+            <g id="s4-beam" class="duo-beam-group" style="transform-origin:170px 114px;transform:rotate(${prevTilt}deg);">
+              <path d="M84,102 L84,114 L256,114 L256,102" fill="none" stroke="#8595A8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="14" y="96" width="142" height="9" rx="4.5" fill="#7B8B9E"/>
+              <rect x="184" y="96" width="142" height="9" rx="4.5" fill="#7B8B9E"/>
+              <circle cx="170" cy="114" r="7.5" fill="#FFFDF8" stroke="#5D6E82" stroke-width="2.6"/>
+              <circle cx="170" cy="114" r="3.8" fill="${isBalanced ? '#2A7D56' : '#C75645'}"/>
+              ${dumbbellMarkup}
+            </g>
+          </svg>
+
+          <span class="duo-stab-tag ${statusCls}" style="white-space:normal;text-align:center;">${statusText}</span>
+
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:2px;">
+            <button class="duo-seg-btn" id="btn-s4-undo" type="button" style="min-width:104px;padding:7px 14px;font-size:13px;" ${removed.length === 0 ? 'disabled' : ''}>撤销</button>
+            <button class="duo-seg-btn" id="btn-s4-reset" type="button" style="min-width:104px;padding:7px 14px;font-size:13px;" ${removed.length === 0 ? 'disabled' : ''}>重新实验</button>
           </div>
         </div>
 
-        <!-- Rigorous 3-Rule Summary Card -->
+        <!-- 「我的发现」Summary Card (ONLY the active 「▼ 填这里」 slot pulses!) -->
         <div class="duo-summary-card">
+          <div style="margin-bottom:2px;">
+            <span class="duo-discovery-badge">我的发现</span>
+          </div>
           <div class="duo-summary-item">
-            <span class="duo-summary-num">1</span>天平平衡，说明左右两边的${renderSlot(0)}。
+            <span class="duo-summary-num">1</span>天平平衡，说明两边物品的总质量${renderSlot(0)}。
           </div>
           <div class="duo-summary-item">
             <span class="duo-summary-num">2</span>质量相等的物体，可以互相${renderSlot(1)}。
           </div>
           <div class="duo-summary-item">
-            <span class="duo-summary-num">3</span>平衡的天平两边同时增加或拿走${renderSlot(2)}的物体，天平仍然保持${renderSlot(3)}。
+            <span class="duo-summary-num">3</span>平衡的天平两边增加或拿走总质量${renderSlot(2)}的物体，天平仍然保持${renderSlot(3)}。
           </div>
         </div>
 
@@ -1521,13 +1603,44 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       </div>
     `;
 
-    mainEl.querySelectorAll('[data-exp]').forEach((b) => {
-      b.addEventListener('click', () => {
-        audio.tap();
-        local.s4ExpMode = b.dataset.exp;
-        if (local.s4ExpMode !== 'init') local.s4TriedExp = true;
-        render();
+    if (prevTilt !== curTilt) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const beam = mainEl.querySelector('#s4-beam');
+          if (beam) beam.style.transform = `rotate(${curTilt}deg)`;
+        });
       });
+    }
+
+    // Click any dumbbell on either pan to remove it and watch live tilt!
+    mainEl.querySelectorAll('[data-db-id]').forEach((g) => {
+      g.addEventListener('click', () => {
+        const id = g.dataset.dbId;
+        if (!local.s4RemovedIds.includes(id)) {
+          local.s4RemovedIds.push(id);
+          const rem = DUMBBELLS.filter((d) => !local.s4RemovedIds.includes(d.id));
+          const lk = rem.filter((d) => d.side === 'L').reduce((s, d) => s + d.kg, 0);
+          const rk = rem.filter((d) => d.side === 'R').reduce((s, d) => s + d.kg, 0);
+          if (lk === rk) audio.correct();
+          else audio.tap();
+          render();
+        }
+      });
+    });
+
+    mainEl.querySelector('#btn-s4-undo')?.addEventListener('click', () => {
+      if (local.s4RemovedIds.length === 0) return;
+      audio.tap();
+      local.s4RestoredId = local.s4RemovedIds.pop();
+      render();
+    });
+
+    mainEl.querySelector('#btn-s4-reset')?.addEventListener('click', () => {
+      if (local.s4RemovedIds.length === 0) return;
+      audio.tap();
+      local.s4RemovedIds = [];
+      local.s4RestoredId = null;
+      render();
     });
 
     mainEl.querySelectorAll('[data-slot]').forEach((btn) => {
@@ -1578,7 +1691,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
           ok: false,
           canRetry: true,
           head: '有词块放错位置啦，点击红框可以撤回重填',
-          msg: '顺序是：质量相等 → 替换 → 质量相等 → 平衡。'
+          msg: '顺序是：相等 → 替换 → 相等 → 平衡。'
         };
       }
       render();
