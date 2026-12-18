@@ -5844,6 +5844,24 @@ body.keypad-is-open .duo-shell {
   background: #DCEBFA;
 }
 
+.duo-pan-clear-btn.is-pulse {
+  background: #E4F0FC;
+  border: 1.8px solid #1E5D9B;
+  color: #134070;
+  animation: clearBtnPulse 1.25s ease-in-out infinite;
+}
+
+@keyframes clearBtnPulse {
+  0%, 100% {
+    transform: translateX(-50%) scale(1);
+    box-shadow: 0 0 0 0 rgba(30, 93, 155, 0.36);
+  }
+  50% {
+    transform: translateX(-50%) scale(1.07);
+    box-shadow: 0 0 0 7px rgba(30, 93, 155, 0);
+  }
+}
+
 .duo-fruit-shelf {
   width: 100%;
   display: grid;

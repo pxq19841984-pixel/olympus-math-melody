@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=88';
-import { keypad } from '../keypad.js?v=88';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=88';
+import { audio } from '../audio.js?v=89';
+import { keypad } from '../keypad.js?v=89';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=89';
 
 const TOTAL_STEPS = 8;
 
@@ -549,9 +549,20 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     // Lay out dragged boxes neatly on the right pan (each box stays at its exact x,y; only newly dropped box pops!)
     const isEmptyPan = items.length === 0;
     const isPop = (idx) => local.s0JustAdded && idx === items.length - 1;
+    const qUnlocked = local.s0FoundBig && local.s0FoundSmall;
+    // Guide remaining target ONLY after child already discovered one of the two (zero spoiler on initial entry!)
+    const guideKind = isEmptyPan && !qUnlocked
+      ? (local.s0FoundBig && !local.s0FoundSmall ? 'small' : (!local.s0FoundBig && local.s0FoundSmall ? 'big' : null))
+      : null;
+    const dropPromptText = guideKind === 'small'
+      ? '把「小包裹」拖到这里'
+      : (guideKind === 'big' ? '把「大包裹」拖到这里' : '把箱子拖到这里');
+    // Pulse 清空右盘 whenever pan is non-empty and child needs to clear it to try the next box (balanced with non-final, or overweight)
+    const shouldPulseClear = !isEmptyPan && !qUnlocked && (isBalanced || rightMass > 6);
+
     let rightMarkup = '';
     if (isEmptyPan) {
-      rightMarkup = `<text x="46" y="29" text-anchor="middle" font-size="11.5" font-weight="800" class="duo-drop-pulse-text" pointer-events="none">把箱子拖到这里</text>`;
+      rightMarkup = `<text x="46" y="29" text-anchor="middle" font-size="${guideKind ? '10.2' : '11.5'}" font-weight="800" class="duo-drop-pulse-text" pointer-events="none">${dropPromptText}</text>`;
     } else if (cCrate > 0 && cBig === 0 && cSmall === 0) {
       items.forEach((k, idx) => {
         const ox = 14;
@@ -625,33 +636,45 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     }
     local.s0JustAdded = false;
 
-    // Live status description (red highlight when unbalanced so first action is unmistakable at a glance!)
-    let statusText = '左盘更重！从下面把箱子拖到右盘，感受天平变化（点右盘箱子可取下）';
+    // Live status description with unmistakable next-step cue so child NEVER wonders why 检查 is disabled!
+    let statusText = '左盘更重！从下面把箱子拖到右盘，试出「大包裹」和「小包裹」各需几个';
     let statusCls = 'is-bad';
-    if (isBalanced) {
-      statusCls = 'is-good';
-      if (cSmall === 6 && cBig === 0 && cCrate === 0) {
-        statusText = '⚖️ 平衡啦！1 个货箱 = 6 个小包裹！';
+    if (isEmptyPan && guideKind === 'small') {
+      statusText = '还差最后 1 步！把「小包裹」拖到右盘，看看 1 个货箱等于几个小包裹';
+      statusCls = 'is-bad';
+    } else if (isEmptyPan && guideKind === 'big') {
+      statusText = '还差最后 1 步！把「大包裹」拖到右盘，看看 1 个货箱等于几个大包裹';
+      statusCls = 'is-bad';
+    } else if (isBalanced) {
+      if (qUnlocked) {
+        statusCls = 'is-good';
+        statusText = cSmall === 6
+          ? '⚖️ 全部发现啦！1 个货箱 = 6 个小包裹！回答下方「想一想」即可通关！'
+          : '⚖️ 全部发现啦！1 个货箱 = 3 个大包裹！回答下方「想一想」即可通关！';
       } else if (cBig === 3 && cSmall === 0 && cCrate === 0) {
-        statusText = '⚖️ 平衡啦！1 个货箱 = 3 个大包裹！再试试全换成「小」包裹需要几个？';
+        statusCls = 'is-good';
+        statusText = '⚖️ 1 货箱 = 3 个大包裹！点下方「清空右盘」，再试「小包裹」需要几个（还差 1 步）';
+      } else if (cSmall === 6 && cBig === 0 && cCrate === 0) {
+        statusCls = 'is-good';
+        statusText = '⚖️ 1 货箱 = 6 个小包裹！点下方「清空右盘」，再试「大包裹」需要几个（还差 1 步）';
       } else if (cCrate === 1 && cBig === 0 && cSmall === 0) {
-        statusText = '⚖️ 平衡啦！1 个货箱 = 1 个货箱！点它取下，换「大」或「小」包裹试试！';
+        statusCls = 'is-bad';
+        statusText = '这是 1 货箱 = 1 货箱！请点「清空右盘」，换「大包裹」或「小包裹」试试';
       } else {
         const parts = [];
         if (cCrate) parts.push(`${cCrate}货箱`);
         if (cBig) parts.push(`${cBig}大`);
         if (cSmall) parts.push(`${cSmall}小`);
-        statusText = `⚖️ 居然平衡了（${parts.join(' + ')}）！试试全部换成「小」包裹要几个？`;
+        statusCls = 'is-bad';
+        statusText = `混合平衡啦（${parts.join(' + ')}）！点「清空右盘」，试试全用「大」或全用「小」包裹各要几个`;
       }
     } else if (rightMass > 6) {
       statusCls = 'is-bad';
-      statusText = '右盘太重下沉啦！点一下右盘上的箱子可以取下来';
+      statusText = '右盘太重下沉啦！点右盘箱子取下，或点「清空右盘」重来';
     } else if (rightMass > 0) {
       statusCls = 'is-bad';
-      statusText = '左盘还是重一些，再拖几个箱子到右盘试试！';
+      statusText = '左盘还是重一些，继续把箱子拖到右盘试试！';
     }
-
-    const qUnlocked = local.s0FoundSmall;
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">快递站里同类纸箱质量相等：2 个小包裹 = 1 个大包裹，3 个大包裹 = 1 个货箱。把下面的箱子拖到天平右盘，亲手试试 1 个货箱相当于几个「大」包裹、几个「小」包裹！</h1>
@@ -702,20 +725,20 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
               </g>
               <circle cx="160" cy="116" r="4.2" fill="${isBalanced ? '#2A7D56' : '#C75645'}"/>
             </svg>
-            ${items.length > 0 ? `<button class="duo-pan-clear-btn" id="btn-s0-clear" type="button">清空右盘</button>` : ''}
+            ${items.length > 0 ? `<button class="duo-pan-clear-btn ${shouldPulseClear ? 'is-pulse' : ''}" id="btn-s0-clear" type="button">清空右盘</button>` : ''}
           </div>
 
           <span class="duo-stab-tag ${statusCls}" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">${statusText}</span>
 
-          <!-- Draggable Box Shelf (ZERO pulse on options so child chooses independently!) -->
+          <!-- Draggable Box Shelf (no pulse initially; pulses ONLY the remaining untried box after 1 of 2 is done!) -->
           <div class="duo-box-shelf" aria-label="可拖动快递箱货架">
-            <div class="duo-drag-item" data-drag-kind="small" role="button" tabindex="0">
+            <div class="duo-drag-item ${guideKind === 'small' ? 'is-target-guide' : ''}" data-drag-kind="small" role="button" tabindex="0">
               <svg viewBox="0 0 68 48" width="64" height="44" aria-hidden="true">
                 ${svgSmallBox(25, 29)}
               </svg>
               <span style="font-size:11.5px;font-weight:800;color:#6F4714;">小包裹（拖/点）</span>
             </div>
-            <div class="duo-drag-item" data-drag-kind="big" role="button" tabindex="0">
+            <div class="duo-drag-item ${guideKind === 'big' ? 'is-target-guide' : ''}" data-drag-kind="big" role="button" tabindex="0">
               <svg viewBox="0 0 68 48" width="64" height="44" aria-hidden="true">
                 ${svgBigBox(20, 20)}
               </svg>
@@ -738,7 +761,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         </div>
 
         ${qUnlocked ? `
-          <div class="duo-accordion-reveal ${unfoldCls}">
+          <div id="s0-q-reveal" class="duo-accordion-reveal ${unfoldCls}">
             <div class="duo-accordion-inner">
               <div class="duo-seg-row ${!local.s0Ans ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:8px;">
                 <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">想一想：把右盘从 1 个货箱换成 3 个大包裹、再换成 6 个小包裹，天平为什么都能保持平衡？</span>
@@ -752,7 +775,15 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         ` : ''}
       </div>
     `;
+    const justUnfolded = local.s0UnfoldQ;
     local.s0UnfoldQ = false;
+
+    // Smoothly scroll newly unfolded 想一想 card into view so child never misses it on mobile!
+    if (justUnfolded) {
+      setTimeout(() => {
+        mainEl.querySelector('#s0-q-reveal')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 220);
+    }
 
     // Smoothly animate beam from prevTilt -> curTilt right after DOM paints!
     if (prevTilt !== curTilt) {
@@ -777,12 +808,13 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       const ns = local.s0RightItems.filter((k) => k === 'small').length;
       const nc = local.s0RightItems.filter((k) => k === 'crate').length;
 
+      const wasUnlocked = local.s0FoundBig && local.s0FoundSmall;
       if (newMass === 6) {
         audio.correct();
         if (nb === 3 && ns === 0 && nc === 0) local.s0FoundBig = true;
-        if (ns === 6 && nb === 0 && nc === 0) {
-          if (!local.s0FoundSmall) local.s0UnfoldQ = true;
-          local.s0FoundSmall = true;
+        if (ns === 6 && nb === 0 && nc === 0) local.s0FoundSmall = true;
+        if (!wasUnlocked && local.s0FoundBig && local.s0FoundSmall) {
+          local.s0UnfoldQ = true;
         }
       } else {
         audio.tap();
@@ -854,13 +886,27 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       });
     });
 
-    // Click any box on the right pan to take it off!
+    // Click any box on the right pan to take it off (and still detect balance if taking off an extra box achieves 3大 or 6小!)
     mainEl.querySelectorAll('[data-rm-idx]').forEach((g) => {
       g.addEventListener('click', () => {
         const idx = Number(g.dataset.rmIdx);
         if (idx >= 0 && idx < local.s0RightItems.length) {
-          audio.tap();
+          const wasUnlocked = local.s0FoundBig && local.s0FoundSmall;
           local.s0RightItems.splice(idx, 1);
+          const newMass = local.s0RightItems.reduce((s, k) => s + massOf(k), 0);
+          const nb = local.s0RightItems.filter((k) => k === 'big').length;
+          const ns = local.s0RightItems.filter((k) => k === 'small').length;
+          const nc = local.s0RightItems.filter((k) => k === 'crate').length;
+          if (newMass === 6) {
+            audio.correct();
+            if (nb === 3 && ns === 0 && nc === 0) local.s0FoundBig = true;
+            if (ns === 6 && nb === 0 && nc === 0) local.s0FoundSmall = true;
+            if (!wasUnlocked && local.s0FoundBig && local.s0FoundSmall) {
+              local.s0UnfoldQ = true;
+            }
+          } else {
+            audio.tap();
+          }
           render();
         }
       });
@@ -883,7 +929,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     });
 
     const ready = qUnlocked && Boolean(local.s0Ans);
-    currentReadyFn = () => local.s0FoundSmall && Boolean(local.s0Ans);
+    currentReadyFn = () => local.s0FoundBig && local.s0FoundSmall && Boolean(local.s0Ans);
     const doCheck = () => {
       if (!ready) return;
       const ok = local.s0Ans === 'mass';
