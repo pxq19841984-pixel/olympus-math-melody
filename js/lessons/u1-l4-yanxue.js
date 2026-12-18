@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（商是两位数的连续调商 · 完整竖式 · 算理理解）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.9–10 及预习辅材 p.13–14
 
-import { audio } from '../audio.js?v=98';
-import { keypad } from '../keypad.js?v=98';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=98';
+import { audio } from '../audio.js?v=99';
+import { keypad } from '../keypad.js?v=99';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=99';
 
 const TOTAL_STEPS = 9;
 

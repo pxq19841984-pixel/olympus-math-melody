@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=98';
-import { keypad } from '../keypad.js?v=98';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=98';
+import { audio } from '../audio.js?v=99';
+import { keypad } from '../keypad.js?v=99';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=99';
 
 const TOTAL_STEPS = 8;
 
@@ -35,25 +35,31 @@ const SUMMARY_CHIPS = [
 ];
 const SUMMARY_ANS_TEXT = ['相等', '替换', '相等', '平衡'];
 
-// 2.5D Hexagonal Dumbbell SVG helper for Step 5 experiment (2 kg blue vs 1 kg pink; inner <g> pop-safe)
+// Realistic 3/4-perspective 3D Hexagonal Dumbbell SVG (2 kg blue vs 1 kg pink; inner <g> pop-safe)
+// Proper painter's order: 1) back bell w/ 3D depth -> 2) shaded cylindrical handle -> 3) front bell w/ 3D prism & weight text
 function svgDumbbell(x, y, kg, attrs = '', pop = false) {
   if (kg === 2) {
     return `
       <g transform="translate(${x},${y})" ${attrs}>
         <g${pop ? ' class="duo-pan-pop"' : ''}>
-          <rect x="-2" y="-2" width="54" height="38" fill="transparent"/>
-          <!-- Soft pan shadow -->
-          <ellipse cx="26" cy="31.5" rx="22" ry="3.2" fill="rgba(26,45,70,0.12)"/>
-          <!-- Back blue hex head -->
-          <polygon points="31,4 43,4 48,12 43,21 31,21 26,12" fill="#5D9BD1" stroke="#2D6294" stroke-width="1.35" stroke-linejoin="round"/>
-          <polygon points="31,4 43,4 46,9 28,9" fill="#89BFE9" opacity="0.7"/>
-          <!-- Connecting bar -->
-          <line x1="16" y1="22" x2="36" y2="12.5" stroke="#3B74A8" stroke-width="8.5" stroke-linecap="round"/>
-          <line x1="16" y1="20.6" x2="35" y2="11.5" stroke="#8BC0EA" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
-          <!-- Front blue hex head -->
-          <polygon points="7,12 21,12 27,21.5 21,31.5 7,31.5 1,21.5" fill="#4687C2" stroke="#255582" stroke-width="1.45" stroke-linejoin="round"/>
-          <polygon points="7,12 21,12 24.5,17.5 3.5,17.5" fill="#77B3E2" opacity="0.52"/>
-          <text x="14" y="25" text-anchor="middle" font-size="8.4" font-weight="800" fill="#FFFFFF" pointer-events="none">2 kg</text>
+          <rect x="-2" y="-2" width="52" height="30" fill="transparent"/>
+          <!-- Contact shadow on pan -->
+          <ellipse cx="24" cy="25.5" rx="22" ry="2.6" fill="rgba(22,38,60,0.13)"/>
+          <!-- 1) Back Bell (right side, slightly higher by 3px for natural 3/4 elevation) -->
+          <polygon points="34,3 43,3 47.5,11.5 43,20.5 34,20.5 30,11.5" fill="#2E6396" stroke="#224C75" stroke-width="1.15" stroke-linejoin="round"/>
+          <polygon points="31,4 39.5,4 43.5,12 39.5,20.5 31,20.5 27,12" fill="#4E8EC8" stroke="#275684" stroke-width="1.15" stroke-linejoin="round"/>
+          <polygon points="31,4 39.5,4 43,3 34,3" fill="#82BCEB"/>
+          <!-- 2) Cylindrical Handle (gentle 10° perspective into center of back bell, occluded by front bell!) -->
+          <line x1="17" y1="15.5" x2="35" y2="12.5" stroke="#25527C" stroke-width="7.8" stroke-linecap="round"/>
+          <line x1="17" y1="15" x2="35" y2="12" stroke="#4F8EC7" stroke-width="5.6" stroke-linecap="round"/>
+          <line x1="18" y1="13.7" x2="34.5" y2="10.8" stroke="#99CCF4" stroke-width="1.8" stroke-linecap="round" opacity="0.88"/>
+          <!-- 3) Front Bell (left side, 3D side extrusion prism + flat hex front face) -->
+          <polygon points="8,6 19,6 24.5,3.8 13.5,3.8" fill="#86C0EE" stroke="#2A5B8A" stroke-width="0.9" stroke-linejoin="round"/>
+          <polygon points="19,6 24.5,3.8 29,13.5 24,16" fill="#5292CC" stroke="#265480" stroke-width="0.9" stroke-linejoin="round"/>
+          <polygon points="24,16 29,13.5 24.5,23.2 19,26" fill="#2B5E8E" stroke="#224B72" stroke-width="0.9" stroke-linejoin="round"/>
+          <polygon points="8,6 19,6 24,16 19,26 8,26 3,16" fill="#4687C2" stroke="#224E78" stroke-width="1.25" stroke-linejoin="round"/>
+          <polygon points="8.8,7.4 18.2,7.4 22.3,15.8 18.2,24.6 8.8,24.6 4.7,15.8" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>
+          <text x="13.5" y="19" text-anchor="middle" font-size="8.2" font-weight="800" fill="#FFFFFF" pointer-events="none">2 kg</text>
         </g>
       </g>
     `;
@@ -61,19 +67,24 @@ function svgDumbbell(x, y, kg, attrs = '', pop = false) {
   return `
     <g transform="translate(${x},${y})" ${attrs}>
       <g${pop ? ' class="duo-pan-pop"' : ''}>
-        <rect x="-2" y="-2" width="44" height="32" fill="transparent"/>
-        <!-- Soft pan shadow -->
-        <ellipse cx="21" cy="25.5" rx="17" ry="2.8" fill="rgba(26,45,70,0.11)"/>
-        <!-- Back pink hex head -->
-        <polygon points="24,2 34,2 38,9 34,16 24,16 20,9" fill="#EAA3AC" stroke="#B05B66" stroke-width="1.25" stroke-linejoin="round"/>
-        <polygon points="24,2 34,2 36,6 22,6" fill="#F6C5CB" opacity="0.72"/>
-        <!-- Connecting bar -->
-        <line x1="13" y1="17.5" x2="29" y2="9.5" stroke="#D27884" stroke-width="6.8" stroke-linecap="round"/>
-        <line x1="13" y1="16.4" x2="28" y2="8.7" stroke="#F6C4CA" stroke-width="1.8" stroke-linecap="round" opacity="0.8"/>
-        <!-- Front pink hex head -->
-        <polygon points="6,9.5 17.5,9.5 22.5,17.5 17.5,25.5 6,25.5 1,17.5" fill="#DC838E" stroke="#A14E59" stroke-width="1.35" stroke-linejoin="round"/>
-        <polygon points="6,9.5 17.5,9.5 20,14 3.5,14" fill="#F2B4BC" opacity="0.52"/>
-        <text x="11.8" y="20.3" text-anchor="middle" font-size="7.4" font-weight="800" fill="#FFFFFF" pointer-events="none">1 kg</text>
+        <rect x="-2" y="-2" width="42" height="26" fill="transparent"/>
+        <!-- Contact shadow on pan -->
+        <ellipse cx="19" cy="21.6" rx="17" ry="2.2" fill="rgba(22,38,60,0.12)"/>
+        <!-- 1) Back Bell (right side, gentle 3px elevation) -->
+        <polygon points="27,2.5 34.5,2.5 38,9.8 34.5,17.2 27,17.2 23.8,9.8" fill="#B25965" stroke="#8F434D" stroke-width="1.05" stroke-linejoin="round"/>
+        <polygon points="24.5,3.3 31.5,3.3 34.8,10.2 31.5,17.2 24.5,17.2 21.3,10.2" fill="#E3939D" stroke="#A14D58" stroke-width="1.05" stroke-linejoin="round"/>
+        <polygon points="24.5,3.3 31.5,3.3 34.5,2.5 27,2.5" fill="#F6C4CA"/>
+        <!-- 2) Cylindrical Handle -->
+        <line x1="13" y1="13.2" x2="27.8" y2="10.6" stroke="#A64E5A" stroke-width="6.2" stroke-linecap="round"/>
+        <line x1="13" y1="12.8" x2="27.8" y2="10.2" stroke="#E08B96" stroke-width="4.4" stroke-linecap="round"/>
+        <line x1="14" y1="11.8" x2="27.2" y2="9.3" stroke="#FAD2D7" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
+        <!-- 3) Front Bell (left side, 3D side prism + flat hex front face) -->
+        <polygon points="6,5 15.2,5 19.6,3.2 10.4,3.2" fill="#F7C7CD" stroke="#A8525D" stroke-width="0.85" stroke-linejoin="round"/>
+        <polygon points="15.2,5 19.6,3.2 23.2,11.2 19.2,13.5" fill="#E28F99" stroke="#9F4C57" stroke-width="0.85" stroke-linejoin="round"/>
+        <polygon points="19.2,13.5 23.2,11.2 19.6,19.4 15.2,22" fill="#B65B67" stroke="#8F434D" stroke-width="0.85" stroke-linejoin="round"/>
+        <polygon points="6,5 15.2,5 19.2,13.5 15.2,22 6,22 2,13.5" fill="#DC838E" stroke="#964651" stroke-width="1.15" stroke-linejoin="round"/>
+        <polygon points="6.7,6.2 14.5,6.2 17.8,13.4 14.5,20.8 6.7,20.8 3.4,13.4" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="0.75"/>
+        <text x="10.6" y="16.2" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF" pointer-events="none">1 kg</text>
       </g>
     </g>
   `;
@@ -1490,13 +1501,13 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       local.s4FocusSlot = nextEmpty >= 0 ? nextEmpty : -1;
     }
 
-    // 5 interactive dumbbells on U-arm scale: Left = 2kg + 1kg + 1kg (4kg), Right = 2kg + 2kg (4kg)
+    // 5 interactive dumbbells resting flush on U-arm pans (pan top y = 96): Left = 2kg + 1kg + 1kg (4kg), Right = 2kg + 2kg (4kg)
     const DUMBBELLS = [
-      { id: 'L0', side: 'L', kg: 2, x: 18, y: 63 },
-      { id: 'L1', side: 'L', kg: 1, x: 68, y: 69 },
-      { id: 'L2', side: 'L', kg: 1, x: 110, y: 69 },
-      { id: 'R0', side: 'R', kg: 2, x: 200, y: 63 },
-      { id: 'R1', side: 'R', kg: 2, x: 258, y: 63 }
+      { id: 'L0', side: 'L', kg: 2, x: 17, y: 70 },
+      { id: 'L1', side: 'L', kg: 1, x: 69, y: 74 },
+      { id: 'L2', side: 'L', kg: 1, x: 113, y: 74 },
+      { id: 'R0', side: 'R', kg: 2, x: 198, y: 70 },
+      { id: 'R1', side: 'R', kg: 2, x: 260, y: 70 }
     ];
     const removed = local.s4RemovedIds;
     const active = DUMBBELLS.filter((d) => !removed.includes(d.id));
@@ -1520,20 +1531,17 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     });
     local.s4RestoredId = null;
 
-    let statusText = `天平平衡（左右各 ${leftKg} kg）`;
-    let statusCls = 'is-good';
+    // Below-scale guidance: red action reminder initially, live balance readout once tapped!
+    let statusHtml = '';
     if (removed.length === 0) {
-      statusText = '天平平衡';
-      statusCls = 'is-idle';
+      statusHtml = `<div style="font-size:13px;font-weight:800;color:#C83A2B;text-align:center;line-height:1.4;">试一试点击天平上的哑铃，拿走后会有什么变化？</div>`;
     } else if (isBalanced) {
-      statusText = leftKg === 0 ? '天平平衡（两盘都清空啦）' : `天平平衡（左右各 ${leftKg} kg）`;
-      statusCls = 'is-good';
+      const t = leftKg === 0 ? '天平平衡（两盘都清空啦）' : `天平平衡（左右各 ${leftKg} kg）`;
+      statusHtml = `<span class="duo-stab-tag is-good" style="white-space:normal;text-align:center;">${t}</span>`;
     } else if (leftKg > rightKg) {
-      statusText = `天平失衡 · 左边更重（左 ${leftKg} kg，右 ${rightKg} kg）`;
-      statusCls = 'is-bad';
+      statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;">天平失衡 · 左边更重（左 ${leftKg} kg，右 ${rightKg} kg）</span>`;
     } else {
-      statusText = `天平失衡 · 右边更重（左 ${leftKg} kg，右 ${rightKg} kg）`;
-      statusCls = 'is-bad';
+      statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;">天平失衡 · 右边更重（左 ${leftKg} kg，右 ${rightKg} kg）</span>`;
     }
 
     const renderSlot = (idx) => {
@@ -1551,11 +1559,9 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       <h1 class="duo-prompt-stem">做个天平小实验！天平两边各拿走一个哑铃，还能保持平衡吗？动手试一试。</h1>
 
       <div class="duo-stage" style="gap:10px;">
-        <!-- Dumbbell Balance Experiment Card (NO outer border blinking — clean focus!) -->
-        <div class="duo-board-card" style="padding:10px 10px 11px;gap:6px;background:linear-gradient(180deg,#F5FAFF 0%,#FFFFFF 100%);">
-          <div style="width:100%;font-size:12.5px;font-weight:700;color:#2B425E;">点击天平上的哑铃，将它拿走。</div>
-
-          <svg class="duo-svg-board" id="s4-scale-svg" viewBox="0 18 340 144" style="max-width:360px;" aria-label="哑铃天平平衡小实验">
+        <!-- Dumbbell Balance Experiment Card (scale shifted upward cleanly; red prompt sits below scale!) -->
+        <div class="duo-board-card" style="padding:8px 10px 10px;gap:6px;background:linear-gradient(180deg,#F5FAFF 0%,#FFFFFF 100%);">
+          <svg class="duo-svg-board" id="s4-scale-svg" viewBox="0 36 340 126" style="max-width:360px;" aria-label="哑铃天平平衡小实验">
             <!-- Fixed Base & Fulcrum -->
             <polygon points="145,152 195,152 170,110" fill="#7D8C9E"/>
             <rect x="132" y="150" width="76" height="8" rx="4" fill="#5D6E82"/>
@@ -1570,7 +1576,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
             </g>
           </svg>
 
-          <span class="duo-stab-tag ${statusCls}" style="white-space:normal;text-align:center;">${statusText}</span>
+          ${statusHtml}
 
           <div style="display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:2px;">
             <button class="duo-seg-btn" id="btn-s4-undo" type="button" style="min-width:104px;padding:7px 14px;font-size:13px;" ${removed.length === 0 ? 'disabled' : ''}>撤销</button>
