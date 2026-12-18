@@ -1,4 +1,4 @@
-const CACHE_NAME = 'olympus-adventure-melody-v112';
+const CACHE_NAME = 'olympus-adventure-melody-v113';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
