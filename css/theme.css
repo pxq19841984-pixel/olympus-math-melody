@@ -5955,3 +5955,41 @@ body.keypad-is-open .duo-shell {
   opacity: 0.82;
   font-variant-numeric: tabular-nums;
 }
+
+.duo-bake-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.duo-bake-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+}
+
+.duo-bake-thumb {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid #E7DEC9;
+  border-radius: 12px;
+  padding: 6px 4px;
+  overflow: hidden;
+}
+
+.duo-bake-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1A2B45;
+  line-height: 1.25;
+}
+
+.duo-bake-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6B5C43;
+  line-height: 1.2;
+}

@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=96';
-import { keypad } from '../keypad.js?v=96';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=96';
+import { audio } from '../audio.js?v=97';
+import { keypad } from '../keypad.js?v=97';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=97';
 
 const TOTAL_STEPS = 8;
 
@@ -221,8 +221,8 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     s2UnfoldAns: false,
     s2Input: '',
 
-    // Step 3: Compute weights from 1 orange = 100g (low scaffold)
-    s3Inputs: { apple: '', melon: '' },
+    // Step 3: Baking flour weight calculation (1 spoon = 20g, 6 spoons = 1 cup, 2 cups = 1 cake -> 120g, 240g)
+    s3Inputs: { cup: '', cake: '' },
 
     // Step 4: 理知识 — Micro-experiment (same count vs same mass) + rigorous 3-rule fill
     s4ExpMode: 'init', // 'init' | 'sameCount' | 'sameMass'
@@ -1265,70 +1265,164 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
   }
 
   /* ========================================================================
-     STEP 4 (index 3): 应用计算（低辅助）· 已知单重算总重（教材 p.27 奇思算克数）
+     STEP 4 (index 3): 应用计算（低辅助）· 烘焙做蛋糕称面粉（从数量关系迁移到实际克数独立计算）
      ======================================================================== */
   function renderStep3WeightCalc(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const inp = local.s3Inputs;
-    const nextKey = !inp.apple ? 's3a' : (!inp.melon ? 's3m' : null);
+    const nextKey = !inp.cup ? 's3c' : (!inp.cake ? 's3k' : null);
+
+    // Crisp custom SVG illustrations matching the 3 baking items: flour spoon, measuring cup, sponge cake
+    const svgFlourSpoon = `
+      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
+        <defs>
+          <radialGradient id="flrSpoonGrad" cx="38%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="72%" stop-color="#F6F0E4"/>
+            <stop offset="100%" stop-color="#E3D7C3"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="42" cy="54" rx="26" ry="7" fill="rgba(40,48,60,0.08)"/>
+        <!-- Stainless open-loop handle -->
+        <path d="M58,39 L94,35 C101,35 101,45 94,45 L58,41" fill="none" stroke="#9AA5B4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M62,39.5 L92,36.8 C96,36.8 96,43.2 92,43.2 L62,40.5" fill="none" stroke="#DCE2EA" stroke-width="1.2"/>
+        <!-- Metal spoon bowl -->
+        <ellipse cx="38" cy="40" rx="23" ry="18" fill="#BDC6D2" stroke="#8994A4" stroke-width="1.4"/>
+        <!-- Heaped fluffy flour -->
+        <path d="M18,41 Q20,21 38,22 Q54,23 58,39 Q55,54 37,55 Q20,54 18,41 Z" fill="url(#flrSpoonGrad)" stroke="#DDD1BC" stroke-width="0.9"/>
+        <circle cx="30" cy="34" r="1.1" fill="#DDD2BE"/>
+        <circle cx="43" cy="31" r="1" fill="#DDD2BE"/>
+        <circle cx="36" cy="44" r="1.2" fill="#E3D8C6"/>
+        <circle cx="48" cy="40" r="0.9" fill="#DDD2BE"/>
+      </svg>
+    `;
+
+    const svgMeasuringCup = `
+      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
+        <ellipse cx="56" cy="68" rx="24" ry="5" fill="rgba(40,48,60,0.09)"/>
+        <!-- Glass beaker body -->
+        <path d="M31,15 L27,12 L81,12 L75,65 Q56,70 37,65 Z" fill="#F2F6FA" stroke="#B0C0D2" stroke-width="1.5" stroke-linejoin="round"/>
+        <!-- White flour inside cup -->
+        <path d="M34.5,38 Q44,34 55,37 Q66,34 77.2,38 L74.2,64.2 Q56,68.8 37.8,64.2 Z" fill="#FFFDF8" stroke="#E4DAC7" stroke-width="0.9"/>
+        <ellipse cx="56" cy="38" rx="20.5" ry="3.5" fill="#F7F1E5"/>
+        <!-- Rim ellipse -->
+        <ellipse cx="55.5" cy="13" rx="25" ry="3.6" fill="rgba(255,255,255,0.55)" stroke="#B0C0D2" stroke-width="1.2"/>
+        <!-- Red scale ticks -->
+        <g stroke="#D94E4A" stroke-width="1.25" stroke-linecap="round">
+          <line x1="63" y1="22" x2="63" y2="62"/>
+          <line x1="57" y1="26" x2="63" y2="26"/>
+          <line x1="59" y1="33" x2="63" y2="33"/>
+          <line x1="57" y1="40" x2="63" y2="40"/>
+          <line x1="59" y1="47" x2="63" y2="47"/>
+          <line x1="57" y1="54" x2="63" y2="54"/>
+        </g>
+        <text x="54.5" y="28.5" text-anchor="end" font-size="6.2" font-weight="800" fill="#D94E4A">200</text>
+        <text x="54.5" y="42.5" text-anchor="end" font-size="6.2" font-weight="800" fill="#D94E4A">100</text>
+        <!-- Glass reflection highlight -->
+        <line x1="39" y1="19" x2="42" y2="60" stroke="rgba(255,255,255,0.75)" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    const svgSpongeCake = `
+      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
+        <defs>
+          <radialGradient id="cakeTopGrad" cx="44%" cy="38%" r="62%">
+            <stop offset="0%" stop-color="#F8C463"/>
+            <stop offset="70%" stop-color="#E79C35"/>
+            <stop offset="100%" stop-color="#C9781D"/>
+          </radialGradient>
+          <linearGradient id="cakeSideGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#E7B345"/>
+            <stop offset="45%" stop-color="#F7CF67"/>
+            <stop offset="100%" stop-color="#D99C30"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="56" cy="64" rx="38" ry="8" fill="rgba(40,48,60,0.11)"/>
+        <!-- Sponge side cylinder -->
+        <path d="M20,35 L20,56 A36,12 0 0,0 92,56 L92,35 Z" fill="url(#cakeSideGrad)" stroke="#C68824" stroke-width="1.2"/>
+        <!-- Golden baked top -->
+        <ellipse cx="56" cy="35" rx="36" ry="13.5" fill="url(#cakeTopGrad)" stroke="#BC721C" stroke-width="1.2"/>
+        <ellipse cx="50" cy="31.5" rx="18" ry="5.2" fill="rgba(255,244,210,0.28)"/>
+        <!-- Subtle sponge texture dots -->
+        <circle cx="34" cy="49" r="1" fill="#C98A22" opacity="0.5"/>
+        <circle cx="52" cy="54" r="1.1" fill="#C98A22" opacity="0.45"/>
+        <circle cx="71" cy="50" r="1" fill="#C98A22" opacity="0.5"/>
+        <circle cx="80" cy="46" r="0.9" fill="#C98A22" opacity="0.45"/>
+      </svg>
+    `;
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">超市里同类水果质量相等：已知 1 个苹果 = 2 个橘子，1 个西瓜 = 6 个苹果。如果 1 个橘子重 100 克，那么 1 个苹果重多少克？1 个西瓜重多少克？</h1>
+      <h1 class="duo-prompt-stem">妈妈准备做蛋糕，1 勺面粉重 20 克，6 勺面粉正好装满 1 个量杯。制作蛋糕需要 2 杯面粉，一共需要准备多少克面粉？</h1>
 
-      <div class="duo-stage" style="gap:12px;">
-        <!-- Low-scaffold translucent dashed relationship strip -->
-        <div class="duo-tree-card" style="padding:10px 12px;gap:6px;text-align:center;">
-          <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;font-size:13.5px;font-weight:800;color:#2C3E57;">
-            <span>1 个橘子 = 100 克</span>
-            <span style="color:#B88735;">→</span>
-            <span>1 个苹果 = 2 个橘子</span>
-            <span style="color:#B88735;">→</span>
-            <span>1 个西瓜 = 6 个苹果</span>
+      <div class="duo-stage" style="gap:11px;">
+        <!-- Clean 3-column baking pictorial reference (non-interactive, translucent dashed frame) -->
+        <div class="duo-tree-card" style="padding:10px 8px;">
+          <div class="duo-bake-grid">
+            <div class="duo-bake-item">
+              <div class="duo-bake-thumb">${svgFlourSpoon}</div>
+              <div class="duo-bake-title">1 勺面粉</div>
+              <div class="duo-bake-sub">20 克</div>
+            </div>
+            <div class="duo-bake-item">
+              <div class="duo-bake-thumb">${svgMeasuringCup}</div>
+              <div class="duo-bake-title">1 杯面粉</div>
+              <div class="duo-bake-sub">相当于 6 勺</div>
+            </div>
+            <div class="duo-bake-item">
+              <div class="duo-bake-thumb">${svgSpongeCake}</div>
+              <div class="duo-bake-title">1 个蛋糕</div>
+              <div class="duo-bake-sub">需要 2 杯面粉</div>
+            </div>
           </div>
         </div>
 
-        <div class="duo-method-card ${!locked && (!inp.apple || !inp.melon) ? 'is-next-row' : ''}">
-          <div style="display:flex;flex-direction:column;gap:11px;font-size:15.5px;font-weight:700;color:#1D2E46;">
-            <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
-              <span>1 个苹果重</span>
-              ${blankBtnHtml('s3a', inp.apple, { locked, checked, expected: '200', isNext: nextKey === 's3a', minW: 64 })}
-              <span>克</span>
+        <!-- Clean 2-row independent calculation card (no extra outer border pulse) -->
+        <div class="duo-method-card" style="padding:12px 14px;">
+          <div style="display:flex;flex-direction:column;gap:11px;font-size:15px;font-weight:700;color:#1D2E46;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span>1 杯面粉重</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                ${blankBtnHtml('s3c', inp.cup, { locked, checked, expected: '120', isNext: nextKey === 's3c', minW: 68 })}
+                <span>克</span>
+              </span>
             </div>
-            <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
-              <span>1 个西瓜重</span>
-              ${blankBtnHtml('s3m', inp.melon, { locked, checked, expected: '1200', isNext: nextKey === 's3m', minW: 72 })}
-              <span>克</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span>制作蛋糕需要面粉</span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                ${blankBtnHtml('s3k', inp.cake, { locked, checked, expected: '240', isNext: nextKey === 's3k', minW: 68 })}
+                <span>克</span>
+              </span>
             </div>
           </div>
         </div>
       </div>
     `;
 
-    bindKeypadBlank(mainEl, 's3a', () => local.s3Inputs.apple, (v) => { local.s3Inputs.apple = v; }, { locked, maxLen: 4 });
-    bindKeypadBlank(mainEl, 's3m', () => local.s3Inputs.melon, (v) => { local.s3Inputs.melon = v; }, { locked, maxLen: 5 });
+    bindKeypadBlank(mainEl, 's3c', () => local.s3Inputs.cup, (v) => { local.s3Inputs.cup = v; }, { locked, maxLen: 4 });
+    bindKeypadBlank(mainEl, 's3k', () => local.s3Inputs.cake, (v) => { local.s3Inputs.cake = v; }, { locked, maxLen: 4 });
 
-    const ready = Boolean(inp.apple && inp.melon);
-    currentReadyFn = () => Boolean(local.s3Inputs.apple && local.s3Inputs.melon);
+    const ready = Boolean(inp.cup && inp.cake);
+    currentReadyFn = () => Boolean(local.s3Inputs.cup && local.s3Inputs.cake);
     const doCheck = () => {
       if (!ready) return;
       keypad.close();
-      const ok = inp.apple === '200' && inp.melon === '1200';
+      const ok = inp.cup === '120' && inp.cake === '240';
       recordStepResult(3, ok);
       if (ok) {
         audio.correct();
         local.feedback = {
           ok: true,
-          head: '✦ 一气呵成！逐级代换算得又快又准！',
-          msg: '1 个苹果 = 100 × 2 = 200 克；1 个西瓜 = 200 × 6 = 1200 克！'
+          head: '✦ 烘焙大师！逐级代换算得又快又准！',
+          msg: '1 杯面粉 = 6 勺 = 20 × 6 = 120 克；做蛋糕需要 2 杯面粉 = 120 × 2 = 240 克！'
         };
       } else {
         audio.gentleWrong();
         local.feedback = {
           ok: false,
           canRetry: true,
-          head: '顺着箭头一步步乘哦',
-          msg: '1 个苹果 = 2 个橘子 = 100 × 2 = 200 克；再算 1 个西瓜 = 6 个苹果 = 200 × 6 = 1200 克！'
+          head: '先算 1 杯面粉重多少克，再算 2 杯哦',
+          msg: '1 勺面粉重 20 克，6 勺装满 1 杯 → 20 × 6 = 120 克；做蛋糕需要 2 杯 → 120 × 2 = 240 克！'
         };
       }
       render();
