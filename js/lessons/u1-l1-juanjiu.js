@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（知识点 1 & 知识点 2 · 一题多解）→ ② 理知识 → ③ 做练习（★☆☆～★★★）
 // 视觉准则：白卡片=可交互点击，题干直接大粗字呈现不加白框；关键词仅变色不做按钮框
 
-import { audio } from '../audio.js?v=109';
-import { createLessonSession } from '../lesson-session.js?v=109';
-import { keypad } from '../keypad.js?v=109';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=109';
+import { audio } from '../audio.js?v=110';
+import { createLessonSession } from '../lesson-session.js?v=110';
+import { keypad } from '../keypad.js?v=110';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=110';
 
 const TOTAL_STEPS = 10;
 
@@ -379,14 +379,14 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
           <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:11px 12px;">
             <div style="font-weight:800;color:#142845;margin-bottom:4px;">第一步 · 知识点 2：除数是<span class="kp-text-gold-light">整十数</span>，商是<span class="kp-text-gold-light">两位数</span>的口算</div>
             <div>例：<strong class="num-font">360 ÷ 30 = 12</strong>，<strong class="num-font">780 ÷ 60 = 13</strong></div>
-            <div>• <strong>方法一（拆分法）：</strong>先算 10 倍 <span class="num-font">60×10=600</span>，剩 <span class="num-font">180÷60=3</span>，合起 <span class="num-font">10+3=13</span></div>
-            <div>• <strong>方法二（转化两位数÷一位数）：</strong>78个十 ÷ 6个十 → <span class="num-font">78 ÷ 6 = 13</span></div>
+            <div>• <strong>方法一（拆分法）：</strong>可以先算 10 倍 <span class="num-font">60×10=600</span>，再算剩余 <span class="num-font">180÷60=3</span>，合起 <span class="num-font">10+3=13</span></div>
+            <div>• <strong>方法二（同时除以 10）：</strong><span class="num-font">780÷60 = (780÷10)÷(60÷10) = 78÷6 = 13</span>（商不变）</div>
             <div>• <strong>方法三（想乘验算）：</strong><span class="num-font">60 × 13 = 780</span></div>
           </div>
 
           <div style="background:#F7F1E4;border:1px solid #D9C192;border-radius:12px;padding:11px 12px;">
             <div style="font-weight:800;color:#8D601A;margin-bottom:4px;">第二步 · 理知识（核心心法）</div>
-            <div>除数是整十数，可以<strong>想乘法算除法</strong>，也可以借助计数单位转化成<strong>表内除法</strong>或<strong>两位数除以一位数</strong>；大数不好一眼看出时，先<strong>拆分出 10 倍</strong>再算余下部分。</div>
+            <div>除数是整十数，可以<strong>想乘法算除法</strong>；当被除数和除数末尾都有 0 时，可以把它们都看成“几个十”（同时除以 10，商不变），转化成<strong>表内除法</strong>或<strong>两位数除以一位数</strong>；当商是两位数、不容易直接口算时，可以先算除数的 <strong>10 倍</strong>，再算剩下的部分，最后把两次算出的商相加。</div>
           </div>
         </div>
       </div>
@@ -1022,14 +1022,20 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         </div>
 
         <div class="duo-method-card">
-          <div class="duo-method-head">
+          <div class="duo-method-head" style="flex-wrap:wrap;gap:6px;">
             <span class="duo-method-title">方法二 · 转化成两位数除以一位数</span>
-            <button class="duo-zero-toggle ${cut ? 'is-on' : ''}" id="btn-s3-zero" type="button">${cut ? '已去同 0' : '点一下去同 0'}</button>
+            <button class="duo-zero-toggle ${cut ? 'is-on' : ''}" id="btn-s3-zero" type="button">${cut ? '已同时除以 10' : '被除数和除数同时除以 10'}</button>
           </div>
-          <div class="duo-method-body num-font" style="font-size:15px;">
-            78<span class="duo-zero-char ${cut ? 'is-cut' : ''}">0</span> ÷ 6<span class="duo-zero-char ${cut ? 'is-cut' : ''}">0</span>
-            → 看作 <strong>78 ÷ 6 = ${v.sum || '?'}</strong>
-            <span class="duo-method-note" style="margin-left:4px;">(78个十÷6个十)</span>
+          <div class="duo-method-body num-font" style="font-size:14.5px;line-height:1.7;">
+            <div>
+              78<span class="duo-zero-char ${cut ? 'is-cut' : ''}">0</span> ÷ 6<span class="duo-zero-char ${cut ? 'is-cut' : ''}">0</span>
+              = (780 ÷ 10) ÷ (60 ÷ 10) = <strong>78 ÷ 6 = ${v.sum || '?'}</strong>
+            </div>
+            <div class="duo-method-note" style="margin-top:4px;font-family:inherit;line-height:1.45;">
+              ${cut
+                ? '✦ 因为被除数和除数同时除以相同的非零数（10），商不变！'
+                : '因为被除数和除数同时除以相同的非零数，商不变（78个十 ÷ 6个十）'}
+            </div>
           </div>
         </div>
 
@@ -1054,7 +1060,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         local.feedback = {
           ok: true,
           head: '✦ 太强了！780 ÷ 60 = 13',
-          msg: '拆分法（600+180）、去同 0（78÷6）和想乘法都能算出 13，哪种顺手就用哪种！'
+          msg: '拆分法（600+180）、被除数和除数同时除以 10（78÷6）以及想乘法都能算出 13，哪种顺手就用哪种！'
         };
       } else {
         audio.gentleWrong();
@@ -1156,10 +1162,10 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
             <span class="duo-summary-num">1</span>根据乘、除法的关系，想${renderSlot(0)}算除法。
           </div>
           <div class="duo-summary-item">
-            <span class="duo-summary-num">2</span>把被除数和除数看成“几个十”，转化成${renderSlot(1)}或${renderSlot(2)}口算。
+            <span class="duo-summary-num">2</span>当被除数和除数末尾都有 0 时，可以把它们都看成“几个十”，转化成${renderSlot(1)}或${renderSlot(2)}口算。
           </div>
           <div class="duo-summary-item">
-            <span class="duo-summary-num">3</span>商是两位数、不好一眼看出时，先拆分出${renderSlot(3)}，再算剩下的数，最后把商相加。
+            <span class="duo-summary-num">3</span>当商是两位数、不容易直接口算时，可以先算除数的${renderSlot(3)}，再算剩下的部分，最后把两次算出的商相加。
           </div>
         </div>
 
@@ -1237,36 +1243,54 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
   function renderStep5Matching(mainEl, footerEl) {
     const allMatched = local.matchedIds.length === MATCH_LEFT.length;
 
-    const leftHtml = MATCH_LEFT.map((item) => {
-      const isMatched = local.matchedIds.includes(item.id);
+    const matchedPairsHtml = local.matchedIds.map((id) => {
+      const item = MATCH_LEFT.find((x) => x.id === id);
+      if (!item) return '';
+      return `
+        <div class="duo-matched-pair num-font">
+          <span class="duo-matched-pair-l">${item.text}</span>
+          <span class="duo-matched-pair-eq">=</span>
+          <span class="duo-matched-pair-r">${item.ans} ✓</span>
+        </div>
+      `;
+    }).join('');
+
+    const leftUnmatched = MATCH_LEFT.filter((item) => !local.matchedIds.includes(item.id));
+    const rightUnmatched = MATCH_RIGHT.filter((item) => {
+      const matchedLeft = MATCH_LEFT.find((l) => l.ans === item.text && local.matchedIds.includes(l.id));
+      return !matchedLeft;
+    });
+
+    const leftHtml = leftUnmatched.map((item) => {
       const isSel = local.matchSelLeft === item.id;
       const isWrong = local.matchWrongPair?.l === item.id;
       return `
-        <button class="duo-match-tile num-font ${isMatched ? 'matched' : ''} ${isSel ? 'selected' : ''} ${isWrong ? 'wrong-flash' : ''}" data-ml="${item.id}" type="button" ${isMatched ? 'disabled' : ''}>
-          ${item.text}${isMatched ? ' ✓' : ''}
+        <button class="duo-match-tile num-font ${isSel ? 'selected' : ''} ${isWrong ? 'wrong-flash' : ''}" data-ml="${item.id}" type="button">
+          ${item.text}
         </button>
       `;
     }).join('');
 
-    const rightHtml = MATCH_RIGHT.map((item) => {
-      const matchedLeft = MATCH_LEFT.find((l) => l.ans === item.text && local.matchedIds.includes(l.id));
-      const isMatched = Boolean(matchedLeft);
+    const rightHtml = rightUnmatched.map((item) => {
       const isSel = local.matchSelRight === item.text;
       const isWrong = local.matchWrongPair?.r === item.text;
       return `
-        <button class="duo-match-tile num-font ${isMatched ? 'matched' : ''} ${isSel ? 'selected' : ''} ${isWrong ? 'wrong-flash' : ''}" data-mr="${item.text}" type="button" ${isMatched ? 'disabled' : ''}>
-          ${item.text}${isMatched ? ' ✓' : ''}
+        <button class="duo-match-tile num-font ${isSel ? 'selected' : ''} ${isWrong ? 'wrong-flash' : ''}" data-mr="${item.text}" type="button">
+          ${item.text}
         </button>
       `;
     }).join('');
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt" style="margin:6px 0 12px;">选择配对</h1>
-      <div class="duo-stage">
-        <div class="duo-match-grid">
-          <div class="duo-match-col">${leftHtml}</div>
-          <div class="duo-match-col">${rightHtml}</div>
-        </div>
+      <div class="duo-stage" style="gap:12px;">
+        ${matchedPairsHtml ? `<div class="duo-matched-list">${matchedPairsHtml}</div>` : ''}
+        ${!allMatched ? `
+          <div class="duo-match-grid">
+            <div class="duo-match-col">${leftHtml}</div>
+            <div class="duo-match-col">${rightHtml}</div>
+          </div>
+        ` : ''}
       </div>
     `;
 
@@ -1598,7 +1622,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">
-        幼儿园的王老师只买一种玩具，正好花完 300 元（一分不剩）。她可能买的是哪几种玩具？（可多选）
+        王老师带了 300 元，每次只买一种玩具，且刚好花完（一分不剩）。下面哪些玩具符合条件？（符合条件的可能不止一种，可多选）
       </h1>
       <div class="duo-stage" style="gap:12px;">
         <div class="duo-toy-grid">
@@ -1697,7 +1721,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">
-        ${state.studentName} 正在读一本 161 页的《奥林匹斯神话故事》，不小心合上了，她只记得刚读完的前后两页页码之和是 81。如果以后每天读 20 页，剩下的书还需要几天才能读完？
+        ${state.studentName} 正在读一本 161 页的《奥林匹斯神话故事》，不小心合上了，她只记得刚读完的相邻两页页码之和是 81。如果以后每天读 20 页，剩下的书还需要几天才能读完？
       </h1>
       <div class="duo-stage" style="gap:12px;">
         <div style="display:flex;align-items:center;gap:10px;">

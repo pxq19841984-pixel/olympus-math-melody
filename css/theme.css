@@ -3424,6 +3424,38 @@ body.keypad-is-open .duo-shell {
   width: 100%;
 }
 
+.duo-matched-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.duo-matched-pair {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #E8F6EE;
+  border: 1.5px solid #9AD3B2;
+  color: #1A623F;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.duo-matched-pair-l,
+.duo-matched-pair-r {
+  text-align: center;
+}
+
+.duo-matched-pair-eq {
+  color: #2A8556;
+  font-size: 17px;
+  font-weight: 800;
+}
+
 .duo-match-col {
   display: flex;
   flex-direction: column;
