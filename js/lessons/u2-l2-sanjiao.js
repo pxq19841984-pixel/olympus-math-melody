@@ -2,8 +2,9 @@
 // 三步预习架构：① 学例题（按角分 · 雷达遮挡看最大角 · 按边分与包含关系 · 超级工程稳定性）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材及预习辅材 p.19–21，融入航天/大桥/新能源/无人机等科技与生活实景
 
-import { audio } from '../audio.js?v=104';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=104';
+import { audio } from '../audio.js?v=105';
+import { createLessonSession } from '../lesson-session.js?v=105';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=105';
 
 const TOTAL_STEPS = 9;
 
@@ -185,8 +186,7 @@ export function mountUnit2Lesson2Sanjiao(container, ctx) {
     stopCelebrationAnim();
     audio.stopVictoryAudio();
     closeNotesModal();
-    document.body.classList.add('olympus-dark-body');
-    onBack();
+    session.leave();
   }
 
   function closeNotesModal() {
@@ -245,16 +245,10 @@ export function mountUnit2Lesson2Sanjiao(container, ctx) {
       local.scoredSteps[stepIdx] = ok;
       if (ok) local.correctCount += 1;
     }
+    session.markStepResult(stepIdx, ok);
   }
 
-  function goNextStep() {
-    local.feedback = null;
-    if (local.step < TOTAL_STEPS - 1) {
-      local.step += 1;
-      audio.tap();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      render();
-    } else {
+  function finishLessonVictory() {
       local.step = TOTAL_STEPS;
       audio.playConfettiCelebration();
       onComplete({
@@ -266,7 +260,10 @@ export function mountUnit2Lesson2Sanjiao(container, ctx) {
       });
       window.scrollTo({ top: 0, behavior: 'instant' });
       render();
-    }
+  }
+
+  function goNextStep() {
+    session.advanceNext();
   }
 
   function renderPhaseTabs() {
@@ -341,6 +338,9 @@ export function mountUnit2Lesson2Sanjiao(container, ctx) {
       case 7: renderStep7TyphoonTruss(mainEl, footerEl); break;
       case 8: renderStep8MovingPointA(mainEl, footerEl); break;
     }
+
+    session.mountProgressNav(mainEl);
+    session.persist();
   }
 
   function renderFooter(footerEl, { ready, onCheck, skipLabel, onSkip }) {
@@ -1551,5 +1551,19 @@ export function mountUnit2Lesson2Sanjiao(container, ctx) {
   }
 
   window.scrollTo({ top: 0, behavior: 'instant' });
+  const session = createLessonSession({
+    lessonId: 't02-l2',
+    templeId: 't02',
+    totalSteps: TOTAL_STEPS,
+    optionalSteps: [TOTAL_STEPS - 1],
+    local,
+    onRender: render,
+    onVictory: finishLessonVictory,
+    onLeave: () => {
+      document.body.classList.add('olympus-dark-body');
+      onBack();
+    }
+  });
+
   render();
 }

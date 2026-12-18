@@ -2,8 +2,9 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=104';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=104';
+import { audio } from '../audio.js?v=105';
+import { createLessonSession } from '../lesson-session.js?v=105';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=105';
 
 const TOTAL_STEPS = 9;
 
@@ -327,8 +328,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
     stopCelebrationAnim();
     audio.stopVictoryAudio();
     closeNotesModal();
-    document.body.classList.add('olympus-dark-body');
-    onBack();
+    session.leave();
   }
 
   function closeNotesModal() {
@@ -387,16 +387,10 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
       local.scoredSteps[stepIdx] = ok;
       if (ok) local.correctCount += 1;
     }
+    session.markStepResult(stepIdx, ok);
   }
 
-  function goNextStep() {
-    local.feedback = null;
-    if (local.step < TOTAL_STEPS - 1) {
-      local.step += 1;
-      audio.tap();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      render();
-    } else {
+  function finishLessonVictory() {
       local.step = TOTAL_STEPS;
       audio.playConfettiCelebration();
       onComplete({
@@ -408,7 +402,10 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
       });
       window.scrollTo({ top: 0, behavior: 'instant' });
       render();
-    }
+  }
+
+  function goNextStep() {
+    session.advanceNext();
   }
 
   function renderPhaseTabs() {
@@ -970,34 +967,34 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
                 <span class="duo-stab-tag ${tagCls}" style="font-size:11px;">${statusTag}</span>
               </div>
               <div style="display:flex;align-items:center;gap:10px;">
-                <svg viewBox="0 0 100 76" width="84" height="64" style="flex-shrink:0;background:#FAF6EC;border:1px solid #E2D6BE;border-radius:10px;" aria-hidden="true">
+                <svg viewBox="0 0 100 76" width="74" height="56" style="flex-shrink:0;background:#FAF6EC;border:1px solid #E2D6BE;border-radius:10px;" aria-hidden="true">
                   <polygon points="${t.pts}" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2.2" stroke-linejoin="round"/>
                   ${t.rightMark ? `<polyline points="${t.rightMark}" fill="none" stroke="#C48B28" stroke-width="1.9"/>` : ''}
                   ${t.obtuseArc ? `<path d="${t.obtuseArc}" fill="none" stroke="#C75645" stroke-width="2.1"/>` : ''}
                   ${t.sideLabels.map((lb) => `<text x="${lb.x}" y="${lb.y}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E3F6B">${lb.v}</text>`).join('')}
                 </svg>
-                <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <span style="flex-shrink:0;font-size:11.5px;font-weight:800;padding:3px 6px;border-radius:6px;background:${isCur && !hasA ? '#1E5D9B' : '#EFE7D6'};color:${isCur && !hasA ? '#FFFFFF' : '#6A5B42'};">按角</span>
-                    <div class="duo-trial-btns cols-3" style="gap:5px;">
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;">
+                  <div style="display:flex;align-items:center;gap:5px;">
+                    <span style="flex-shrink:0;font-size:11px;font-weight:800;padding:3px 5px;border-radius:6px;background:${isCur && !hasA ? '#1E5D9B' : '#EFE7D6'};color:${isCur && !hasA ? '#FFFFFF' : '#6A5B42'};">按角</span>
+                    <div class="duo-trial-btns cols-3" style="gap:4px;">
                       ${angleOpts.map((o) => {
                         let cls = '';
                         if (checked) {
                           if (p[ka] === o.v) cls = o.v === t.ansAngle ? 'correct' : 'wrong';
                         } else if (p[ka] === o.v) cls = 'selected';
-                        return `<button class="duo-seg-btn ${cls}" data-s3k="${ka}" data-s3v="${o.v}" type="button" style="height:31px;font-size:12px;white-space:nowrap;" ${locked ? 'disabled' : ''}>${o.t}</button>`;
+                        return `<button class="duo-seg-btn ${cls}" data-s3k="${ka}" data-s3v="${o.v}" type="button" style="min-height:31px;padding:4px 3px;font-size:clamp(10.5px,3.1vw,12px);white-space:nowrap;" ${locked ? 'disabled' : ''}>${o.t}</button>`;
                       }).join('')}
                     </div>
                   </div>
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <span style="flex-shrink:0;font-size:11.5px;font-weight:800;padding:3px 6px;border-radius:6px;background:${isCur && hasA && !hasS ? '#1E5D9B' : '#EFE7D6'};color:${isCur && hasA && !hasS ? '#FFFFFF' : '#6A5B42'};">按边</span>
-                    <div class="duo-trial-btns cols-3" style="gap:5px;">
+                  <div style="display:flex;align-items:center;gap:5px;">
+                    <span style="flex-shrink:0;font-size:11px;font-weight:800;padding:3px 5px;border-radius:6px;background:${isCur && hasA && !hasS ? '#1E5D9B' : '#EFE7D6'};color:${isCur && hasA && !hasS ? '#FFFFFF' : '#6A5B42'};">按边</span>
+                    <div class="duo-trial-btns cols-3" style="gap:4px;">
                       ${sideOpts.map((o) => {
                         let cls = '';
                         if (checked) {
                           if (p[ks] === o.v) cls = o.v === t.ansSide ? 'correct' : 'wrong';
                         } else if (p[ks] === o.v) cls = 'selected';
-                        return `<button class="duo-seg-btn ${cls}" data-s3k="${ks}" data-s3v="${o.v}" type="button" style="height:31px;font-size:12px;white-space:nowrap;" ${locked ? 'disabled' : ''}>${o.t}</button>`;
+                        return `<button class="duo-seg-btn ${cls}" data-s3k="${ks}" data-s3v="${o.v}" type="button" style="min-height:31px;padding:4px 3px;font-size:clamp(10.5px,3.1vw,12px);white-space:nowrap;" ${locked ? 'disabled' : ''}>${o.t}</button>`;
                       }).join('')}
                     </div>
                   </div>
@@ -1611,10 +1608,10 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
             <polygon points="140,14 212,54 184,112 96,112 68,54" fill="${local.s8CutDone ? 'none' : '#EEF5FC'}" stroke="#1E3F6B" stroke-width="2.5" stroke-linejoin="round"/>
             <circle cx="140" cy="14" r="5" fill="#C48B28" stroke="#FFFDF7" stroke-width="2"/>
           </svg>
-          <div class="duo-trial-btns cols-3" style="margin-top:2px;">
+          <div class="duo-trial-btns cols-3" style="margin-top:2px;gap:6px;">
             ${['2', '3', '4'].map((n) => {
               const cls = local.s8TriCountAns === n ? (n === '3' ? 'correct' : 'wrong') : '';
-              return `<button class="duo-seg-btn ${cls}" data-s8t="${n}" type="button" style="white-space:nowrap;" ${local.s8TriCountAns === '3' ? 'disabled' : ''}>最少 ${n} 个三角形</button>`;
+              return `<button class="duo-seg-btn ${cls}" data-s8t="${n}" type="button" style="padding:6px 4px;font-size:clamp(11px,3.1vw,13px);" ${local.s8TriCountAns === '3' ? 'disabled' : ''}>最少 ${n} 个三角形</button>`;
             }).join('')}
           </div>
         </div>
@@ -1640,10 +1637,10 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
                     <text x="234" y="68" text-anchor="middle" font-size="11.5" font-weight="800" fill="#2A7D56">+ 最外大△</text>
                   ` : ''}
                 </svg>
-                <div class="duo-trial-btns cols-3" style="margin-top:2px;">
+                <div class="duo-trial-btns cols-3" style="margin-top:2px;gap:6px;">
                   ${['4', '5', '6'].map((n) => {
                     const cls = local.s8PrismAns === n ? (n === '5' ? 'correct' : 'wrong') : '';
-                    return `<button class="duo-seg-btn ${cls}" data-s8p="${n}" type="button" style="white-space:nowrap;" ${locked ? 'disabled' : ''}>共 ${n} 个三角形</button>`;
+                    return `<button class="duo-seg-btn ${cls}" data-s8p="${n}" type="button" style="padding:6px 4px;font-size:clamp(11px,3.1vw,13px);" ${locked ? 'disabled' : ''}>共 ${n} 个三角形</button>`;
                   }).join('')}
                 </div>
               </div>
@@ -1832,8 +1829,25 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
       case 7: renderStep7TrafficRiddles(mainEl, footerEl); break;
       case 8: renderStep8AthenaTrial(mainEl, footerEl); break;
     }
+
+    session.mountProgressNav(mainEl);
+    session.persist();
   }
 
   window.scrollTo({ top: 0, behavior: 'instant' });
+  const session = createLessonSession({
+    lessonId: 't02-l4',
+    templeId: 't02',
+    totalSteps: TOTAL_STEPS,
+    optionalSteps: [TOTAL_STEPS - 1],
+    local,
+    onRender: render,
+    onVictory: finishLessonVictory,
+    onLeave: () => {
+      document.body.classList.add('olympus-dark-body');
+      onBack();
+    }
+  });
+
   render();
 }

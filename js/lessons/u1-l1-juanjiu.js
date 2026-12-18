@@ -2,9 +2,10 @@
 // 三步预习架构：① 学例题（知识点 1 & 知识点 2 · 一题多解）→ ② 理知识 → ③ 做练习（★☆☆～★★★）
 // 视觉准则：白卡片=可交互点击，题干直接大粗字呈现不加白框；关键词仅变色不做按钮框
 
-import { audio } from '../audio.js?v=104';
-import { keypad } from '../keypad.js?v=104';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=104';
+import { audio } from '../audio.js?v=105';
+import { createLessonSession } from '../lesson-session.js?v=105';
+import { keypad } from '../keypad.js?v=105';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=105';
 
 const TOTAL_STEPS = 10;
 
@@ -343,8 +344,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     audio.stopVictoryAudio();
     keypad.close();
     closeNotesModal();
-    document.body.classList.add('olympus-dark-body');
-    onBack();
+    session.leave();
   }
 
   function closeNotesModal() {
@@ -405,17 +405,10 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       local.scoredSteps[stepIdx] = ok;
       if (ok) local.correctCount += 1;
     }
+    session.markStepResult(stepIdx, ok);
   }
 
-  function goNextStep() {
-    keypad.close();
-    local.feedback = null;
-    if (local.step < TOTAL_STEPS - 1) {
-      local.step += 1;
-      audio.tap();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      render();
-    } else {
+  function finishLessonVictory() {
       local.step = TOTAL_STEPS;
       audio.playConfettiCelebration();
       onComplete({
@@ -427,7 +420,10 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       });
       window.scrollTo({ top: 0, behavior: 'instant' });
       render();
-    }
+  }
+
+  function goNextStep() {
+    session.advanceNext();
   }
 
   function renderPhaseTabs() {
@@ -503,6 +499,9 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       case 8: renderStep8OpenToys(mainEl, footerEl); break;
       case 9: renderStep9Challenge(mainEl, footerEl); break;
     }
+
+    session.mountProgressNav(mainEl);
+    session.persist();
   }
 
   function renderFooter(footerEl, { ready, onCheck, skipLabel, onSkip }) {
@@ -1846,5 +1845,19 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
   }
 
   window.scrollTo({ top: 0, behavior: 'instant' });
+  const session = createLessonSession({
+    lessonId: 't01-l1',
+    templeId: 't01',
+    totalSteps: TOTAL_STEPS,
+    optionalSteps: [TOTAL_STEPS - 1],
+    local,
+    onRender: render,
+    onVictory: finishLessonVictory,
+    onLeave: () => {
+      document.body.classList.add('olympus-dark-body');
+      onBack();
+    }
+  });
+
   render();
 }

@@ -1102,3 +1102,55 @@ body.olympus-dark-body {
 .preset-btn:active {
   background: var(--gold-pale);
 }
+
+/* Home Resume Floating Pill & Chapter In-Progress Badge */
+.home-resume-fab {
+  position: fixed;
+  left: 12px;
+  bottom: calc(14px + var(--safe-bottom));
+  z-index: 45;
+  max-width: calc(100vw - 118px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(22, 45, 80, 0.94), rgba(14, 30, 56, 0.94));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(235, 200, 122, 0.72);
+  color: #FFE7A6;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(4, 10, 22, 0.55);
+  cursor: pointer;
+}
+
+.home-resume-fab:active {
+  transform: scale(0.96);
+}
+
+.home-resume-dot {
+  font-size: 9px;
+  color: #F6CA66;
+  flex-shrink: 0;
+}
+
+.home-resume-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chapter-draft-tag {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(236, 198, 114, 0.24);
+  border: 1px solid rgba(236, 198, 114, 0.62);
+  color: #FFE49E;
+  font-size: 9.5px;
+  font-weight: 700;
+  vertical-align: middle;
+}

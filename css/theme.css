@@ -4531,12 +4531,14 @@ body.keypad-is-open .duo-shell {
 }
 
 .duo-book-grid {
+  width: 100%;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   gap: 8px;
 }
 
 .duo-book-bundle {
+  min-width: 0;
   border-radius: 12px;
   padding: 7px 6px;
   border: 1.5px dashed #D2C3A7;
@@ -4736,6 +4738,7 @@ body.keypad-is-open .duo-shell {
   border-radius: 14px;
   padding: 10px 12px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -4749,18 +4752,30 @@ body.keypad-is-open .duo-shell {
 
 .duo-seg-btns {
   display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
   gap: 6px;
 }
 
+.duo-seg-btns .duo-seg-btn {
+  white-space: nowrap;
+}
+
 .duo-seg-btn {
-  height: 34px;
-  padding: 0 11px;
+  min-height: 36px;
+  height: auto;
+  padding: 6px 11px;
   border-radius: 9px;
   background: #FAF6EE;
   border: 1.5px solid #DFD4BF;
   font-size: 13px;
   font-weight: 700;
+  line-height: 1.32;
   color: #34455E;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   transition: all 0.12s ease;
 }
 
@@ -6016,4 +6031,400 @@ body.keypad-is-open .duo-shell {
   color: #5E4518;
   font-size: 12.5px;
   font-weight: 800;
+}
+
+/* ==========================================================================
+   Shared Lesson Progress Bar, Step Status Chips, Prev/Next & Completion Gate
+   ========================================================================== */
+.duo-nav-panel {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 13px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1.5px solid #E5DAC5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.duo-nav-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.duo-nav-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #172A46;
+}
+
+.duo-nav-head-r {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.duo-nav-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6B7585;
+  font-variant-numeric: tabular-nums;
+}
+
+.duo-nav-restart {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #7D6E55;
+  background: #F7F1E4;
+  border: 1px solid #E1D5BC;
+  border-radius: 999px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.duo-nav-restart:active {
+  transform: scale(0.95);
+}
+
+.duo-step-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.duo-step-chip {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.duo-step-chip:active {
+  transform: scale(0.93);
+}
+
+.duo-step-chip.is-done {
+  background: #E5F4EC;
+  color: #1D754A;
+  border-color: #B7E0C9;
+}
+
+.duo-step-chip.is-wrong {
+  background: #FDF1D6;
+  color: #AD6D10;
+  border-color: #E8C988;
+}
+
+.duo-step-chip.is-todo {
+  background: #EAF2FC;
+  color: #2A639E;
+  border-color: #C2DAF2;
+}
+
+.duo-step-chip.is-opt {
+  background: #F3F4F6;
+  color: #758090;
+  border-color: #E2E5EA;
+}
+
+.duo-step-chip.is-cur {
+  border-color: #16365C;
+  box-shadow: 0 0 0 2px rgba(22, 54, 92, 0.16);
+}
+
+.duo-step-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #6B7482;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #EFE7D8;
+}
+
+.duo-step-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.duo-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.duo-dot.is-done { background: #2A8556; }
+.duo-dot.is-wrong { background: #C68B24; }
+.duo-dot.is-todo { background: #4A82C0; }
+
+.duo-dot-star {
+  font-style: normal;
+  font-size: 11px;
+  color: #7A8392;
+  line-height: 1;
+}
+
+.duo-nav-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.duo-nav-btn {
+  min-height: 40px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.duo-nav-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.duo-nav-btn.is-prev {
+  background: #FFFFFF;
+  color: #1A2F4E;
+  border: 1.5px solid #D9CEB8;
+}
+
+.duo-nav-btn.is-next {
+  background: #17365D;
+  color: #FFFDF8;
+  border: 1.5px solid #17365D;
+}
+
+.duo-nav-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Completion Gate Modal (Separates 待订正 vs 未完成 cleanly) */
+.duo-gate-modal {
+  text-align: center;
+  padding: 20px 18px 16px;
+}
+
+.duo-gate-title {
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #14253D;
+}
+
+.duo-gate-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: #FAF6EE;
+  border: 1px solid #E5DAC5;
+}
+
+.duo-gate-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #27354A;
+}
+
+.duo-gate-row.is-wrong strong { color: #A65214; }
+.duo-gate-row.is-todo strong { color: #245B96; }
+
+.duo-gate-ico {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #A65214;
+  border: 1.6px solid #B5621E;
+}
+
+.duo-gate-ico.is-dashed {
+  border: 1.8px dashed #5D6E82;
+  color: transparent;
+}
+
+.duo-gate-later {
+  margin-top: 10px;
+  width: 100%;
+  padding: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #6E7685;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Multi-Width Mobile Responsive Safeguards (320px, 360px, 375px, 390px, 414px, 430px)
+   Preserves iPad & Desktop layouts untouched while preventing overflow/clipping on all phones!
+   ========================================================================== */
+body.keypad-is-open .duo-main {
+  padding-bottom: 320px;
+}
+
+.duo-stage svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.duo-vdiv-card,
+.duo-pattern-card,
+.duo-board-card,
+.duo-tree-card,
+.duo-method-card {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.duo-choice-btn {
+  height: auto;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.duo-match-tile {
+  height: auto;
+  min-height: 52px;
+  padding: 8px 6px;
+  line-height: 1.25;
+  text-align: center;
+}
+
+@media (max-width: 430px) {
+  .duo-main {
+    padding: 8px 14px 20px;
+  }
+  .duo-footer {
+    padding: 10px 14px calc(14px + var(--safe-bottom));
+  }
+  .duo-choice-btn {
+    min-height: 46px;
+    padding: 10px 12px;
+    font-size: clamp(14px, 4.1vw, 18px);
+  }
+  .duo-match-tile {
+    font-size: clamp(14.5px, 4.2vw, 18px);
+  }
+  .duo-dual-card {
+    flex-wrap: wrap;
+    padding: 11px 12px;
+  }
+  .duo-dual-label {
+    font-size: 14.5px;
+  }
+  .duo-seg-row {
+    padding: 9px 10px;
+  }
+  .duo-seg-btn {
+    font-size: clamp(11.5px, 3.25vw, 13px);
+    padding: 6px 8px;
+  }
+  .duo-book-stack {
+    width: 16px;
+    height: 24px;
+    font-size: 8.5px;
+  }
+  .duo-book-stacks {
+    gap: 3px;
+  }
+}
+
+@media (max-width: 380px) {
+  .duo-main {
+    padding: 6px 11px 18px;
+  }
+  .duo-prompt-stem {
+    font-size: 16px;
+    line-height: 1.48;
+  }
+  .duo-pattern-card {
+    padding: 12px 10px;
+  }
+  .duo-pattern-card .duo-pattern-row {
+    grid-template-columns: 1fr 18px 1fr 18px 46px;
+    font-size: 17px;
+  }
+  .duo-pattern-arrow-row {
+    grid-template-columns: 1fr 18px 1fr 18px 46px;
+    font-size: 11.5px;
+  }
+  .duo-pattern-q-badge {
+    font-size: 16px;
+    padding: 2px 8px;
+  }
+  .duo-trial-btns.cols-2 .duo-seg-btn {
+    font-size: clamp(11px, 3.1vw, 12.5px);
+    padding: 6px 5px;
+  }
+  .duo-step-chip {
+    min-width: 27px;
+    height: 27px;
+    font-size: 12px;
+  }
+  .duo-step-legend {
+    gap: 7px 9px;
+    font-size: 11px;
+  }
+  .duo-adjust-grid {
+    gap: 7px;
+  }
+  .duo-adjust-item {
+    padding: 9px 7px;
+  }
+}
+
+@media (max-width: 340px) {
+  .duo-trial-btns.cols-2 .duo-seg-btn {
+    white-space: normal !important;
+  }
+  .duo-vdiv-grid {
+    grid-template-columns: 38px 10px repeat(3, 34px);
+    font-size: 19px;
+  }
+  .duo-vdiv-blank.is-span-2 {
+    width: 68px;
+    grid-template-columns: repeat(2, 34px);
+  }
+  .duo-vdiv-blank.is-span-3 {
+    width: 102px;
+    grid-template-columns: repeat(3, 34px);
+  }
+  .duo-bake-title {
+    font-size: 12px;
+  }
+  .duo-bake-sub {
+    font-size: 10.5px;
+  }
 }

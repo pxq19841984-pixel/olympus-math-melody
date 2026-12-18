@@ -3,6 +3,8 @@
 import { TEMPLES, getTempleMaxStars } from './olympus-data.js';
 
 const STORAGE_KEY = 'olympus_adventure_melody_v2';
+const DRAFTS_KEY = 'olympus_lesson_drafts_v1';
+const ACTIVE_LESSON_KEY = 'olympus_active_lesson_v1';
 
 export function getDefaultState() {
   const templeProgress = {};
@@ -168,5 +170,134 @@ export function resetProgress(studentName = 'Melody') {
   fresh.studentName = studentName || 'Melody';
   fresh.syncedBuildU1U2 = true;
   saveState(fresh);
+  try {
+    localStorage.removeItem(DRAFTS_KEY);
+    localStorage.removeItem(ACTIVE_LESSON_KEY);
+  } catch {
+    // Ignore storage errors
+  }
   return fresh;
+}
+
+/* ==========================================================================
+   Per-Lesson In-Progress Checkpoint / Draft Persistence
+   - Independent per lessonId (switching lessons never overwrites other drafts)
+   - Completing a lesson clears ONLY its unfinished draft (never completed records)
+   ========================================================================== */
+
+export function getAllLessonDrafts() {
+  try {
+    const raw = localStorage.getItem(DRAFTS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function loadLessonDraft(lessonId) {
+  if (!lessonId) return null;
+  const all = getAllLessonDrafts();
+  return all[lessonId] || null;
+}
+
+export function saveLessonDraft(lessonId, draft) {
+  if (!lessonId || !draft) return;
+  try {
+    const all = getAllLessonDrafts();
+    all[lessonId] = {
+      ...draft,
+      lessonId,
+      updatedAt: Date.now()
+    };
+    localStorage.setItem(DRAFTS_KEY, JSON.stringify(all));
+  } catch {
+    // Ignore quota errors gracefully
+  }
+}
+
+export function clearLessonDraft(lessonId) {
+  if (!lessonId) return;
+  try {
+    const all = getAllLessonDrafts();
+    if (all[lessonId]) {
+      delete all[lessonId];
+      localStorage.setItem(DRAFTS_KEY, JSON.stringify(all));
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getMostRecentDraft(playableMap = null) {
+  const all = getAllLessonDrafts();
+  let best = null;
+  Object.values(all).forEach((d) => {
+    if (!d || !d.lessonId) return;
+    if (playableMap && !playableMap[d.lessonId]) return;
+    if (!best || (d.updatedAt || 0) > (best.updatedAt || 0)) {
+      best = d;
+    }
+  });
+  if (!best) return null;
+
+  let temple = null;
+  let lesson = null;
+  for (const t of TEMPLES) {
+    const found = t.lessons.find((l) => l.id === best.lessonId);
+    if (found) {
+      temple = t;
+      lesson = found;
+      break;
+    }
+  }
+  if (!temple || !lesson) return null;
+
+  const totalSteps = best.totalSteps || 8;
+  const optSet = new Set(Array.isArray(best.optionalSteps) ? best.optionalSteps : [totalSteps - 1]);
+  const states = best.stepStates || {};
+  let totalRequired = 0;
+  let doneRequired = 0;
+  for (let i = 0; i < totalSteps; i += 1) {
+    if (!optSet.has(i)) {
+      totalRequired += 1;
+      if (states[i] === 'done') doneRequired += 1;
+    }
+  }
+
+  return {
+    ...best,
+    templeId: temple.id,
+    templeName: temple.templeName,
+    unitLabel: temple.unitLabel,
+    unitTitle: temple.unitTitle,
+    lessonTitle: lesson.title,
+    doneRequired,
+    totalRequired
+  };
+}
+
+export function setActiveLessonId(lessonId) {
+  try {
+    if (lessonId) localStorage.setItem(ACTIVE_LESSON_KEY, lessonId);
+  } catch {
+    // Ignore
+  }
+}
+
+export function getActiveLessonId() {
+  try {
+    return localStorage.getItem(ACTIVE_LESSON_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function clearActiveLessonId() {
+  try {
+    localStorage.removeItem(ACTIVE_LESSON_KEY);
+  } catch {
+    // Ignore
+  }
 }

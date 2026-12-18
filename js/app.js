@@ -6,21 +6,21 @@
 //     Even (02,04,06,08):   [Temple Info + Inline Highlightable Chapters on LEFT] | [Temple + God on RIGHT edge]
 // - Wise Ancient Greek Dorian Lyre Home BGM (fades out when studying, returns on Home!)
 
-import { audio } from './audio.js?v=104';
+import { audio } from './audio.js?v=105';
 import {
   TEMPLES,
   HIDDEN_ISLAND,
   SUMMIT_TRIAL,
   getWisdomLevel,
   getTempleMaxStars
-} from './olympus-data.js?v=104';
+} from './olympus-data.js?v=105';
 import {
   renderMythSymbolSVG,
   renderSculpturalTempleSVG,
   renderSculpturalGodSVG,
   renderEmbossedCoinSVG,
   renderMonumentCloudWorldSVG
-} from './olympus-svgs.js?v=104';
+} from './olympus-svgs.js?v=105';
 import {
   loadState,
   saveState,
@@ -29,19 +29,23 @@ import {
   applyPreviewPreset,
   exportProgressCode,
   importProgressCode,
-  resetProgress
-} from './storage.js?v=104';
-import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=104';
-import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=104';
-import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=104';
-import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=104';
-import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=104';
-import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=104';
-import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=104';
-import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=104';
-import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=104';
-import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=104';
-import { mountUnit3Lesson1Tianping } from './lessons/u3-l1-tianping.js?v=104';
+  resetProgress,
+  getAllLessonDrafts,
+  getMostRecentDraft,
+  getActiveLessonId,
+  clearActiveLessonId
+} from './storage.js?v=105';
+import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=105';
+import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=105';
+import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=105';
+import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=105';
+import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=105';
+import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=105';
+import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=105';
+import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=105';
+import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=105';
+import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=105';
+import { mountUnit3Lesson1Tianping } from './lessons/u3-l1-tianping.js?v=105';
 
 const PLAYABLE_LESSONS = {
   't01-l1': mountUnit1Lesson1Juanjiu,
@@ -60,7 +64,7 @@ const PLAYABLE_LESSONS = {
 if (!document.querySelector('link[href*="olympus-map.css"]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/olympus-map.css?v=104';
+  link.href = './css/olympus-map.css?v=105';
   document.head.appendChild(link);
 }
 document.body.classList.add('olympus-dark-body');
@@ -76,6 +80,7 @@ let state = loadState();
 audio.setEnabled(state.soundEnabled);
 
 let userHasScrolled = false;
+let resumeModalDismissedThisVisit = false;
 const unlockAudioOnce = () => {
   audio.unlockOnGesture();
   syncSoundButton();
@@ -213,17 +218,19 @@ function renderTempleNode(temple, idxFromFoot, isCurrentActive = false) {
     : renderSculpturalGodSVG(temple.godSvgKey);
 
   // Highlight ONLY the single next unlearned lesson in the current active unlit temple!
+  const allDrafts = getAllLessonDrafts();
   let nextMarked = false;
 
   const chapterRowsHtml = temple.lessons.map((l) => {
     const isDone = completedSet.has(l.id);
+    const hasDraft = Boolean(allDrafts[l.id] && PLAYABLE_LESSONS[l.id]);
     const isNext = !isDone && isCurrentActive && !nextMarked;
     if (isNext) nextMarked = true;
-    const isGoldCoin = isDone || isNext;
+    const isGoldCoin = isDone || isNext || hasDraft;
     return `
-      <button class="chapter-coin-row ${isDone ? 'is-done' : ''} ${isNext ? 'is-next' : ''}" data-open-lesson="${temple.id}:${l.id}" type="button">
+      <button class="chapter-coin-row ${isDone ? 'is-done' : ''} ${isNext ? 'is-next' : ''} ${hasDraft ? 'is-in-progress' : ''}" data-open-lesson="${temple.id}:${l.id}" type="button">
         <span class="coin-medallion-wrap">${renderEmbossedCoinSVG(l.badge || 'shield', isGoldCoin, l.id)}</span>
-        <span class="chapter-coin-title">${l.title}</span>
+        <span class="chapter-coin-title">${l.title}${hasDraft ? '<span class="chapter-draft-tag">继续</span>' : ''}</span>
       </button>
     `;
   }).join('');
@@ -264,9 +271,58 @@ function renderTempleNode(temple, idxFromFoot, isCurrentActive = false) {
   `;
 }
 
-function scrollToMountainFoot() {
+function scrollToFocusSection(targetTempleId) {
+  if (targetTempleId) {
+    const node = document.querySelector(`[data-temple-node="${targetTempleId}"]`);
+    if (node) {
+      const rect = node.getBoundingClientRect();
+      const absTop = rect.top + window.scrollY;
+      const desiredTop = absTop - Math.max(76, (window.innerHeight - rect.height) * 0.45);
+      const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: Math.max(0, Math.min(maxY, desiredTop)), behavior: 'instant' });
+      return;
+    }
+  }
   const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   window.scrollTo({ top: maxY, behavior: 'instant' });
+}
+
+function openResumeDraftModal(draft) {
+  openModal(`
+    <div class="modal-head">
+      <div>
+        <div style="font-size:11.5px;color:#B88940;font-weight:700;">${escapeHtml(draft.unitLabel)} · ${escapeHtml(draft.unitTitle)}</div>
+        <h3 style="margin:2px 0 0;font-size:18px;">继续上次的冒险？</h3>
+      </div>
+      <button class="modal-close" type="button" aria-label="关闭">✕</button>
+    </div>
+
+    <div style="padding:11px 13px;border-radius:12px;background:#F6F0E3;border:1px solid #DFD2BA;font-size:13.5px;color:#273447;line-height:1.6;margin-bottom:15px;">
+      你上次学到 <strong>《${escapeHtml(draft.lessonTitle)}》</strong> 第 <strong>${draft.step + 1}/${draft.totalSteps}</strong> 题（已完成 ${draft.doneRequired}/${draft.totalRequired} 道必做题），之前的答题与天平操作都已保存好啦！
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <button class="duo-cta-btn is-ready" id="btn-resume-now" type="button" style="width:100%;">接着上次做</button>
+      <button class="duo-gate-later" id="btn-resume-map" type="button">先看地图</button>
+    </div>
+  `, (root, close) => {
+    const dismiss = () => {
+      resumeModalDismissedThisVisit = true;
+      close();
+    };
+    root.querySelector('.modal-close')?.addEventListener('click', () => {
+      resumeModalDismissedThisVisit = true;
+    });
+    root.querySelector('#btn-resume-map')?.addEventListener('click', () => {
+      audio.tap();
+      dismiss();
+    });
+    root.querySelector('#btn-resume-now')?.addEventListener('click', () => {
+      audio.tap();
+      close();
+      openFullScreenLesson(draft.lessonId);
+    });
+  });
 }
 
 function syncTempleStatuses() {
@@ -286,7 +342,7 @@ function syncTempleStatuses() {
   });
 }
 
-function renderHome(scrollToFoot = false) {
+function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
   syncTempleStatuses();
   audio.enterHome();
 
@@ -295,7 +351,10 @@ function renderHome(scrollToFoot = false) {
   const allLit = litCount === TEMPLES.length;
   const wisdom = getWisdomLevel(totalStars);
 
+  const recentDraft = getMostRecentDraft(PLAYABLE_LESSONS);
   const currentActiveTempleId = TEMPLES.find((t) => state.templeProgress[t.id]?.status !== 'lit')?.id || null;
+  // Auto-focus priority: 1) unfinished draft temple, 2) next unlearned temple, 3) summit/foot
+  const focusTempleId = recentDraft?.templeId || currentActiveTempleId;
   const descendingTemples = [...TEMPLES].reverse();
 
   let templesMarkup = '';
@@ -399,6 +458,14 @@ function renderHome(scrollToFoot = false) {
       </div>
     </main>
 
+    <!-- Persistent Continue-Learning Floating Pill (always reachable even after clicking 「先看地图」) -->
+    ${recentDraft ? `
+      <button class="home-resume-fab" id="btn-home-resume" type="button">
+        <span class="home-resume-dot">▶</span>
+        <span class="home-resume-text">继续：${escapeHtml(recentDraft.lessonTitle)}（${recentDraft.step + 1}/${recentDraft.totalSteps}）</span>
+      </button>
+    ` : ''}
+
     <!-- Floating Quick-Jump Button -->
     <button class="climb-compass-fab" id="btn-quick-scroll" type="button">
       ${allLit ? '▲ 登顶' : '▲ 望山巅'}
@@ -477,10 +544,15 @@ function renderHome(scrollToFoot = false) {
     }
   });
 
+  appEl.querySelector('#btn-home-resume')?.addEventListener('click', () => {
+    audio.tap();
+    if (recentDraft) openFullScreenLesson(recentDraft.lessonId);
+  });
+
   const alignAfterLayout = () => {
     drawSPathSVG();
-    if (scrollToFoot && !userHasScrolled) {
-      scrollToMountainFoot();
+    if (autoFocus && !userHasScrolled) {
+      scrollToFocusSection(focusTempleId);
     }
     syncFabLabel();
   };
@@ -493,6 +565,15 @@ function renderHome(scrollToFoot = false) {
   appEl.querySelectorAll('img').forEach((img) => {
     img.addEventListener('load', alignAfterLayout, { once: true });
   });
+
+  if (checkResumeModal && recentDraft && !resumeModalDismissedThisVisit) {
+    setTimeout(() => {
+      if (!resumeModalDismissedThisVisit && !document.getElementById('modal-root')?.classList.contains('hidden')) return;
+      if (!resumeModalDismissedThisVisit && document.body.classList.contains('olympus-dark-body')) {
+        openResumeDraftModal(recentDraft);
+      }
+    }, 360);
+  }
 }
 
 window.addEventListener('resize', () => {
@@ -509,9 +590,13 @@ function openFullScreenLesson(lessonId, opts = {}) {
       state,
       previewVictory: Boolean(opts.previewVictory),
       onBack: () => {
+        clearActiveLessonId();
         document.body.classList.add('olympus-dark-body');
         userHasScrolled = false;
-        renderHome(true);
+        // Returning from a lesson manually should not immediately pop the resume modal in this visit,
+        // while still focusing the temple and showing the persistent home resume pill!
+        resumeModalDismissedThisVisit = true;
+        renderHome(true, { checkResumeModal: false });
       },
       onToggleSound: () => {
         state.soundEnabled = !state.soundEnabled;
@@ -521,9 +606,15 @@ function openFullScreenLesson(lessonId, opts = {}) {
       },
       onComplete: ({ templeId, lessonId: lid, challengeSolved }) => {
         const prog = state.templeProgress[templeId];
+        if (!state.challengeAwards) state.challengeAwards = {};
         if (!prog.completedLessons.includes(lid)) {
           prog.completedLessons.push(lid);
           state.energy += challengeSolved ? 30 : 20;
+          if (challengeSolved) state.challengeAwards[lid] = true;
+        } else if (challengeSolved && !state.challengeAwards[lid]) {
+          // Returning later to complete the optional ★ challenge awards bonus energy!
+          state.energy += 10;
+          state.challengeAwards[lid] = true;
         }
         prog.stars = prog.completedLessons.length * 3;
         const tIdx = TEMPLES.findIndex((t) => t.id === templeId);
@@ -885,5 +976,11 @@ function openParentDashboardModal() {
   });
 }
 
-// Boot at Mountain Foot (bottom of Mount Olympus)!
-renderHome(true);
+// Boot: if the user refreshed directly inside a lesson, restore that exact lesson & step;
+// otherwise load Home focused directly on the active / unfinished chapter with resume prompt!
+const bootActiveLessonId = getActiveLessonId();
+if (bootActiveLessonId && PLAYABLE_LESSONS[bootActiveLessonId]) {
+  openFullScreenLesson(bootActiveLessonId);
+} else {
+  renderHome(true, { checkResumeModal: true });
+}

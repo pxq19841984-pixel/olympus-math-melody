@@ -2,9 +2,10 @@
 // 三步预习架构：① 学例题（维度分类 · 平面二次分类 · 线段围成底层定义 · 多视角分类）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.16–17 及预习辅材 p.17–18
 
-import { audio } from '../audio.js?v=104';
-import { keypad } from '../keypad.js?v=104';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=104';
+import { audio } from '../audio.js?v=105';
+import { createLessonSession } from '../lesson-session.js?v=105';
+import { keypad } from '../keypad.js?v=105';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=105';
 
 const TOTAL_STEPS = 9;
 
@@ -269,8 +270,7 @@ export function mountUnit2Lesson1Fenlei(container, ctx) {
     audio.stopVictoryAudio();
     keypad.close();
     closeNotesModal();
-    document.body.classList.add('olympus-dark-body');
-    onBack();
+    session.leave();
   }
 
   function closeNotesModal() {
@@ -328,17 +328,10 @@ export function mountUnit2Lesson1Fenlei(container, ctx) {
       local.scoredSteps[stepIdx] = ok;
       if (ok) local.correctCount += 1;
     }
+    session.markStepResult(stepIdx, ok);
   }
 
-  function goNextStep() {
-    keypad.close();
-    local.feedback = null;
-    if (local.step < TOTAL_STEPS - 1) {
-      local.step += 1;
-      audio.tap();
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      render();
-    } else {
+  function finishLessonVictory() {
       local.step = TOTAL_STEPS;
       audio.playConfettiCelebration();
       onComplete({
@@ -350,7 +343,10 @@ export function mountUnit2Lesson1Fenlei(container, ctx) {
       });
       window.scrollTo({ top: 0, behavior: 'instant' });
       render();
-    }
+  }
+
+  function goNextStep() {
+    session.advanceNext();
   }
 
   function renderPhaseTabs() {
@@ -425,6 +421,9 @@ export function mountUnit2Lesson1Fenlei(container, ctx) {
       case 7: renderStep7CutShapes(mainEl, footerEl); break;
       case 8: renderStep8Challenge(mainEl, footerEl); break;
     }
+
+    session.mountProgressNav(mainEl);
+    session.persist();
   }
 
   function renderFooter(footerEl, { ready, onCheck, skipLabel, onSkip }) {
@@ -1580,5 +1579,19 @@ export function mountUnit2Lesson1Fenlei(container, ctx) {
   }
 
   window.scrollTo({ top: 0, behavior: 'instant' });
+  const session = createLessonSession({
+    lessonId: 't02-l1',
+    templeId: 't02',
+    totalSteps: TOTAL_STEPS,
+    optionalSteps: [TOTAL_STEPS - 1],
+    local,
+    onRender: render,
+    onVictory: finishLessonVictory,
+    onLeave: () => {
+      document.body.classList.add('olympus-dark-body');
+      onBack();
+    }
+  });
+
   render();
 }
