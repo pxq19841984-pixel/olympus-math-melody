@@ -2,8 +2,8 @@
 // 三步预习架构：① 学例题（按角分 · 雷达遮挡看最大角 · 按边分与包含关系 · 超级工程稳定性）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材及预习辅材 p.19–21，融入航天/大桥/新能源/无人机等科技与生活实景
 
-import { audio } from '../audio.js?v=95';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=95';
+import { audio } from '../audio.js?v=96';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=96';
 
 const TOTAL_STEPS = 9;
 
@@ -274,12 +274,15 @@ export function mountUnit2Lesson2Sanjiao(container, ctx) {
     const p1State = s >= 4 ? 'is-done' : 'is-active';
     const p2State = s > 4 ? 'is-done' : (s === 4 ? 'is-active' : '');
     const p3State = s >= 5 ? 'is-active' : '';
+    const p1Cnt = s < 4 ? `<span class="duo-phase-cnt">${s + 1}/4</span>` : '';
+    const p3Total = TOTAL_STEPS - 5;
+    const p3Cnt = s >= 5 && s < TOTAL_STEPS ? `<span class="duo-phase-cnt">${s - 4}/${p3Total}</span>` : '';
     return `
       <nav class="duo-phase-strip" aria-label="三步预习阶段">
         <div class="duo-phase-tabs">
-          <div class="duo-phase-tab ${p1State}">① 学例题</div>
+          <div class="duo-phase-tab ${p1State}">① 学例题${p1Cnt}</div>
           <div class="duo-phase-tab ${p2State}">② 理知识</div>
-          <div class="duo-phase-tab ${p3State}">③ 做练习</div>
+          <div class="duo-phase-tab ${p3State}">③ 做练习${p3Cnt}</div>
         </div>
       </nav>
     `;

@@ -2,8 +2,8 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=95';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=95';
+import { audio } from '../audio.js?v=96';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=96';
 
 const TOTAL_STEPS = 9;
 
@@ -416,12 +416,15 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
     const p1State = s >= 3 ? 'is-done' : 'is-active';
     const p2State = s >= 7 ? 'is-done' : (s >= 3 ? 'is-active' : '');
     const p3State = s >= 7 ? 'is-active' : '';
+    const p1Cnt = s < 3 ? `<span class="duo-phase-cnt">${s + 1}/3</span>` : '';
+    const p2Cnt = s >= 3 && s < 7 ? `<span class="duo-phase-cnt">${s - 2}/4</span>` : '';
+    const p3Cnt = s >= 7 && s < TOTAL_STEPS ? `<span class="duo-phase-cnt">${s - 6}/2</span>` : '';
     return `
       <nav class="duo-phase-strip" aria-label="整理与复习阶段">
         <div class="duo-phase-tabs">
-          <div class="duo-phase-tab ${p1State}">① 梳理图谱</div>
-          <div class="duo-phase-tab ${p2State}">② 综合应用</div>
-          <div class="duo-phase-tab ${p3State}">③ 雅典娜试炼</div>
+          <div class="duo-phase-tab ${p1State}">① 梳理图谱${p1Cnt}</div>
+          <div class="duo-phase-tab ${p2State}">② 综合应用${p2Cnt}</div>
+          <div class="duo-phase-tab ${p3State}">③ 雅典娜试炼${p3Cnt}</div>
         </div>
       </nav>
     `;

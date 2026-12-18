@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（知识点 1 & 知识点 2 · 一题多解）→ ② 理知识 → ③ 做练习（★☆☆～★★★）
 // 视觉准则：白卡片=可交互点击，题干直接大粗字呈现不加白框；关键词仅变色不做按钮框
 
-import { audio } from '../audio.js?v=95';
-import { keypad } from '../keypad.js?v=95';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=95';
+import { audio } from '../audio.js?v=96';
+import { keypad } from '../keypad.js?v=96';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=96';
 
 const TOTAL_STEPS = 10;
 
@@ -435,13 +435,15 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     const p1State = s >= 4 ? 'is-done' : 'is-active';
     const p2State = s > 4 ? 'is-done' : (s === 4 ? 'is-active' : '');
     const p3State = s >= 5 ? 'is-active' : '';
-
+    const p1Cnt = s < 4 ? `<span class="duo-phase-cnt">${s + 1}/4</span>` : '';
+    const p3Total = TOTAL_STEPS - 5;
+    const p3Cnt = s >= 5 && s < TOTAL_STEPS ? `<span class="duo-phase-cnt">${s - 4}/${p3Total}</span>` : '';
     return `
       <nav class="duo-phase-strip" aria-label="三步预习阶段">
         <div class="duo-phase-tabs">
-          <div class="duo-phase-tab ${p1State}">① 学例题</div>
+          <div class="duo-phase-tab ${p1State}">① 学例题${p1Cnt}</div>
           <div class="duo-phase-tab ${p2State}">② 理知识</div>
-          <div class="duo-phase-tab ${p3State}">③ 做练习</div>
+          <div class="duo-phase-tab ${p3State}">③ 做练习${p3Cnt}</div>
         </div>
       </nav>
     `;
