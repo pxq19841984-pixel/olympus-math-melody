@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=102';
-import { keypad } from '../keypad.js?v=102';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=102';
+import { audio } from '../audio.js?v=103';
+import { keypad } from '../keypad.js?v=103';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=103';
 
 const TOTAL_STEPS = 8;
 
@@ -1838,29 +1838,87 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     const inp = local.s6Inputs;
     const nextKey = !inp.milk ? 's6m' : (!inp.cookie ? 's6c' : null);
 
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">超市里同类商品质量相等：天平① 2 罐奶粉 = 6 袋饼干；天平② 1 个礼盒 = 2 罐奶粉 + 3 袋饼干。1 个礼盒相当于几罐奶粉？几袋饼干？</h1>
+    // Three clean grocery scene illustrations (scene aid only — zero equation repetition!)
+    const svgMilkTin = `
+      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
+        <ellipse cx="56" cy="68" rx="25" ry="5.5" fill="rgba(26,45,70,0.10)"/>
+        <!-- Cream cylindrical tin body -->
+        <path d="M33,20 L33,62 A23,6.5 0 0,0 79,62 L79,20 Z" fill="#FFFDF8" stroke="#D5C6AA" stroke-width="1.2"/>
+        <!-- Soft pastel gold lower accent -->
+        <path d="M33.5,52 Q56,57 78.5,52 L78.5,62 A22.5,6 0 0,1 33.5,62 Z" fill="#F4E7CF"/>
+        <!-- Golden snap-on lid -->
+        <path d="M31,15 L31,23 A25,6 0 0,0 81,23 L81,15 Z" fill="#C99843" stroke="#9B6E22" stroke-width="1.15"/>
+        <ellipse cx="56" cy="15" rx="25" ry="5.5" fill="#DFB564" stroke="#9B6E22" stroke-width="1.15"/>
+        <ellipse cx="56" cy="14.5" rx="18" ry="3.2" fill="rgba(255,247,226,0.35)"/>
+        <!-- Navy brand band & golden milk drop -->
+        <text x="56" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E467A" letter-spacing="0.4">奶粉</text>
+        <path d="M56,38 Q62,45 62,49 A6,6 0 0,1 50,49 Q50,45 56,38 Z" fill="#F6D58E" stroke="#C99843" stroke-width="0.9"/>
+      </svg>
+    `;
 
-      <div class="duo-stage" style="gap:10px;">
-        <div class="duo-tree-card" style="padding:10px 12px;gap:7px;">
-          <div style="display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:800;color:#2C3E57;text-align:center;">
-            <div>天平①：2 罐奶粉 = 6 袋饼干</div>
-            <div>天平②：1 个礼盒 = 2 罐奶粉 + 3 袋饼干</div>
-          </div>
-          <div style="display:flex;justify-content:center;margin-top:2px;">
-            <button class="duo-hint-btn" id="btn-s6-hint" type="button">
-              ${local.s6ShowHint ? '▲ 收起思路提示' : '💡 需要思路提示？点我查看'}
-            </button>
-          </div>
-          ${local.s6ShowHint ? `
-            <div style="padding:7px 10px;border-radius:9px;background:rgba(255,252,244,0.86);border:1px dashed #D3BC8D;font-size:12.5px;font-weight:700;color:#7B5314;line-height:1.5;">
-              思路：由天平①可知 2 罐奶粉 = 6 袋饼干，除以 2 得 <strong>1 罐奶粉 = 3 袋饼干</strong>！把天平②里的 3 袋饼干换成 1 罐奶粉，或把 2 罐奶粉换成 6 袋饼干即可。
+    const svgBiscuitPack = `
+      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
+        <ellipse cx="56" cy="69" rx="26" ry="4.5" fill="rgba(26,45,70,0.10)"/>
+        <!-- Classic deep-blue crimped foil snack pouch -->
+        <path d="M30,11 L82,11 L79,19 L79,61 L82,67 L30,67 L33,61 L33,19 Z" fill="#143791" stroke="#0C2363" stroke-width="1.2" stroke-linejoin="round"/>
+        <!-- Red flavor panel -->
+        <path d="M33,24 Q56,19 79,26 L79,53 Q56,57 33,51 Z" fill="#C92228"/>
+        <!-- Brand ribbon -->
+        <rect x="37" y="18" width="28" height="9" rx="4.5" fill="#1C46B3" stroke="#F4D37B" stroke-width="0.9" transform="rotate(-8 51 22)"/>
+        <text x="50" y="25" text-anchor="middle" font-size="6.4" font-weight="800" fill="#FFFDF8" transform="rotate(-8 51 22)">饼干</text>
+        <!-- Golden round wheat biscuit -->
+        <circle cx="64" cy="45" r="12.5" fill="#E39E3B" stroke="#A66516" stroke-width="1.15"/>
+        <circle cx="64" cy="45" r="10" fill="none" stroke="#F6C873" stroke-width="0.9" stroke-dasharray="2 1.6"/>
+        <circle cx="60" cy="42" r="0.9" fill="#9E5E12"/>
+        <circle cx="66" cy="41" r="0.9" fill="#9E5E12"/>
+        <circle cx="63" cy="47" r="0.9" fill="#9E5E12"/>
+        <circle cx="68" cy="48" r="0.9" fill="#9E5E12"/>
+      </svg>
+    `;
+
+    const svgGiftBox = `
+      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
+        <ellipse cx="56" cy="65" rx="38" ry="7.5" fill="rgba(26,45,70,0.12)"/>
+        <!-- Left & right crimson box sides -->
+        <polygon points="18,37 46,64 46,49 18,27" fill="#C81E24" stroke="#8C1015" stroke-width="1.1" stroke-linejoin="round"/>
+        <polygon points="46,64 95,47 95,32 46,49" fill="#A5141A" stroke="#780D11" stroke-width="1.1" stroke-linejoin="round"/>
+        <!-- Festive top flaps -->
+        <polygon points="16,27 62,16 97,32 46,49" fill="#E0282F" stroke="#9C141A" stroke-width="1.2" stroke-linejoin="round"/>
+        <line x1="34" y1="36" x2="77" y2="23" stroke="#9C141A" stroke-width="1.1"/>
+        <!-- Subtle gold festive swirl dots -->
+        <circle cx="34" cy="29" r="1.4" fill="#F7D070" opacity="0.85"/>
+        <circle cx="45" cy="34" r="1.4" fill="#F7D070" opacity="0.85"/>
+        <circle cx="69" cy="31" r="1.4" fill="#F7D070" opacity="0.85"/>
+        <!-- Arched crimson carry handle -->
+        <path d="M44,28 C44,10 68,8 70,24" fill="none" stroke="#B5161D" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="M44,28 C44,10 68,8 70,24" fill="none" stroke="#E5353C" stroke-width="3.2" stroke-linecap="round"/>
+      </svg>
+    `;
+
+    mainEl.innerHTML = `
+      <h1 class="duo-prompt-stem">2 罐奶粉和 6 袋饼干一样重。1 个礼盒的重量等于 2 罐奶粉和 3 袋饼干的总重量。1 个礼盒分别和多少罐奶粉、多少袋饼干一样重？</h1>
+
+      <div class="duo-stage" style="gap:11px;">
+        <!-- Pure visual scene cards (no equation repetition — tests independent mental substitution!) -->
+        <div class="duo-tree-card" style="padding:10px 8px;">
+          <div class="duo-bake-grid">
+            <div class="duo-bake-item">
+              <div class="duo-bake-thumb">${svgMilkTin}</div>
+              <div class="duo-bake-title">奶粉</div>
             </div>
-          ` : ''}
+            <div class="duo-bake-item">
+              <div class="duo-bake-thumb">${svgBiscuitPack}</div>
+              <div class="duo-bake-title">饼干</div>
+            </div>
+            <div class="duo-bake-item">
+              <div class="duo-bake-thumb">${svgGiftBox}</div>
+              <div class="duo-bake-title">礼盒</div>
+            </div>
+          </div>
         </div>
 
-        <div class="duo-method-card ${!locked && (!inp.milk || !inp.cookie) ? 'is-next-row' : ''}">
-          <div style="display:flex;flex-direction:column;gap:10px;font-size:15.5px;font-weight:700;color:#1D2E46;">
+        <div class="duo-method-card">
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:15px;font-weight:700;color:#1D2E46;">
             <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
               <span>1 个礼盒 =</span>
               ${blankBtnHtml('s6m', inp.milk, { locked, checked, expected: '3', isNext: nextKey === 's6m' })}
@@ -1872,6 +1930,18 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
               <span>袋饼干</span>
             </div>
           </div>
+        </div>
+
+        <!-- Subtle on-demand hint toggle below the answer card -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:7px;">
+          <button class="duo-hint-btn" id="btn-s6-hint" type="button" style="background:transparent;border-color:transparent;color:#6E5A38;">
+            ${local.s6ShowHint ? '▲ 收起提示' : '💡 需要一点提示？'}
+          </button>
+          ${local.s6ShowHint ? `
+            <div style="width:100%;padding:8px 11px;border-radius:10px;background:rgba(255,252,244,0.92);border:1px dashed #D3BC8D;font-size:12.5px;font-weight:700;color:#7B5314;line-height:1.5;text-align:center;">
+              先由「2 罐奶粉 = 6 袋饼干」算出 <strong>1 罐奶粉 = 3 袋饼干</strong>，再把礼盒里的物品全部换成同一种商品！
+            </div>
+          ` : ''}
         </div>
       </div>
     `;
