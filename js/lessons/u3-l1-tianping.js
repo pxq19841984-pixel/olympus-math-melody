@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=103';
-import { keypad } from '../keypad.js?v=103';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=103';
+import { audio } from '../audio.js?v=104';
+import { keypad } from '../keypad.js?v=104';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=104';
 
 const TOTAL_STEPS = 8;
 
@@ -1991,13 +1991,15 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const inp = local.s7Inputs;
-    const nextKey = !inp.tri ? 's7t' : (!inp.sq ? 's7s' : (!inp.cir ? 's7c' : null));
     const hl = local.s7HintLevel;
+    const hintBtnText = hl === 0
+      ? '💡 需要一点提示？'
+      : (hl === 1 ? '💡 再看下一步提示？' : (hl === 2 ? '💡 再看最后一步提示？' : '▲ 收起提示'));
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">△、□、○ 分别表示 3 个神秘数（均不为 0）。根据下面的等量关系，用连续图形代换算出它们各自是多少！</h1>
+      <h1 class="duo-prompt-stem">三角形、正方形和圆形分别代表不同的数。根据下面的等式，找出每个图形代表的数。</h1>
 
-      <div class="duo-stage" style="gap:10px;">
+      <div class="duo-stage" style="gap:11px;">
         <!-- Clean Colored-Shape Equations Card -->
         <div class="duo-tree-card" style="padding:10px 10px;gap:5px;">
           <div class="duo-eq-line">
@@ -2009,49 +2011,61 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
           <div class="duo-eq-line">
             ${shapeBadge('tri')} + ${shapeBadge('sq')} + ${shapeBadge('cir')} + ${shapeBadge('cir')} = 400
           </div>
+        </div>
 
-          <!-- Progressive On-Demand 3-Step Visual Substitution Hints (Zero fractions, zero algebra!) -->
-          <div style="display:flex;justify-content:center;gap:8px;margin-top:4px;">
-            <button class="duo-hint-btn" id="btn-s7-hint" type="button">
-              ${hl < 3 ? `💡 看第 ${hl + 1} 步图形代换提示 (${hl}/3)` : '▲ 收起全部提示'}
-            </button>
+        <!-- 3 Equal-State Free-Order Keypad Blanks (NO forced order highlight so child can solve □ first!) -->
+        <div class="duo-method-card">
+          <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:8px;align-items:center;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+              <span>${shapeBadge('tri', 22)}</span>
+              ${blankBtnHtml('s7t', inp.tri, { locked, checked, expected: '150', isNext: false, minW: 66 })}
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+              <span>${shapeBadge('sq', 22)}</span>
+              ${blankBtnHtml('s7s', inp.sq, { locked, checked, expected: '100', isNext: false, minW: 66 })}
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+              <span>${shapeBadge('cir', 22)}</span>
+              ${blankBtnHtml('s7c', inp.cir, { locked, checked, expected: '75', isNext: false, minW: 66 })}
+            </div>
           </div>
+        </div>
+
+        <!-- 3-Stage Heuristic Hints (NEVER reveals final numbers — guides child to calculate independently!) -->
+        <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <button class="duo-hint-btn" id="btn-s7-hint" type="button" style="background:transparent;border-color:transparent;color:#6E5A38;">
+            ${hintBtnText}
+          </button>
 
           ${hl >= 1 ? `
-            <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:9px 10px;border-radius:10px;background:rgba(255,252,244,0.92);border:1px dashed #D3BC8D;">
-              <div style="font-size:12.5px;font-weight:700;color:#273A55;text-align:center;">
-                <span style="color:#8D5B14;">第 1 步（发现等量）：</span>因为 2 个${shapeBadge('tri', 15)} = 4 个${shapeBadge('cir', 15)}，所以 ${shapeBadge('cir', 16)} + ${shapeBadge('cir', 16)} = ${shapeBadge('tri', 16)}
+            <div style="width:100%;display:flex;flex-direction:column;gap:9px;padding:11px 12px;border-radius:12px;background:rgba(255,253,247,0.95);border:1px solid #E5D9C0;">
+              <div>
+                <div style="font-size:11.5px;font-weight:700;color:#857761;margin-bottom:4px;">提示 1：比较前两个等式</div>
+                <div class="duo-eq-line" style="font-size:14.5px;padding:3px 0;">
+                  ${shapeBadge('tri', 16)} + ${shapeBadge('tri', 16)} = ${shapeBadge('cir', 16)} + ${shapeBadge('cir', 16)} + ${shapeBadge('cir', 16)} + ${shapeBadge('cir', 16)}
+                </div>
+                <div style="font-size:13px;font-weight:700;color:#1D2E46;margin-top:3px;">想一想，1 个三角形等于几个圆形？</div>
               </div>
               ${hl >= 2 ? `
-                <div style="font-size:12.5px;font-weight:700;color:#273A55;text-align:center;border-top:1px dashed #E5D6B8;padding-top:6px;">
-                  <span style="color:#8D5B14;">第 2 步（把 2 个圆换成三角）：</span>${shapeBadge('tri', 16)} + ${shapeBadge('sq', 16)} + ${shapeBadge('tri', 16)} = 400
+                <div style="border-top:1px dashed #E5D6B8;padding-top:9px;">
+                  <div style="font-size:11.5px;font-weight:700;color:#857761;margin-bottom:4px;">提示 2：尝试替换</div>
+                  <div class="duo-eq-line" style="font-size:14.5px;padding:3px 0;">
+                    ${shapeBadge('tri', 16)} + ${shapeBadge('sq', 16)} + ${shapeBadge('cir', 16)} + ${shapeBadge('cir', 16)} = 400
+                  </div>
+                  <div style="font-size:13px;font-weight:700;color:#1D2E46;margin-top:3px;">第三个等式中的两个圆形，可以换成什么图形？</div>
                 </div>
               ` : ''}
               ${hl >= 3 ? `
-                <div style="font-size:12.5px;font-weight:700;color:#1C6442;text-align:center;border-top:1px dashed #E5D6B8;padding-top:6px;">
-                  <span style="color:#8D5B14;">第 3 步（把 2 个三角换成 3 个正方形）：</span>${shapeBadge('sq', 16)} + ${shapeBadge('sq', 16)} + ${shapeBadge('sq', 16)} + ${shapeBadge('sq', 16)} = 400 → <strong>${shapeBadge('sq', 16)} = 100</strong>！
+                <div style="border-top:1px dashed #E5D6B8;padding-top:9px;">
+                  <div style="font-size:11.5px;font-weight:700;color:#857761;margin-bottom:4px;">提示 3：继续替换</div>
+                  <div class="duo-eq-line" style="font-size:14.5px;padding:3px 0;">
+                    ${shapeBadge('tri', 16)} + ${shapeBadge('sq', 16)} + ${shapeBadge('tri', 16)} = 400
+                  </div>
+                  <div style="font-size:13px;font-weight:700;color:#1D2E46;margin-top:3px;">两个三角形又可以换成什么图形？</div>
                 </div>
               ` : ''}
             </div>
           ` : ''}
-        </div>
-
-        <!-- 3 Sequential Keypad Blanks -->
-        <div class="duo-method-card ${!locked && (!inp.tri || !inp.sq || !inp.cir) ? 'is-next-row' : ''}">
-          <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:8px;align-items:center;">
-            <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
-              <span>${shapeBadge('tri', 22)}</span>
-              ${blankBtnHtml('s7t', inp.tri, { locked, checked, expected: '150', isNext: nextKey === 's7t', minW: 66 })}
-            </div>
-            <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
-              <span>${shapeBadge('sq', 22)}</span>
-              ${blankBtnHtml('s7s', inp.sq, { locked, checked, expected: '100', isNext: nextKey === 's7s', minW: 66 })}
-            </div>
-            <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
-              <span>${shapeBadge('cir', 22)}</span>
-              ${blankBtnHtml('s7c', inp.cir, { locked, checked, expected: '75', isNext: nextKey === 's7c', minW: 66 })}
-            </div>
-          </div>
         </div>
       </div>
     `;
@@ -2076,7 +2090,6 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       local.challengeSolved = ok;
       if (ok) {
         audio.correct();
-        local.s7HintLevel = 3;
         local.feedback = {
           ok: true,
           head: '✦ 赫尔墨斯惊叹！连续图形代换全破！',
@@ -2087,8 +2100,8 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         local.feedback = {
           ok: false,
           canRetry: true,
-          head: '可以点上面的「图形代换提示」一步步看图形变身哦',
-          msg: '先算出 4 个 □ = 400 → □ = 100，再由 2 个 △ = 3 个 □ = 300 算出 △ = 150，4 个 ○ = 300 算出 ○ = 75！'
+          head: '有图形还没算准，点「💡 需要一点提示？」试试哦',
+          msg: '试着把第三个等式里的图形一步步全部换成「正方形」，先算出正方形代表多少，再推另外两个！'
         };
       }
       render();
