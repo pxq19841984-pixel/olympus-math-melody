@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=106';
-import { createLessonSession } from '../lesson-session.js?v=106';
-import { keypad } from '../keypad.js?v=106';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=106';
+import { audio } from '../audio.js?v=107';
+import { createLessonSession } from '../lesson-session.js?v=107';
+import { keypad } from '../keypad.js?v=107';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=107';
 
 const TOTAL_STEPS = 8;
 
@@ -945,7 +945,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     else nextKey = !inp.apple ? 's1a' : (!inp.orange ? 's1o' : null);
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">同类水果一样重：1 个西瓜 = 4 个苹果 + 4 个橘子，1 个苹果 = 2 个橘子。1 个西瓜相当于几个苹果、几个橘子？</h1>
+      <h1 class="duo-prompt-stem">1 个西瓜 = 4 个苹果 + 4 个橘子，1 个苹果 = 2 个橘子。1 个西瓜相当于几个苹果、几个橘子？</h1>
 
       <div class="duo-stage" style="gap:9px;">
         <div class="duo-board-card" style="padding:9px 10px;gap:5px;">
@@ -2104,9 +2104,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
 
     renderFooter(footerEl, {
       ready,
-      onCheck: doCheck,
-      skipLabel: '跳过思维挑战，直接结算',
-      onSkip: goNextStep
+      onCheck: doCheck
     });
   }
 

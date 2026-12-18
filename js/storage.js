@@ -255,15 +255,11 @@ export function getMostRecentDraft(playableMap = null) {
   if (!temple || !lesson) return null;
 
   const totalSteps = best.totalSteps || 8;
-  const optSet = new Set(Array.isArray(best.optionalSteps) ? best.optionalSteps : [totalSteps - 1]);
   const states = best.stepStates || {};
-  let totalRequired = 0;
+  let totalRequired = totalSteps;
   let doneRequired = 0;
   for (let i = 0; i < totalSteps; i += 1) {
-    if (!optSet.has(i)) {
-      totalRequired += 1;
-      if (states[i] === 'done') doneRequired += 1;
-    }
+    if (states[i] === 'done') doneRequired += 1;
   }
 
   return {

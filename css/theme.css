@@ -3631,15 +3631,9 @@ body.keypad-is-open .duo-shell {
   max-width: 560px;
   margin: 0 auto 9px;
   display: grid;
-  grid-template-columns: minmax(26px, auto) 1fr auto;
+  grid-template-columns: auto 1fr auto;
   align-items: start;
-  gap: 6px;
-}
-
-@media (min-width: 500px) {
-  .duo-topbar-row1 {
-    grid-template-columns: 120px 1fr 120px;
-  }
+  gap: 8px;
 }
 
 .duo-topbar-left {
@@ -3650,22 +3644,22 @@ body.keypad-is-open .duo-shell {
 }
 
 .duo-topbar.has-kp-banner .duo-close-btn {
-  width: 28px;
+  width: 24px;
   height: 22px;
   font-size: 19px;
   justify-content: flex-start;
 }
 
 .duo-topbar-titles {
-  text-align: center;
+  text-align: left;
   min-width: 0;
 }
 
 .duo-topbar-unit {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 800;
   color: #F2CB78;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
   line-height: 22px;
   white-space: nowrap;
   overflow: hidden;
@@ -3674,7 +3668,7 @@ body.keypad-is-open .duo-shell {
 
 @media (min-width: 430px) {
   .duo-topbar-unit {
-    font-size: 14.5px;
+    font-size: 15px;
     letter-spacing: 0.03em;
   }
 }
@@ -6189,6 +6183,17 @@ body.keypad-is-open .duo-shell {
   border-color: #E2E5EA;
 }
 
+.duo-step-chip.is-locked {
+  background: #F4F2ED;
+  color: #B4AEA2;
+  border-color: #E6E1D6;
+  cursor: not-allowed;
+}
+
+.duo-step-chip.is-locked:active {
+  transform: none;
+}
+
 .duo-step-chip.is-cur {
   border-color: #16365C;
   box-shadow: 0 0 0 2px rgba(22, 54, 92, 0.16);
@@ -6223,6 +6228,7 @@ body.keypad-is-open .duo-shell {
 .duo-dot.is-done { background: #2A8556; }
 .duo-dot.is-wrong { background: #C68B24; }
 .duo-dot.is-todo { background: #4A82C0; }
+.duo-dot.is-locked { background: #CCC6BA; }
 
 .duo-dot-star {
   font-style: normal;

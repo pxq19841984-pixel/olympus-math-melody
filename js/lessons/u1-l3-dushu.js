@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（四舍试商 · 五入调商 · 竖式验算 · 避坑诊所）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.6–7 及预习辅材 p.11–12
 
-import { audio } from '../audio.js?v=106';
-import { createLessonSession } from '../lesson-session.js?v=106';
-import { keypad } from '../keypad.js?v=106';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=106';
+import { audio } from '../audio.js?v=107';
+import { createLessonSession } from '../lesson-session.js?v=107';
+import { keypad } from '../keypad.js?v=107';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=107';
 
 const TOTAL_STEPS = 9;
 
@@ -1414,9 +1414,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
 
     renderFooter(footerEl, {
       ready: hasPick,
-      onCheck: doCheck,
-      skipLabel: '跳过压轴题，直接结算',
-      onSkip: goNextStep
+      onCheck: doCheck
     });
   }
 
