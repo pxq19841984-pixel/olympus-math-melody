@@ -1,7 +1,7 @@
 // Built-in Classical Floating Numeric Keypad Controller
 // Prevents iPhone/iPad native keyboard from popping up and obscuring math visuals.
 
-import { audio } from './audio.js?v=111';
+import { audio } from './audio.js?v=112';
 
 class ClassicalKeypad {
   constructor() {

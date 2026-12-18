@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（知识点 1 两位数÷整十数笔算 · 知识点 2 三位数÷整十数笔算）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.4–5 及预习辅材 p.9–10
 
-import { audio } from '../audio.js?v=111';
-import { createLessonSession } from '../lesson-session.js?v=111';
-import { keypad } from '../keypad.js?v=111';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=111';
+import { audio } from '../audio.js?v=112';
+import { createLessonSession } from '../lesson-session.js?v=112';
+import { keypad } from '../keypad.js?v=112';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=112';
 
 const TOTAL_STEPS = 9;
 
@@ -438,15 +438,15 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
      STEP 1 (index 0): 知识点 1 · 打包 80 本《词典》+ 商写在哪一位
      ======================================================================== */
   function renderStep0PackAndPlace(mainEl, footerEl) {
-    const packs = Math.min(2, local.s0Packs); // 0..2 (80 ÷ 40 = 2 包，打满即止)
+    const packs = local.s0Packs; // 0..4 (固定 4 个打包位，不提前剧透答案)
     const packedBooks = packs * 40;
+    const remBooks = 80 - packedBooks;
     const isExact = packedBooks === 80;
+    const isOver = packedBooks > 80;
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
 
-    // 80 本书每 40 本一包，打包完成后不再显示多余的空包，避免误以为还能继续打包
-    const visibleSlots = isExact ? 2 : 2;
-    const bundlesHtml = Array.from({ length: visibleSlots }, (_, i) => {
+    const bundlesHtml = Array.from({ length: 4 }, (_, i) => {
       const n = i + 1;
       const packed = n <= packs;
       return `
@@ -464,35 +464,44 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       <div class="duo-stage" style="gap:11px;">
         <div class="duo-pack-card">
           <div class="duo-pack-head">
-            <span class="duo-poplar-count num-font">${packs} 包${isExact ? ' · 已装完' : ''}</span>
+            <span class="duo-poplar-count num-font">${packs} 包</span>
             <div class="duo-poplar-ratio num-font">
-              <span class="duo-poplar-spent ${isExact ? 'is-exact' : ''}">${packedBooks}本</span> / 80本
+              已打包 <span class="duo-poplar-spent ${isExact ? 'is-exact' : (isOver ? 'is-over' : '')}">${packedBooks}本</span>
+              · ${isOver ? `<span class="duo-poplar-spent is-over">超出 ${packedBooks - 80}本</span>` : `剩余 ${remBooks}本`}
             </div>
           </div>
-          <div class="duo-book-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">${bundlesHtml}</div>
+          <div class="duo-book-grid">${bundlesHtml}</div>
         </div>
 
         <div class="duo-pill-pair">
           <button class="duo-action-pill is-soft" id="btn-pk-sub" type="button" ${locked || packs === 0 ? 'disabled' : ''}>− 拆 1 包</button>
-          <button class="duo-action-pill" id="btn-pk-add" type="button" ${locked || packs >= 2 ? 'disabled' : ''}>${isExact ? '✓ 80 本已全部打包' : '+ 打 1 包'}</button>
+          <button class="duo-action-pill" id="btn-pk-add" type="button" ${locked || packs >= 4 ? 'disabled' : ''}>+ 打 1 包</button>
         </div>
 
-        <div class="duo-reason-section">
-          <div class="duo-reason-q">想一想：用竖式计算 80 ÷ 40 时，商“2”应该写在哪一位上？</div>
-          ${[
-            { id: 'ones', text: '写在个位上（80 里面有 2 个 40，表示 2 个一）' },
-            { id: 'tens', text: '写在十位上（表示 2 个十）' }
-          ].map((opt) => {
-            let cls = '';
-            if (checked) {
-              if (opt.id === 'ones' && local.s0Place === 'ones') cls = 'correct';
-              else if (opt.id === local.s0Place && opt.id !== 'ones') cls = 'wrong';
-            } else if (local.s0Place === opt.id) {
-              cls = 'selected';
-            }
-            return `<button class="duo-reason-opt ${cls}" data-s0p="${opt.id}" type="button" ${locked ? 'disabled' : ''}>${opt.text}</button>`;
-          }).join('')}
-        </div>
+        ${isExact ? `
+          <div class="duo-reason-section">
+            <div class="duo-reason-q">80 本全部打包完成！想一想：用竖式计算 80 ÷ 40 时，商“2”应该写在哪一位上？</div>
+            ${[
+              { id: 'ones', text: '写在个位上（80 里面有 2 个 40，表示 2 个一）' },
+              { id: 'tens', text: '写在十位上（表示 2 个十）' }
+            ].map((opt) => {
+              let cls = '';
+              if (checked) {
+                if (opt.id === 'ones' && local.s0Place === 'ones') cls = 'correct';
+                else if (opt.id === local.s0Place && opt.id !== 'ones') cls = 'wrong';
+              } else if (local.s0Place === opt.id) {
+                cls = 'selected';
+              }
+              return `<button class="duo-reason-opt ${cls}" data-s0p="${opt.id}" type="button" ${locked ? 'disabled' : ''}>${opt.text}</button>`;
+            }).join('')}
+          </div>
+        ` : `
+          <div style="text-align:center;">
+            <span class="duo-blink-red-tip">
+              ${isOver ? '超过 80 本啦！点「− 拆 1 包」刚好把 80 本打包完' : '点击上方空包或「+ 打 1 包」，把 80 本《词典》全部打包完成吧！'}
+            </span>
+          </div>
+        `}
       </div>
     `;
 
@@ -513,7 +522,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     });
     mainEl.querySelector('#btn-pk-add')?.addEventListener('click', () => {
       audio.tap();
-      local.s0Packs = Math.min(2, packs + 1);
+      local.s0Packs = Math.min(4, packs + 1);
       local.feedback = null;
       render();
     });
@@ -527,7 +536,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     });
 
     renderFooter(footerEl, {
-      ready: packs > 0 && Boolean(local.s0Place),
+      ready: isExact && Boolean(local.s0Place),
       onCheck: () => {
         const ok = packs === 2 && local.s0Place === 'ones';
         recordStepResult(0, ok);
