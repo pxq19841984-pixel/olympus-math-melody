@@ -2,8 +2,8 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=90';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=90';
+import { audio } from '../audio.js?v=91';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=91';
 
 const TOTAL_STEPS = 9;
 

@@ -5900,3 +5900,17 @@ body.keypad-is-open .duo-shell {
   background: #E2EEF9;
   box-shadow: 0 2px 8px rgba(30, 93, 155, 0.14);
 }
+
+.duo-dual-scales {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 440px) {
+  .duo-dual-scales {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+}
