@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=85';
-import { keypad } from '../keypad.js?v=85';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=85';
+import { audio } from '../audio.js?v=86';
+import { keypad } from '../keypad.js?v=86';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=86';
 
 const TOTAL_STEPS = 8;
 
@@ -536,9 +536,10 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     const leftMarkup = svgCrate(14, 4);
 
     // Lay out dragged boxes neatly on the right pan (tap any box on right pan to take it off!)
+    const isEmptyPan = items.length === 0;
     let rightMarkup = '';
-    if (items.length === 0) {
-      rightMarkup = `<text x="46" y="29" text-anchor="middle" font-size="11" font-weight="800" fill="#6F86A0" pointer-events="none">把箱子拖到这里</text>`;
+    if (isEmptyPan) {
+      rightMarkup = `<text x="46" y="29" text-anchor="middle" font-size="11.5" font-weight="800" class="duo-drop-pulse-text" pointer-events="none">把箱子拖到这里</text>`;
     } else if (cCrate > 0 && cBig === 0 && cSmall === 0) {
       items.forEach((k, idx) => {
         const ox = idx === 0 ? 14 : 20;
@@ -584,9 +585,9 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       });
     }
 
-    // Live status description
+    // Live status description (red highlight when unbalanced so first action is unmistakable at a glance!)
     let statusText = '左盘更重！从下面把箱子拖到右盘，感受天平变化（点右盘箱子可取下）';
-    let statusCls = 'is-idle';
+    let statusCls = 'is-bad';
     if (isBalanced) {
       statusCls = 'is-good';
       if (cSmall === 6 && cBig === 0 && cCrate === 0) {
@@ -606,6 +607,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       statusCls = 'is-bad';
       statusText = '右盘太重下沉啦！点一下右盘上的箱子可以取下来';
     } else if (rightMass > 0) {
+      statusCls = 'is-bad';
       statusText = '左盘还是重一些，再拖几个箱子到右盘试试！';
     }
 
@@ -637,15 +639,13 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
           </div>
         </div>
 
-        <!-- Live Interactive Physics Balance Scale + Draggable Express Box Shelf -->
-        <div class="duo-board-card ${!qUnlocked ? 'is-next-row' : ''}" style="gap:7px;">
-          <div class="duo-board-head">
-            <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <span class="duo-stab-tag ${local.s0FoundBig ? 'is-good' : 'is-idle'}">${local.s0FoundBig ? '✓ ' : ''}货箱 = 3 大</span>
-              <span class="duo-stab-tag ${local.s0FoundSmall ? 'is-good' : 'is-idle'}">${local.s0FoundSmall ? '✓ ' : ''}货箱 = 6 小</span>
+        <!-- Live Interactive Physics Balance Scale (NO outer card pulse, NO spoiler badges, ONLY dashed drop zone pulses!) -->
+        <div class="duo-board-card" style="gap:7px;">
+          ${items.length > 0 ? `
+            <div class="duo-board-head" style="justify-content:flex-end;">
+              <button class="duo-board-reset" id="btn-s0-clear" type="button">清空右盘</button>
             </div>
-            ${items.length > 0 ? '<button class="duo-board-reset" id="btn-s0-clear" type="button">清空右盘</button>' : ''}
-          </div>
+          ` : ''}
 
           <svg class="duo-svg-board" id="s0-scale-svg" viewBox="0 0 320 148" aria-label="可拖动箱子的真实物理天平">
             <!-- Base pedestal & fulcrum -->
@@ -661,26 +661,26 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
               <g transform="translate(36, 50)">
                 ${leftMarkup}
               </g>
-              <!-- Right Pan Drop Zone -->
+              <!-- Right Pan Drop Zone (pulses clearly when empty!) -->
               <g transform="translate(192, 50)">
-                <rect id="s0-drop-zone" x="-4" y="-6" width="100" height="56" rx="10" fill="rgba(30,93,155,0.05)" stroke="#9BB4CE" stroke-width="1.4" stroke-dasharray="4 3"/>
+                <rect id="s0-drop-zone" class="${isEmptyPan ? 'duo-drop-pulse-box' : ''}" x="-4" y="-6" width="100" height="56" rx="10" fill="rgba(30,93,155,0.05)" stroke="#9BB4CE" stroke-width="1.5" stroke-dasharray="5 3"/>
                 ${rightMarkup}
               </g>
             </g>
             <circle cx="160" cy="116" r="4.2" fill="${isBalanced ? '#2A7D56' : '#C75645'}"/>
           </svg>
 
-          <span class="duo-stab-tag ${statusCls}" style="white-space:normal;text-align:center;line-height:1.35;">${statusText}</span>
+          <span class="duo-stab-tag ${statusCls}" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">${statusText}</span>
 
-          <!-- Draggable Box Shelf (CLEAR visual volume ratios: 小 << 大 << 货箱) -->
+          <!-- Draggable Box Shelf (ZERO pulse on options so child chooses independently!) -->
           <div class="duo-box-shelf" aria-label="可拖动快递箱货架">
-            <div class="duo-drag-item ${!local.s0FoundSmall && local.s0FoundBig ? 'is-target-guide' : ''}" data-drag-kind="small" role="button" tabindex="0">
+            <div class="duo-drag-item" data-drag-kind="small" role="button" tabindex="0">
               <svg viewBox="0 0 68 48" width="64" height="44" aria-hidden="true">
                 ${svgSmallBox(25, 29)}
               </svg>
               <span style="font-size:11.5px;font-weight:800;color:#6F4714;">小包裹（拖/点）</span>
             </div>
-            <div class="duo-drag-item ${!local.s0FoundBig ? 'is-target-guide' : ''}" data-drag-kind="big" role="button" tabindex="0">
+            <div class="duo-drag-item" data-drag-kind="big" role="button" tabindex="0">
               <svg viewBox="0 0 68 48" width="64" height="44" aria-hidden="true">
                 ${svgBigBox(20, 20)}
               </svg>
