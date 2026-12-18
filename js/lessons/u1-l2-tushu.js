@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（知识点 1 两位数÷整十数笔算 · 知识点 2 三位数÷整十数笔算）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.4–5 及预习辅材 p.9–10
 
-import { audio } from '../audio.js?v=113';
-import { createLessonSession } from '../lesson-session.js?v=113';
-import { keypad } from '../keypad.js?v=113';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=113';
+import { audio } from '../audio.js?v=114';
+import { createLessonSession } from '../lesson-session.js?v=114';
+import { keypad } from '../keypad.js?v=114';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=114';
 
 const TOTAL_STEPS = 9;
 
@@ -479,21 +479,28 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         </div>
 
         ${isExact ? `
-          <div class="duo-reason-section">
-            <div class="duo-reason-q">80 本全部打包完成！想一想：用竖式计算 80 ÷ 40 时，商“2”应该写在哪一位上？</div>
-            ${[
-              { id: 'ones', text: '写在个位上（80 里面有 2 个 40，表示 2 个一）' },
-              { id: 'tens', text: '写在十位上（表示 2 个十）' }
-            ].map((opt) => {
-              let cls = '';
-              if (checked) {
-                if (opt.id === 'ones' && local.s0Place === 'ones') cls = 'correct';
-                else if (opt.id === local.s0Place && opt.id !== 'ones') cls = 'wrong';
-              } else if (local.s0Place === opt.id) {
-                cls = 'selected';
-              }
-              return `<button class="duo-reason-opt ${cls}" data-s0p="${opt.id}" type="button" ${locked ? 'disabled' : ''}>${opt.text}</button>`;
-            }).join('')}
+          <div class="duo-method-card" style="gap:9px;border-color:#DFCFAF;">
+            <div class="duo-method-head">
+              <span class="duo-method-title">想一想</span>
+            </div>
+            <div class="${!local.s0Place && !checked ? 'duo-blink-red-tip' : ''}" style="font-size:13.5px;font-weight:800;color:#C93B2B;line-height:1.5;text-align:left;${!local.s0Place && !checked ? 'display:block;border-radius:10px;padding:7px 10px;' : ''}">
+              80 本全部打包完成！想一想：用竖式计算 80 ÷ 40 时，商“2”应该写在哪一位上？
+            </div>
+            <div class="duo-reason-section" style="margin-top:0;">
+              ${[
+                { id: 'ones', text: '写在个位上（80 里面有 2 个 40，表示 2 个一）' },
+                { id: 'tens', text: '写在十位上（表示 2 个十）' }
+              ].map((opt) => {
+                let cls = '';
+                if (checked) {
+                  if (opt.id === 'ones' && local.s0Place === 'ones') cls = 'correct';
+                  else if (opt.id === local.s0Place && opt.id !== 'ones') cls = 'wrong';
+                } else if (local.s0Place === opt.id) {
+                  cls = 'selected';
+                }
+                return `<button class="duo-reason-opt ${cls}" data-s0p="${opt.id}" type="button" ${locked ? 'disabled' : ''}>${opt.text}</button>`;
+              }).join('')}
+            </div>
           </div>
         ` : `
           <div style="text-align:center;">
