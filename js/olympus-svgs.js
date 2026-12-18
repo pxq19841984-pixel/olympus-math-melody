@@ -701,6 +701,30 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
     </g>
   `;
 
+  const detailedScale = `
+    <!-- Sculpted classical golden balance scale matching 天平中的代换 Home coin -->
+    <g>
+      <rect x="86.5" y="54" width="7" height="62" rx="3.2"/>
+      <path d="M68 118 Q90 112 112 118 L114 125 H66 Z"/>
+      <rect x="54" y="64" width="72" height="5.5" rx="2.7"/>
+      <circle cx="90" cy="54" r="5"/>
+      <!-- Left & Right hanging scale pans -->
+      <path d="M58 69 L50 94 H76 L68 69 H64.5 L70 90 H56 L61.5 69 Z"/>
+      <path d="M47 94 Q63 106 79 94 Z"/>
+      <path d="M112 69 L104 94 H130 L122 69 H118.5 L124 90 H110 L115.5 69 Z"/>
+      <path d="M101 94 Q117 106 133 94 Z"/>
+    </g>
+  `;
+
+  const scaleEngraving = `
+    <g fill="none" stroke="#FFF8DE" stroke-linecap="round" stroke-linejoin="round" opacity="0.74">
+      <line x1="90" y1="60" x2="90" y2="112" stroke-width="1.25"/>
+      <line x1="58" y1="66.8" x2="122" y2="66.8" stroke-width="1.2"/>
+      <path d="M52 96 Q63 102 74 96" stroke-width="1.15" opacity="0.72"/>
+      <path d="M106 96 Q117 102 128 96" stroke-width="1.15" opacity="0.72"/>
+    </g>
+  `;
+
   const fallbackCenter = `
     <g transform="translate(27,27) scale(3.5)">
       <path d="M18 9.2 L20.2 15.6 L26.6 18 L20.2 20.4 L18 26.8 L15.8 20.4 L9.4 18 L15.8 15.6 Z"/>
@@ -723,7 +747,9 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
                 ? detailedPoly
                 : (badgeKey === 'triangle'
                   ? detailedTriangle
-                  : (badgeKey === 'rhombus' ? detailedRhombus : fallbackCenter))))))));
+                  : (badgeKey === 'rhombus'
+                    ? detailedRhombus
+                    : (badgeKey === 'scale' ? detailedScale : fallbackCenter)))))))));
   const centerEngraving = badgeKey === 'tree'
     ? treeEngraving
     : (badgeKey === 'book'
@@ -742,7 +768,9 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
                   ? polyEngraving
                   : (badgeKey === 'triangle'
                     ? triangleEngraving
-                    : (badgeKey === 'rhombus' ? rhombusEngraving : '')))))))));
+                    : (badgeKey === 'rhombus'
+                      ? rhombusEngraving
+                      : (badgeKey === 'scale' ? scaleEngraving : ''))))))))));
 
   return `
     <svg class="victory-medal-svg" viewBox="0 0 180 180" width="124" height="124" aria-label="通关荣耀金币勋章">

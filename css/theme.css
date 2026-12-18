@@ -5662,3 +5662,63 @@ body.keypad-is-open .duo-shell {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-1.8px); }
 }
+
+/* Unit 3: Interactive Balance Scale Beam & On-Demand Progressive Hints */
+.duo-beam-group {
+  transform-origin: 160px 98px;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.duo-beam-group.is-wobbling {
+  animation: scaleSettleWobble 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes scaleSettleWobble {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(2.8deg); }
+  55% { transform: rotate(-1.6deg); }
+  80% { transform: rotate(0.7deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.duo-pan-pop {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: panSwapPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes panSwapPop {
+  0% { opacity: 0.25; transform: scale(0.82) translateY(-6px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.duo-hint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(246, 236, 212, 0.72);
+  border: 1px solid #D8C294;
+  font-size: 12px;
+  font-weight: 700;
+  color: #845916;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.duo-hint-btn:active {
+  transform: scale(0.96);
+}
+
+.duo-eq-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #1A2B45;
+  padding: 6px 8px;
+}
