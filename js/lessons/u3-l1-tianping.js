@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=101';
-import { keypad } from '../keypad.js?v=101';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=101';
+import { audio } from '../audio.js?v=102';
+import { keypad } from '../keypad.js?v=102';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=102';
 
 const TOTAL_STEPS = 8;
 
@@ -21,7 +21,7 @@ const STEP_KP_BANNERS = [
   `★ 知识点 2：两边同时拿走${HL_SAME}的物品`,
   `★ 知识点 2：已知单重，逐级${HL_CALC}`,
   `★ 理知识：微实验与${HL_RULE}`,
-  `★ 做练习 · ★☆☆ 快递站两级等量换算`,
+  `★ 做练习 · ★☆☆ 书店图书两级等量换算`,
   `★ 做练习 · ★★☆ 超市礼盒称重`,
   `★ 做练习 · ★★★ 神秘数的${HL_GRAPH}`
 ];
@@ -1703,28 +1703,96 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
   }
 
   /* ========================================================================
-     STEP 6 (index 5): 第三步 · ★☆☆ 基础练习（低辅助）· 快递站两级等量换算
+     STEP 6 (index 5): 第三步 · ★☆☆ 基础练习（独立迁移）· 书店图书两级等量换算
      ======================================================================== */
   function renderStep5ExpressPractice(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
 
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">快递站里同类纸箱质量相等：已知 3 盒小件 = 1 箱中件，2 箱中件 = 1 个大木箱。那么 2 个大木箱和多少盒小件一样重？</h1>
+    // Three clean bookstore scene illustrations (scene aid only — zero equation spoilers!)
+    const svgNotebook = `
+      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
+        <ellipse cx="56" cy="64" rx="34" ry="7" fill="rgba(26,45,70,0.09)"/>
+        <!-- Thin white page edge -->
+        <polygon points="18,41 55,14 96,43 59,68" fill="#F4F1EA" stroke="#BFC5CE" stroke-width="1"/>
+        <!-- Blue exercise notebook cover -->
+        <polygon points="18,38 55,11 96,40 59,65" fill="#5D84B5" stroke="#3F628F" stroke-width="1.3" stroke-linejoin="round"/>
+        <!-- Spine crease -->
+        <line x1="23" y1="34.5" x2="64" y2="61.5" stroke="#416593" stroke-width="1.2" opacity="0.7"/>
+        <!-- Classic white rectangular label box with blue lines -->
+        <polygon points="39,34 59,20 75,31 55,45" fill="#FFFDF9" stroke="#3F628F" stroke-width="1"/>
+        <line x1="46" y1="34.5" x2="60" y2="24.5" stroke="#9DB5D2" stroke-width="0.9"/>
+        <line x1="50" y1="37.5" x2="64" y2="27.5" stroke="#9DB5D2" stroke-width="0.9"/>
+        <line x1="54" y1="40.5" x2="68" y2="30.5" stroke="#9DB5D2" stroke-width="0.9"/>
+      </svg>
+    `;
 
-      <div class="duo-stage" style="gap:12px;">
-        <div class="duo-tree-card" style="padding:10px 12px;gap:6px;">
-          <div style="display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:800;color:#2C3E57;text-align:center;">
-            <div>3 盒小件 = 1 箱中件　｜　2 箱中件 = 1 个大木箱</div>
-            <div style="color:#8C5E14;">问：2 个大木箱 = ？盒小件</div>
+    const svgDictionary = `
+      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
+        <ellipse cx="56" cy="69" rx="26" ry="5" fill="rgba(26,45,70,0.11)"/>
+        <!-- Thick curved red spine (left) -->
+        <path d="M35,13 Q29,14 29,19 L29,63 Q29,68 37,69 L37,13 Z" fill="#9E1E24" stroke="#781318" stroke-width="1.1"/>
+        <!-- Front crimson cover -->
+        <rect x="37" y="13" width="44" height="56" rx="1.8" fill="#CE2B31" stroke="#8C181E" stroke-width="1.2"/>
+        <!-- Warm golden decorative wave at bottom -->
+        <path d="M37.5,52 Q59,46 80.5,54 L80.5,68.4 L37.5,68.4 Z" fill="#DF4C39" opacity="0.65"/>
+        <!-- Spine vertical label -->
+        <text x="33" y="34" text-anchor="middle" font-size="5" font-weight="800" fill="#F8E2A6" writing-mode="tb">字典</text>
+        <!-- Crisp cover title -->
+        <rect x="44" y="18" width="30" height="7" rx="3.5" fill="rgba(255,244,210,0.22)"/>
+        <text x="59" y="23.5" text-anchor="middle" font-size="5.2" font-weight="800" fill="#FFE6A8">XINHUA</text>
+        <text x="59" y="38.5" text-anchor="middle" font-size="10.2" font-weight="800" fill="#FFFDF8" letter-spacing="0.5">新华字典</text>
+        <circle cx="59" cy="51" r="4.5" fill="none" stroke="rgba(255,232,174,0.65)" stroke-width="0.9"/>
+      </svg>
+    `;
+
+    const svgEncyclopedia = `
+      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
+        <ellipse cx="56" cy="65" rx="40" ry="8" fill="rgba(26,45,70,0.12)"/>
+        <!-- Thick gilded page block (bottom-left & bottom-right thickness!) -->
+        <polygon points="15,43 57,68 57,57 15,32" fill="#E8C66D" stroke="#A67E26" stroke-width="1.1" stroke-linejoin="round"/>
+        <polygon points="57,68 97,45 97,34 57,57" fill="#D5AF52" stroke="#966E1B" stroke-width="1.1" stroke-linejoin="round"/>
+        <line x1="18" y1="37" x2="55" y2="60" stroke="#B98D2E" stroke-width="0.8"/>
+        <line x1="18" y1="40.5" x2="55" y2="63.5" stroke="#B98D2E" stroke-width="0.8"/>
+        <line x1="60" y1="60" x2="94" y2="40" stroke="#A97D22" stroke-width="0.8"/>
+        <line x1="60" y1="63.5" x2="94" y2="43.5" stroke="#A97D22" stroke-width="0.8"/>
+        <!-- Heavy terracotta-gold hardcover top -->
+        <polygon points="13,31 55,9 99,33 57,57" fill="#B84B24" stroke="#7A2D12" stroke-width="1.35" stroke-linejoin="round"/>
+        <!-- Inner ornate gold frame -->
+        <polygon points="22,31 55,14 90,33 57,51" fill="none" stroke="#F0C970" stroke-width="1.15" stroke-dasharray="2.5 1.5"/>
+        <!-- Gold medallion emblem on cover -->
+        <ellipse cx="58" cy="30" rx="11" ry="7.2" fill="#2A4468" stroke="#F4D078" stroke-width="1.4"/>
+        <circle cx="58" cy="30" r="3.4" fill="#F4D078"/>
+      </svg>
+    `;
+
+    mainEl.innerHTML = `
+      <h1 class="duo-prompt-stem">书店工作人员发现，3 本练习本和 1 本字典一样重，2 本字典和 1 本百科全书一样重。那么，2 本百科全书和多少本练习本一样重？</h1>
+
+      <div class="duo-stage" style="gap:11px;">
+        <!-- Pure visual scene cards (no equation repetition, no step hints — tests independent transfer!) -->
+        <div class="duo-tree-card" style="padding:10px 8px;">
+          <div class="duo-bake-grid">
+            <div class="duo-bake-item">
+              <div class="duo-bake-thumb">${svgNotebook}</div>
+              <div class="duo-bake-title">练习本</div>
+            </div>
+            <div class="duo-bake-item">
+              <div class="duo-bake-thumb">${svgDictionary}</div>
+              <div class="duo-bake-title">字典</div>
+            </div>
+            <div class="duo-bake-item">
+              <div class="duo-bake-thumb">${svgEncyclopedia}</div>
+              <div class="duo-bake-title">百科全书</div>
+            </div>
           </div>
         </div>
 
-        <div class="duo-method-card ${!locked && !local.s5Input ? 'is-next-row' : ''}">
-          <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:15.5px;font-weight:700;color:#1D2E46;">
-            <span>2 个大木箱 =</span>
+        <div class="duo-method-card">
+          <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700;color:#1D2E46;">
+            <span>2 本百科全书和</span>
             ${blankBtnHtml('s5i', local.s5Input, { locked, checked, expected: '12', isNext: !local.s5Input, minW: 60 })}
-            <span>盒小件</span>
+            <span>本练习本一样重。</span>
           </div>
         </div>
       </div>
@@ -1743,16 +1811,16 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         audio.correct();
         local.feedback = {
           ok: true,
-          head: '✦ 心算满分！就是 12 盒小件！',
-          msg: '1 个大木箱 = 2 箱中件 = 2 × 3 = 6 盒小件，所以 2 个大木箱 = 6 × 2 = 12 盒小件！'
+          head: '✦ 独立换算成功！就是 12 本练习本！',
+          msg: '1 本百科全书 = 2 本字典 = 2 × 3 = 6 本练习本，所以 2 本百科全书 = 6 × 2 = 12 本练习本！'
         };
       } else {
         audio.gentleWrong();
         local.feedback = {
           ok: false,
           canRetry: true,
-          head: '别忘了题目问的是「2 个」大木箱哦！',
-          msg: '先算 1 个大木箱：2 × 3 = 6 盒小件；再算 2 个大木箱：6 × 2 = 12 盒小件！'
+          head: '别忘了题目问的是「2 本」百科全书哦！',
+          msg: '先算 1 本百科全书：2 × 3 = 6 本练习本；再算 2 本百科全书：6 × 2 = 12 本练习本！'
         };
       }
       render();
