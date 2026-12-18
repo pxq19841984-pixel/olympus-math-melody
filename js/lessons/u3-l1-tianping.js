@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=99';
-import { keypad } from '../keypad.js?v=99';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=99';
+import { audio } from '../audio.js?v=100';
+import { keypad } from '../keypad.js?v=100';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=100';
 
 const TOTAL_STEPS = 8;
 
@@ -923,24 +923,24 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
 
     // Combine "putting fruits from zero" with "equal-weight substitution" in concise live feedback
     let statusHtml = '';
-    if (!isEmptyPan) {
-      if (isBalanced) {
-        let msg = '';
-        if (cApple === 6 && cOrange === 0) {
-          msg = '⚖️ 平衡啦！1 个西瓜 = 6 个苹果！点苹果取下、换橘子放上，试试全换成橘子要几个？';
-        } else if (cOrange === 12 && cApple === 0) {
-          msg = '⚖️ 平衡啦！1 个西瓜 = 12 个橘子！';
-        } else if (cApple === 4 && cOrange === 4) {
-          msg = '⚖️ 摆出题目平衡啦（4 苹果 + 4 橘子）！点掉 2 个橘子换 1 个苹果（或反过来），一步步统一成同一种水果试试！';
-        } else {
-          msg = `⚖️ 平衡啦（${cApple} 苹果 + ${cOrange} 橘子）！点右盘水果取下、换另一种放上，试着全换成同一种水果！`;
-        }
-        statusHtml = `<span class="duo-stab-tag is-good" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">${msg}</span>`;
-      } else if (rightMass > 12) {
-        statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">右盘超重下沉啦！直接点一下右盘上的水果就能取掉 1 个</span>`;
+    if (isEmptyPan) {
+      statusHtml = `<div class="duo-blink-red-tip">点击下方水果放入右盘，看看各需要几个才能平衡！</div>`;
+    } else if (isBalanced) {
+      let msg = '';
+      if (cApple === 6 && cOrange === 0) {
+        msg = '⚖️ 平衡啦！1 个西瓜 = 6 个苹果！点苹果取下、换橘子放上，试试全换成橘子要几个？';
+      } else if (cOrange === 12 && cApple === 0) {
+        msg = '⚖️ 平衡啦！1 个西瓜 = 12 个橘子！';
+      } else if (cApple === 4 && cOrange === 4) {
+        msg = '⚖️ 摆出题目平衡啦（4 苹果 + 4 橘子）！点掉 2 个橘子换 1 个苹果（或反过来），一步步统一成同一种水果试试！';
       } else {
-        statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">左盘还重一些（右盘已有 ${cApple ? `${cApple} 苹果` : ''}${cApple && cOrange ? ' + ' : ''}${cOrange ? `${cOrange} 橘子` : ''}），继续放入或替换试试！</span>`;
+        msg = `⚖️ 平衡啦（${cApple} 苹果 + ${cOrange} 橘子）！点右盘水果取下、换另一种放上，试着全换成同一种水果！`;
       }
+      statusHtml = `<span class="duo-stab-tag is-good" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">${msg}</span>`;
+    } else if (rightMass > 12) {
+      statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">右盘超重下沉啦！直接点一下右盘上的水果就能取掉 1 个</span>`;
+    } else {
+      statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">左盘还重一些（右盘已有 ${cApple ? `${cApple} 苹果` : ''}${cApple && cOrange ? ' + ' : ''}${cOrange ? `${cOrange} 橘子` : ''}），继续放入或替换试试！</span>`;
     }
 
     // Smart anchor for Step 1: focuses whichever fruit blank child is actively tapping (if still empty)!
@@ -1161,18 +1161,14 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     }
     rightMarkup += svgRiceBag(260, 39, `class="duo-svg-hit" data-s2-rice="1"`);
 
-    // Live guidance right under the scale (red goal prompt replaces redundant 左边比较重 / 右边比较重!)
-    let statusText = '怎样让右边只剩下大米，同时让天平保持平衡？';
-    let statusColor = '#C83A2B';
+    // Live guidance right under the scale (unified .duo-blink-red-tip pill while exploring, green tag when solved!)
+    let statusHtml = `<div class="duo-blink-red-tip">怎样让右边只剩下大米，同时让天平保持平衡？</div>`;
     if (local.s2RiceHint) {
-      statusText = '要留住大米哦，试试拿走天平上的牛奶！';
-      statusColor = '#C83A2B';
+      statusHtml = `<div class="duo-blink-red-tip">要留住大米哦，试试拿走天平上的牛奶！</div>`;
     } else if (goalSolved) {
-      statusText = '天平保持平衡';
-      statusColor = '#1E7A4C';
+      statusHtml = `<span class="duo-stab-tag is-good">天平保持平衡</span>`;
     } else if (isStuck) {
-      statusText = '左边拿走太多牛奶啦，点「重新尝试」再来一次';
-      statusColor = '#C83A2B';
+      statusHtml = `<div class="duo-blink-red-tip">左边拿走太多牛奶啦，点「重新尝试」再来一次</div>`;
     }
 
     mainEl.innerHTML = `
@@ -1196,7 +1192,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
             </g>
           </svg>
 
-          <div style="font-size:13.5px;font-weight:800;color:${statusColor};text-align:center;line-height:1.4;">${statusText}</div>
+          ${statusHtml}
 
           <!-- Two explicit milk-removal buttons (plus direct tap on milk cartons works too!) -->
           <div class="duo-trial-btns cols-2">
@@ -1531,10 +1527,10 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     });
     local.s4RestoredId = null;
 
-    // Below-scale guidance: red action reminder initially, live balance readout once tapped!
+    // Below-scale guidance: unified .duo-blink-red-tip pill initially, live balance readout once tapped!
     let statusHtml = '';
     if (removed.length === 0) {
-      statusHtml = `<div style="font-size:13px;font-weight:800;color:#C83A2B;text-align:center;line-height:1.4;">试一试点击天平上的哑铃，拿走后会有什么变化？</div>`;
+      statusHtml = `<div class="duo-blink-red-tip">试一试点击天平上的哑铃，拿走后会有什么变化？</div>`;
     } else if (isBalanced) {
       const t = leftKg === 0 ? '天平平衡（两盘都清空啦）' : `天平平衡（左右各 ${leftKg} kg）`;
       statusHtml = `<span class="duo-stab-tag is-good" style="white-space:normal;text-align:center;">${t}</span>`;
