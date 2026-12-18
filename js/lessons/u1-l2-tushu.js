@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（知识点 1 两位数÷整十数笔算 · 知识点 2 三位数÷整十数笔算）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.4–5 及预习辅材 p.9–10
 
-import { audio } from '../audio.js?v=110';
-import { createLessonSession } from '../lesson-session.js?v=110';
-import { keypad } from '../keypad.js?v=110';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=110';
+import { audio } from '../audio.js?v=111';
+import { createLessonSession } from '../lesson-session.js?v=111';
+import { keypad } from '../keypad.js?v=111';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=111';
 
 const TOTAL_STEPS = 9;
 
@@ -34,9 +34,9 @@ const SUMMARY_CHIPS = [
 const SUMMARY_ANS = ['front2', 'two', 'one', 'small'];
 
 const DIGIT_QUIZ_ITEMS = [
-  { id: 'q1', expr: '840 ÷ 60', ans: 'two', tip: '前两位 84 ≥ 60' },
+  { id: 'q1', expr: '840 ÷ 60', ans: 'two', tip: '前两位 84 ＞ 60' },
   { id: 'q2', expr: '350 ÷ 70', ans: 'one', tip: '前两位 35 ＜ 70' },
-  { id: 'q3', expr: '560 ÷ 40', ans: 'two', tip: '前两位 56 ≥ 40' },
+  { id: 'q3', expr: '400 ÷ 40', ans: 'two', tip: '前两位 40 = 40（商 10）' },
   { id: 'q4', expr: '297 ÷ 30', ans: 'one', tip: '前两位 29 ＜ 30' }
 ];
 
@@ -79,13 +79,14 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     // Step 5: ★☆☆ 4-item quotient digits check
     s5Picks: {},
 
-    // Step 6: ★☆☆ 340 ÷ 20 vertical division (端午包粽子)
-    s6Vals: { q1: '', r1: '', q2: '' },
+    // Step 6: ★☆☆ 340 ÷ 20 vertical division (端午包粽子 - 独立完整笔算)
+    s6Vals: { q1: '', p1: '', r1: '', q2: '', p2: '' },
     s6Active: null,
 
     // Step 7: ★★☆ 插秧机 (200 ÷ 30 & 200 ÷ 80 进一法)
     s7Vals: { small: '', big: '' },
     s7Active: null,
+    s7ShowExplain: false,
 
     // Step 8: ★★★ 压轴思维挑战 (最大被除数 & 最小除数)
     s8Vals: { divd: '', rem1: '', dvsr: '', quot2: '' },
@@ -437,14 +438,15 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
      STEP 1 (index 0): 知识点 1 · 打包 80 本《词典》+ 商写在哪一位
      ======================================================================== */
   function renderStep0PackAndPlace(mainEl, footerEl) {
-    const packs = local.s0Packs; // 0..4
+    const packs = Math.min(2, local.s0Packs); // 0..2 (80 ÷ 40 = 2 包，打满即止)
     const packedBooks = packs * 40;
     const isExact = packedBooks === 80;
-    const isOver = packedBooks > 80;
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
 
-    const bundlesHtml = Array.from({ length: 4 }, (_, i) => {
+    // 80 本书每 40 本一包，打包完成后不再显示多余的空包，避免误以为还能继续打包
+    const visibleSlots = isExact ? 2 : 2;
+    const bundlesHtml = Array.from({ length: visibleSlots }, (_, i) => {
       const n = i + 1;
       const packed = n <= packs;
       return `
@@ -462,17 +464,17 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       <div class="duo-stage" style="gap:11px;">
         <div class="duo-pack-card">
           <div class="duo-pack-head">
-            <span class="duo-poplar-count num-font">${packs} 包</span>
+            <span class="duo-poplar-count num-font">${packs} 包${isExact ? ' · 已装完' : ''}</span>
             <div class="duo-poplar-ratio num-font">
-              <span class="duo-poplar-spent ${isExact ? 'is-exact' : (isOver ? 'is-over' : '')}">${packedBooks}本</span> / 80本
+              <span class="duo-poplar-spent ${isExact ? 'is-exact' : ''}">${packedBooks}本</span> / 80本
             </div>
           </div>
-          <div class="duo-book-grid">${bundlesHtml}</div>
+          <div class="duo-book-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">${bundlesHtml}</div>
         </div>
 
         <div class="duo-pill-pair">
           <button class="duo-action-pill is-soft" id="btn-pk-sub" type="button" ${locked || packs === 0 ? 'disabled' : ''}>− 拆 1 包</button>
-          <button class="duo-action-pill" id="btn-pk-add" type="button" ${locked || packs >= 4 ? 'disabled' : ''}>+ 打 1 包</button>
+          <button class="duo-action-pill" id="btn-pk-add" type="button" ${locked || packs >= 2 ? 'disabled' : ''}>${isExact ? '✓ 80 本已全部打包' : '+ 打 1 包'}</button>
         </div>
 
         <div class="duo-reason-section">
@@ -511,7 +513,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     });
     mainEl.querySelector('#btn-pk-add')?.addEventListener('click', () => {
       audio.tap();
-      local.s0Packs = Math.min(4, packs + 1);
+      local.s0Packs = Math.min(2, packs + 1);
       local.feedback = null;
       render();
     });
@@ -1004,7 +1006,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
           local.feedback = {
             ok: true,
             head: '✦ 火眼金睛，4 题全中！',
-            msg: '84≥60、56≥40 商是两位数；35＜70、29＜30 商是一位数，一秒定商位！'
+            msg: '84＞60、40＝40 商都是两位数（400÷40=10）；35＜70、29＜30 商是一位数，一秒定商位！'
           };
         } else {
           audio.gentleWrong();
@@ -1028,7 +1030,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
 
-    const s6Order = ['q1', 'r1', 'q2'];
+    const s6Order = ['q1', 'p1', 'r1', 'q2', 'p2'];
     const s6NextKey = (!checked && !locked && !local.s6Active)
       ? s6Order.find((k) => !v[k].trim())
       : null;
@@ -1051,14 +1053,21 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
             <button class="duo-vdiv-blank ${bCls('q2', '7')}" data-s6k="q2" type="button" ${locked ? 'disabled' : ''}>${v.q2 || '?'}</button>
             <div class="duo-vdiv-bar-top"></div>
             <span>20</span><span class="duo-vdiv-bracket">)</span><span>3</span><span>4</span><span>0</span>
-            <span></span><span></span><span>2</span><span>0</span><span></span>
+            <span></span><span></span>
+            <div style="grid-column:3/5;display:flex;justify-content:center;">
+              <button class="duo-vdiv-blank is-wide is-span-2 ${bCls('p1', '20')}" data-s6k="p1" data-span="2" type="button" ${locked ? 'disabled' : ''}>${renderVDivCells(v.p1, 2)}</button>
+            </div>
+            <span></span>
             <div class="duo-vdiv-line"></div>
             <span></span><span></span>
             <div style="grid-column:3/5;display:flex;justify-content:center;">
               <button class="duo-vdiv-blank is-wide is-span-2 ${bCls('r1', '14')}" data-s6k="r1" data-span="2" type="button" ${locked ? 'disabled' : ''}>${renderVDivCells(v.r1, 2)}</button>
             </div>
             <span>0</span>
-            <span></span><span></span><span>1</span><span>4</span><span>0</span>
+            <span></span><span></span>
+            <div style="grid-column:3/6;display:flex;justify-content:center;">
+              <button class="duo-vdiv-blank is-wide is-span-3 ${bCls('p2', '140')}" data-s6k="p2" data-span="3" type="button" ${locked ? 'disabled' : ''}>${renderVDivCells(v.p2, 3)}</button>
+            </div>
             <div class="duo-vdiv-line"></div>
             <span></span><span></span><span></span><span></span><span>0</span>
           </div>
@@ -1066,26 +1075,30 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       </div>
     `;
 
-    const allFilled = () => Boolean(v.q1.trim() && v.r1.trim() && v.q2.trim());
+    const allFilled = () => Boolean(v.q1.trim() && v.p1.trim() && v.r1.trim() && v.q2.trim() && v.p2.trim());
     const doCheck = () => {
       if (!allFilled()) return;
       keypad.close();
-      const ok = v.q1.trim() === '1' && v.r1.trim() === '14' && v.q2.trim() === '7';
+      const ok = v.q1.trim() === '1'
+        && v.p1.trim() === '20'
+        && v.r1.trim() === '14'
+        && v.q2.trim() === '7'
+        && v.p2.trim() === '140';
       recordStepResult(6, ok);
       if (ok) {
         audio.correct();
         local.feedback = {
           ok: true,
           head: '✦ 笔算满分！340 ÷ 20 = 17（克）',
-          msg: '34 里有 1 个 20（十位写 1），余 14 个十落 0 成 140，140 ÷ 20 = 7 写在个位！'
+          msg: '34 里有 1 个 20（十位写 1，1×20=20），余 14 个十落 0 成 140，140 ÷ 20 = 7（7×20=140），余 0！'
         };
       } else {
         audio.gentleWrong();
         local.feedback = {
           ok: false,
           canRetry: true,
-          head: '再核对一下竖式里的红框哦',
-          msg: '34÷20 商 1（十位）余 14，落 0 得 140，140÷20=7（个位），所以每个用 17 克。'
+          head: '再核对一下红框里的竖式步骤哦',
+          msg: '先看被除数前两位 34 里有几个 20，写出乘积并相减，再把个位的 0 落下来继续除以 20。'
         };
       }
       render();
@@ -1109,7 +1122,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     const v = local.s7Vals;
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const showVisualExplain = Boolean(local.feedback && !local.feedback.ok);
+    const hasWrong = Boolean(local.feedback && !local.feedback.ok);
 
     const s7Order = ['small', 'big'];
     const s7NextKey = (!checked && !locked && !local.s7Active)
@@ -1124,7 +1137,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     };
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">王伯伯承包了 200 亩稻田。1 台小型插秧机每天可以插秧约 30 亩，1 台大型插秧机每天可以插秧约 80 亩。如果分别只用 1 台机器，至少各需要几天才能全部插完？</h1>
+      <h1 class="duo-prompt-stem">王伯伯承包了 200 亩稻田。1 台小型插秧机每天可以插秧 30 亩，1 台大型插秧机每天可以插秧 80 亩。如果分别只用 1 台机器，至少各需要几天才能全部插完？</h1>
       <div class="duo-stage" style="gap:11px;">
         <div class="duo-dual-card">
           <div class="duo-dual-label">(1) 用 1 台小型插秧机</div>
@@ -1142,17 +1155,37 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
           </div>
         </div>
 
-        ${showVisualExplain ? `
-          <div style="background:rgba(255,255,255,0.68);border:1px dashed #C7B48E;border-radius:14px;padding:11px 12px;font-size:12.5px;color:#273447;">
-            <div style="font-weight:800;color:#8D601A;margin-bottom:6px;">✦ 图解“进一法”（剩下的稻田也要插完！）</div>
-            <div style="display:flex;border-radius:9px;overflow:hidden;border:1.5px solid #C5A66E;font-size:11.5px;font-weight:700;text-align:center;">
-              <div style="flex:180;background:#EFE6D4;color:#5D4722;padding:6px 4px;">前 6 天插 180 亩<br><span class="num-font">30×6 = 180</span></div>
-              <div style="flex:55;background:#1A3A63;color:#FFE49E;padding:6px 4px;">剩 20 亩<br><span class="num-font">+1 天 = 7 天</span></div>
-            </div>
+        ${hasWrong ? `
+          <div style="text-align:center;">
+            ${local.s7ShowExplain ? `
+              <div style="background:rgba(255,255,255,0.78);border:1px dashed #C7B48E;border-radius:14px;padding:12px 13px;font-size:12.5px;color:#273447;text-align:left;">
+                <div style="font-weight:800;color:#8D601A;margin-bottom:8px;">✦ 详细图解“进一法”（200 亩稻田比例示意）</div>
+                <div style="display:flex;height:22px;border-radius:8px;overflow:hidden;border:1.5px solid #C5A66E;">
+                  <div style="flex:9;background:#EFE6D4;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#5D4722;" class="num-font">180 亩（90%）</div>
+                  <div style="flex:1;background:#1A3A63;" title="剩余 20 亩（10%）"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:11.5px;line-height:1.45;">
+                  <span style="color:#5D4722;white-space:nowrap;">□ 前 6 天 <strong class="num-font">180 亩</strong>（30×6）</span>
+                  <span style="color:#1A3A63;font-weight:800;white-space:nowrap;">■ 剩 <strong class="num-font">20 亩</strong>（10%）→ +1 天</span>
+                </div>
+                <div style="margin-top:8px;padding-top:7px;border-top:1px dashed #E2D5BC;font-size:12px;color:#35445A;line-height:1.55;">
+                  • 小型：<strong class="num-font">200 ÷ 30 = 6（天）……20（亩）</strong>，剩 20 亩还要再插 1 天 → <strong class="num-font">6 + 1 = 7（天）</strong><br>
+                  • 大型：<strong class="num-font">200 ÷ 80 = 2（天）……40（亩）</strong>，剩 40 亩还要再插 1 天 → <strong class="num-font">2 + 1 = 3（天）</strong>
+                </div>
+              </div>
+            ` : `
+              <button id="btn-s7-explain" type="button" style="font-size:13px;font-weight:700;color:#9C6F23;padding:6px 14px;border-radius:999px;background:#FFF8EA;border:1px solid #E2CCA2;">💡 还是不太确定？查看详细解析</button>
+            `}
           </div>
         ` : ''}
       </div>
     `;
+
+    mainEl.querySelector('#btn-s7-explain')?.addEventListener('click', () => {
+      audio.tap();
+      local.s7ShowExplain = true;
+      render();
+    });
 
     const allFilled = () => Boolean(v.small.trim() && v.big.trim());
     const doCheck = () => {
@@ -1172,8 +1205,8 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         local.feedback = {
           ok: false,
           canRetry: true,
-          head: '想想剩下的稻田要不要多用 1 天？',
-          msg: '200÷30=6……20，剩下 20 亩还得再插 1 天（共 7 天）；200÷80=2……40，共 3 天！'
+          head: '再想一想，先别着急哦',
+          msg: '还有没有没插完的稻田？剩下的稻田是否还需要增加一天？'
         };
       }
       render();
@@ -1273,7 +1306,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
           ok: false,
           canRetry: true,
           head: '再核对一下红框里的数哦',
-          msg: '记住「余数＜除数」：(1) 319 ÷ 40 = 7 …… 39；(2) 539 ÷ 60 = 8 …… 59。'
+          msg: '记住「余数必须小于除数」：先确定最大的余数或最小的除数，再用“被除数 = 除数 × 商 + 余数”算一算，卡壳时可以点上面的提示哦！'
         };
       }
       render();
