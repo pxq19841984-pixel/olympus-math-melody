@@ -6,21 +6,21 @@
 //     Even (02,04,06,08):   [Temple Info + Inline Highlightable Chapters on LEFT] | [Temple + God on RIGHT edge]
 // - Wise Ancient Greek Dorian Lyre Home BGM (fades out when studying, returns on Home!)
 
-import { audio } from './audio.js?v=84';
+import { audio } from './audio.js?v=85';
 import {
   TEMPLES,
   HIDDEN_ISLAND,
   SUMMIT_TRIAL,
   getWisdomLevel,
   getTempleMaxStars
-} from './olympus-data.js?v=84';
+} from './olympus-data.js?v=85';
 import {
   renderMythSymbolSVG,
   renderSculpturalTempleSVG,
   renderSculpturalGodSVG,
   renderEmbossedCoinSVG,
   renderMonumentCloudWorldSVG
-} from './olympus-svgs.js?v=84';
+} from './olympus-svgs.js?v=85';
 import {
   loadState,
   saveState,
@@ -30,18 +30,18 @@ import {
   exportProgressCode,
   importProgressCode,
   resetProgress
-} from './storage.js?v=84';
-import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=84';
-import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=84';
-import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=84';
-import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=84';
-import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=84';
-import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=84';
-import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=84';
-import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=84';
-import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=84';
-import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=84';
-import { mountUnit3Lesson1Tianping } from './lessons/u3-l1-tianping.js?v=84';
+} from './storage.js?v=85';
+import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=85';
+import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=85';
+import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=85';
+import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=85';
+import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=85';
+import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=85';
+import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=85';
+import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=85';
+import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=85';
+import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=85';
+import { mountUnit3Lesson1Tianping } from './lessons/u3-l1-tianping.js?v=85';
 
 const PLAYABLE_LESSONS = {
   't01-l1': mountUnit1Lesson1Juanjiu,
@@ -60,7 +60,7 @@ const PLAYABLE_LESSONS = {
 if (!document.querySelector('link[href*="olympus-map.css"]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/olympus-map.css?v=84';
+  link.href = './css/olympus-map.css?v=85';
   document.head.appendChild(link);
 }
 document.body.classList.add('olympus-dark-body');

@@ -5722,3 +5722,59 @@ body.keypad-is-open .duo-shell {
   color: #1A2B45;
   padding: 6px 8px;
 }
+
+/* Unit 3 Lesson 1: Draggable Express Box Shelf & Touch Drag Ghost */
+.duo-box-shelf {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(244, 238, 226, 0.56);
+  border: 1px dashed #D0C0A2;
+}
+
+.duo-drag-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border-radius: 11px;
+  background: #FFFFFF;
+  border: 1.5px solid #E2D5BC;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.duo-drag-item:active {
+  cursor: grabbing;
+  transform: scale(0.95);
+  border-color: #1E5D9B;
+  box-shadow: 0 4px 12px rgba(30, 93, 155, 0.18);
+}
+
+.duo-drag-item.is-target-guide {
+  border: 2px solid #1E5D9B;
+  background: #F4F9FF;
+  animation: slotFocusPulse 1.35s ease-in-out infinite;
+}
+
+.duo-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.12);
+  filter: drop-shadow(0 8px 16px rgba(20, 38, 66, 0.28));
+}
+
+.duo-drop-zone-active {
+  fill: rgba(30, 93, 155, 0.16) !important;
+  stroke: #1E5D9B !important;
+  stroke-width: 2.2 !important;
+}
