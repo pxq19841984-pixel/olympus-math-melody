@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=93';
-import { keypad } from '../keypad.js?v=93';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=93';
+import { audio } from '../audio.js?v=94';
+import { keypad } from '../keypad.js?v=94';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=94';
 
 const TOTAL_STEPS = 8;
 
@@ -548,7 +548,10 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     const isPop = (idx) => local.s0JustAdded && idx === items.length - 1;
     let rightMarkup = '';
     if (isEmptyPan) {
-      rightMarkup = `<text x="46" y="29" text-anchor="middle" font-size="11.5" font-weight="800" class="duo-drop-pulse-text" pointer-events="none">把包裹拖/点到这里</text>`;
+      rightMarkup = `
+        <text x="46" y="19" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5C7088" pointer-events="none">拖/点下方包裹</text>
+        <text x="46" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5C7088" pointer-events="none">放入右盘</text>
+      `;
     } else if (cSmall === 0) {
       // Pure big parcels: 3 cleanly side-by-side on bottom row (x = 1, 32, 63; y = 24), 4th+ stacked cleanly above
       items.forEach((k, idx) => {
@@ -884,8 +887,8 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     if (isEmptyPan) {
       rightMarkup = `
         <rect class="duo-drop-pulse-box" x="0" y="-4" width="100" height="54" rx="10" fill="rgba(30,93,155,0.05)" stroke="#9BB4CE" stroke-width="1.5" stroke-dasharray="5 3"/>
-        <text x="50" y="19" text-anchor="middle" font-size="11" font-weight="800" class="duo-drop-pulse-text" pointer-events="none">点击下方水果</text>
-        <text x="50" y="35" text-anchor="middle" font-size="11" font-weight="800" class="duo-drop-pulse-text" pointer-events="none">放入右盘</text>
+        <text x="50" y="19" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5C7088" pointer-events="none">点击下方水果</text>
+        <text x="50" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5C7088" pointer-events="none">放入右盘</text>
       `;
     } else {
       const appleRows = Math.ceil(cApple / 6);
