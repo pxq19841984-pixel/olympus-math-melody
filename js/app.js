@@ -6,21 +6,21 @@
 //     Even (02,04,06,08):   [Temple Info + Inline Highlightable Chapters on LEFT] | [Temple + God on RIGHT edge]
 // - Wise Ancient Greek Dorian Lyre Home BGM (fades out when studying, returns on Home!)
 
-import { audio } from './audio.js?v=108';
+import { audio } from './audio.js?v=109';
 import {
   TEMPLES,
   HIDDEN_ISLAND,
   SUMMIT_TRIAL,
   getWisdomLevel,
   getTempleMaxStars
-} from './olympus-data.js?v=108';
+} from './olympus-data.js?v=109';
 import {
   renderMythSymbolSVG,
   renderSculpturalTempleSVG,
   renderSculpturalGodSVG,
   renderEmbossedCoinSVG,
   renderMonumentCloudWorldSVG
-} from './olympus-svgs.js?v=108';
+} from './olympus-svgs.js?v=109';
 import {
   loadState,
   saveState,
@@ -34,18 +34,18 @@ import {
   getMostRecentDraft,
   getActiveLessonId,
   clearActiveLessonId
-} from './storage.js?v=108';
-import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=108';
-import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=108';
-import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=108';
-import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=108';
-import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=108';
-import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=108';
-import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=108';
-import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=108';
-import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=108';
-import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=108';
-import { mountUnit3Lesson1Tianping } from './lessons/u3-l1-tianping.js?v=108';
+} from './storage.js?v=109';
+import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=109';
+import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=109';
+import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=109';
+import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=109';
+import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=109';
+import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=109';
+import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=109';
+import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=109';
+import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=109';
+import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=109';
+import { mountUnit3Lesson1Tianping } from './lessons/u3-l1-tianping.js?v=109';
 
 const PLAYABLE_LESSONS = {
   't01-l1': mountUnit1Lesson1Juanjiu,
@@ -64,7 +64,7 @@ const PLAYABLE_LESSONS = {
 if (!document.querySelector('link[href*="olympus-map.css"]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/olympus-map.css?v=108';
+  link.href = './css/olympus-map.css?v=109';
   document.head.appendChild(link);
 }
 document.body.classList.add('olympus-dark-body');
@@ -75,6 +75,10 @@ if ('scrollRestoration' in history) {
 
 const appEl = document.getElementById('app');
 const modalRoot = document.getElementById('modal-root');
+
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
 
 let state = loadState();
 audio.setEnabled(state.soundEnabled);
@@ -271,20 +275,24 @@ function renderTempleNode(temple, idxFromFoot, isCurrentActive = false) {
   `;
 }
 
-function scrollToFocusSection(targetTempleId) {
+function scrollToFocusSection(targetTempleId, targetLessonId = null, smooth = false) {
+  const behavior = smooth ? 'smooth' : 'instant';
   if (targetTempleId) {
-    const node = document.querySelector(`[data-temple-node="${targetTempleId}"]`);
+    const lessonEl = targetLessonId
+      ? document.querySelector(`[data-open-lesson="${targetTempleId}:${targetLessonId}"]`)
+      : null;
+    const node = lessonEl || document.querySelector(`[data-temple-node="${targetTempleId}"]`);
     if (node) {
       const rect = node.getBoundingClientRect();
       const absTop = rect.top + window.scrollY;
-      const desiredTop = absTop - Math.max(76, (window.innerHeight - rect.height) * 0.45);
+      const desiredTop = absTop - Math.max(88, (window.innerHeight - rect.height) * 0.45);
       const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      window.scrollTo({ top: Math.max(0, Math.min(maxY, desiredTop)), behavior: 'instant' });
+      window.scrollTo({ top: Math.max(0, Math.min(maxY, desiredTop)), behavior });
       return;
     }
   }
   const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  window.scrollTo({ top: maxY, behavior: 'instant' });
+  window.scrollTo({ top: maxY, behavior });
 }
 
 function openResumeDraftModal(draft) {
@@ -298,7 +306,7 @@ function openResumeDraftModal(draft) {
     </div>
 
     <div style="padding:11px 13px;border-radius:12px;background:#F6F0E3;border:1px solid #DFD2BA;font-size:13.5px;color:#273447;line-height:1.6;margin-bottom:15px;">
-      你上次学到 <strong>《${escapeHtml(draft.lessonTitle)}》</strong> 第 <strong>${draft.step + 1}/${draft.totalSteps}</strong> 题（已完成 ${draft.doneRequired}/${draft.totalRequired} 道必做题），之前的答题与天平操作都已保存好啦！
+      你上次学到 <strong>《${escapeHtml(draft.lessonTitle)}》</strong> 第 <strong>${draft.step + 1}/${draft.totalSteps}</strong> 题（已完成 ${draft.doneRequired}/${draft.totalRequired} 题），之前的答题与操作进度都已保存好啦！
     </div>
 
     <div style="display:flex;flex-direction:column;gap:9px;">
@@ -306,16 +314,24 @@ function openResumeDraftModal(draft) {
       <button class="duo-gate-later" id="btn-resume-map" type="button">先看地图</button>
     </div>
   `, (root, close) => {
-    const dismiss = () => {
+    const dismissAndFocus = () => {
       resumeModalDismissedThisVisit = true;
       close();
+      requestAnimationFrame(() => {
+        drawSPathSVG();
+        scrollToFocusSection(draft.templeId, draft.lessonId, false);
+      });
     };
     root.querySelector('.modal-close')?.addEventListener('click', () => {
       resumeModalDismissedThisVisit = true;
+      requestAnimationFrame(() => {
+        drawSPathSVG();
+        scrollToFocusSection(draft.templeId, draft.lessonId, false);
+      });
     });
     root.querySelector('#btn-resume-map')?.addEventListener('click', () => {
       audio.tap();
-      dismiss();
+      dismissAndFocus();
     });
     root.querySelector('#btn-resume-now')?.addEventListener('click', () => {
       audio.tap();
@@ -550,10 +566,10 @@ function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
   });
 
   const alignAfterLayout = () => {
-    if (!document.body.classList.contains('olympus-dark-body') || !document.querySelector('.olympus-page')) return;
+    if (!document.body.classList.contains('olympus-dark-body') || !document.querySelector('.olympus-hud')) return;
     drawSPathSVG();
     if (autoFocus && !userHasScrolled) {
-      scrollToFocusSection(focusTempleId);
+      scrollToFocusSection(focusTempleId, recentDraft?.lessonId || null);
     }
     syncFabLabel();
   };
