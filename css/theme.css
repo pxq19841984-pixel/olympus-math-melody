@@ -5812,3 +5812,34 @@ body.keypad-is-open .duo-shell {
     fill: #C24130;
   }
 }
+
+.duo-scale-stage {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.duo-pan-clear-btn {
+  position: absolute;
+  left: 75.5%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  z-index: 3;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1B4E84;
+  background: #EDF4FC;
+  border: 1.2px solid #9EC1E6;
+  border-radius: 999px;
+  padding: 4px 11px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(27, 78, 132, 0.12);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.duo-pan-clear-btn:active {
+  transform: translateX(-50%) scale(0.95);
+  background: #DCEBFA;
+}

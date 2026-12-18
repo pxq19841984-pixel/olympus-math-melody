@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=86';
-import { keypad } from '../keypad.js?v=86';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=86';
+import { audio } from '../audio.js?v=87';
+import { keypad } from '../keypad.js?v=87';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=87';
 
 const TOTAL_STEPS = 8;
 
@@ -37,33 +37,41 @@ const SUMMARY_ANS_TEXT = ['质量相等', '替换', '质量相等', '平衡'];
 
 // Clean kraft box SVG helpers with CLEAR size contrast & printed labels (小 / 大 / 货箱)!
 // Size ratios: 小 (18x15) << 大 (28x24) << 货箱 (64x44)
-function svgSmallBox(x, y, attrs = '') {
+// IMPORTANT: Never attach CSS transform animation (.duo-pan-pop) onto an SVG <g transform="translate(...)">;
+// always animate the inner <g> so translate coordinates are never overridden!
+function svgSmallBox(x, y, attrs = '', pop = false) {
   return `
     <g transform="translate(${x},${y})" ${attrs}>
-      <rect x="0" y="0" width="18" height="15" rx="2.5" fill="#F2D9AE" stroke="#A67432" stroke-width="1.3"/>
-      <line x1="9" y1="0" x2="9" y2="3.5" stroke="#A67432" stroke-width="1.2"/>
-      <text x="9" y="11.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#6F4714" pointer-events="none">小</text>
+      <g${pop ? ' class="duo-pan-pop"' : ''}>
+        <rect x="0" y="0" width="18" height="15" rx="2.5" fill="#F2D9AE" stroke="#A67432" stroke-width="1.3"/>
+        <line x1="9" y1="0" x2="9" y2="3.5" stroke="#A67432" stroke-width="1.2"/>
+        <text x="9" y="11.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#6F4714" pointer-events="none">小</text>
+      </g>
     </g>
   `;
 }
 
-function svgBigBox(x, y, attrs = '') {
+function svgBigBox(x, y, attrs = '', pop = false) {
   return `
     <g transform="translate(${x},${y})" ${attrs}>
-      <rect x="0" y="0" width="28" height="24" rx="3.5" fill="#DAA45D" stroke="#8A5A1E" stroke-width="1.5"/>
-      <rect x="11.5" y="0" width="5" height="6" fill="#F5E3C6"/>
-      <text x="14" y="17.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#523109" pointer-events="none">大</text>
+      <g${pop ? ' class="duo-pan-pop"' : ''}>
+        <rect x="0" y="0" width="28" height="24" rx="3.5" fill="#DAA45D" stroke="#8A5A1E" stroke-width="1.5"/>
+        <rect x="11.5" y="0" width="5" height="6" fill="#F5E3C6"/>
+        <text x="14" y="17.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#523109" pointer-events="none">大</text>
+      </g>
     </g>
   `;
 }
 
-function svgCrate(x, y, attrs = '') {
+function svgCrate(x, y, attrs = '', pop = false) {
   return `
     <g transform="translate(${x},${y})" ${attrs}>
-      <rect x="0" y="0" width="64" height="44" rx="5.5" fill="#B17636" stroke="#6B4112" stroke-width="1.8"/>
-      <rect x="27" y="0" width="10" height="13" fill="#EFD8B4"/>
-      <rect x="7" y="17" width="50" height="19" rx="3" fill="rgba(255,244,224,0.16)" stroke="rgba(255,240,214,0.35)" stroke-width="0.9"/>
-      <text x="32" y="31" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFF7E6" letter-spacing="1" pointer-events="none">货箱</text>
+      <g${pop ? ' class="duo-pan-pop"' : ''}>
+        <rect x="0" y="0" width="64" height="44" rx="5.5" fill="#B17636" stroke="#6B4112" stroke-width="1.8"/>
+        <rect x="27" y="0" width="10" height="13" fill="#EFD8B4"/>
+        <rect x="7" y="17" width="50" height="19" rx="3" fill="rgba(255,244,224,0.16)" stroke="rgba(255,240,214,0.35)" stroke-width="0.9"/>
+        <text x="32" y="31" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFF7E6" letter-spacing="1" pointer-events="none">货箱</text>
+      </g>
     </g>
   `;
 }
@@ -138,17 +146,13 @@ function renderBalanceSVG({ leftMarkup, rightMarkup, tiltDeg = 0, wobble = false
     <svg class="duo-svg-board" viewBox="0 0 320 144" aria-label="${label || '等量代换天平'}">
       <!-- Base pedestal & fulcrum triangle -->
       <polygon points="142,134 178,134 160,96" fill="#7D8C9E"/>
-      <rect x="122" y="132" width="76" height="7" rx="3.5" fill="#5D6E82"/>
-      <!-- Tilting/Balanced Beam + Pans -->
+      <rect x="126" y="132" width="68" height="7" rx="3.5" fill="#5D6E82"/>
+      <!-- Tilting/Balanced Beam + Pans (clean minimalist beam, no extra under-triangles) -->
       <g class="${beamCls}" style="transform:rotate(${tiltDeg}deg);">
         <!-- Horizontal beam bar -->
-        <rect x="44" y="94" width="232" height="6" rx="3" fill="#6F8094"/>
+        <rect x="40" y="94" width="240" height="6" rx="3" fill="#6F8094"/>
         <circle cx="160" cy="97" r="4.5" fill="#FFFDF7" stroke="#4D5E73" stroke-width="2"/>
-        <!-- Left triangular pan support -->
-        <polygon points="82,99 42,120 122,120" fill="none" stroke="#8C9CAF" stroke-width="2" stroke-linejoin="round"/>
-        <!-- Right triangular pan support -->
-        <polygon points="238,99 198,120 278,120" fill="none" stroke="#8C9CAF" stroke-width="2" stroke-linejoin="round"/>
-        <!-- Left Pan Contents (centered around x=82, sitting on y=94) -->
+        <!-- Left Pan Contents (centered around x=82, sitting flush on y=94) -->
         <g transform="translate(36, 46)">
           ${leftMarkup}
         </g>
@@ -192,6 +196,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
 
     // Step 0: Real drag-to-scale express box sandbox (left = 1 crate [mass 6], right = dragged boxes!)
     s0RightItems: [], // array of 'crate' | 'big' | 'small'
+    s0JustAdded: false,
     s0PrevTilt: -13,
     s0FoundBig: false,
     s0FoundSmall: false,
@@ -535,55 +540,84 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     // Left pan ALWAYS holds 1 big labeled 货箱
     const leftMarkup = svgCrate(14, 4);
 
-    // Lay out dragged boxes neatly on the right pan (tap any box on right pan to take it off!)
+    // Lay out dragged boxes neatly on the right pan (each box stays at its exact x,y; only newly dropped box pops!)
     const isEmptyPan = items.length === 0;
+    const isPop = (idx) => local.s0JustAdded && idx === items.length - 1;
     let rightMarkup = '';
     if (isEmptyPan) {
       rightMarkup = `<text x="46" y="29" text-anchor="middle" font-size="11.5" font-weight="800" class="duo-drop-pulse-text" pointer-events="none">把箱子拖到这里</text>`;
     } else if (cCrate > 0 && cBig === 0 && cSmall === 0) {
       items.forEach((k, idx) => {
-        const ox = idx === 0 ? 14 : 20;
-        const oy = idx === 0 ? 4 : -18;
-        rightMarkup += svgCrate(ox, oy, `class="duo-svg-hit duo-pan-pop" data-rm-idx="${idx}"`);
+        const ox = 14;
+        const oy = 4 - idx * 44;
+        rightMarkup += svgCrate(ox, oy, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
       });
     } else if (cCrate === 0 && cSmall === 0) {
-      // Pure big parcels (e.g., 1..3 across bottom, 4th stacked above)
+      // Pure big parcels: 3 cleanly side-by-side on bottom row (x = 1, 32, 63; y = 24), 4th+ stacked cleanly above
       items.forEach((k, idx) => {
         const col = idx % 3;
         const row = Math.floor(idx / 3);
-        const x = 2 + col * 30;
-        const y = 24 - row * 24;
-        rightMarkup += svgBigBox(x, y, `class="duo-svg-hit duo-pan-pop" data-rm-idx="${idx}"`);
+        const x = 1 + col * 31;
+        const y = 24 - row * 25;
+        rightMarkup += svgBigBox(x, y, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
       });
     } else if (cCrate === 0 && cBig === 0) {
-      // Pure small parcels: neat 3-per-row stack (6 small = exact 2x3 pyramid!)
+      // Pure small parcels: neat 3-per-row stack (6 small = exact 2x3 flush on pan!)
       items.forEach((k, idx) => {
         const col = idx % 3;
         const row = Math.floor(idx / 3);
-        const x = 12 + col * 25;
-        const y = 33 - row * 17;
-        rightMarkup += svgSmallBox(x, y, `class="duo-svg-hit duo-pan-pop" data-rm-idx="${idx}"`);
+        const x = 13 + col * 24;
+        const y = 33 - row * 16;
+        rightMarkup += svgSmallBox(x, y, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
       });
     } else {
-      // Mixed boxes: crates/bigs on bottom, smalls neatly on top/right
+      // Mixed boxes: guaranteed non-overlapping, flush on pan or neatly stacked above!
+      let crCol = 0;
       let bigCol = 0;
       let smCol = 0;
       items.forEach((k, idx) => {
         if (k === 'crate') {
-          rightMarkup += svgCrate(14, 4, `class="duo-svg-hit duo-pan-pop" data-rm-idx="${idx}"`);
+          rightMarkup += svgCrate(14, 4 - crCol * 44, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
+          crCol += 1;
         } else if (k === 'big') {
-          const x = 2 + (bigCol % 3) * 30;
-          const y = 24 - Math.floor(bigCol / 3) * 24;
+          if (cCrate > 0) {
+            const x = 16 + (bigCol % 2) * 32;
+            const y = -20 - Math.floor(bigCol / 2) * 25;
+            rightMarkup += svgBigBox(x, y, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
+          } else {
+            const x = 1 + (bigCol % 3) * 31;
+            const y = 24 - Math.floor(bigCol / 3) * 25;
+            rightMarkup += svgBigBox(x, y, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
+          }
           bigCol += 1;
-          rightMarkup += svgBigBox(x, y, `class="duo-svg-hit duo-pan-pop" data-rm-idx="${idx}"`);
         } else {
-          const x = 8 + (smCol % 4) * 20;
-          const y = (cCrate > 0 ? -12 : 6) - Math.floor(smCol / 4) * 16;
+          let x;
+          let y;
+          if (cCrate > 0) {
+            x = 16 + (smCol % 3) * 21;
+            y = (cBig > 0 ? -36 : -11) - Math.floor(smCol / 3) * 16;
+          } else if (cBig === 1) {
+            x = 35 + (smCol % 3) * 20;
+            y = 33 - Math.floor(smCol / 3) * 16;
+          } else if (cBig === 2) {
+            if (smCol < 2) {
+              x = 67;
+              y = 33 - smCol * 16;
+            } else {
+              const topIdx = smCol - 2;
+              x = 6 + (topIdx % 3) * 20;
+              y = 8 - Math.floor(topIdx / 3) * 16;
+            }
+          } else {
+            x = 8 + (smCol % 4) * 21;
+            y = 8 - Math.floor(smCol / 4) * 16;
+          }
           smCol += 1;
-          rightMarkup += svgSmallBox(x, y, `class="duo-svg-hit duo-pan-pop" data-rm-idx="${idx}"`);
+          rightMarkup += svgSmallBox(x, y, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
         }
       });
     }
+    local.s0JustAdded = false;
 
     // Live status description (red highlight when unbalanced so first action is unmistakable at a glance!)
     let statusText = '左盘更重！从下面把箱子拖到右盘，感受天平变化（点右盘箱子可取下）';
@@ -639,36 +673,31 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
           </div>
         </div>
 
-        <!-- Live Interactive Physics Balance Scale (NO outer card pulse, NO spoiler badges, ONLY dashed drop zone pulses!) -->
+        <!-- Live Interactive Physics Balance Scale (clean beam without under-triangles; 清空右盘 sits right under right pan!) -->
         <div class="duo-board-card" style="gap:7px;">
-          ${items.length > 0 ? `
-            <div class="duo-board-head" style="justify-content:flex-end;">
-              <button class="duo-board-reset" id="btn-s0-clear" type="button">清空右盘</button>
-            </div>
-          ` : ''}
-
-          <svg class="duo-svg-board" id="s0-scale-svg" viewBox="0 0 320 148" aria-label="可拖动箱子的真实物理天平">
-            <!-- Base pedestal & fulcrum -->
-            <polygon points="142,138 178,138 160,100" fill="#7D8C9E"/>
-            <rect x="122" y="136" width="76" height="7" rx="3.5" fill="#5D6E82"/>
-            <!-- Live Tilting Beam -->
-            <g id="s0-beam" class="duo-beam-group" style="transform-origin:160px 102px;transform:rotate(${prevTilt}deg);">
-              <rect x="44" y="98" width="232" height="6" rx="3" fill="#6F8094"/>
-              <circle cx="160" cy="101" r="4.5" fill="#FFFDF7" stroke="#4D5E73" stroke-width="2"/>
-              <polygon points="82,103 42,124 122,124" fill="none" stroke="#8C9CAF" stroke-width="2" stroke-linejoin="round"/>
-              <polygon points="238,103 198,124 278,124" fill="none" stroke="#8C9CAF" stroke-width="2" stroke-linejoin="round"/>
-              <!-- Left Pan (fixed 1 货箱) -->
-              <g transform="translate(36, 50)">
-                ${leftMarkup}
+          <div class="duo-scale-stage">
+            <svg class="duo-svg-board" id="s0-scale-svg" viewBox="0 0 320 152" aria-label="可拖动箱子的真实物理天平">
+              <!-- Base pedestal & fulcrum -->
+              <polygon points="142,138 178,138 160,100" fill="#7D8C9E"/>
+              <rect x="126" y="136" width="68" height="7" rx="3.5" fill="#5D6E82"/>
+              <!-- Live Tilting Beam (clean minimalist bar, no triangles below) -->
+              <g id="s0-beam" class="duo-beam-group" style="transform-origin:160px 102px;transform:rotate(${prevTilt}deg);">
+                <rect x="40" y="98" width="240" height="6" rx="3" fill="#6F8094"/>
+                <circle cx="160" cy="101" r="4.5" fill="#FFFDF7" stroke="#4D5E73" stroke-width="2"/>
+                <!-- Left Pan (fixed 1 货箱) -->
+                <g transform="translate(36, 50)">
+                  ${leftMarkup}
+                </g>
+                <!-- Right Pan Drop Zone (pulses clearly when empty!) -->
+                <g transform="translate(192, 50)">
+                  <rect id="s0-drop-zone" class="${isEmptyPan ? 'duo-drop-pulse-box' : ''}" x="-4" y="-6" width="100" height="56" rx="10" fill="rgba(30,93,155,0.05)" stroke="#9BB4CE" stroke-width="1.5" stroke-dasharray="5 3"/>
+                  ${rightMarkup}
+                </g>
               </g>
-              <!-- Right Pan Drop Zone (pulses clearly when empty!) -->
-              <g transform="translate(192, 50)">
-                <rect id="s0-drop-zone" class="${isEmptyPan ? 'duo-drop-pulse-box' : ''}" x="-4" y="-6" width="100" height="56" rx="10" fill="rgba(30,93,155,0.05)" stroke="#9BB4CE" stroke-width="1.5" stroke-dasharray="5 3"/>
-                ${rightMarkup}
-              </g>
-            </g>
-            <circle cx="160" cy="116" r="4.2" fill="${isBalanced ? '#2A7D56' : '#C75645'}"/>
-          </svg>
+              <circle cx="160" cy="116" r="4.2" fill="${isBalanced ? '#2A7D56' : '#C75645'}"/>
+            </svg>
+            ${items.length > 0 ? `<button class="duo-pan-clear-btn" id="btn-s0-clear" type="button">清空右盘</button>` : ''}
+          </div>
 
           <span class="duo-stab-tag ${statusCls}" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">${statusText}</span>
 
@@ -736,6 +765,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       }
       // If adding a crate while other boxes exist or vice versa, cap total items cleanly
       local.s0RightItems.push(kind);
+      local.s0JustAdded = true;
       const newMass = local.s0RightItems.reduce((s, k) => s + massOf(k), 0);
       const nb = local.s0RightItems.filter((k) => k === 'big').length;
       const ns = local.s0RightItems.filter((k) => k === 'small').length;
