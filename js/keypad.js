@@ -1,7 +1,7 @@
 // Built-in Classical Floating Numeric Keypad Controller
 // Prevents iPhone/iPad native keyboard from popping up and obscuring math visuals.
 
-import { audio } from './audio.js?v=100';
+import { audio } from './audio.js?v=101';
 
 class ClassicalKeypad {
   constructor() {
@@ -9,11 +9,14 @@ class ClassicalKeypad {
     this.backdrop = document.getElementById('keypad-backdrop');
     this.display = document.getElementById('keypad-display');
     this.closeBtn = document.getElementById('keypad-close');
+    this.submitBtn = this.el ? this.el.querySelector('[data-key="submit"]') : null;
 
     this.value = '';
     this.replaceNext = false;
     this.maxLen = 10;
     this.allowX = false;
+    this.anchorEl = null;
+    this._anchorAttr = null;
     this.onChange = null;
     this.onSubmit = null;
     this.onClose = null;
@@ -34,12 +37,72 @@ class ClassicalKeypad {
     this.backdrop?.addEventListener('click', () => this.close());
   }
 
+  _captureAnchorAttr(el) {
+    if (!el || !el.attributes) return null;
+    for (const a of el.attributes) {
+      if (a.name.startsWith('data-') && a.value) {
+        return { name: a.name, value: a.value };
+      }
+    }
+    return null;
+  }
+
+  _isCurrentAnchor(el) {
+    if (el === this.anchorEl) return true;
+    if (this._anchorAttr && el.getAttribute(this._anchorAttr.name) === this._anchorAttr.value) {
+      return true;
+    }
+    return false;
+  }
+
+  _findNextBlank() {
+    if (!this.anchorEl) return null;
+    const allBlanks = Array.from(
+      document.querySelectorAll('button.duo-inline-blank:not(:disabled), button.duo-vdiv-blank:not(:disabled)')
+    ).filter((el) => el.offsetParent !== null);
+    if (allBlanks.length <= 1) return null;
+
+    const curIdx = allBlanks.findIndex((el) => this._isCurrentAnchor(el));
+    const isEmpty = (el) => {
+      const txt = (el.textContent || '').trim();
+      return el.classList.contains('is-empty') || txt === '' || txt === '?';
+    };
+
+    // Priority 1: Next empty blank AFTER current blank in DOM order
+    for (let i = Math.max(0, curIdx + 1); i < allBlanks.length; i += 1) {
+      if (!this._isCurrentAnchor(allBlanks[i]) && isEmpty(allBlanks[i])) {
+        return allBlanks[i];
+      }
+    }
+    // Priority 2: Wrap around to any earlier empty blank BEFORE current blank (e.g. filled row 2 first)
+    for (let i = 0; i < Math.max(0, curIdx); i += 1) {
+      if (!this._isCurrentAnchor(allBlanks[i]) && isEmpty(allBlanks[i])) {
+        return allBlanks[i];
+      }
+    }
+    return null;
+  }
+
+  _syncSubmitBtn() {
+    if (!this.submitBtn) return;
+    const hasNext = Boolean(this._findNextBlank());
+    if (hasNext) {
+      this.submitBtn.classList.add('is-next-mode');
+      this.submitBtn.innerHTML = '<span>确认</span><span class="key-submit-sub">下一个 →</span>';
+    } else {
+      this.submitBtn.classList.remove('is-next-mode');
+      this.submitBtn.textContent = '确认';
+    }
+  }
+
   open({ value = '', maxLen = 10, allowX = false, anchorEl = null, onChange, onSubmit, onClose }) {
     this.value = String(value || '');
     // Re-entering a filled box replaces the previous answer on the very first digit typed
     this.replaceNext = this.value.length > 0;
     this.maxLen = maxLen;
     this.allowX = allowX;
+    this.anchorEl = anchorEl;
+    this._anchorAttr = this._captureAnchorAttr(anchorEl);
     this.onChange = onChange;
     this.onSubmit = onSubmit;
     this.onClose = onClose;
@@ -51,6 +114,7 @@ class ClassicalKeypad {
     }
 
     this._renderDisplay();
+    this._syncSubmitBtn();
     document.body.classList.add('keypad-is-open');
     this.backdrop.classList.remove('hidden');
     this.el.classList.remove('hidden');
@@ -83,6 +147,8 @@ class ClassicalKeypad {
     this.backdrop.classList.add('hidden');
     this.el.classList.add('hidden');
     this.replaceNext = false;
+    this.anchorEl = null;
+    this._anchorAttr = null;
     if (typeof this.onClose === 'function') {
       this.onClose();
     }
@@ -94,6 +160,12 @@ class ClassicalKeypad {
 
   _handleKey(key) {
     if (key === 'submit') {
+      const nextBlank = this._findNextBlank();
+      if (nextBlank) {
+        // Seamlessly advance straight to the next empty blank without closing the keypad!
+        nextBlank.click();
+        return;
+      }
       audio.tap();
       const submitCb = this.onSubmit;
       const currentVal = this.value;
@@ -143,6 +215,7 @@ class ClassicalKeypad {
     if (typeof this.onChange === 'function') {
       this.onChange(this.value);
     }
+    this._syncSubmitBtn();
   }
 }
 

@@ -2526,6 +2526,20 @@ body.keypad-is-open .duo-shell {
 .key-btn.key-submit {
   grid-row: span 2;
   height: 100%;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.key-btn.key-submit.is-next-mode {
+  font-size: 18px;
+}
+
+.key-submit-sub {
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.9;
+  white-space: nowrap;
 }
 
 .key-btn.key-wide {
