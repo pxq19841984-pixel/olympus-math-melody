@@ -5374,6 +5374,12 @@ body.keypad-is-open .duo-shell {
   cursor: pointer;
 }
 
+.duo-board-reset.is-pulse-inline {
+  border: 1.6px solid #1E5D9B;
+  background: #E2EFFC;
+  animation: slotFocusPulse 1.25s ease-in-out infinite;
+}
+
 .duo-svg-board {
   width: 100%;
   max-width: 340px;

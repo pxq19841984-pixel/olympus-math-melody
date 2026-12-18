@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=89';
-import { keypad } from '../keypad.js?v=89';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=89';
+import { audio } from '../audio.js?v=90';
+import { keypad } from '../keypad.js?v=90';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=90';
 
 const TOTAL_STEPS = 8;
 
@@ -114,30 +114,42 @@ function svgOrange(x, y, attrs = '', pop = false, scale = 1) {
   `;
 }
 
-// Warehouse weight helpers (green block, gold ball weight, blue cylinder)
-function svgGreenBlock(x, y, faded = false) {
+// Everyday supermarket grocery SVG helpers for Step 2 (milk carton, rice bag, juice bottle)
+// Always keep CSS pop animation on an inner <g> so SVG translate() is never overridden!
+function svgMilkBox(x, y, attrs = '', pop = false, scale = 1) {
   return `
-    <g transform="translate(${x},${y})" opacity="${faded ? 0.22 : 1}">
-      <rect x="0" y="0" width="20" height="13" rx="2.5" fill="#3B9B68" stroke="#1E6641" stroke-width="1.3"/>
-      <line x1="3" y1="3.5" x2="17" y2="3.5" stroke="rgba(255,255,255,0.35)" stroke-width="1.2"/>
+    <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}" ${attrs}>
+      <g${pop ? ' class="duo-pan-pop"' : ''}>
+        <rect x="-2" y="-2" width="28" height="31" fill="transparent"/>
+        <path d="M1,7 L5,1 L19,1 L23,7 L23,26 L1,26 Z" fill="#FFFDF8" stroke="#5E7B6A" stroke-width="1.25" stroke-linejoin="round"/>
+        <rect x="1.6" y="16.5" width="20.8" height="9" fill="#77B88E"/>
+        <line x1="1" y1="7" x2="23" y2="7" stroke="#A6BEA9" stroke-width="0.9"/>
+        <text x="12" y="14.2" text-anchor="middle" font-size="8" font-weight="800" fill="#2E4638" pointer-events="none">牛奶</text>
+      </g>
     </g>
   `;
 }
 
-function svgGoldWeight(x, y) {
+function svgRiceBag(x, y, attrs = '', pop = false, scale = 1) {
   return `
-    <g transform="translate(${x},${y})">
-      <circle cx="9.5" cy="9.5" r="8.5" fill="#E6B245" stroke="#9B6B14" stroke-width="1.4"/>
-      <circle cx="6.8" cy="6.8" r="2.2" fill="rgba(255,255,255,0.45)"/>
+    <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}" ${attrs}>
+      <g${pop ? ' class="duo-pan-pop"' : ''}>
+        <path d="M4,2 L32,2 L29,9 L34,39 Q18,45 2,39 L7,9 Z" fill="#EED5A4" stroke="#B68946" stroke-width="1.5" stroke-linejoin="round"/>
+        <line x1="7" y1="9" x2="29" y2="9" stroke="#C99D5A" stroke-width="1"/>
+        <ellipse cx="18" cy="34" rx="10" ry="5.5" fill="rgba(255,250,238,0.58)"/>
+        <text x="18" y="24.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5D421C" pointer-events="none">大米</text>
+      </g>
     </g>
   `;
 }
 
-function svgBlueCyl(x, y) {
+function svgJuiceBottle(x, y, scale = 1) {
   return `
-    <g transform="translate(${x},${y})">
-      <rect x="0" y="3" width="20" height="28" rx="3.5" fill="#3C82C4" stroke="#1B4D80" stroke-width="1.5"/>
-      <ellipse cx="10" cy="4" rx="10" ry="3.2" fill="#6AA8E2" stroke="#1B4D80" stroke-width="1.3"/>
+    <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}">
+      <rect x="5.5" y="0" width="6" height="3.5" rx="1" fill="#D47420"/>
+      <path d="M6,3.5 L11,3.5 L12.5,8.5 L15,11.5 L15,26.5 Q8.5,28 2,26.5 L2,11.5 L4.5,8.5 Z" fill="#F5B94E" stroke="#A66514" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect x="2.6" y="13" width="11.8" height="9" rx="1.2" fill="#FFF7E6"/>
+      <text x="8.5" y="19.5" text-anchor="middle" font-size="5.6" font-weight="800" fill="#7D4508" pointer-events="none">果汁</text>
     </g>
   `;
 }
@@ -214,11 +226,16 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     s1BalancedOnce: false,
     s1Inputs: { apple: '', orange: '' },
 
-    // Step 2: Warehouse weights transitivity & equal-mass removal
+    // Step 2: Supermarket everyday groceries (milk/rice/juice) — direct click on milk cartons to remove & balance!
     s2BalAns: null, // 'yes' | 'no'
     s2Unfold2: false,
-    s2Removed: false,
-    s2Wobble: false,
+    s2JustMerged: false,
+    s2LeftCount: 5, // 0..5 milk cartons on left pan
+    s2RightCount: 2, // 0..2 milk cartons on right pan (plus fixed 1 rice bag = 3)
+    s2PrevTilt: 0,
+    s2RiceHint: false,
+    s2UnlockedAns: false,
+    s2UnfoldAns: false,
     s2Input: '',
 
     // Step 3: Compute weights from 1 orange = 100g (low scaffold)
@@ -1205,89 +1222,195 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
   }
 
   /* ========================================================================
-     STEP 3 (index 2): 自主推理（中辅助）· 仓库配重等量传递 & 同去同留（教材 p.27 第 2 题）
+     STEP 3 (index 2): 自主推理 · 超市牛奶/大米/果汁（观察等量 → 直接点击天平牛奶拿走找规律 → 独立填空 → 归纳规律）
      ======================================================================== */
   function renderStep2WarehouseRemove(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const unfoldCls = local.s2Unfold2 ? 'is-unfolding' : '';
+    const unfold2Cls = local.s2Unfold2 ? 'is-unfolding' : '';
+    const unfoldAnsCls = local.s2UnfoldAns ? 'is-unfolding' : '';
 
-    // Combined scale: Left = 5 green (2 fade when removed), Right = 2 green (fade) + 1 blue cyl
-    const leftMarkup = `
-      ${svgGreenBlock(8, 34, false)}${svgGreenBlock(32, 34, false)}${svgGreenBlock(56, 34, false)}
-      ${svgGreenBlock(20, 18, local.s2Removed)}${svgGreenBlock(44, 18, local.s2Removed)}
-    `;
-    const rightMarkup = `
-      ${svgGreenBlock(8, 34, local.s2Removed)}${svgGreenBlock(31, 34, local.s2Removed)}
-      ${svgBlueCyl(58, 16)}
-    `;
+    // Live physics: 1 milk = 1, 1 rice bag = 3
+    const leftMass = local.s2LeftCount;
+    const rightMass = local.s2RightCount + 3;
+    const diff = rightMass - leftMass;
+    const curTilt = diff === 0 ? 0 : Math.max(-13, Math.min(13, diff * 4.5));
+    const prevTilt = local.s2PrevTilt;
+    local.s2PrevTilt = curTilt;
+    const isBalanced = diff === 0;
+    const goalSolved = local.s2LeftCount === 3 && local.s2RightCount === 0;
+    const isStuck = local.s2LeftCount < 3;
+    const hasTouched = local.s2LeftCount < 5 || local.s2RightCount < 2;
+    const popEnter = local.s2JustMerged;
+
+    // Left pan: 0..5 clickable milk cartons grounded cleanly on beam (bottom 3 at y=21, top 2 at y=-7)
+    const leftMilkCoords = [
+      [8, 21],
+      [34, 21],
+      [60, 21],
+      [8, -7],
+      [34, -7]
+    ];
+    let leftMarkup = '';
+    for (let i = 0; i < local.s2LeftCount; i += 1) {
+      const [mx, my] = leftMilkCoords[i];
+      leftMarkup += svgMilkBox(mx, my, `class="duo-svg-hit" data-s2-take="left"`, popEnter);
+    }
+
+    // Right pan: 0..2 clickable milk cartons + 1 rice bag
+    const rightMilkCoords = [
+      [2, 21],
+      [28, 21]
+    ];
+    let rightMarkup = '';
+    for (let i = 0; i < local.s2RightCount; i += 1) {
+      const [mx, my] = rightMilkCoords[i];
+      rightMarkup += svgMilkBox(mx, my, `class="duo-svg-hit" data-s2-take="right"`, popEnter);
+    }
+    rightMarkup += svgRiceBag(58, 4, `class="duo-svg-hit" data-s2-rice="1"`, popEnter);
+
+    // Live status line (clear, concrete, zero method-spoiler!)
+    let statusText = '天平保持平衡 · 直接点击天平上的牛奶就可以拿走';
+    let statusCls = 'is-good';
+    if (local.s2RiceHint) {
+      statusText = '要让右边只留下大米哦！直接点击天平上的「牛奶」就能把它拿走';
+      statusCls = 'is-bad';
+    } else if (goalSolved) {
+      statusText = '天平保持平衡';
+      statusCls = 'is-good';
+    } else if (isStuck) {
+      statusText = '左边拿走太多牛奶啦，右边大米更重！点「重新尝试」再来一次';
+      statusCls = 'is-bad';
+    } else if (leftMass > rightMass) {
+      statusText = '左边比较重';
+      statusCls = 'is-bad';
+    } else if (rightMass > leftMass) {
+      statusText = '右边比较重';
+      statusCls = 'is-bad';
+    } else if (hasTouched) {
+      statusText = '天平恢复平衡啦！继续想办法让右边只剩下大米';
+      statusCls = 'is-good';
+    }
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">仓库里同类配重质量相等：天平① 5 块绿配重 = 3 个金砝码；天平② 2 块绿配重 + 1 个蓝货筒 = 3 个金砝码。推一推：1 个蓝货筒等于几块绿配重？</h1>
+      <h1 class="duo-prompt-stem">超市里同类商品一样重：天平① 5 盒牛奶 = 3 瓶果汁；天平② 2 盒牛奶 + 1 袋大米 = 3 瓶果汁。算一算：1 袋大米和几盒牛奶一样重？</h1>
 
       <div class="duo-stage" style="gap:10px;">
-        <!-- Translucent dashed reference: the 2 given balanced scales -->
-        <div class="duo-tree-card" style="padding:8px 10px;">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+        <!-- Translucent dashed reference: the 2 given balanced supermarket scales -->
+        <div class="duo-tree-card" style="padding:8px 8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center;">
             <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
-              <svg viewBox="0 0 150 42" width="142" height="40" aria-hidden="true">
-                ${svgGreenBlock(2, 24)}${svgGreenBlock(24, 24)}${svgGreenBlock(46, 24)}
-                ${svgGreenBlock(13, 9)}${svgGreenBlock(35, 9)}
-                <text x="77" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#1A2B45">=</text>
-                ${svgGoldWeight(90, 18)}${svgGoldWeight(110, 18)}${svgGoldWeight(100, 3)}
+              <svg viewBox="0 0 144 46" width="138" height="44" aria-label="天平1：5盒牛奶等于3瓶果汁">
+                ${svgMilkBox(2, 23, '', false, 0.72)}${svgMilkBox(20, 23, '', false, 0.72)}${svgMilkBox(38, 23, '', false, 0.72)}
+                ${svgMilkBox(2, 4, '', false, 0.72)}${svgMilkBox(20, 4, '', false, 0.72)}
+                <text x="64" y="31" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1A2B45">=</text>
+                ${svgJuiceBottle(75, 19, 0.84)}${svgJuiceBottle(94, 19, 0.84)}${svgJuiceBottle(113, 19, 0.84)}
               </svg>
-              <span style="font-size:11px;font-weight:700;color:#5D4C32;">天平①：5 绿 = 3 金</span>
+              <span style="font-size:11px;font-weight:700;color:#5D4C32;">天平①：5 盒牛奶 = 3 瓶果汁</span>
             </div>
             <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
-              <svg viewBox="0 0 150 42" width="142" height="40" aria-hidden="true">
-                ${svgGreenBlock(4, 24)}${svgGreenBlock(26, 24)}${svgBlueCyl(49, 6)}
-                <text x="79" y="27" text-anchor="middle" font-size="14" font-weight="800" fill="#1A2B45">=</text>
-                ${svgGoldWeight(90, 18)}${svgGoldWeight(110, 18)}${svgGoldWeight(100, 3)}
+              <svg viewBox="0 0 148 46" width="142" height="44" aria-label="天平2：2盒牛奶加1袋大米等于3瓶果汁">
+                ${svgMilkBox(2, 23, '', false, 0.72)}${svgMilkBox(20, 23, '', false, 0.72)}
+                ${svgRiceBag(40, 9, '', false, 0.78)}
+                <text x="77" y="31" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1A2B45">=</text>
+                ${svgJuiceBottle(87, 19, 0.84)}${svgJuiceBottle(106, 19, 0.84)}${svgJuiceBottle(125, 19, 0.84)}
               </svg>
-              <span style="font-size:11px;font-weight:700;color:#5D4C32;">天平②：2 绿 + 1 蓝 = 3 金</span>
+              <span style="font-size:11px;font-weight:700;color:#5D4C32;">天平②：2 盒牛奶 + 1 袋大米 = 3 瓶果汁</span>
             </div>
           </div>
         </div>
 
-        <!-- Stage 1: Transitivity check -->
+        <!-- Stage 1: Observe & Discover Equivalence (zero spoilers in option labels!) -->
         <div class="duo-seg-row ${local.s2BalAns !== 'yes' ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:8px;">
-          <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">第 1 步：把「5 块绿配重」和「2 块绿配重 + 1 个蓝货筒」放到新天平两边，会平衡吗？</span>
+          <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">第 1 步：两台天平左边的商品如果放在同一台天平上，天平会平衡吗？</span>
           <div class="duo-trial-btns cols-2">
-            <button class="duo-seg-btn ${local.s2BalAns === 'yes' ? 'correct' : ''}" data-s2b="yes" type="button" style="white-space:nowrap;" ${local.s2BalAns === 'yes' ? 'disabled' : ''}>平衡（都等于 3 个金砝码）</button>
-            <button class="duo-seg-btn ${local.s2BalAns === 'no' ? 'wrong' : ''}" data-s2b="no" type="button" style="white-space:nowrap;" ${local.s2BalAns === 'yes' ? 'disabled' : ''}>不平衡</button>
+            <button class="duo-seg-btn ${local.s2BalAns === 'yes' ? 'correct' : ''}" data-s2b="yes" type="button" style="white-space:nowrap;" ${local.s2BalAns === 'yes' ? 'disabled' : ''}>会平衡</button>
+            <button class="duo-seg-btn ${local.s2BalAns === 'no' ? 'wrong' : ''}" data-s2b="no" type="button" style="white-space:nowrap;" ${local.s2BalAns === 'yes' ? 'disabled' : ''}>不会平衡</button>
           </div>
         </div>
 
         ${local.s2BalAns === 'yes' ? `
-          <div class="duo-accordion-reveal ${unfoldCls}">
-            <div class="duo-accordion-inner">
-              <div class="duo-board-card ${!local.s2Removed ? 'is-next-row' : ''}" style="gap:7px;">
-                ${renderBalanceSVG({
-                  leftMarkup,
-                  rightMarkup,
-                  tiltDeg: 0,
-                  wobble: local.s2Wobble,
-                  label: '合并后的天平同时拿走两块绿配重'
-                })}
-                <button class="duo-action-pill" id="btn-s2-remove" type="button" style="width:100%;">
-                  ${local.s2Removed ? '↺ 放回 2 块绿配重再看一次' : '✦ 两边同时拿走 2 块绿配重'}
-                </button>
+          <div id="s2-stage2" class="duo-accordion-reveal ${unfold2Cls}">
+            <div class="duo-accordion-inner" style="display:flex;flex-direction:column;gap:10px;">
+              <!-- Stage 2: Think & Direct Tap Milk on Scale (NO pre-baked remove buttons!) -->
+              <div class="duo-board-card ${!local.s2UnlockedAns && !hasTouched ? 'is-next-row' : ''}" style="gap:7px;">
+                <div class="duo-board-head" style="align-items:flex-start;">
+                  <span style="font-size:13.5px;font-weight:800;color:#1D2E46;line-height:1.4;">怎样让右边只剩下大米，同时让天平保持平衡？</span>
+                  ${hasTouched ? `<button class="duo-board-reset ${isStuck ? 'is-pulse-inline' : ''}" id="btn-s2-reset" type="button" style="flex-shrink:0;">↺ 重新尝试</button>` : ''}
+                </div>
+
+                <svg class="duo-svg-board" id="s2-scale-svg" viewBox="0 0 320 156" aria-label="点击牛奶拿走的动态天平">
+                  <!-- Base pedestal & fulcrum -->
+                  <polygon points="142,142 178,142 160,104" fill="#7D8C9E"/>
+                  <rect x="126" y="140" width="68" height="7" rx="3.5" fill="#5D6E82"/>
+                  <!-- Live Tilting Beam -->
+                  <g id="s2-beam" class="duo-beam-group" style="transform-origin:160px 107px;transform:rotate(${prevTilt}deg);">
+                    <rect x="30" y="104" width="260" height="6" rx="3" fill="#6F8094"/>
+                    <circle cx="160" cy="107" r="4.5" fill="#FFFDF7" stroke="#4D5E73" stroke-width="2"/>
+                    <!-- Left Pan (5 -> 0 clickable milk cartons) -->
+                    <g transform="translate(36, 56)">
+                      ${leftMarkup}
+                    </g>
+                    <!-- Right Pan (2 -> 0 clickable milk cartons + 1 rice bag) -->
+                    <g transform="translate(188, 56)">
+                      ${rightMarkup}
+                    </g>
+                  </g>
+                  <circle cx="160" cy="122" r="4.2" fill="${isBalanced ? '#2A7D56' : '#C75645'}"/>
+                </svg>
+
+                <span class="duo-stab-tag ${statusCls}" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">${statusText}</span>
+
+                ${goalSolved ? `
+                  <div style="width:100%;padding:8px 10px;border-radius:10px;background:#EDF7F1;border:1px dashed #69B38D;text-align:center;font-size:13.5px;font-weight:800;color:#1D6F47;">
+                    ✓ 成功啦！看看左边还剩下几盒牛奶？
+                  </div>
+                ` : ''}
               </div>
 
-              <div class="duo-method-card ${local.s2Removed && !local.s2Input ? 'is-next-row' : ''}">
-                <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700;color:#1D2E46;">
-                  <span>1 个蓝货筒 =</span>
-                  ${blankBtnHtml('s2i', local.s2Input, { locked, checked, expected: '3', isNext: local.s2Removed && !local.s2Input })}
-                  <span>块绿配重</span>
+              ${local.s2UnlockedAns ? `
+                <!-- Stage 3: Independent Answer Input -->
+                <div id="s2-stage3" class="duo-accordion-reveal ${unfoldAnsCls}">
+                  <div class="duo-accordion-inner">
+                    <div class="duo-method-card">
+                      <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700;color:#1D2E46;">
+                        <span>1 袋大米和</span>
+                        ${blankBtnHtml('s2i', local.s2Input, { locked, checked, expected: '3', isNext: !local.s2Input })}
+                        <span>盒牛奶一样重。</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              ` : ''}
             </div>
           </div>
         ` : ''}
       </div>
     `;
+    const justUnfold2 = local.s2Unfold2;
+    const justUnfoldAns = local.s2UnfoldAns;
     local.s2Unfold2 = false;
-    local.s2Wobble = false;
+    local.s2JustMerged = false;
+    local.s2UnfoldAns = false;
+
+    if (prevTilt !== curTilt) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const beam = mainEl.querySelector('#s2-beam');
+          if (beam) beam.style.transform = `rotate(${curTilt}deg)`;
+        });
+      });
+    }
+
+    if (justUnfold2) {
+      setTimeout(() => {
+        mainEl.querySelector('#s2-stage2')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 220);
+    } else if (justUnfoldAns) {
+      setTimeout(() => {
+        mainEl.querySelector('#s2-stage3')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 220);
+    }
 
     mainEl.querySelectorAll('[data-s2b]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -1297,6 +1420,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         if (val === 'yes') {
           audio.correct();
           local.s2Unfold2 = true;
+          local.s2JustMerged = true;
           local.feedback = null;
         } else {
           audio.gentleWrong();
@@ -1305,24 +1429,58 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
             ok: false,
             canRetry: true,
             head: '看看上面两台天平的右边哦',
-            msg: '两台天平的右边都是「3 个金砝码」，所以两台天平的左边质量完全相等，合起来一定平衡！'
+            msg: '两台天平的右边都是「3 瓶果汁」，说明两台天平左边的商品一样重，放到同一台天平上一定会平衡！'
           };
         }
         render();
       });
     });
 
-    mainEl.querySelector('#btn-s2-remove')?.addEventListener('click', () => {
+    // Direct tap on ANY milk carton on left or right pan to take 1 away!
+    mainEl.querySelectorAll('[data-s2-take]').forEach((g) => {
+      g.addEventListener('click', () => {
+        const side = g.dataset.s2Take;
+        local.s2RiceHint = false;
+        if (side === 'left' && local.s2LeftCount > 0) {
+          local.s2LeftCount -= 1;
+        } else if (side === 'right' && local.s2RightCount > 0) {
+          local.s2RightCount -= 1;
+        } else {
+          return;
+        }
+        const nowBal = local.s2LeftCount === local.s2RightCount + 3;
+        const nowGoal = local.s2LeftCount === 3 && local.s2RightCount === 0;
+        if (nowGoal) {
+          audio.correct();
+          if (!local.s2UnlockedAns) local.s2UnfoldAns = true;
+          local.s2UnlockedAns = true;
+        } else if (nowBal) {
+          audio.correct();
+        } else {
+          audio.tap();
+        }
+        render();
+      });
+    });
+
+    mainEl.querySelector('[data-s2-rice]')?.addEventListener('click', () => {
+      audio.gentleWrong();
+      local.s2RiceHint = true;
+      render();
+    });
+
+    mainEl.querySelector('#btn-s2-reset')?.addEventListener('click', () => {
       audio.tap();
-      local.s2Removed = !local.s2Removed;
-      local.s2Wobble = true;
+      local.s2LeftCount = 5;
+      local.s2RightCount = 2;
+      local.s2RiceHint = false;
       render();
     });
 
     bindKeypadBlank(mainEl, 's2i', () => local.s2Input, (v) => { local.s2Input = v; }, { locked, maxLen: 2 });
 
-    const ready = local.s2BalAns === 'yes' && Boolean(local.s2Input);
-    currentReadyFn = () => local.s2BalAns === 'yes' && Boolean(local.s2Input);
+    const ready = local.s2BalAns === 'yes' && local.s2UnlockedAns && Boolean(local.s2Input);
+    currentReadyFn = () => local.s2BalAns === 'yes' && local.s2UnlockedAns && Boolean(local.s2Input);
     const doCheck = () => {
       if (!ready) return;
       keypad.close();
@@ -1330,19 +1488,18 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       recordStepResult(2, ok);
       if (ok) {
         audio.correct();
-        local.s2Removed = true;
         local.feedback = {
           ok: true,
-          head: '✦ 推理太帅了！1 个蓝货筒 = 3 块绿配重！',
-          msg: '等量的等量相等（都等于 3 金砝码），两边再同时拿走质量相等的 2 块绿配重，剩下 3 绿 = 1 蓝！'
+          head: '✦ 推理太棒了！1 袋大米和 3 盒牛奶一样重！',
+          msg: '你发现了重要规律：平衡的天平，两边同时拿走同样重的物品（各拿走 2 盒牛奶），天平仍然保持平衡！'
         };
       } else {
         audio.gentleWrong();
         local.feedback = {
           ok: false,
           canRetry: true,
-          head: '点击按钮把两边各拿走 2 块绿配重看看',
-          msg: '左盘 5 块拿走 2 块，还剩 5 − 2 = 3 块绿配重，刚好和右盘剩下的 1 个蓝货筒相等！'
+          head: '再数一数天平左边剩下的牛奶哦',
+          msg: '两边各拿走 2 盒牛奶后天平依然平衡：右边只剩 1 袋大米，左边剩下 5 − 2 = 3 盒牛奶！'
         };
       }
       render();
