@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=105';
-import { createLessonSession } from '../lesson-session.js?v=105';
-import { keypad } from '../keypad.js?v=105';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=105';
+import { audio } from '../audio.js?v=106';
+import { createLessonSession } from '../lesson-session.js?v=106';
+import { keypad } from '../keypad.js?v=106';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=106';
 
 const TOTAL_STEPS = 8;
 
@@ -689,7 +689,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     else nextKey = !inp.small ? 's0s' : (!inp.big ? 's0b' : null);
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">同类纸箱一样重：2 个小包裹 = 1 个大包裹，3 个大包裹 = 1 个货箱。1 个货箱相当于几个小包裹、几个大包裹？</h1>
+      <h1 class="duo-prompt-stem">2 个小包裹 = 1 个大包裹，3 个大包裹 = 1 个货箱。1 个货箱相当于几个小包裹、几个大包裹？</h1>
 
       <div class="duo-stage" style="gap:9px;">
         <!-- Translucent dashed reference legend with CLEAR volume differences & labels -->

@@ -6,15 +6,15 @@
 // 4. Two-category completion gate modal (待订正 vs 未完成) with guided sequential remediation
 // 5. Two-step confirmation for 「重新从头做」
 
-import { audio } from './audio.js?v=105';
-import { keypad } from './keypad.js?v=105';
+import { audio } from './audio.js?v=106';
+import { keypad } from './keypad.js?v=106';
 import {
   loadLessonDraft,
   saveLessonDraft,
   clearLessonDraft,
   setActiveLessonId,
   clearActiveLessonId
-} from './storage.js?v=105';
+} from './storage.js?v=106';
 
 const TRANSIENT_KEY_RE = /^(feedback|activeBlankKey|.*Active$|.*JustAdded$|.*Unfold.*|.*JustMerged$|.*RestoredId$|.*Wobble$|.*Anim.*|.*Timer.*)$/;
 
@@ -101,9 +101,18 @@ export function createLessonSession({
   window.addEventListener('pagehide', onPageHide);
   window.addEventListener('beforeunload', onPageHide);
 
+  let footerObserver = null;
+  let observedFooter = null;
+  let isEnhancingFooter = false;
+
   function destroy() {
     window.removeEventListener('pagehide', onPageHide);
     window.removeEventListener('beforeunload', onPageHide);
+    if (footerObserver) {
+      footerObserver.disconnect();
+      footerObserver = null;
+      observedFooter = null;
+    }
   }
 
   function markStepResult(stepIdx, ok) {
@@ -297,15 +306,12 @@ export function createLessonSession({
     if (typeof onLeave === 'function') onLeave();
   }
 
-  // Mount the clean 「学习进度 + 题号状态块 + 上一题/下一题」 bar right inside mainEl!
-  function mountProgressNav(mainEl) {
-    if (!mainEl || local.step >= totalSteps) return;
-    // Remove old nav if re-rendering in place
-    mainEl.querySelector('.duo-nav-panel')?.remove();
-
+  function openProgressModal() {
+    audio.tap();
+    keypad.close();
+    const mr = document.getElementById('modal-root');
+    if (!mr) return;
     const { doneRequired, totalRequired } = getProgressCounts();
-    const isFirst = local.step <= 0;
-    const isLast = local.step >= totalSteps - 1;
 
     const chipsHtml = [];
     for (let i = 0; i < totalSteps; i += 1) {
@@ -318,64 +324,161 @@ export function createLessonSession({
       const label = isOpt ? '★' : String(i + 1);
       const aria = isOpt ? '选做思维挑战' : `第 ${i + 1} 题`;
       chipsHtml.push(
-        `<button class="duo-step-chip ${stateCls} ${isCur ? 'is-cur' : ''}" data-nav-step="${i}" type="button" aria-label="${aria}">${label}</button>`
+        `<button class="duo-step-chip ${stateCls} ${isCur ? 'is-cur' : ''}" data-modal-step="${i}" type="button" aria-label="${aria}">${label}</button>`
       );
     }
 
-    const panel = document.createElement('section');
-    panel.className = 'duo-nav-panel';
-    panel.setAttribute('aria-label', '学习进度与题目切换');
-    panel.innerHTML = `
-      <div class="duo-nav-head">
-        <span class="duo-nav-title">学习进度</span>
-        <div class="duo-nav-head-r">
-          <span class="duo-nav-count">已完成 ${doneRequired}/${totalRequired} 道必做题</span>
-          <button class="duo-nav-restart" id="btn-nav-restart" type="button" title="重新从头做本课">↺ 重做</button>
+    mr.classList.remove('hidden');
+    mr.innerHTML = `
+      <div class="modal-card duo-progress-modal" style="max-width:440px;">
+        <div class="modal-head" style="margin-bottom:8px;">
+          <div>
+            <h3 style="margin:0;font-size:17.5px;color:#14253D;">学习进度</h3>
+            <div style="font-size:12.5px;font-weight:700;color:#6B7585;margin-top:2px;">已完成 ${doneRequired}/${totalRequired} 道必做题（点击题号可直达）</div>
+          </div>
+          <button class="modal-close" id="btn-prog-close" type="button" aria-label="关闭">✕</button>
         </div>
-      </div>
 
-      <div class="duo-step-chips">${chipsHtml.join('')}</div>
+        <div class="duo-step-chips" style="margin:12px 0 10px;">${chipsHtml.join('')}</div>
 
-      <div class="duo-step-legend">
-        <span><i class="duo-dot is-done"></i>已完成</span>
-        <span><i class="duo-dot is-wrong"></i>待订正</span>
-        <span><i class="duo-dot is-todo"></i>未完成</span>
-        <span><i class="duo-dot-star">★</i>选做挑战</span>
-      </div>
+        <div class="duo-step-legend" style="margin-bottom:14px;">
+          <span><i class="duo-dot is-done"></i>已完成</span>
+          <span><i class="duo-dot is-wrong"></i>待订正</span>
+          <span><i class="duo-dot is-todo"></i>未完成</span>
+          <span><i class="duo-dot-star">★</i>选做挑战</span>
+        </div>
 
-      <div class="duo-nav-btns">
-        <button class="duo-nav-btn is-prev" id="btn-nav-prev" type="button" ${isFirst ? 'disabled' : ''}>上一题</button>
-        <button class="duo-nav-btn is-next" id="btn-nav-next" type="button" ${isLast ? 'disabled' : ''}>下一题</button>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <button class="duo-nav-restart" id="btn-prog-restart" type="button" style="padding:7px 12px;font-size:12.5px;">↺ 重新从头做本课</button>
+          <button class="btn-outline" id="btn-prog-done" type="button" style="padding:7px 16px;font-size:13px;">返回答题</button>
+        </div>
       </div>
     `;
 
-    mainEl.appendChild(panel);
+    const close = () => {
+      mr.classList.add('hidden');
+      mr.innerHTML = '';
+    };
 
-    panel.querySelectorAll('[data-nav-step]').forEach((b) => {
+    mr.querySelector('#btn-prog-close')?.addEventListener('click', () => {
+      audio.tap();
+      close();
+    });
+    mr.querySelector('#btn-prog-done')?.addEventListener('click', () => {
+      audio.tap();
+      close();
+    });
+    mr.querySelector('#btn-prog-restart')?.addEventListener('click', () => {
+      close();
+      openConfirmRestartModal();
+    });
+    mr.querySelectorAll('[data-modal-step]').forEach((b) => {
       b.addEventListener('click', () => {
-        const idx = Number(b.dataset.navStep);
+        const idx = Number(b.dataset.modalStep);
+        close();
         if (idx !== local.step) {
           remediationMode = false;
           goToStep(idx);
         }
       });
     });
+    mr.onclick = (e) => {
+      if (e.target === mr) close();
+    };
+  }
 
-    panel.querySelector('#btn-nav-prev')?.addEventListener('click', () => {
-      if (local.step > 0) {
-        remediationMode = false;
-        goToStep(local.step - 1);
+  function enhanceFooterBar(footerEl) {
+    if (isEnhancingFooter || !footerEl || local.step >= totalSteps) return;
+    const footerInner = footerEl.querySelector('.duo-footer-inner');
+    const checkBtn = footerInner?.querySelector('#btn-duo-check');
+    if (!footerInner || !checkBtn || footerInner.querySelector('.duo-footer-bar')) return;
+
+    isEnhancingFooter = true;
+    try {
+      const isFirst = local.step <= 0;
+      const isLast = local.step >= totalSteps - 1;
+
+      const bar = document.createElement('div');
+      bar.className = 'duo-footer-bar';
+
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'duo-foot-nav';
+      prevBtn.id = 'btn-nav-prev';
+      prevBtn.type = 'button';
+      prevBtn.disabled = isFirst;
+      prevBtn.innerHTML = `
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+        <span>上一题</span>
+      `;
+      prevBtn.addEventListener('click', () => {
+        if (local.step > 0) {
+          remediationMode = false;
+          goToStep(local.step - 1);
+        }
+      });
+
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'duo-foot-nav';
+      nextBtn.id = 'btn-nav-next';
+      nextBtn.type = 'button';
+      nextBtn.disabled = isLast;
+      nextBtn.innerHTML = `
+        <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+        <span>下一题</span>
+      `;
+      nextBtn.addEventListener('click', () => {
+        if (local.step < totalSteps - 1) {
+          remediationMode = false;
+          goToStep(local.step + 1);
+        }
+      });
+
+      footerInner.insertBefore(bar, checkBtn);
+      bar.appendChild(prevBtn);
+      bar.appendChild(checkBtn);
+      bar.appendChild(nextBtn);
+    } finally {
+      isEnhancingFooter = false;
+    }
+  }
+
+  // Mount top-right 「进度」 button next to 「笔记」 + clean bottom 3-action bar (上一题 | 检查 | 下一题)
+  function mountProgressNav(mainEl) {
+    if (!mainEl || local.step >= totalSteps) return;
+    const shell = mainEl.closest('.duo-shell') || document;
+
+    // 1. Inject compact 「进度」 pill right beside 「笔记」 in topbar-right
+    const topRight = shell.querySelector('.duo-topbar-right');
+    if (topRight && !topRight.querySelector('#btn-duo-progress')) {
+      const progBtn = document.createElement('button');
+      progBtn.className = 'duo-tool-btn is-compact is-progress-btn';
+      progBtn.id = 'btn-duo-progress';
+      progBtn.type = 'button';
+      progBtn.setAttribute('aria-label', '查看学习进度');
+      progBtn.innerHTML = `
+        <svg class="duo-prog-ico" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 4.2l1.3 1.3 2.4-2.5M8.2 4.2h5.3M2.5 8.5l1.3 1.3 2.4-2.5M8.2 8.5h5.3M2.5 12.8h11"/>
+        </svg>
+        <span>进度</span>
+      `;
+      progBtn.addEventListener('click', openProgressModal);
+      const notesBtn = topRight.querySelector('#btn-duo-notes');
+      if (notesBtn) topRight.insertBefore(progBtn, notesBtn);
+      else topRight.appendChild(progBtn);
+    }
+
+    // 2. Enhance bottom footer into [ ‹ 上一题 ] [   检查   ] [ › 下一题 ] while keeping #btn-duo-check intact,
+    //    and keep watching #duo-footer so mid-step renderFooter() calls (e.g. keypad onChange) never drop the nav buttons!
+    const footerEl = shell.querySelector('#duo-footer');
+    if (footerEl) {
+      enhanceFooterBar(footerEl);
+      if (observedFooter !== footerEl && typeof MutationObserver === 'function') {
+        if (footerObserver) footerObserver.disconnect();
+        observedFooter = footerEl;
+        footerObserver = new MutationObserver(() => enhanceFooterBar(footerEl));
+        footerObserver.observe(footerEl, { childList: true, subtree: true });
       }
-    });
-
-    panel.querySelector('#btn-nav-next')?.addEventListener('click', () => {
-      if (local.step < totalSteps - 1) {
-        remediationMode = false;
-        goToStep(local.step + 1);
-      }
-    });
-
-    panel.querySelector('#btn-nav-restart')?.addEventListener('click', openConfirmRestartModal);
+    }
   }
 
   return {
@@ -389,6 +492,7 @@ export function createLessonSession({
     attemptFinish,
     leave,
     mountProgressNav,
+    openProgressModal,
     openConfirmRestartModal
   };
 }

@@ -3631,9 +3631,15 @@ body.keypad-is-open .duo-shell {
   max-width: 560px;
   margin: 0 auto 9px;
   display: grid;
-  grid-template-columns: 64px 1fr 64px;
+  grid-template-columns: minmax(26px, auto) 1fr auto;
   align-items: start;
   gap: 6px;
+}
+
+@media (min-width: 500px) {
+  .duo-topbar-row1 {
+    grid-template-columns: 120px 1fr 120px;
+  }
 }
 
 .duo-topbar-left {
@@ -3656,14 +3662,21 @@ body.keypad-is-open .duo-shell {
 }
 
 .duo-topbar-unit {
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: #F2CB78;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
   line-height: 22px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+@media (min-width: 430px) {
+  .duo-topbar-unit {
+    font-size: 14.5px;
+    letter-spacing: 0.03em;
+  }
 }
 
 .duo-topbar-lesson {
@@ -3678,16 +3691,52 @@ body.keypad-is-open .duo-shell {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 5px;
+  gap: 4px;
   height: 22px;
 }
 
 .duo-tool-btn.is-compact {
-  height: 26px;
-  padding: 0 12px;
-  font-size: 12px;
+  height: 25px;
+  padding: 0 8px;
+  font-size: 11.5px;
   white-space: nowrap;
   flex-shrink: 0;
+}
+
+.duo-tool-btn.is-progress-btn {
+  padding: 0 7px;
+  gap: 3px;
+}
+
+@media (min-width: 430px) {
+  .duo-topbar-right {
+    gap: 5px;
+  }
+  .duo-tool-btn.is-compact {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .duo-tool-btn.is-progress-btn {
+    padding: 0 9px;
+    gap: 4px;
+  }
+}
+
+.duo-prog-ico {
+  flex-shrink: 0;
+  opacity: 0.92;
+}
+
+@media (max-width: 360px) {
+  .duo-tool-btn.is-compact {
+    height: 24px;
+    padding: 0 7px;
+    font-size: 11px;
+  }
+  .duo-prog-ico {
+    display: none;
+  }
 }
 
 .duo-tool-btn.is-icon-only {
@@ -6216,6 +6265,64 @@ body.keypad-is-open .duo-shell {
 .duo-nav-btn:disabled {
   opacity: 0.42;
   cursor: not-allowed;
+}
+
+/* Focused Bottom 3-Action Bar: [ ‹ 上一题 ] [     检查     ] [ › 下一题 ] */
+.duo-footer-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.duo-footer-bar .duo-cta-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.duo-foot-nav {
+  flex-shrink: 0;
+  min-width: 46px;
+  padding: 4px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  color: #546274;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.12s ease, transform 0.1s ease, background 0.12s ease;
+}
+
+.duo-foot-nav:active:not(:disabled) {
+  transform: scale(0.93);
+  background: rgba(23, 54, 93, 0.06);
+}
+
+.duo-foot-nav:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+@media (max-width: 350px) {
+  .duo-footer-bar {
+    gap: 5px;
+  }
+  .duo-foot-nav {
+    min-width: 40px;
+    font-size: 10.5px;
+  }
+}
+
+.duo-progress-modal {
+  padding: 18px 16px 16px;
 }
 
 /* Completion Gate Modal (Separates 待订正 vs 未完成 cleanly) */
