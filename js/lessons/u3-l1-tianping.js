@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=92';
-import { keypad } from '../keypad.js?v=92';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=92';
+import { audio } from '../audio.js?v=93';
+import { keypad } from '../keypad.js?v=93';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=93';
 
 const TOTAL_STEPS = 8;
 
@@ -197,14 +197,11 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     challengeSolved: false,
     activeBlankKey: null,
 
-    // Step 0: Real drag-to-scale express box sandbox (left = 1 crate [mass 6], right = dragged boxes!)
-    s0RightItems: [], // array of 'crate' | 'big' | 'small'
+    // Step 0: Real drag/tap-to-scale express box sandbox + immediate 2-blank answer card (left = 1 crate [mass 6])
+    s0RightItems: [], // array of 'big' | 'small'
     s0JustAdded: false,
     s0PrevTilt: -13,
-    s0FoundBig: false,
-    s0FoundSmall: false,
-    s0UnfoldQ: false,
-    s0Ans: null, // 'mass' | 'count'
+    s0Inputs: { big: '', small: '' },
 
     // Step 1: Supermarket single-fruit live physics scale (tap apple/orange to add 1, tap fruit on right pan to remove 1!)
     s1RightItems: [], // array of 'apple' | 'orange'
@@ -523,23 +520,22 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
   }
 
   /* ========================================================================
-     STEP 1 (index 0): 动手拖动称重 + 等量替换（左盘 1 货箱，孩子从下方备货架拖动 小/大/货箱 上右盘！）
+     STEP 1 (index 0): 动手拖动/点击称重（左盘 1 货箱，下方 小/大包裹 2 选 + 实时 2 空输入卡，零卡死！）
      ======================================================================== */
   function renderStep0ObserveSwap(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const items = local.s0RightItems;
-    const unfoldCls = local.s0UnfoldQ ? 'is-unfolding' : '';
+    const inp = local.s0Inputs;
 
-    // Compute live physics mass: small=1, big=2, crate=6 (left pan fixed = 1 crate = 6)
-    const massOf = (k) => (k === 'crate' ? 6 : (k === 'big' ? 2 : 1));
+    // Compute live physics mass: small=1, big=2 (left pan fixed = 1 crate = 6)
+    const massOf = (k) => (k === 'big' ? 2 : 1);
     const rightMass = items.reduce((s, k) => s + massOf(k), 0);
     const diff = rightMass - 6; // negative -> left heavier (tilt left-down), positive -> right heavier
     const curTilt = diff === 0 ? 0 : Math.max(-13, Math.min(13, diff * 2.5));
     const prevTilt = local.s0PrevTilt;
     local.s0PrevTilt = curTilt;
 
-    const cCrate = items.filter((k) => k === 'crate').length;
     const cBig = items.filter((k) => k === 'big').length;
     const cSmall = items.filter((k) => k === 'small').length;
     const isBalanced = rightMass === 6;
@@ -547,30 +543,13 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     // Left pan ALWAYS holds 1 big labeled 货箱
     const leftMarkup = svgCrate(14, 4);
 
-    // Lay out dragged boxes neatly on the right pan (each box stays at its exact x,y; only newly dropped box pops!)
+    // Lay out dragged/tapped boxes neatly on the right pan (each box stays at its exact x,y; only newly dropped box pops!)
     const isEmptyPan = items.length === 0;
     const isPop = (idx) => local.s0JustAdded && idx === items.length - 1;
-    const qUnlocked = local.s0FoundBig && local.s0FoundSmall;
-    // Guide remaining target ONLY after child already discovered one of the two (zero spoiler on initial entry!)
-    const guideKind = isEmptyPan && !qUnlocked
-      ? (local.s0FoundBig && !local.s0FoundSmall ? 'small' : (!local.s0FoundBig && local.s0FoundSmall ? 'big' : null))
-      : null;
-    const dropPromptText = guideKind === 'small'
-      ? '把「小包裹」拖到这里'
-      : (guideKind === 'big' ? '把「大包裹」拖到这里' : '把箱子拖到这里');
-    // Pulse 清空右盘 whenever pan is non-empty and child needs to clear it to try the next box (balanced with non-final, or overweight)
-    const shouldPulseClear = !isEmptyPan && !qUnlocked && (isBalanced || rightMass > 6);
-
     let rightMarkup = '';
     if (isEmptyPan) {
-      rightMarkup = `<text x="46" y="29" text-anchor="middle" font-size="${guideKind ? '10.2' : '11.5'}" font-weight="800" class="duo-drop-pulse-text" pointer-events="none">${dropPromptText}</text>`;
-    } else if (cCrate > 0 && cBig === 0 && cSmall === 0) {
-      items.forEach((k, idx) => {
-        const ox = 14;
-        const oy = 4 - idx * 44;
-        rightMarkup += svgCrate(ox, oy, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
-      });
-    } else if (cCrate === 0 && cSmall === 0) {
+      rightMarkup = `<text x="46" y="29" text-anchor="middle" font-size="11.5" font-weight="800" class="duo-drop-pulse-text" pointer-events="none">把包裹拖/点到这里</text>`;
+    } else if (cSmall === 0) {
       // Pure big parcels: 3 cleanly side-by-side on bottom row (x = 1, 32, 63; y = 24), 4th+ stacked cleanly above
       items.forEach((k, idx) => {
         const col = idx % 3;
@@ -579,7 +558,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         const y = 24 - row * 25;
         rightMarkup += svgBigBox(x, y, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
       });
-    } else if (cCrate === 0 && cBig === 0) {
+    } else if (cBig === 0) {
       // Pure small parcels: neat 3-per-row stack (6 small = exact 2x3 flush on pan!)
       items.forEach((k, idx) => {
         const col = idx % 3;
@@ -589,32 +568,19 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         rightMarkup += svgSmallBox(x, y, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
       });
     } else {
-      // Mixed boxes: guaranteed non-overlapping, flush on pan or neatly stacked above!
-      let crCol = 0;
+      // Mixed big + small boxes: guaranteed non-overlapping, flush on pan or neatly stacked above!
       let bigCol = 0;
       let smCol = 0;
       items.forEach((k, idx) => {
-        if (k === 'crate') {
-          rightMarkup += svgCrate(14, 4 - crCol * 44, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
-          crCol += 1;
-        } else if (k === 'big') {
-          if (cCrate > 0) {
-            const x = 16 + (bigCol % 2) * 32;
-            const y = -20 - Math.floor(bigCol / 2) * 25;
-            rightMarkup += svgBigBox(x, y, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
-          } else {
-            const x = 1 + (bigCol % 3) * 31;
-            const y = 24 - Math.floor(bigCol / 3) * 25;
-            rightMarkup += svgBigBox(x, y, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
-          }
+        if (k === 'big') {
+          const x = 1 + (bigCol % 3) * 31;
+          const y = 24 - Math.floor(bigCol / 3) * 25;
           bigCol += 1;
+          rightMarkup += svgBigBox(x, y, `class="duo-svg-hit" data-rm-idx="${idx}"`, isPop(idx));
         } else {
           let x;
           let y;
-          if (cCrate > 0) {
-            x = 16 + (smCol % 3) * 21;
-            y = (cBig > 0 ? -36 : -11) - Math.floor(smCol / 3) * 16;
-          } else if (cBig === 1) {
+          if (cBig === 1) {
             x = 35 + (smCol % 3) * 20;
             y = 33 - Math.floor(smCol / 3) * 16;
           } else if (cBig === 2) {
@@ -637,48 +603,30 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     }
     local.s0JustAdded = false;
 
-    // Live status description with unmistakable next-step cue so child NEVER wonders why 检查 is disabled!
-    let statusText = '左盘更重！从下面把箱子拖到右盘，试出「大包裹」和「小包裹」各需几个';
-    let statusCls = 'is-bad';
-    if (isEmptyPan && guideKind === 'small') {
-      statusText = '还差最后 1 步！把「小包裹」拖到右盘，看看 1 个货箱等于几个小包裹';
-      statusCls = 'is-bad';
-    } else if (isEmptyPan && guideKind === 'big') {
-      statusText = '还差最后 1 步！把「大包裹」拖到右盘，看看 1 个货箱等于几个大包裹';
-      statusCls = 'is-bad';
+    // Live status bar: red blinking instruction right upon entry so child knows immediately how to operate!
+    let statusHtml = '';
+    if (isEmptyPan) {
+      statusHtml = `<div class="duo-blink-red-tip">试着点击或拖动下方包裹到右盘，看看各需要几个才能平衡！</div>`;
     } else if (isBalanced) {
-      if (qUnlocked) {
-        statusCls = 'is-good';
-        statusText = cSmall === 6
-          ? '⚖️ 全部发现啦！1 个货箱 = 6 个小包裹！回答下方「想一想」即可通关！'
-          : '⚖️ 全部发现啦！1 个货箱 = 3 个大包裹！回答下方「想一想」即可通关！';
-      } else if (cBig === 3 && cSmall === 0 && cCrate === 0) {
-        statusCls = 'is-good';
-        statusText = '⚖️ 1 货箱 = 3 个大包裹！点下方「清空右盘」，再试「小包裹」需要几个（还差 1 步）';
-      } else if (cSmall === 6 && cBig === 0 && cCrate === 0) {
-        statusCls = 'is-good';
-        statusText = '⚖️ 1 货箱 = 6 个小包裹！点下方「清空右盘」，再试「大包裹」需要几个（还差 1 步）';
-      } else if (cCrate === 1 && cBig === 0 && cSmall === 0) {
-        statusCls = 'is-bad';
-        statusText = '这是 1 货箱 = 1 货箱！请点「清空右盘」，换「大包裹」或「小包裹」试试';
+      let msg = '';
+      if (cBig === 3 && cSmall === 0) {
+        msg = '⚖️ 平衡啦！1 个货箱 = 3 个大包裹！快把答案填进下面方框，再清空试试小包裹吧';
+      } else if (cSmall === 6 && cBig === 0) {
+        msg = '⚖️ 平衡啦！1 个货箱 = 6 个小包裹！快把答案填进下面方框，再清空试试大包裹吧';
       } else {
-        const parts = [];
-        if (cCrate) parts.push(`${cCrate}货箱`);
-        if (cBig) parts.push(`${cBig}大`);
-        if (cSmall) parts.push(`${cSmall}小`);
-        statusCls = 'is-bad';
-        statusText = `混合平衡啦（${parts.join(' + ')}）！点「清空右盘」，试试全用「大」或全用「小」包裹各要几个`;
+        msg = `⚖️ 平衡啦（${cBig} 大 + ${cSmall} 小）！试试只放「大包裹」或只放「小包裹」各要几个`;
       }
+      statusHtml = `<span class="duo-stab-tag is-good" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">${msg}</span>`;
     } else if (rightMass > 6) {
-      statusCls = 'is-bad';
-      statusText = '右盘太重下沉啦！点右盘箱子取下，或点「清空右盘」重来';
-    } else if (rightMass > 0) {
-      statusCls = 'is-bad';
-      statusText = '左盘还是重一些，继续把箱子拖到右盘试试！';
+      statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">右盘太重下沉啦！点一下右盘上的包裹可取下，或点「清空右盘」</span>`;
+    } else {
+      statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">左盘还重一些，继续点击或拖动下方包裹到右盘试试！</span>`;
     }
 
+    const nextKey = !inp.big ? 's0b' : (!inp.small ? 's0s' : null);
+
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">快递站里同类纸箱质量相等：2 个小包裹 = 1 个大包裹，3 个大包裹 = 1 个货箱。把下面的箱子拖到天平右盘，亲手试试 1 个货箱相当于几个「大」包裹、几个「小」包裹！</h1>
+      <h1 class="duo-prompt-stem">快递站里同类纸箱质量相等：2 个小包裹 = 1 个大包裹，3 个大包裹 = 1 个货箱。把下面的包裹放到天平右盘，亲手试试 1 个货箱相当于几个大包裹、几个小包裹！</h1>
 
       <div class="duo-stage" style="gap:10px;">
         <!-- Translucent dashed reference legend with CLEAR volume differences & labels -->
@@ -703,14 +651,14 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
           </div>
         </div>
 
-        <!-- Live Interactive Physics Balance Scale (clean beam without under-triangles; 清空右盘 sits right under right pan!) -->
+        <!-- Live Interactive Physics Balance Scale (2 parcel choices: 小包裹 / 大包裹) -->
         <div class="duo-board-card" style="gap:7px;">
           <div class="duo-scale-stage">
-            <svg class="duo-svg-board" id="s0-scale-svg" viewBox="0 0 320 152" aria-label="可拖动箱子的真实物理天平">
+            <svg class="duo-svg-board" id="s0-scale-svg" viewBox="0 0 320 152" aria-label="可拖动或点击放包裹的真实物理天平">
               <!-- Base pedestal & fulcrum -->
               <polygon points="142,138 178,138 160,100" fill="#7D8C9E"/>
               <rect x="126" y="136" width="68" height="7" rx="3.5" fill="#5D6E82"/>
-              <!-- Live Tilting Beam (clean minimalist bar, no triangles below) -->
+              <!-- Live Tilting Beam -->
               <g id="s0-beam" class="duo-beam-group" style="transform-origin:160px 102px;transform:rotate(${prevTilt}deg);">
                 <rect x="40" y="98" width="240" height="6" rx="3" fill="#6F8094"/>
                 <circle cx="160" cy="101" r="4.5" fill="#FFFDF7" stroke="#4D5E73" stroke-width="2"/>
@@ -718,7 +666,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
                 <g transform="translate(36, 50)">
                   ${leftMarkup}
                 </g>
-                <!-- Right Pan Drop Zone (pulses clearly when empty!) -->
+                <!-- Right Pan Drop Zone -->
                 <g transform="translate(192, 50)">
                   <rect id="s0-drop-zone" class="${isEmptyPan ? 'duo-drop-pulse-box' : ''}" x="-4" y="-6" width="100" height="56" rx="10" fill="rgba(30,93,155,0.05)" stroke="#9BB4CE" stroke-width="1.5" stroke-dasharray="5 3"/>
                   ${rightMarkup}
@@ -726,65 +674,45 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
               </g>
               <circle cx="160" cy="116" r="4.2" fill="${isBalanced ? '#2A7D56' : '#C75645'}"/>
             </svg>
-            ${items.length > 0 ? `<button class="duo-pan-clear-btn ${shouldPulseClear ? 'is-pulse' : ''}" id="btn-s0-clear" type="button">清空右盘</button>` : ''}
+            ${items.length > 0 ? `<button class="duo-pan-clear-btn ${rightMass > 6 ? 'is-pulse' : ''}" id="btn-s0-clear" type="button">清空右盘</button>` : ''}
           </div>
 
-          <span class="duo-stab-tag ${statusCls}" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">${statusText}</span>
+          ${statusHtml}
 
-          <!-- Draggable Box Shelf (no pulse initially; pulses ONLY the remaining untried box after 1 of 2 is done!) -->
-          <div class="duo-box-shelf" aria-label="可拖动快递箱货架">
-            <div class="duo-drag-item ${guideKind === 'small' ? 'is-target-guide' : ''}" data-drag-kind="small" role="button" tabindex="0">
-              <svg viewBox="0 0 68 48" width="64" height="44" aria-hidden="true">
-                ${svgSmallBox(25, 29)}
+          <!-- Two Draggable/Tappable Parcel Options (小包裹 & 大包裹) -->
+          <div class="duo-box-shelf cols-2" aria-label="可拖动或点击的快递包裹">
+            <div class="duo-drag-item" data-drag-kind="small" role="button" tabindex="0">
+              <svg viewBox="0 0 48 34" width="48" height="34" aria-hidden="true">
+                ${svgSmallBox(15, 16)}
               </svg>
-              <span style="font-size:11.5px;font-weight:800;color:#6F4714;">小包裹（拖/点）</span>
+              <span style="font-size:12px;font-weight:800;color:#6F4714;">小包裹（拖/点）</span>
             </div>
-            <div class="duo-drag-item ${guideKind === 'big' ? 'is-target-guide' : ''}" data-drag-kind="big" role="button" tabindex="0">
-              <svg viewBox="0 0 68 48" width="64" height="44" aria-hidden="true">
-                ${svgBigBox(20, 20)}
+            <div class="duo-drag-item" data-drag-kind="big" role="button" tabindex="0">
+              <svg viewBox="0 0 48 34" width="48" height="34" aria-hidden="true">
+                ${svgBigBox(10, 7)}
               </svg>
-              <span style="font-size:11.5px;font-weight:800;color:#6F4714;">大包裹（拖/点）</span>
-            </div>
-            <div class="duo-drag-item" data-drag-kind="crate" role="button" tabindex="0">
-              <svg viewBox="0 0 68 48" width="64" height="44" aria-hidden="true">
-                ${svgCrate(2, 2)}
-              </svg>
-              <span style="font-size:11.5px;font-weight:800;color:#6F4714;">超大货箱（拖/点）</span>
+              <span style="font-size:12px;font-weight:800;color:#6F4714;">大包裹（拖/点）</span>
             </div>
           </div>
-
-          ${qUnlocked ? `
-            <div style="width:100%;padding:8px 10px;border-radius:10px;background:#EDF7F1;border:1px dashed #69B38D;text-align:center;">
-              <div style="font-size:13.5px;font-weight:800;color:#1A2B45;">1 个货箱 = 3 个大包裹 = 6 个小包裹</div>
-              <div style="font-size:12.5px;font-weight:800;color:#1D6F47;margin-top:2px;">物体变了，但总质量没有变。</div>
-            </div>
-          ` : ''}
         </div>
 
-        ${qUnlocked ? `
-          <div id="s0-q-reveal" class="duo-accordion-reveal ${unfoldCls}">
-            <div class="duo-accordion-inner">
-              <div class="duo-seg-row ${!local.s0Ans ? 'is-next-row' : ''}" style="flex-direction:column;align-items:stretch;gap:8px;">
-                <span style="font-size:13.5px;font-weight:700;color:#1D2E46;">想一想：把右盘从 1 个货箱换成 3 个大包裹、再换成 6 个小包裹，天平为什么都能保持平衡？</span>
-                <div class="duo-trial-btns cols-2">
-                  <button class="duo-seg-btn ${checked ? (local.s0Ans === 'mass' ? 'correct' : '') : (local.s0Ans === 'mass' ? 'selected' : '')}" data-s0a="mass" type="button" style="white-space:nowrap;" ${locked ? 'disabled' : ''}>替换前后总质量相等</button>
-                  <button class="duo-seg-btn ${checked ? (local.s0Ans === 'count' ? 'wrong' : '') : (local.s0Ans === 'count' ? 'selected' : '')}" data-s0a="count" type="button" style="white-space:nowrap;" ${locked ? 'disabled' : ''}>两盘物品数量一样多</button>
-                </div>
-              </div>
+        <!-- Immediate 2-Blank Input Card (visible from the start — zero hidden gate!) -->
+        <div class="duo-method-card">
+          <div style="display:flex;flex-direction:column;gap:9px;font-size:15px;font-weight:700;color:#1D2E46;">
+            <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
+              <span>1 个货箱需要</span>
+              ${blankBtnHtml('s0b', inp.big, { locked, checked, expected: '3', isNext: nextKey === 's0b' })}
+              <span>个大包裹</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
+              <span>1 个货箱需要</span>
+              ${blankBtnHtml('s0s', inp.small, { locked, checked, expected: '6', isNext: nextKey === 's0s' })}
+              <span>个小包裹</span>
             </div>
           </div>
-        ` : ''}
+        </div>
       </div>
     `;
-    const justUnfolded = local.s0UnfoldQ;
-    local.s0UnfoldQ = false;
-
-    // Smoothly scroll newly unfolded 想一想 card into view so child never misses it on mobile!
-    if (justUnfolded) {
-      setTimeout(() => {
-        mainEl.querySelector('#s0-q-reveal')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 220);
-    }
 
     // Smoothly animate beam from prevTilt -> curTilt right after DOM paints!
     if (prevTilt !== curTilt) {
@@ -797,26 +725,15 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     }
 
     const addBoxToRightPan = (kind) => {
-      if (local.s0RightItems.length >= 8) {
+      if (local.s0RightItems.length >= 9) {
         audio.gentleWrong();
         return;
       }
-      // If adding a crate while other boxes exist or vice versa, cap total items cleanly
       local.s0RightItems.push(kind);
       local.s0JustAdded = true;
       const newMass = local.s0RightItems.reduce((s, k) => s + massOf(k), 0);
-      const nb = local.s0RightItems.filter((k) => k === 'big').length;
-      const ns = local.s0RightItems.filter((k) => k === 'small').length;
-      const nc = local.s0RightItems.filter((k) => k === 'crate').length;
-
-      const wasUnlocked = local.s0FoundBig && local.s0FoundSmall;
       if (newMass === 6) {
         audio.correct();
-        if (nb === 3 && ns === 0 && nc === 0) local.s0FoundBig = true;
-        if (ns === 6 && nb === 0 && nc === 0) local.s0FoundSmall = true;
-        if (!wasUnlocked && local.s0FoundBig && local.s0FoundSmall) {
-          local.s0UnfoldQ = true;
-        }
       } else {
         audio.tap();
       }
@@ -825,7 +742,6 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
 
     // Real touch + mouse drag-and-drop (plus single tap fallback!)
     const ghostMarkup = (kind) => {
-      if (kind === 'crate') return `<svg viewBox="0 0 68 48" width="76" height="54">${svgCrate(2, 2)}</svg>`;
       if (kind === 'big') return `<svg viewBox="0 0 36 32" width="44" height="38">${svgBigBox(4, 4)}</svg>`;
       return `<svg viewBox="0 0 26 22" width="32" height="28">${svgSmallBox(4, 3)}</svg>`;
     };
@@ -844,7 +760,6 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         const isOverScale = (cx, cy) => {
           if (!scaleSvg) return false;
           const r = scaleSvg.getBoundingClientRect();
-          // Generous right-half + pan target zone for kid-friendly dropping
           return cx >= r.left + r.width * 0.35 && cx <= r.right + 28 && cy >= r.top - 24 && cy <= r.bottom + 24;
         };
 
@@ -887,27 +802,15 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       });
     });
 
-    // Click any box on the right pan to take it off (and still detect balance if taking off an extra box achieves 3大 or 6小!)
+    // Click any box on the right pan to take it off!
     mainEl.querySelectorAll('[data-rm-idx]').forEach((g) => {
       g.addEventListener('click', () => {
         const idx = Number(g.dataset.rmIdx);
         if (idx >= 0 && idx < local.s0RightItems.length) {
-          const wasUnlocked = local.s0FoundBig && local.s0FoundSmall;
           local.s0RightItems.splice(idx, 1);
           const newMass = local.s0RightItems.reduce((s, k) => s + massOf(k), 0);
-          const nb = local.s0RightItems.filter((k) => k === 'big').length;
-          const ns = local.s0RightItems.filter((k) => k === 'small').length;
-          const nc = local.s0RightItems.filter((k) => k === 'crate').length;
-          if (newMass === 6) {
-            audio.correct();
-            if (nb === 3 && ns === 0 && nc === 0) local.s0FoundBig = true;
-            if (ns === 6 && nb === 0 && nc === 0) local.s0FoundSmall = true;
-            if (!wasUnlocked && local.s0FoundBig && local.s0FoundSmall) {
-              local.s0UnfoldQ = true;
-            }
-          } else {
-            audio.tap();
-          }
+          if (newMass === 6) audio.correct();
+          else audio.tap();
           render();
         }
       });
@@ -919,36 +822,30 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       render();
     });
 
-    mainEl.querySelectorAll('[data-s0a]').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (locked) return;
-        audio.tap();
-        local.s0Ans = b.dataset.s0a;
-        local.feedback = null;
-        render();
-      });
-    });
+    bindKeypadBlank(mainEl, 's0b', () => local.s0Inputs.big, (v) => { local.s0Inputs.big = v; }, { locked, maxLen: 2 });
+    bindKeypadBlank(mainEl, 's0s', () => local.s0Inputs.small, (v) => { local.s0Inputs.small = v; }, { locked, maxLen: 2 });
 
-    const ready = qUnlocked && Boolean(local.s0Ans);
-    currentReadyFn = () => local.s0FoundBig && local.s0FoundSmall && Boolean(local.s0Ans);
+    const ready = Boolean(inp.big && inp.small);
+    currentReadyFn = () => Boolean(local.s0Inputs.big && local.s0Inputs.small);
     const doCheck = () => {
       if (!ready) return;
-      const ok = local.s0Ans === 'mass';
+      keypad.close();
+      const ok = inp.big === '3' && inp.small === '6';
       recordStepResult(0, ok);
       if (ok) {
         audio.correct();
         local.feedback = {
           ok: true,
-          head: '✦ 抓住了等量代换的灵魂！',
-          msg: '左盘只有 1 个货箱，右盘拖放 3 个大包裹或 6 个小包裹都能让天平水平平衡——物体变了，但总质量没有变！'
+          head: '✦ 太棒了！1 个货箱 = 3 个大包裹 = 6 个小包裹！',
+          msg: '物体变了，但总质量没有变，所以每次等量替换后天平依然保持平衡！'
         };
       } else {
         audio.gentleWrong();
         local.feedback = {
           ok: false,
           canRetry: true,
-          head: '数一数两盘的箱子数量哦',
-          msg: '左盘 1 个货箱，右盘 6 个小包裹，数量明明不同却平衡了——决定天平平衡的是「总质量相等」！'
+          head: '把包裹放到天平右盘亲手数一数哦',
+          msg: '已知 3 个大包裹 = 1 个货箱；每个大包裹又等于 2 个小包裹，所以 3 × 2 = 6 个小包裹！'
         };
       }
       render();
