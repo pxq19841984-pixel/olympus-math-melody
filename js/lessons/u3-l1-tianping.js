@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=94';
-import { keypad } from '../keypad.js?v=94';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=94';
+import { audio } from '../audio.js?v=95';
+import { keypad } from '../keypad.js?v=95';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=95';
 
 const TOTAL_STEPS = 8;
 
@@ -16,14 +16,14 @@ const HL_RULE = '<span class="kp-text-gold">天平平衡心法</span>';
 const HL_GRAPH = '<span class="kp-text-gold">连续图形代换</span>';
 
 const STEP_KP_BANNERS = [
-  `★ 知识点 1：观察代换 · 为什么每次${HL_SWAP}后天平依然平衡？`,
-  `★ 知识点 1：尝试代换 · 把混合水果${HL_MIX}来计算`,
-  `★ 知识点 2：自主推理 · 等量传递与同时拿走${HL_SAME}的物体`,
-  `★ 知识点 2：应用计算 · 已知单个质量，逐级${HL_CALC}`,
-  `★ 理知识：对比微实验与严谨${HL_RULE}`,
-  `★ 做练习 · ★☆☆ 基础练习：快递站两级等量换算`,
-  `★ 做练习 · ★★☆ 综合应用：超市礼盒称重（按需提示）`,
-  `★ 做练习 · ★★★ 思维挑战：3 个神秘数的${HL_GRAPH}`
+  `★ 知识点 1：观察${HL_SWAP} · 为何天平仍平衡？`,
+  `★ 知识点 1：把混合水果${HL_MIX}计算`,
+  `★ 知识点 2：两边同时拿走${HL_SAME}的物品`,
+  `★ 知识点 2：已知单重，逐级${HL_CALC}`,
+  `★ 理知识：微实验与${HL_RULE}`,
+  `★ 做练习 · ★☆☆ 快递站两级等量换算`,
+  `★ 做练习 · ★★☆ 超市礼盒称重`,
+  `★ 做练习 · ★★★ 神秘数的${HL_GRAPH}`
 ];
 
 // Step 4 rigorous summary chips (both 'mass1' and 'mass2' display '质量相等' and are interchangeable!)
@@ -197,10 +197,11 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     challengeSolved: false,
     activeBlankKey: null,
 
-    // Step 0: Real drag/tap-to-scale express box sandbox + immediate 2-blank answer card (left = 1 crate [mass 6])
+    // Step 0: Click-to-place express box sandbox + immediate 2-blank answer card (left = 1 crate [mass 6])
     s0RightItems: [], // array of 'big' | 'small'
     s0JustAdded: false,
     s0PrevTilt: -13,
+    s0FocusBlank: 's0s', // dynamically anchors to 's0s' or 's0b' based on which parcel child taps!
     s0Inputs: { big: '', small: '' },
 
     // Step 1: Supermarket single-fruit live physics scale (tap apple/orange to add 1, tap fruit on right pan to remove 1!)
@@ -208,6 +209,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     s1JustAdded: false,
     s1PrevTilt: -13,
     s1BalancedOnce: false,
+    s1FocusBlank: 's1a', // dynamically anchors to 's1a' or 's1o' based on which fruit child taps!
     s1Inputs: { apple: '', orange: '' },
 
     // Step 2: Supermarket milk & rice U-arm balance scale (5 milk vs 2 milk + 1 rice; buttons + direct tap on milk!)
@@ -549,7 +551,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     let rightMarkup = '';
     if (isEmptyPan) {
       rightMarkup = `
-        <text x="46" y="19" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5C7088" pointer-events="none">拖/点下方包裹</text>
+        <text x="46" y="19" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5C7088" pointer-events="none">点击下方包裹</text>
         <text x="46" y="34" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5C7088" pointer-events="none">放入右盘</text>
       `;
     } else if (cSmall === 0) {
@@ -609,34 +611,38 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     // Live status bar: red blinking instruction right upon entry so child knows immediately how to operate!
     let statusHtml = '';
     if (isEmptyPan) {
-      statusHtml = `<div class="duo-blink-red-tip">试着点击或拖动下方包裹到右盘，看看各需要几个才能平衡！</div>`;
+      statusHtml = `<div class="duo-blink-red-tip">点击下方包裹放入右盘，看看各需要几个才能平衡！</div>`;
     } else if (isBalanced) {
       let msg = '';
-      if (cBig === 3 && cSmall === 0) {
-        msg = '⚖️ 平衡啦！1 个货箱 = 3 个大包裹！快把答案填进下面方框，再清空试试小包裹吧';
-      } else if (cSmall === 6 && cBig === 0) {
-        msg = '⚖️ 平衡啦！1 个货箱 = 6 个小包裹！快把答案填进下面方框，再清空试试大包裹吧';
+      if (cSmall === 6 && cBig === 0) {
+        msg = '⚖️ 平衡啦！1 个货箱 = 6 个小包裹！填进下面方框，再清空试试大包裹吧';
+      } else if (cBig === 3 && cSmall === 0) {
+        msg = '⚖️ 平衡啦！1 个货箱 = 3 个大包裹！填进下面方框，再清空试试小包裹吧';
       } else {
-        msg = `⚖️ 平衡啦（${cBig} 大 + ${cSmall} 小）！试试只放「大包裹」或只放「小包裹」各要几个`;
+        msg = `⚖️ 平衡啦（${cSmall} 小 + ${cBig} 大）！试试只放「小包裹」或只放「大包裹」各要几个`;
       }
       statusHtml = `<span class="duo-stab-tag is-good" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">${msg}</span>`;
     } else if (rightMass > 6) {
       statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">右盘太重下沉啦！点一下右盘上的包裹可取下，或点「清空右盘」</span>`;
     } else {
-      statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">左盘还重一些，继续点击或拖动下方包裹到右盘试试！</span>`;
+      statusHtml = `<span class="duo-stab-tag is-bad" style="white-space:normal;text-align:center;line-height:1.4;padding:4px 10px;">左盘还重一些，继续点击下方包裹放入右盘试试！</span>`;
     }
 
-    const nextKey = !inp.big ? 's0b' : (!inp.small ? 's0s' : null);
+    // Smart anchor: focuses whichever parcel blank matches what child is actively testing (if still empty), else the remaining empty blank!
+    let nextKey = null;
+    if (local.s0FocusBlank === 's0b' && !inp.big) nextKey = 's0b';
+    else if (local.s0FocusBlank === 's0s' && !inp.small) nextKey = 's0s';
+    else nextKey = !inp.small ? 's0s' : (!inp.big ? 's0b' : null);
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">快递站里同类纸箱质量相等：2 个小包裹 = 1 个大包裹，3 个大包裹 = 1 个货箱。把下面的包裹放到天平右盘，亲手试试 1 个货箱相当于几个大包裹、几个小包裹！</h1>
+      <h1 class="duo-prompt-stem">同类纸箱一样重：2 个小包裹 = 1 个大包裹，3 个大包裹 = 1 个货箱。1 个货箱相当于几个小包裹、几个大包裹？</h1>
 
-      <div class="duo-stage" style="gap:10px;">
+      <div class="duo-stage" style="gap:9px;">
         <!-- Translucent dashed reference legend with CLEAR volume differences & labels -->
-        <div class="duo-tree-card" style="padding:8px 10px;gap:4px;">
+        <div class="duo-tree-card" style="padding:7px 10px;gap:4px;">
           <div style="display:grid;grid-template-columns:0.88fr 1.12fr;gap:6px;align-items:center;">
             <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
-              <svg viewBox="0 0 108 32" width="106" height="30" aria-hidden="true">
+              <svg viewBox="0 0 108 32" width="104" height="28" aria-hidden="true">
                 ${svgSmallBox(4, 11)}${svgSmallBox(25, 11)}
                 <text x="55" y="23" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1A2B45">=</text>
                 ${svgBigBox(68, 4)}
@@ -644,7 +650,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
               <span style="font-size:11px;font-weight:700;color:#5D4C32;">2 个小 = 1 个大</span>
             </div>
             <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
-              <svg viewBox="0 0 182 48" width="166" height="42" aria-hidden="true">
+              <svg viewBox="0 0 182 48" width="160" height="40" aria-hidden="true">
                 ${svgBigBox(2, 16)}${svgBigBox(32, 16)}${svgBigBox(62, 16)}
                 <text x="101" y="32" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1A2B45">=</text>
                 ${svgCrate(112, 2)}
@@ -654,10 +660,10 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
           </div>
         </div>
 
-        <!-- Live Interactive Physics Balance Scale (2 parcel choices: 小包裹 / 大包裹) -->
-        <div class="duo-board-card" style="gap:7px;">
+        <!-- Live Interactive Physics Balance Scale (click-only: 小包裹 / 大包裹) -->
+        <div class="duo-board-card" style="padding:10px;gap:6px;">
           <div class="duo-scale-stage">
-            <svg class="duo-svg-board" id="s0-scale-svg" viewBox="0 0 320 152" aria-label="可拖动或点击放包裹的真实物理天平">
+            <svg class="duo-svg-board" id="s0-scale-svg" viewBox="0 16 320 132" aria-label="点击放包裹的真实物理天平">
               <!-- Base pedestal & fulcrum -->
               <polygon points="142,138 178,138 160,100" fill="#7D8C9E"/>
               <rect x="126" y="136" width="68" height="7" rx="3.5" fill="#5D6E82"/>
@@ -682,35 +688,35 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
 
           ${statusHtml}
 
-          <!-- Two Draggable/Tappable Parcel Options (小包裹 & 大包裹) -->
-          <div class="duo-box-shelf cols-2" aria-label="可拖动或点击的快递包裹">
-            <div class="duo-drag-item" data-drag-kind="small" role="button" tabindex="0">
-              <svg viewBox="0 0 48 34" width="48" height="34" aria-hidden="true">
+          <!-- Two Click-to-Add Parcel Buttons (小包裹 left, 大包裹 right — mirrors answer rows below!) -->
+          <div class="duo-box-shelf cols-2" aria-label="点击放入快递包裹">
+            <button class="duo-drag-item" data-s0-add="small" type="button">
+              <svg viewBox="0 0 48 34" width="46" height="32" aria-hidden="true">
                 ${svgSmallBox(15, 16)}
               </svg>
-              <span style="font-size:12px;font-weight:800;color:#6F4714;">小包裹（拖/点）</span>
-            </div>
-            <div class="duo-drag-item" data-drag-kind="big" role="button" tabindex="0">
-              <svg viewBox="0 0 48 34" width="48" height="34" aria-hidden="true">
+              <span style="font-size:12px;font-weight:800;color:#6F4714;">放入 1 个小包裹</span>
+            </button>
+            <button class="duo-drag-item" data-s0-add="big" type="button">
+              <svg viewBox="0 0 48 34" width="46" height="32" aria-hidden="true">
                 ${svgBigBox(10, 7)}
               </svg>
-              <span style="font-size:12px;font-weight:800;color:#6F4714;">大包裹（拖/点）</span>
-            </div>
+              <span style="font-size:12px;font-weight:800;color:#6F4714;">放入 1 个大包裹</span>
+            </button>
           </div>
         </div>
 
-        <!-- Immediate 2-Blank Input Card (visible from the start — zero hidden gate!) -->
+        <!-- Immediate 2-Blank Input Card (Row 1 小包裹, Row 2 大包裹 — aligned with buttons + dynamic focus anchor!) -->
         <div class="duo-method-card">
           <div style="display:flex;flex-direction:column;gap:9px;font-size:15px;font-weight:700;color:#1D2E46;">
             <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
               <span>1 个货箱需要</span>
-              ${blankBtnHtml('s0b', inp.big, { locked, checked, expected: '3', isNext: nextKey === 's0b' })}
-              <span>个大包裹</span>
+              ${blankBtnHtml('s0s', inp.small, { locked, checked, expected: '6', isNext: nextKey === 's0s' })}
+              <span>个小包裹</span>
             </div>
             <div style="display:flex;align-items:center;justify-content:center;gap:6px;">
               <span>1 个货箱需要</span>
-              ${blankBtnHtml('s0s', inp.small, { locked, checked, expected: '6', isNext: nextKey === 's0s' })}
-              <span>个小包裹</span>
+              ${blankBtnHtml('s0b', inp.big, { locked, checked, expected: '3', isNext: nextKey === 's0b' })}
+              <span>个大包裹</span>
             </div>
           </div>
         </div>
@@ -727,81 +733,22 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       });
     }
 
-    const addBoxToRightPan = (kind) => {
-      if (local.s0RightItems.length >= 9) {
-        audio.gentleWrong();
-        return;
-      }
-      local.s0RightItems.push(kind);
-      local.s0JustAdded = true;
-      const newMass = local.s0RightItems.reduce((s, k) => s + massOf(k), 0);
-      if (newMass === 6) {
-        audio.correct();
-      } else {
-        audio.tap();
-      }
-      render();
-    };
-
-    // Real touch + mouse drag-and-drop (plus single tap fallback!)
-    const ghostMarkup = (kind) => {
-      if (kind === 'big') return `<svg viewBox="0 0 36 32" width="44" height="38">${svgBigBox(4, 4)}</svg>`;
-      return `<svg viewBox="0 0 26 22" width="32" height="28">${svgSmallBox(4, 3)}</svg>`;
-    };
-
-    mainEl.querySelectorAll('[data-drag-kind]').forEach((el) => {
-      el.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        const kind = el.dataset.dragKind;
-        const startX = e.clientX;
-        const startY = e.clientY;
-        let dragged = false;
-        let ghost = null;
-        const scaleSvg = mainEl.querySelector('#s0-scale-svg');
-        const dropZone = mainEl.querySelector('#s0-drop-zone');
-
-        const isOverScale = (cx, cy) => {
-          if (!scaleSvg) return false;
-          const r = scaleSvg.getBoundingClientRect();
-          return cx >= r.left + r.width * 0.35 && cx <= r.right + 28 && cy >= r.top - 24 && cy <= r.bottom + 24;
-        };
-
-        const onMove = (ev) => {
-          const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
-          if (!dragged && dist > 6) {
-            dragged = true;
-            ghost = document.createElement('div');
-            ghost.className = 'duo-drag-ghost';
-            ghost.innerHTML = ghostMarkup(kind);
-            document.body.appendChild(ghost);
-          }
-          if (ghost) {
-            ghost.style.left = `${ev.clientX}px`;
-            ghost.style.top = `${ev.clientY}px`;
-            if (dropZone) dropZone.classList.toggle('duo-drop-zone-active', isOverScale(ev.clientX, ev.clientY));
-          }
-        };
-
-        const cleanup = () => {
-          window.removeEventListener('pointermove', onMove);
-          window.removeEventListener('pointerup', onUp);
-          window.removeEventListener('pointercancel', onUp);
-          if (ghost) ghost.remove();
-          if (dropZone) dropZone.classList.remove('duo-drop-zone-active');
-        };
-
-        const onUp = (ev) => {
-          const droppedOnScale = dragged && isOverScale(ev.clientX, ev.clientY);
-          const wasTap = !dragged;
-          cleanup();
-          if (droppedOnScale || wasTap) {
-            addBoxToRightPan(kind);
-          }
-        };
-
-        window.addEventListener('pointermove', onMove);
-        window.addEventListener('pointerup', onUp);
-        window.addEventListener('pointercancel', onUp);
+    mainEl.querySelectorAll('[data-s0-add]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (local.s0RightItems.length >= 9) {
+          audio.gentleWrong();
+          return;
+        }
+        const kind = btn.dataset.s0Add;
+        local.s0RightItems.push(kind);
+        local.s0JustAdded = true;
+        // Dynamically anchor blinking question blank to whichever parcel the child is currently tapping!
+        if (kind === 'small' && !local.s0Inputs.small) local.s0FocusBlank = 's0s';
+        else if (kind === 'big' && !local.s0Inputs.big) local.s0FocusBlank = 's0b';
+        const newMass = local.s0RightItems.reduce((s, k) => s + massOf(k), 0);
+        if (newMass === 6) audio.correct();
+        else audio.tap();
+        render();
       });
     });
 
@@ -825,8 +772,8 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       render();
     });
 
-    bindKeypadBlank(mainEl, 's0b', () => local.s0Inputs.big, (v) => { local.s0Inputs.big = v; }, { locked, maxLen: 2 });
     bindKeypadBlank(mainEl, 's0s', () => local.s0Inputs.small, (v) => { local.s0Inputs.small = v; }, { locked, maxLen: 2 });
+    bindKeypadBlank(mainEl, 's0b', () => local.s0Inputs.big, (v) => { local.s0Inputs.big = v; }, { locked, maxLen: 2 });
 
     const ready = Boolean(inp.big && inp.small);
     currentReadyFn = () => Boolean(local.s0Inputs.big && local.s0Inputs.small);
@@ -937,32 +884,36 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       }
     }
 
-    const nextKey = !inp.apple ? 's1a' : (!inp.orange ? 's1o' : null);
+    // Smart anchor for Step 1: focuses whichever fruit blank child is actively tapping (if still empty)!
+    let nextKey = null;
+    if (local.s1FocusBlank === 's1o' && !inp.orange) nextKey = 's1o';
+    else if (local.s1FocusBlank === 's1a' && !inp.apple) nextKey = 's1a';
+    else nextKey = !inp.apple ? 's1a' : (!inp.orange ? 's1o' : null);
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">超市里同类水果质量相等：1 个西瓜 = 4 个苹果 + 4 个橘子，且 1 个苹果 = 2 个橘子。自己选一种水果替换试试，算出 1 个西瓜相当于几个苹果、几个橘子！</h1>
+      <h1 class="duo-prompt-stem">同类水果一样重：1 个西瓜 = 4 个苹果 + 4 个橘子，1 个苹果 = 2 个橘子。1 个西瓜相当于几个苹果、几个橘子？</h1>
 
-      <div class="duo-stage" style="gap:10px;">
-        <div class="duo-board-card" style="gap:7px;">
-          <!-- Top-left pictorial equation legend -->
-          <div style="width:100%;display:flex;flex-direction:column;gap:2px;padding-left:2px;">
-            <svg viewBox="0 0 218 22" width="206" height="21" aria-label="1个西瓜等于4个苹果加4个橘子">
+      <div class="duo-stage" style="gap:9px;">
+        <div class="duo-board-card" style="padding:9px 10px;gap:5px;">
+          <!-- Top-left pictorial equation legend (compact so scale sits higher!) -->
+          <div style="width:100%;display:flex;flex-direction:column;gap:1px;padding-left:2px;">
+            <svg viewBox="0 0 218 22" width="196" height="19" aria-label="1个西瓜等于4个苹果加4个橘子">
               ${svgWatermelon(2, 2, 0.52)}
               <text x="30" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#1A2B45">=</text>
               ${svgApple(39, 3, '', false, 0.88)}${svgApple(55, 3, '', false, 0.88)}${svgApple(71, 3, '', false, 0.88)}${svgApple(87, 3, '', false, 0.88)}
               <text x="110" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#1A2B45">+</text>
               ${svgOrange(120, 4, '', false, 0.92)}${svgOrange(135, 4, '', false, 0.92)}${svgOrange(150, 4, '', false, 0.92)}${svgOrange(165, 4, '', false, 0.92)}
             </svg>
-            <svg viewBox="0 0 218 20" width="206" height="19" aria-label="1个苹果等于2个橘子">
+            <svg viewBox="0 0 218 20" width="196" height="17" aria-label="1个苹果等于2个橘子">
               ${svgApple(5, 2, '', false, 0.88)}
               <text x="30" y="15" text-anchor="middle" font-size="13" font-weight="800" fill="#1A2B45">=</text>
               ${svgOrange(40, 3, '', false, 0.92)}${svgOrange(56, 3, '', false, 0.92)}
             </svg>
           </div>
 
-          <!-- Live Physics Balance Scale (no under-beam triangles; 清空右盘 right below right pan!) -->
+          <!-- Live Physics Balance Scale (tight viewBox shifts scale & fruits higher so bottom blanks show cleanly!) -->
           <div class="duo-scale-stage">
-            <svg class="duo-svg-board" id="s1-scale-svg" viewBox="0 0 320 152" aria-label="超市水果自由放入与等量替换天平">
+            <svg class="duo-svg-board" id="s1-scale-svg" viewBox="0 22 320 124" aria-label="超市水果自由放入与等量替换天平">
               <!-- Base pedestal & fulcrum -->
               <polygon points="142,138 178,138 160,100" fill="#7D8C9E"/>
               <rect x="126" y="136" width="68" height="7" rx="3.5" fill="#5D6E82"/>
@@ -989,11 +940,11 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
           <!-- Two single-fruit tap buttons -->
           <div class="duo-fruit-shelf">
             <button class="duo-fruit-btn" data-s1-add="apple" type="button">
-              <svg viewBox="0 0 22 22" width="28" height="28" aria-hidden="true">${svgApple(3, 2, '', false, 1.08)}</svg>
+              <svg viewBox="0 0 22 22" width="26" height="26" aria-hidden="true">${svgApple(3, 2, '', false, 1.08)}</svg>
               <span>点击放入 1 个</span>
             </button>
             <button class="duo-fruit-btn" data-s1-add="orange" type="button">
-              <svg viewBox="0 0 22 22" width="28" height="28" aria-hidden="true">${svgOrange(3.5, 3, '', false, 1.12)}</svg>
+              <svg viewBox="0 0 22 22" width="26" height="26" aria-hidden="true">${svgOrange(3.5, 3, '', false, 1.12)}</svg>
               <span>点击放入 1 个</span>
             </button>
           </div>
@@ -1036,6 +987,8 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         const kind = b.dataset.s1Add;
         local.s1RightItems.push(kind);
         local.s1JustAdded = true;
+        if (kind === 'apple' && !local.s1Inputs.apple) local.s1FocusBlank = 's1a';
+        else if (kind === 'orange' && !local.s1Inputs.orange) local.s1FocusBlank = 's1o';
         const nA = local.s1RightItems.filter((k) => k === 'apple').length;
         const nO = local.s1RightItems.filter((k) => k === 'orange').length;
         if (nA * 2 + nO === 12) {
@@ -1149,35 +1102,27 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     }
     rightMarkup += svgRiceBag(260, 39, `class="duo-svg-hit" data-s2-rice="1"`);
 
-    // Live status line (exact wording from user's design!)
-    let statusText = '天平保持平衡';
-    let statusColor = '#1E7A4C';
+    // Live guidance right under the scale (red goal prompt replaces redundant 左边比较重 / 右边比较重!)
+    let statusText = '怎样让右边只剩下大米，同时让天平保持平衡？';
+    let statusColor = '#C83A2B';
     if (local.s2RiceHint) {
       statusText = '要留住大米哦，试试拿走天平上的牛奶！';
-      statusColor = '#C24130';
+      statusColor = '#C83A2B';
     } else if (goalSolved) {
       statusText = '天平保持平衡';
       statusColor = '#1E7A4C';
     } else if (isStuck) {
       statusText = '左边拿走太多牛奶啦，点「重新尝试」再来一次';
-      statusColor = '#C24130';
-    } else if (leftMass > rightMass) {
-      statusText = '左边比较重';
-      statusColor = '#4B5565';
-    } else if (rightMass > leftMass) {
-      statusText = '右边比较重';
-      statusColor = '#4B5565';
+      statusColor = '#C83A2B';
     }
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">超市工作人员正在给牛奶和大米称重。观察下面平衡的天平，想一想：1 袋大米和几盒牛奶一样重？</h1>
+      <h1 class="duo-prompt-stem">超市工作人员正在给牛奶和大米称重。观察下面天平，1 袋大米和几盒牛奶一样重？</h1>
 
-      <div class="duo-stage" style="gap:10px;">
-        <!-- Exact U-arm Two-Pan Scale Card: Left 5 milk vs Right 2 milk + 1 rice -->
-        <div class="duo-board-card" style="gap:8px;">
-          <div style="width:100%;font-size:14px;font-weight:800;color:#1D2E46;line-height:1.4;">怎样让右边只剩下大米，同时让天平保持平衡？</div>
-
-          <svg class="duo-svg-board" id="s2-scale-svg" viewBox="0 -14 340 182" style="max-width:360px;" aria-label="牛奶和大米双盘动态天平">
+      <div class="duo-stage" style="gap:9px;">
+        <!-- Exact U-arm Two-Pan Scale Card (moved upward cleanly with red goal prompt below the scale!) -->
+        <div class="duo-board-card" style="padding:8px 10px 10px;gap:7px;">
+          <svg class="duo-svg-board" id="s2-scale-svg" viewBox="0 6 340 156" style="max-width:360px;" aria-label="牛奶和大米双盘动态天平">
             <!-- Fixed Fulcrum Triangle & Base -->
             <polygon points="145,154 195,154 170,112" fill="#7D8C9E"/>
             <rect x="132" y="152" width="76" height="8" rx="4" fill="#5D6E82"/>
@@ -1192,7 +1137,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
             </g>
           </svg>
 
-          <div style="font-size:14px;font-weight:800;color:${statusColor};text-align:center;">${statusText}</div>
+          <div style="font-size:13.5px;font-weight:800;color:${statusColor};text-align:center;line-height:1.4;">${statusText}</div>
 
           <!-- Two explicit milk-removal buttons (plus direct tap on milk cartons works too!) -->
           <div class="duo-trial-btns cols-2">
