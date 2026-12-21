@@ -2,10 +2,10 @@
 // 三步架构：① 学例题（全单元四大核心复盘 + 宙斯趣味情景）→ ② 理知识（单元总图谱）→ ③ 做练习（教材综合 + 宙斯试炼）
 // 100% 对齐 2027 春北师大版四下教材 p.13–14
 
-import { audio } from '../audio.js?v=127';
-import { createLessonSession } from '../lesson-session.js?v=127';
-import { keypad } from '../keypad.js?v=127';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=127';
+import { audio } from '../audio.js?v=128';
+import { createLessonSession } from '../lesson-session.js?v=128';
+import { keypad } from '../keypad.js?v=128';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=128';
 
 const TOTAL_STEPS = 9;
 

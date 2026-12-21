@@ -7258,11 +7258,21 @@ body.keypad-is-open .duo-main {
 
 .victory-medal-aura {
   position: absolute;
-  inset: 4px;
+  inset: -48px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(248, 218, 144, 0.36) 0%, rgba(214, 166, 72, 0.14) 48%, rgba(214, 166, 72, 0) 74%);
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(248, 218, 146, 0.34) 0%,
+    rgba(232, 192, 108, 0.22) 18%,
+    rgba(214, 168, 78, 0.11) 34%,
+    rgba(202, 152, 64, 0.04) 50%,
+    rgba(196, 144, 56, 0.01) 64%,
+    rgba(196, 144, 56, 0) 76%
+  );
+  filter: blur(22px);
+  -webkit-filter: blur(22px);
   pointer-events: none;
-  animation: victoryAuraReveal 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards, victoryAuraPulse 3.2s ease-in-out 2.2s infinite;
+  animation: victoryAuraReveal 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards, victoryAuraPulse 3.6s ease-in-out 2.2s infinite;
 }
 
 .victory-medal-wreath {

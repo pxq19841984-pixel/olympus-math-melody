@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（知识点 1 & 知识点 2 · 一题多解）→ ② 理知识 → ③ 做练习（★☆☆～★★★）
 // 视觉准则：白卡片=可交互点击，题干直接大粗字呈现不加白框；关键词仅变色不做按钮框
 
-import { audio } from '../audio.js?v=127';
-import { createLessonSession } from '../lesson-session.js?v=127';
-import { keypad } from '../keypad.js?v=127';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=127';
+import { audio } from '../audio.js?v=128';
+import { createLessonSession } from '../lesson-session.js?v=128';
+import { keypad } from '../keypad.js?v=128';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=128';
 
 const TOTAL_STEPS = 10;
 
