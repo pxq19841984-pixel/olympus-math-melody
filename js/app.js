@@ -6,14 +6,14 @@
 //     Even (02,04,06,08):   [Temple Info + Inline Highlightable Chapters on LEFT] | [Temple + God on RIGHT edge]
 // - Wise Ancient Greek Dorian Lyre Home BGM (fades out when studying, returns on Home!)
 
-import { audio } from './audio.js?v=130';
+import { audio } from './audio.js?v=131';
 import {
   TEMPLES,
   HIDDEN_ISLAND,
   SUMMIT_TRIAL,
   getWisdomLevel,
   getTempleMaxStars
-} from './olympus-data.js?v=130';
+} from './olympus-data.js?v=131';
 import {
   renderMythSymbolSVG,
   renderSculpturalTempleSVG,
@@ -21,7 +21,7 @@ import {
   renderEmbossedCoinSVG,
   renderOrnateVictoryMedalSVG,
   renderMonumentCloudWorldSVG
-} from './olympus-svgs.js?v=130';
+} from './olympus-svgs.js?v=131';
 import {
   loadState,
   saveState,
@@ -35,20 +35,21 @@ import {
   getMostRecentDraft,
   getActiveLessonId,
   clearActiveLessonId
-} from './storage.js?v=130';
-import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=130';
-import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=130';
-import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=130';
-import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=130';
-import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=130';
-import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=130';
-import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=130';
-import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=130';
-import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=130';
-import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=130';
-import { mountUnit3Lesson1Tianping } from './lessons/u3-l1-tianping.js?v=130';
-import { mountUnit3Lesson2Duihuan } from './lessons/u3-l2-duihuan.js?v=130';
-import { mountUnit3Lesson3Anjie } from './lessons/u3-l3-anjie.js?v=130';
+} from './storage.js?v=131';
+import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=131';
+import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=131';
+import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=131';
+import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=131';
+import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=131';
+import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=131';
+import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=131';
+import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=131';
+import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=131';
+import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=131';
+import { mountUnit3Lesson1Tianping } from './lessons/u3-l1-tianping.js?v=131';
+import { mountUnit3Lesson2Duihuan } from './lessons/u3-l2-duihuan.js?v=131';
+import { mountUnit3Lesson3Anjie } from './lessons/u3-l3-anjie.js?v=131';
+import { mountUnit3Lesson4Huanshu } from './lessons/u3-l4-huanshu.js?v=131';
 
 const PLAYABLE_LESSONS = {
   't01-l1': mountUnit1Lesson1Juanjiu,
@@ -63,13 +64,14 @@ const PLAYABLE_LESSONS = {
   't02-l4': mountUnit2Lesson4Fuxi,
   't03-l1': mountUnit3Lesson1Tianping,
   't03-l2': mountUnit3Lesson2Duihuan,
-  't03-l3': mountUnit3Lesson3Anjie
+  't03-l3': mountUnit3Lesson3Anjie,
+  't03-l4': mountUnit3Lesson4Huanshu
 };
 
 if (!document.querySelector('link[href*="olympus-map.css"]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/olympus-map.css?v=130';
+  link.href = './css/olympus-map.css?v=131';
   document.head.appendChild(link);
 }
 document.body.classList.add('olympus-dark-body');
@@ -1027,7 +1029,7 @@ function openMedalShowcaseGallery() {
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;">
           ${ALL_GALLERY.map(([k, t], idx) => `
             <button data-gal-idx="${idx}" type="button" style="padding:10px 6px 8px;border-radius:14px;background:${idx === activeIdx ? 'rgba(235,202,134,0.18)' : 'rgba(255,255,255,0.05)'};border:1px solid ${idx === activeIdx ? 'rgba(243,210,130,0.85)' : 'rgba(235,202,134,0.2)'};display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;">
-              <img src="./assets/medals/medal_${k}.webp?v=130" alt="${t}" width="46" height="46" style="object-fit:contain;"/>
+              <img src="./assets/medals/medal_${k}.webp?v=131" alt="${t}" width="46" height="46" style="object-fit:contain;"/>
               <span style="font-size:11px;font-weight:700;color:${idx === activeIdx ? '#FFE7A8' : '#D9E2EF'};line-height:1.25;text-align:center;">${t}</span>
             </button>
           `).join('')}
@@ -1035,7 +1037,7 @@ function openMedalShowcaseGallery() {
       </div>
     `;
     appEl.querySelector('#btn-gal-home')?.addEventListener('click', () => {
-      window.history.replaceState({}, '', window.location.pathname + '?v=130');
+      window.history.replaceState({}, '', window.location.pathname + '?v=131');
       renderHome(true, { checkResumeModal: false });
     });
     appEl.querySelectorAll('[data-gal-idx]').forEach((b) => {
