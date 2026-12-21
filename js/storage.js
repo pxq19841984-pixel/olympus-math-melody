@@ -173,6 +173,7 @@ export function resetProgress(studentName = 'Melody') {
   try {
     localStorage.removeItem(DRAFTS_KEY);
     localStorage.removeItem(ACTIVE_LESSON_KEY);
+    localStorage.removeItem(INTROS_SEEN_KEY);
   } catch {
     // Ignore storage errors
   }
@@ -295,5 +296,29 @@ export function clearActiveLessonId() {
     localStorage.removeItem(ACTIVE_LESSON_KEY);
   } catch {
     // Ignore
+  }
+}
+
+const INTROS_SEEN_KEY = 'olympus_melody_intros_seen_v1';
+
+export function hasSeenLessonIntro(lessonId) {
+  try {
+    const raw = localStorage.getItem(INTROS_SEEN_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    return Boolean(map && map[lessonId]);
+  } catch {
+    return false;
+  }
+}
+
+export function markLessonIntroSeen(lessonId) {
+  if (!lessonId) return;
+  try {
+    const raw = localStorage.getItem(INTROS_SEEN_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    map[lessonId] = true;
+    localStorage.setItem(INTROS_SEEN_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore quota errors
   }
 }
