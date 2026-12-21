@@ -32,8 +32,8 @@ export const TEMPLES = [
     godName: '宙斯',
     godTitle: '众神之王 · 雷霆裁决',
     godPose: '高举金色闪电',
-    templeImg: './assets/processed/temple_01_zeus.png?v=44',
-    godImg: './assets/processed/god_01_zeus.png?v=44',
+    templeImg: './assets/processed/temple_01_zeus.webp',
+    godImg: './assets/processed/god_01_zeus.webp',
     elevation: '山脚起程 · 爱琴海畔',
     lessons: [
       { id: 't01-l1', badge: 'tree', title: '捐旧还绿', summary: '除数是整十数的口算与估算，感悟从未知到已知的转化' },
@@ -57,8 +57,8 @@ export const TEMPLES = [
     godName: '雅典娜',
     godTitle: '智慧与建筑女神',
     godPose: '怀抱智慧猫头鹰与金矛',
-    templeImg: './assets/processed/temple_02_athena.png',
-    godImg: './assets/processed/god_02_athena.png',
+    templeImg: './assets/processed/temple_02_athena.webp',
+    godImg: './assets/processed/god_02_athena.webp',
     elevation: '山麓石阶 · 橄榄林崖',
     lessons: [
       { id: 't02-l1', badge: 'poly', title: '图形分类', summary: '立体图形与平面图形分类，感受三角形的稳定性' },
@@ -80,8 +80,8 @@ export const TEMPLES = [
     godName: '赫尔墨斯',
     godTitle: '思辨与交换之神',
     godPose: '踏飞翼鞋持杖挥手',
-    templeImg: './assets/processed/temple_03_hermes.png',
-    godImg: './assets/processed/god_03_hermes.png',
+    templeImg: './assets/processed/temple_03_hermes.webp',
+    godImg: './assets/processed/god_03_hermes.webp',
     elevation: '下山腰 · 迷宫石廊',
     lessons: [
       { id: 't03-l1', badge: 'scale', title: '天平中的代换', summary: '以“曹冲称象”与天平为例，理解等量的等量相等' },
@@ -103,8 +103,8 @@ export const TEMPLES = [
     godName: '忒弥斯',
     godTitle: '秩序与度量女神',
     godPose: '端庄托举古铜正义天平',
-    templeImg: './assets/processed/temple_04_themis.png',
-    godImg: './assets/processed/god_04_themis.png',
+    templeImg: './assets/processed/temple_04_themis.webp',
+    godImg: './assets/processed/god_04_themis.webp',
     elevation: '山腰云台 · 古城集市',
     lessons: [
       { id: 't04-l1', badge: 'scale', title: '度量衡的故事', summary: '探寻秦朝统一度量衡与中外计量单位演变，建立量感' }
@@ -123,8 +123,8 @@ export const TEMPLES = [
     godName: '乌拉尼亚',
     godTitle: '星象与几何缪斯',
     godPose: '手持黄金圆规与浑天仪',
-    templeImg: './assets/processed/temple_05_urania.png',
-    godImg: './assets/processed/god_05_urania.png',
+    templeImg: './assets/processed/temple_05_urania.webp',
+    godImg: './assets/processed/god_05_urania.webp',
     elevation: '中峰云雾 · 观星石阵',
     lessons: [
       { id: 't05-l1', badge: 'drafting_compass', title: '了解尺规作图', summary: '认识无刻度直尺与圆规的古希腊几何作图规则' },
@@ -147,8 +147,8 @@ export const TEMPLES = [
     godName: '德墨忒尔',
     godTitle: '大地与丰饶女神',
     godPose: '怀抱金色麦穗与橄榄枝',
-    templeImg: './assets/processed/temple_06_demeter.png',
-    godImg: './assets/processed/god_06_demeter.png',
+    templeImg: './assets/processed/temple_06_demeter.webp',
+    godImg: './assets/processed/god_06_demeter.webp',
     elevation: '云海梯田 · 圣园露台',
     lessons: [
       { id: 't06-l1', badge: 'rhombus', title: '什么是面积', summary: '直观认识物体表面或封闭图形的大小，区分周长与面积' },
@@ -173,8 +173,8 @@ export const TEMPLES = [
     godName: '阿尔忒弥斯',
     godTitle: '月轮与守护女神',
     godPose: '拉起银弓伴新月徽记',
-    templeImg: './assets/processed/temple_07_artemis.png',
-    godImg: './assets/processed/god_07_artemis.png',
+    templeImg: './assets/processed/temple_07_artemis.webp',
+    godImg: './assets/processed/god_07_artemis.webp',
     elevation: '高岭银月 · 环形圣坛',
     lessons: [
       { id: 't07-l1', badge: 'pie', title: '分一分（一）', summary: '理解平均分与几分之一、几分之几的初步意义' },
@@ -199,8 +199,8 @@ export const TEMPLES = [
     godName: '波塞冬',
     godTitle: '海洋与潮汐之神',
     godPose: '威严斜持金色三叉戟',
-    templeImg: './assets/processed/temple_08_poseidon.png',
-    godImg: './assets/processed/god_08_poseidon.png',
+    templeImg: './assets/processed/temple_08_poseidon.webp',
+    godImg: './assets/processed/god_08_poseidon.webp',
     elevation: '星瀑高台 · 四水汇流',
     lessons: [
       { id: 't08-l1', badge: 'spark', title: '能记住几个数字', summary: '通过“移多补少”直观理解平均数代表整体水平' },
@@ -223,8 +223,8 @@ export const TEMPLES = [
     godName: '阿波罗',
     godTitle: '太阳与星律之神',
     godPose: '托举烈日金轮与竖琴',
-    templeImg: './assets/processed/temple_09_apollo.png',
-    godImg: './assets/processed/god_09_apollo.png',
+    templeImg: './assets/processed/temple_09_apollo.webp',
+    godImg: './assets/processed/god_09_apollo.webp',
     elevation: '近巅天台 · 四季星轨',
     lessons: [
       { id: 't09-l1', badge: 'sun', title: '探索二十四节气的由来', summary: '圭表测影、24 时记时法、年月日与太阳运行轨道的奥秘' }

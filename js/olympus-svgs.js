@@ -377,7 +377,7 @@ const VALID_MEDAL_KEYS = new Set([
   'leaf', 'pie', 'bars', 'star', 'sun', 'hourglass', 'crown'
 ]);
 
-const MEDAL_ASSET_VERSION = '?v=132';
+const MEDAL_ASSET_VERSION = '?v=133';
 
 function resolveMedalKey(badgeKey, fallback = 'shield') {
   return VALID_MEDAL_KEYS.has(badgeKey) ? badgeKey : fallback;
@@ -392,13 +392,17 @@ function preloadMedalAsset(url) {
   img.src = url;
 }
 
-// Preload wreath & back face immediately once module loads so 3D spin never flashes unloaded assets
-preloadMedalAsset(`./assets/medals/medal_wreath.webp${MEDAL_ASSET_VERSION}`);
-preloadMedalAsset(`./assets/medals/medal_back.webp${MEDAL_ASSET_VERSION}`);
+// Preload wreath & back face quietly after initial Home paint so they never compete with above-the-fold images
+if (typeof window !== 'undefined') {
+  setTimeout(() => {
+    preloadMedalAsset(`./assets/medals/medal_wreath.webp${MEDAL_ASSET_VERSION}`);
+    preloadMedalAsset(`./assets/medals/medal_back.webp${MEDAL_ASSET_VERSION}`);
+  }, 1500);
+}
 
 export function renderEmbossedCoinSVG(badgeKey = 'shield', isGold = false) {
   const key = resolveMedalKey(badgeKey, 'shield');
-  return `<img class="coin-medal-img ${isGold ? 'is-gold' : 'is-stone'}" src="./assets/medals/medal_${key}.webp${MEDAL_ASSET_VERSION}" alt="" width="30" height="30" decoding="async" draggable="false"/>`;
+  return `<img class="coin-medal-img ${isGold ? 'is-gold' : 'is-stone'}" src="./assets/medals/medal_${key}.webp${MEDAL_ASSET_VERSION}" alt="" width="30" height="30" loading="lazy" decoding="async" draggable="false"/>`;
 }
 
 export function renderOrnateVictoryMedalSVG(badgeKey = 'tree') {
