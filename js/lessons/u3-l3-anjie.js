@@ -9,10 +9,10 @@
 // 6: ③ 做练习 2/3 — ★★☆ 哪种方法可行？（义卖 527 − 247，数字键 5 失灵，多选 A/B/C）
 // 7: ③ 做练习 3/3 — ★★★ 计算器错误侦探（赫尔墨斯宝库 597 − 324 少算 30，逆向找两种可能：567 / 354）
 
-import { audio } from '../audio.js?v=125';
-import { createLessonSession } from '../lesson-session.js?v=125';
-import { keypad } from '../keypad.js?v=125';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=125';
+import { audio } from '../audio.js?v=126';
+import { createLessonSession } from '../lesson-session.js?v=126';
+import { keypad } from '../keypad.js?v=126';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=126';
 
 const TOTAL_STEPS = 8;
 

@@ -377,7 +377,7 @@ const VALID_MEDAL_KEYS = new Set([
   'leaf', 'pie', 'bars', 'star', 'sun', 'hourglass', 'crown'
 ]);
 
-const MEDAL_ASSET_VERSION = '?v=125';
+const MEDAL_ASSET_VERSION = '?v=126';
 
 function resolveMedalKey(badgeKey, fallback = 'shield') {
   return VALID_MEDAL_KEYS.has(badgeKey) ? badgeKey : fallback;
@@ -393,16 +393,17 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree') {
   return `
     <div class="victory-medal-stage" role="button" tabindex="0" title="点击再转一圈" aria-label="通关荣耀香槟金勋章，点击可再次旋转欣赏" onclick="const s=this;s.classList.remove('is-respin');void s.offsetWidth;s.classList.add('is-respin');">
       <div class="victory-medal-aura" aria-hidden="true"></div>
+      <img class="victory-medal-wreath" src="./assets/medals/medal_wreath.webp${MEDAL_ASSET_VERSION}" alt="" width="176" height="176" decoding="async" draggable="false" aria-hidden="true"/>
       <div class="victory-medal-3d">
         <div class="victory-medal-edge is-e3" aria-hidden="true"></div>
         <div class="victory-medal-edge is-e2" aria-hidden="true"></div>
         <div class="victory-medal-edge is-e1" aria-hidden="true"></div>
         <div class="victory-medal-face is-front">
-          <img class="victory-medal-img" src="./assets/medals/medal_${key}.webp${MEDAL_ASSET_VERSION}" alt="通关荣耀勋章正面" width="134" height="134" decoding="async" draggable="false"/>
+          <img class="victory-medal-img" src="./assets/medals/medal_${key}.webp${MEDAL_ASSET_VERSION}" alt="通关荣耀勋章正面" width="114" height="114" decoding="async" draggable="false"/>
           <div class="victory-medal-glint" aria-hidden="true"></div>
         </div>
         <div class="victory-medal-face is-back">
-          <img class="victory-medal-img" src="./assets/medals/medal_back.webp${MEDAL_ASSET_VERSION}" alt="通关荣耀勋章背面" width="134" height="134" decoding="async" draggable="false"/>
+          <img class="victory-medal-img" src="./assets/medals/medal_back.webp${MEDAL_ASSET_VERSION}" alt="通关荣耀勋章背面" width="114" height="114" decoding="async" draggable="false"/>
         </div>
       </div>
     </div>
