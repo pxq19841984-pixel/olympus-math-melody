@@ -9,10 +9,10 @@
 // 6: ③ 做练习 2/3 — 绿色公益（2000km→3 棵树、100 度电→1 棵树，生活迁移 + 可选倍数提示）
 // 7: ③ 做练习 3/3 — 赫尔墨斯宝物兑换机（95 碎片多级兑换 + 余数思考 + 可选模拟器与答对后多级展示）
 
-import { audio } from '../audio.js?v=115';
-import { createLessonSession } from '../lesson-session.js?v=115';
-import { keypad } from '../keypad.js?v=115';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=115';
+import { audio } from '../audio.js?v=116';
+import { createLessonSession } from '../lesson-session.js?v=116';
+import { keypad } from '../keypad.js?v=116';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=116';
 
 const TOTAL_STEPS = 8;
 
@@ -469,7 +469,7 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
         <div class="duo-footer-inner">
           <div class="duo-fb-head">${fb.head}</div>
           <div class="duo-fb-msg">${fb.msg}</div>
-          <button class="duo-cta-btn ${fb.ok ? 'is-correct' : 'is-wrong'}" id="btn-duo-next" type="button">
+          <button class="duo-cta-btn ${fb.ok ? 'is-ok' : 'is-retry'}" id="btn-duo-next" type="button">
             ${fb.ok ? '继续' : (fb.canRetry ? '再试一次' : '继续')}
           </button>
         </div>
@@ -1243,26 +1243,28 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
     }
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">某社区举办绿色公益活动，活动规则如下：</h1>
+      <h1 class="duo-prompt-stem">某社区举办绿色公益活动，居民可以通过绿色出行和节约用电，为社区争取植树奖励，由活动主办方负责植树。</h1>
 
       <div class="duo-stage" style="gap:10px;">
         <div class="ex-ride-grid">
-          <div class="duo-method-card" style="padding:11px 10px;gap:6px;background:#F3FAF6;border-color:#B7DEC7;">
-            <div style="font-size:13px;font-weight:800;color:#1A6340;">🚲 绿色出行</div>
-            <div style="font-size:12.5px;color:#273B30;line-height:1.45;">
-              累计 <strong class="num-font">2000 千米</strong><br>→ 捐种 <strong class="num-font" style="color:#1E7A4C;">3 棵树</strong>
-            </div>
+          <div class="duo-method-card" style="padding:10px;gap:7px;background:#EEF8F2;border-color:#C5E4D2;">
+            <div style="font-size:13.5px;font-weight:800;color:#1A6340;">🚲 绿色出行</div>
+            <img src="./assets/u3l2_eco_bike.jpg?v=116" alt="绿色出行骑行" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
+            <div style="font-size:11.5px;font-weight:700;color:#2E7D57;">步行、骑自行车等</div>
+            <div style="font-size:12.5px;font-weight:700;color:#1F3128;line-height:1.4;">团队每累计出行 <strong class="num-font">2000</strong> 千米</div>
+            <div style="border-top:1px solid #CBE7D7;padding-top:6px;font-size:13.5px;font-weight:800;color:#1A6C43;">主办方种植 <span class="num-font">3</span> 棵树</div>
           </div>
-          <div class="duo-method-card" style="padding:11px 10px;gap:6px;background:#FFFBF0;border-color:#E7D3A3;">
-            <div style="font-size:13px;font-weight:800;color:#8D5F16;">💡 节约用电</div>
-            <div style="font-size:12.5px;color:#3D3322;line-height:1.45;">
-              每节约 <strong class="num-font">100 度电</strong><br>→ 捐种 <strong class="num-font" style="color:#A66E18;">1 棵树</strong>
-            </div>
+          <div class="duo-method-card" style="padding:10px;gap:7px;background:#FDF8EC;border-color:#EADAB5;">
+            <div style="font-size:13.5px;font-weight:800;color:#8D5F16;">💡 节约用电</div>
+            <img src="./assets/u3l2_eco_switch.jpg?v=116" alt="随手关灯节约用电" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
+            <div style="font-size:11.5px;font-weight:700;color:#9B6D21;">随手关灯、减少电器空转</div>
+            <div style="font-size:12.5px;font-weight:700;color:#3A301F;line-height:1.4;">社区每累计节约 <strong class="num-font">100</strong> 度电</div>
+            <div style="border-top:1px solid #ECE0C2;padding-top:6px;font-size:13.5px;font-weight:800;color:#9A6612;">主办方种植 <span class="num-font">1</span> 棵树</div>
           </div>
         </div>
 
         <div class="duo-dual-card">
-          <div class="duo-dual-label">(1) 团队累计绿色出行 4000 千米，可以获得多少棵树的捐种？</div>
+          <div class="duo-dual-label">(1) 团队累计绿色出行 4000 千米，主办方可以为社区种植多少棵树？</div>
           <div class="num-font" style="display:flex;align-items:center;gap:5px;font-weight:800;color:#182942;">
             ${blankBtnHtml('s6t', inp.trees, { locked, checked, expected: '6', isNext: nextKey === 's6t' })}
             <span>棵</span>
@@ -1270,7 +1272,7 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
         </div>
 
         <div class="duo-dual-card">
-          <div class="duo-dual-label">(2) 如果社区想通过节约用电获得 3 棵树的捐种，需要节约多少度电？</div>
+          <div class="duo-dual-label">(2) 如果社区想通过节约用电获得 3 棵树的植树奖励，需要节约多少度电？</div>
           <div class="num-font" style="display:flex;align-items:center;gap:5px;font-weight:800;color:#182942;">
             ${blankBtnHtml('s6k', inp.kwh, { locked, checked, expected: '300', isNext: nextKey === 's6k' })}
             <span>度</span>
@@ -1391,7 +1393,7 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
           <div style="height:1px;background:#EFE7D8;"></div>
 
           <div style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;color:#172B46;">
-            <div>(2) 兑换完成后，还剩下多少？</div>
+            <div>(2) 每一级都尽可能兑换后，还剩下多少？</div>
             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
               <span>剩</span>
               ${blankBtnHtml('s7rg', inp.remGem, { locked, checked, expected: '2', isNext: nextKey === 's7rg', minW: 46 })}
