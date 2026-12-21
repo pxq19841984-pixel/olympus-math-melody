@@ -6881,3 +6881,267 @@ body.keypad-is-open .duo-main {
     font-size: 12px;
   }
 }
+
+/* ==========================================================================
+   Unit 3 Lesson 3 《按键失灵了》: Broken-Key Calculator & Dynamic Bar Charts
+   ========================================================================== */
+
+.calc-shell {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #1E3350 0%, #14243B 100%);
+  border: 1.5px solid #C9A663;
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 8px 22px rgba(14, 27, 46, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.calc-screen {
+  background: #E9F0E6;
+  border: 1.5px solid #9DB29B;
+  border-radius: 11px;
+  padding: 8px 11px;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 2px;
+  box-shadow: inset 0 2px 5px rgba(20, 40, 28, 0.12);
+}
+
+.calc-expr {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4A5F52;
+  min-height: 16px;
+  word-break: break-all;
+  text-align: right;
+}
+
+.calc-val {
+  font-size: 23px;
+  font-weight: 900;
+  color: #162A20;
+  line-height: 1.15;
+  word-break: break-all;
+  text-align: right;
+}
+
+.calc-warn {
+  font-size: 12px;
+  font-weight: 800;
+  color: #FFE0D8;
+  background: rgba(196, 61, 45, 0.32);
+  border: 1px solid rgba(255, 146, 132, 0.45);
+  border-radius: 9px;
+  padding: 5px 9px;
+  text-align: center;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.calc-key {
+  height: 38px;
+  border-radius: 10px;
+  background: #FBF8F1;
+  border: 1px solid #D9CEB8;
+  box-shadow: 0 2px 0 #BDB097;
+  font-size: 16px;
+  font-weight: 800;
+  color: #182C47;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.1s ease;
+}
+
+.calc-key:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #BDB097;
+}
+
+.calc-key.is-op {
+  background: #E7EEF8;
+  border-color: #BDD0E8;
+  color: #19457A;
+}
+
+.calc-key.is-fn {
+  background: #F3E8D2;
+  border-color: #DEC89C;
+  color: #8A5D16;
+  font-size: 14px;
+}
+
+.calc-key.is-eq {
+  background: #C9963B;
+  border-color: #A67521;
+  box-shadow: 0 2px 0 #7E5614;
+  color: #FFFFFF;
+}
+
+.calc-key.is-broken {
+  background: #FCEAE7;
+  border: 1.5px dashed #D65B4A;
+  box-shadow: none;
+  color: #B93E2D;
+  position: relative;
+}
+
+.calc-key.is-broken::after {
+  content: '✕';
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 9px;
+  font-weight: 900;
+  color: #C93B2B;
+}
+
+.calc-key.is-shake {
+  animation: calcKeyShake 0.34s ease;
+}
+
+@keyframes calcKeyShake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-4px); }
+  48% { transform: translateX(4px); }
+  74% { transform: translateX(-3px); }
+}
+
+.diff-bar-card {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1.5px solid #E5DAC5;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.diff-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.diff-lbl {
+  width: 48px;
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #49576B;
+  text-align: right;
+}
+
+.diff-track {
+  flex: 1;
+  height: 28px;
+  background: #F6F2E9;
+  border-radius: 9px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.diff-fill {
+  height: 100%;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #FFFFFF;
+  transition: width 0.25s ease;
+}
+
+.diff-fill.is-top {
+  background: linear-gradient(90deg, #27588E 0%, #3772B0 100%);
+}
+
+.diff-fill.is-bot {
+  background: linear-gradient(90deg, #B98834 0%, #D4A44D 100%);
+}
+
+.diff-ghost-one {
+  height: 100%;
+  background: rgba(214, 91, 74, 0.16);
+  border: 1.5px dashed #D65B4A;
+  border-left: none;
+  border-radius: 0 9px 9px 0;
+  color: #B93E2D;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  white-space: nowrap;
+}
+
+.diff-gap-bar {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  background: rgba(35, 122, 82, 0.16);
+  border: 1.5px dashed #2A8556;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #1A6340;
+  white-space: nowrap;
+  transition: left 0.25s ease, width 0.25s ease;
+}
+
+.sign-toggle-grp {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.sign-toggle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: #F5F2EA;
+  border: 1.5px solid #D9CEB8;
+  font-size: 17px;
+  font-weight: 900;
+  color: #1E3452;
+  cursor: pointer;
+}
+
+.sign-toggle-btn.is-sel {
+  background: #EAF3FC;
+  border-color: #2B6CA8;
+  color: #144A80;
+}
+
+.sign-toggle-btn.is-ok {
+  background: #E5F5EC;
+  border-color: #2A7D56;
+  color: #1A5E3E;
+}
+
+.sign-toggle-btn.is-err {
+  background: #FCECE9;
+  border-color: #C75645;
+  color: #9E3424;
+}

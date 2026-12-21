@@ -741,6 +741,27 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
     </g>
   `;
 
+  const detailedCalc = `
+    <!-- Sculpted Greek brass calculator tablet matching 按键失灵了 Home coin -->
+    <g>
+      <rect x="61" y="53" width="58" height="74" rx="9"/>
+    </g>
+  `;
+
+  const calcEngraving = `
+    <g fill="none" stroke="#FFF8DE" stroke-linecap="round" stroke-linejoin="round" opacity="0.78">
+      <rect x="69" y="61" width="42" height="16" rx="3.5" stroke-width="1.4"/>
+      <line x1="94" y1="69" x2="105" y2="69" stroke-width="1.5"/>
+      <rect x="70" y="84" width="9" height="8" rx="2" stroke-width="1.2"/>
+      <rect x="85.5" y="84" width="9" height="8" rx="2" stroke-width="1.2"/>
+      <rect x="101" y="84" width="9" height="8" rx="2" stroke-width="1.2"/>
+      <rect x="70" y="97" width="9" height="8" rx="2" stroke-width="1.2"/>
+      <rect x="85.5" y="97" width="9" height="8" rx="2" stroke-width="1.2"/>
+      <rect x="101" y="97" width="9" height="21" rx="2" stroke-width="1.2"/>
+      <rect x="70" y="110" width="24.5" height="8" rx="2" stroke-width="1.2"/>
+    </g>
+  `;
+
   const fallbackCenter = `
     <g transform="translate(27,27) scale(3.5)">
       <path d="M18 9.2 L20.2 15.6 L26.6 18 L20.2 20.4 L18 26.8 L15.8 20.4 L9.4 18 L15.8 15.6 Z"/>
@@ -767,7 +788,9 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
                     ? detailedRhombus
                     : (badgeKey === 'scale'
                       ? detailedScale
-                      : (badgeKey === 'card' ? detailedCard : fallbackCenter))))))))));
+                      : (badgeKey === 'card'
+                        ? detailedCard
+                        : (badgeKey === 'calc' ? detailedCalc : fallbackCenter)))))))))));
   const centerEngraving = badgeKey === 'tree'
     ? treeEngraving
     : (badgeKey === 'book'
@@ -790,7 +813,9 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
                       ? rhombusEngraving
                       : (badgeKey === 'scale'
                         ? scaleEngraving
-                        : (badgeKey === 'card' ? cardEngraving : '')))))))))));
+                        : (badgeKey === 'card'
+                          ? cardEngraving
+                          : (badgeKey === 'calc' ? calcEngraving : ''))))))))))));
 
   return `
     <svg class="victory-medal-svg" viewBox="0 0 180 180" width="124" height="124" aria-label="通关荣耀金币勋章">
