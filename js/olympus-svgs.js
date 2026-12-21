@@ -742,51 +742,38 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
   `;
 
   const detailedCalc = `
-    <!-- Sculpted 3D bas-relief ancient-modern golden calculator body with recessed LCD & raised keycaps -->
+    <!-- Sculpted sleek golden calculating tablet matching the proportion & elegance of card / scale medals -->
     <g>
-      <!-- Outer beveled calculator chassis with carved recessed LCD cutout (evenodd) -->
-      <path fill-rule="evenodd" d="
-        M67 51 H113 C118.5 51 122 54.5 122 60 V120 C122 125.5 118.5 129 113 129 H67 C61.5 129 58 125.5 58 120 V60 C58 54.5 61.5 51 67 51 Z
-        M69 59 C67.3 59 66 60.3 66 62 V74 C66 75.7 67.3 77 69 77 H111 C112.7 77 114 75.7 114 74 V62 C114 60.3 112.7 59 111 59 Z
-        M68.5 84 C67.1 84 66 85.1 66 86.5 V92.5 C66 93.9 67.1 95 68.5 95 H75.5 C76.9 95 78 93.9 78 92.5 V86.5 C78 85.1 76.9 84 75.5 84 Z
-        M86.5 84 C85.1 84 84 85.1 84 86.5 V92.5 C84 93.9 85.1 95 86.5 95 H93.5 C94.9 95 96 93.9 96 92.5 V86.5 C96 85.1 94.9 84 93.5 84 Z
-        M104.5 84 C103.1 84 102 85.1 102 86.5 V92.5 C102 93.9 103.1 95 104.5 95 H111.5 C112.9 95 114 93.9 114 92.5 V86.5 C114 85.1 112.9 84 111.5 84 Z
-        M68.5 99 C67.1 99 66 100.1 66 101.5 V107.5 C66 108.9 67.1 110 68.5 110 H75.5 C76.9 110 78 108.9 78 107.5 V101.5 C78 100.1 76.9 99 75.5 99 Z
-        M86.5 99 C85.1 99 84 100.1 84 101.5 V107.5 C84 108.9 85.1 110 86.5 110 H93.5 C94.9 110 96 108.9 96 107.5 V101.5 C96 100.1 94.9 99 93.5 99 Z
-        M104.5 99 C103.1 99 102 100.1 102 101.5 V119.5 C102 120.9 103.1 122 104.5 122 H111.5 C112.9 122 114 120.9 114 119.5 V101.5 C114 100.1 112.9 99 111.5 99 Z
-        M68.5 114 C67.1 114 66 115.1 66 116.5 V119.5 C66 120.9 67.1 122 68.5 122 H93.5 C94.9 122 96 120.9 96 119.5 V116.5 C96 115.1 94.9 114 93.5 114 Z
-      "/>
-      <!-- Raised sculpted gold keys sitting inside carved wells -->
-      <rect x="67.5" y="85.2" width="9" height="8" rx="2"/>
-      <rect x="85.5" y="85.2" width="9" height="8" rx="2"/>
-      <rect x="103.5" y="85.2" width="9" height="8" rx="2"/>
-      <rect x="67.5" y="100.2" width="9" height="8" rx="2"/>
-      <rect x="85.5" y="100.2" width="9" height="8" rx="2"/>
-      <rect x="103.5" y="100.2" width="9" height="20" rx="2"/>
-      <rect x="67.5" y="115.2" width="27" height="5.5" rx="2"/>
+      <rect x="67" y="60" width="46" height="60" rx="8"/>
     </g>
   `;
 
   const calcEngraving = `
     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <!-- Outer chassis highlight bevel -->
-      <rect x="60" y="53" width="60" height="74" rx="7.5" stroke="#FFF9E3" stroke-width="1.15" opacity="0.58"/>
-      <!-- Recessed dark-gold LCD display plate with diagonal glass glint & sculpted digit readout -->
-      <rect x="66.5" y="59.5" width="47" height="17" rx="3" fill="#5A3F12" fill-opacity="0.62" stroke="#FFF3C8" stroke-opacity="0.45" stroke-width="0.9"/>
-      <path d="M72 60.5 L82 60.5 L74 75.5 L67.5 75.5 Z" fill="#FFFBE8" fill-opacity="0.18" stroke="none"/>
-      <!-- Embossed '+ =' sparkle & crisp LCD readout bars -->
-      <path d="M93 66 H108 M98 71 H108" stroke="#FFF4CE" stroke-width="1.6" opacity="0.82"/>
-      <path d="M74 68 H80 M77 65 V71" stroke="#FFF4CE" stroke-width="1.4" opacity="0.72"/>
-      <!-- Raised keycap top highlights -->
-      <g stroke="#FFFBE8" stroke-width="1" opacity="0.72">
-        <line x1="69" y1="86.5" x2="75" y2="86.5"/>
-        <line x1="87" y1="86.5" x2="93" y2="86.5"/>
-        <line x1="105" y1="86.5" x2="111" y2="86.5"/>
-        <line x1="69" y1="101.5" x2="75" y2="101.5"/>
-        <line x1="87" y1="101.5" x2="93" y2="101.5"/>
-        <line x1="105" y1="101.5" x2="111" y2="101.5"/>
-        <line x1="69.5" y1="116.4" x2="92.5" y2="116.4"/>
-      </g>
+      <!-- Fine chased inner perimeter frame (harmonizes with card & shield engravings) -->
+      <rect x="70.5" y="63.5" width="39" height="53" rx="5.5" stroke="#FFF8DE" stroke-width="1.15" opacity="0.62"/>
+
+      <!-- Gently debossed golden display window with warm bronze tint & top shimmer -->
+      <rect x="74" y="67.5" width="32" height="12.5" rx="3" fill="#7D5615" fill-opacity="0.28" stroke="#FFF8DE" stroke-opacity="0.72" stroke-width="1.1"/>
+      <path d="M92 73.8 H102" stroke="#FFF8DE" stroke-width="1.5" opacity="0.88"/>
+      <circle cx="80.5" cy="73.8" r="1.4" fill="#FFF8DE" fill-opacity="0.78" stroke="none"/>
+
+      <!-- 2x2 jewel-like sculpted arithmetic key tiles (+, −, ×, =) with soft debossed wells & luminous symbols -->
+      <!-- Row 1 Left: + -->
+      <rect x="74" y="84.5" width="14" height="12.5" rx="3.2" fill="#8A6019" fill-opacity="0.22" stroke="#FFF8DE" stroke-opacity="0.74" stroke-width="1.05"/>
+      <path d="M81 88.2 V93.4 M78.4 90.8 H83.6" stroke="#FFF8DE" stroke-width="1.55" opacity="0.92"/>
+
+      <!-- Row 1 Right: − -->
+      <rect x="92" y="84.5" width="14" height="12.5" rx="3.2" fill="#8A6019" fill-opacity="0.22" stroke="#FFF8DE" stroke-opacity="0.74" stroke-width="1.05"/>
+      <path d="M96.2 90.8 H101.8" stroke="#FFF8DE" stroke-width="1.55" opacity="0.92"/>
+
+      <!-- Row 2 Left: × -->
+      <rect x="74" y="100.5" width="14" height="12.5" rx="3.2" fill="#8A6019" fill-opacity="0.22" stroke="#FFF8DE" stroke-opacity="0.74" stroke-width="1.05"/>
+      <path d="M78.7 104.5 L83.3 109.1 M83.3 104.5 L78.7 109.1" stroke="#FFF8DE" stroke-width="1.45" opacity="0.92"/>
+
+      <!-- Row 2 Right: = (luminous accent gold key) -->
+      <rect x="92" y="100.5" width="14" height="12.5" rx="3.2" fill="#FFF8DE" fill-opacity="0.28" stroke="#FFF8DE" stroke-opacity="0.9" stroke-width="1.15"/>
+      <path d="M96.2 105.3 H101.8 M96.2 108.5 H101.8" stroke="#FFF8DE" stroke-width="1.55" opacity="0.96"/>
     </g>
   `;
 
