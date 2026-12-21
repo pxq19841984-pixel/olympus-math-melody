@@ -7457,7 +7457,7 @@ body.keypad-is-open .duo-main {
   padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
   background:
     radial-gradient(circle at 50% 24%, rgba(28, 56, 98, 0.78) 0%, rgba(8, 17, 32, 0.94) 72%),
-    url('../assets/processed/olympus_backdrop_dark.webp?v=135') center/cover no-repeat;
+    url('../assets/processed/olympus_backdrop_dark.webp?v=136') center/cover no-repeat;
   animation: introFadeIn 0.34s ease-out both;
   overflow-y: auto;
 }
@@ -7478,18 +7478,18 @@ body.keypad-is-open .duo-main {
 
 .intro-theater-card {
   width: 100%;
-  max-width: 448px;
+  max-width: 444px;
   margin: auto;
-  border-radius: 24px;
-  padding: 16px 16px 18px;
-  background: linear-gradient(162deg, rgba(13, 27, 50, 0.86) 0%, rgba(19, 39, 70, 0.78) 100%);
+  border-radius: 22px;
+  padding: 13px 15px 15px;
+  background: linear-gradient(162deg, rgba(13, 27, 50, 0.88) 0%, rgba(19, 39, 70, 0.8) 100%);
   backdrop-filter: blur(18px) saturate(1.2);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
   border: 0.85px solid rgba(235, 202, 134, 0.42);
   box-shadow: 0 22px 54px rgba(3, 9, 20, 0.68), inset 0 1px 0 rgba(255, 245, 214, 0.14);
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 8px;
   color: #FAF2E3;
 }
 
@@ -7594,26 +7594,13 @@ body.keypad-is-open .duo-main {
   50% { height: 12px; }
 }
 
-.intro-scene-tag {
-  align-self: center;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--god-soft, rgba(245, 201, 106, 0.16));
-  border: 1px solid rgba(243, 210, 130, 0.34);
-  font-size: 12px;
-  font-weight: 700;
-  color: #FFE8AF;
-  letter-spacing: 0.02em;
-  text-align: center;
-}
-
 .intro-stage-visual {
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
+  grid-template-columns: 1.08fr 1fr;
   align-items: center;
   gap: 8px;
-  padding: 6px 4px 2px;
-  min-height: 156px;
+  padding: 2px 2px 0;
+  min-height: 152px;
 }
 
 .intro-god-wrap {
@@ -7635,13 +7622,18 @@ body.keypad-is-open .duo-main {
 
 .intro-god-body {
   position: relative;
-  width: 126px;
-  height: 142px;
+  width: 136px;
+  height: 148px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transform-origin: center bottom;
+  transform-origin: 48% 88%;
   animation: introGodBreathe 3.8s ease-in-out infinite;
+}
+
+/* Friendly waving-hello greeting tilt & rhythm while the God is actively narrating */
+.intro-god-body.is-speaking-voice {
+  animation: introGodGreetWave 1.85s ease-in-out infinite;
 }
 
 .intro-god-img {
@@ -7667,9 +7659,42 @@ body.keypad-is-open .duo-main {
   animation: introGodBlink 4.2s ease-in-out infinite;
 }
 
+/* Soft greeting hand shimmer arc visible during active speaking */
+.intro-god-wave-glow {
+  position: absolute;
+  top: 12%;
+  left: 16%;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 232, 164, 0.65);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-god-body.is-speaking-voice .intro-god-wave-glow {
+  animation: introWaveRipple 1.85s ease-out infinite;
+}
+
 @keyframes introGodBreathe {
-  0%, 100% { transform: translateY(0px) scaleY(1) rotate(-0.6deg); }
-  50% { transform: translateY(-4.5px) scaleY(1.018) rotate(0.7deg); }
+  0%, 100% { transform: translateY(0px) scaleY(1) rotate(-0.5deg); }
+  50% { transform: translateY(-4px) scaleY(1.015) rotate(0.6deg); }
+}
+
+@keyframes introGodGreetWave {
+  0%   { transform: translateY(0px) rotate(0deg) scale(1); }
+  18%  { transform: translateY(-4px) rotate(-3.2deg) scale(1.015); }
+  36%  { transform: translateY(-2.5px) rotate(3.4deg) scale(1.018); }
+  54%  { transform: translateY(-4.5px) rotate(-2.4deg) scale(1.015); }
+  72%  { transform: translateY(-2px) rotate(2.2deg) scale(1.01); }
+  100% { transform: translateY(0px) rotate(0deg) scale(1); }
+}
+
+@keyframes introWaveRipple {
+  0%   { opacity: 0; transform: scale(0.55); }
+  25%  { opacity: 0.72; transform: scale(0.95); }
+  75%  { opacity: 0; transform: scale(1.55); }
+  100% { opacity: 0; transform: scale(1.55); }
 }
 
 @keyframes introGodBlink {
@@ -7697,9 +7722,87 @@ body.keypad-is-open .duo-main {
   justify-content: center;
 }
 
-.intro-prop-svg {
+/* Auto-playing non-spoiler number-swap demonstration panel for 换数游戏 */
+.intro-swap-demo {
   width: 100%;
   max-width: 158px;
+  padding: 11px 10px 10px;
+  border-radius: 15px;
+  background: rgba(14, 30, 56, 0.84);
+  border: 1.4px solid rgba(226, 186, 104, 0.65);
+  box-shadow: 0 8px 18px rgba(3, 10, 22, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.intro-swap-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(246, 224, 170, 0.85);
+  letter-spacing: 0.03em;
+}
+
+.intro-swap-expr-stage {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  border-radius: 9px;
+  background: rgba(255, 244, 212, 0.1);
+  border: 1px solid rgba(243, 210, 130, 0.36);
+  overflow: hidden;
+}
+
+.intro-swap-expr {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: #FFE7A6;
+  opacity: 0;
+  animation: introSwapCycle 7.2s ease-in-out infinite;
+}
+
+.intro-swap-expr.is-f1 { animation-delay: 0s; }
+.intro-swap-expr.is-f2 { animation-delay: 2.4s; color: #9BE8FF; }
+.intro-swap-expr.is-f3 { animation-delay: 4.8s; color: #A6F2CE; }
+
+@keyframes introSwapCycle {
+  0%      { opacity: 0; transform: translateY(8px) scale(0.95); }
+  7%, 28% { opacity: 1; transform: translateY(0px) scale(1); }
+  35%, 100% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+}
+
+.intro-swap-res-row {
+  width: 100%;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(124, 224, 176, 0.14);
+  border: 1px solid rgba(124, 224, 176, 0.44);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.intro-swap-res-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(215, 245, 232, 0.88);
+}
+
+.intro-swap-res-val {
+  font-size: 17px;
+  font-weight: 900;
+  color: #A6F2CE;
+}
+
+.intro-prop-svg {
+  width: 100%;
+  max-width: 152px;
   height: auto;
   overflow: visible;
   filter: drop-shadow(0 8px 16px rgba(3, 10, 22, 0.5));
@@ -7743,35 +7846,32 @@ body.keypad-is-open .duo-main {
 }
 
 .intro-script-box {
-  background: rgba(8, 17, 33, 0.58);
-  border: 1px solid rgba(235, 202, 134, 0.24);
-  border-radius: 16px;
-  padding: 12px 13px;
+  background: rgba(8, 17, 33, 0.44);
+  border: 1px solid rgba(235, 202, 134, 0.18);
+  border-radius: 14px;
+  padding: 10px 13px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
 }
 
+/* Pure color-fade reveal synced with narration — NO box or highlight strip around lines! */
 .intro-script-line {
   margin: 0;
-  padding: 5px 8px 5px 10px;
-  border-left: 2.5px solid transparent;
-  border-radius: 6px;
-  font-size: 14px;
-  line-height: 1.58;
-  color: rgba(232, 238, 248, 0.52);
-  transition: color 0.28s ease, background 0.28s ease, border-color 0.28s ease;
+  padding: 0;
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: rgba(218, 229, 245, 0.56);
+  transition: color 0.42s ease, text-shadow 0.42s ease;
 }
 
 .intro-script-line.is-spoken {
-  color: rgba(242, 236, 222, 0.8);
+  color: rgba(238, 242, 248, 0.86);
 }
 
 .intro-script-line.is-speaking {
-  color: #FFF7DF;
-  font-weight: 700;
-  background: rgba(245, 201, 106, 0.13);
-  border-left-color: var(--god-accent, #F5C96A);
+  color: #FFEBB4;
+  text-shadow: 0 0 12px rgba(246, 206, 114, 0.28);
 }
 
 .intro-footer-actions {
@@ -7782,13 +7882,13 @@ body.keypad-is-open .duo-main {
 
 .intro-start-btn {
   width: 100%;
-  height: 48px;
-  border-radius: 15px;
+  height: 45px;
+  border-radius: 14px;
   background: linear-gradient(180deg, #E7BE67 0%, #C6933A 100%);
   border: 1px solid #FFF0C4;
   box-shadow: 0 8px 20px rgba(198, 147, 58, 0.36);
   color: #172336;
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 900;
   letter-spacing: 0.04em;
   display: inline-flex;
@@ -7810,7 +7910,7 @@ body.keypad-is-open .duo-main {
 }
 
 @media (max-width: 360px) {
-  .intro-theater-card { padding: 13px 12px 15px; gap: 9px; }
-  .intro-god-body { width: 108px; height: 122px; }
-  .intro-script-line { font-size: 13px; padding: 4px 7px 4px 8px; }
+  .intro-theater-card { padding: 11px 12px 13px; gap: 7px; }
+  .intro-god-body { width: 118px; height: 130px; }
+  .intro-script-line { font-size: 13px; line-height: 1.48; }
 }
