@@ -6,21 +6,22 @@
 //     Even (02,04,06,08):   [Temple Info + Inline Highlightable Chapters on LEFT] | [Temple + God on RIGHT edge]
 // - Wise Ancient Greek Dorian Lyre Home BGM (fades out when studying, returns on Home!)
 
-import { audio } from './audio.js?v=126';
+import { audio } from './audio.js?v=127';
 import {
   TEMPLES,
   HIDDEN_ISLAND,
   SUMMIT_TRIAL,
   getWisdomLevel,
   getTempleMaxStars
-} from './olympus-data.js?v=126';
+} from './olympus-data.js?v=127';
 import {
   renderMythSymbolSVG,
   renderSculpturalTempleSVG,
   renderSculpturalGodSVG,
   renderEmbossedCoinSVG,
+  renderOrnateVictoryMedalSVG,
   renderMonumentCloudWorldSVG
-} from './olympus-svgs.js?v=126';
+} from './olympus-svgs.js?v=127';
 import {
   loadState,
   saveState,
@@ -34,20 +35,20 @@ import {
   getMostRecentDraft,
   getActiveLessonId,
   clearActiveLessonId
-} from './storage.js?v=126';
-import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=126';
-import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=126';
-import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=126';
-import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=126';
-import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=126';
-import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=126';
-import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=126';
-import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=126';
-import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=126';
-import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=126';
-import { mountUnit3Lesson1Tianping } from './lessons/u3-l1-tianping.js?v=126';
-import { mountUnit3Lesson2Duihuan } from './lessons/u3-l2-duihuan.js?v=126';
-import { mountUnit3Lesson3Anjie } from './lessons/u3-l3-anjie.js?v=126';
+} from './storage.js?v=127';
+import { mountUnit1Lesson1Juanjiu } from './lessons/u1-l1-juanjiu.js?v=127';
+import { mountUnit1Lesson2Tushu } from './lessons/u1-l2-tushu.js?v=127';
+import { mountUnit1Lesson3Dushu } from './lessons/u1-l3-dushu.js?v=127';
+import { mountUnit1Lesson4Yanxue } from './lessons/u1-l4-yanxue.js?v=127';
+import { mountUnit1Lesson5Guilv } from './lessons/u1-l5-guilv.js?v=127';
+import { mountUnit1Lesson6Fuxi } from './lessons/u1-l6-fuxi.js?v=127';
+import { mountUnit2Lesson1Fenlei } from './lessons/u2-l1-fenlei.js?v=127';
+import { mountUnit2Lesson2Sanjiao } from './lessons/u2-l2-sanjiao.js?v=127';
+import { mountUnit2Lesson3Sibian } from './lessons/u2-l3-sibian.js?v=127';
+import { mountUnit2Lesson4Fuxi } from './lessons/u2-l4-fuxi.js?v=127';
+import { mountUnit3Lesson1Tianping } from './lessons/u3-l1-tianping.js?v=127';
+import { mountUnit3Lesson2Duihuan } from './lessons/u3-l2-duihuan.js?v=127';
+import { mountUnit3Lesson3Anjie } from './lessons/u3-l3-anjie.js?v=127';
 
 const PLAYABLE_LESSONS = {
   't01-l1': mountUnit1Lesson1Juanjiu,
@@ -68,7 +69,7 @@ const PLAYABLE_LESSONS = {
 if (!document.querySelector('link[href*="olympus-map.css"]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/olympus-map.css?v=126';
+  link.href = './css/olympus-map.css?v=127';
   document.head.appendChild(link);
 }
 document.body.classList.add('olympus-dark-body');
@@ -997,11 +998,66 @@ function openParentDashboardModal() {
   });
 }
 
-// Boot: support ?victory=<lessonId> direct medal preview link for quick review;
+// Hidden ?medals=1 interactive gallery so the author can preview all 26 3D spinning medals without playing each lesson
+function openMedalShowcaseGallery() {
+  document.body.classList.add('olympus-dark-body');
+  const ALL_GALLERY = [
+    ['tree', '1-1 捐旧还绿'], ['book', '1-2 图书包装'], ['scroll', '1-3 读书计划'], ['compass', '1-4 研学旅行'],
+    ['spark', '1-5 找规律'], ['shield', '1-6 整理与复习(一)'], ['poly', '2-1 图形分类'], ['triangle', '2-2 三角形分类'],
+    ['rhombus', '2-3 四边形分类'], ['athena_shield', '2-4 整理与复习(二)'], ['scale', '3-1 天平/度量衡'], ['card', '3-2 兑换卡片/面积'],
+    ['calc', '3-3 按键失灵了'], ['swap', '3-4 换数/单位换算'], ['drafting_compass', '4-1 了解尺规作图'], ['ring', '4-2 捕食范围/西瓜'],
+    ['ruler', '4-3 画等长线段'], ['wave', '4-4 路程/跳绳比赛'], ['grid', '5-2 面积单位/分数'], ['leaf', '5-6 小菜园/买竹笋'],
+    ['pie', '6-1 分一分(一)'], ['bars', '6-4 比大小/条形图'], ['star', '7-3 点亮四百星'], ['sun', '二十四节气'],
+    ['hourglass', '隐藏岛 · 怎样合理安排'], ['crown', '云巅终极试炼']
+  ];
+  let activeIdx = 12; // default to 按键失灵了
+  const drawGallery = () => {
+    const [activeKey, activeTitle] = ALL_GALLERY[activeIdx];
+    appEl.innerHTML = `
+      <div style="min-height:100vh;padding:20px 16px 36px;background:radial-gradient(circle at 50% 18%, #152B4A 0%, #091424 72%);color:#FAF2E3;max-width:640px;margin:0 auto;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div style="font-size:15px;font-weight:800;color:#F3D282;">🏛️ 全册 26 枚 3D 勋章动态展厅</div>
+          <button id="btn-gal-home" type="button" style="padding:6px 12px;border-radius:999px;background:rgba(255,255,255,0.08);border:1px solid rgba(235,202,134,0.35);color:#F6E2B3;font-size:12.5px;font-weight:700;">返回首页</button>
+        </div>
+        <section class="victory-card" style="padding:22px 18px 18px;margin-bottom:18px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);">
+          <div id="gal-stage-slot" style="display:flex;justify-content:center;">${renderOrnateVictoryMedalSVG(activeKey)}</div>
+          <div style="margin-top:6px;font-size:17px;font-weight:800;color:#F6D98B;">${activeTitle}</div>
+          <div style="margin-top:4px;font-size:12px;color:rgba(246,232,198,0.72);">点击上方勋章可再次 3D 旋转 · 点下方任意图标切换预览</div>
+        </section>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;">
+          ${ALL_GALLERY.map(([k, t], idx) => `
+            <button data-gal-idx="${idx}" type="button" style="padding:10px 6px 8px;border-radius:14px;background:${idx === activeIdx ? 'rgba(235,202,134,0.18)' : 'rgba(255,255,255,0.05)'};border:1px solid ${idx === activeIdx ? 'rgba(243,210,130,0.85)' : 'rgba(235,202,134,0.2)'};display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;">
+              <img src="./assets/medals/medal_${k}.webp?v=127" alt="${t}" width="46" height="46" style="object-fit:contain;"/>
+              <span style="font-size:11px;font-weight:700;color:${idx === activeIdx ? '#FFE7A8' : '#D9E2EF'};line-height:1.25;text-align:center;">${t}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    appEl.querySelector('#btn-gal-home')?.addEventListener('click', () => {
+      window.history.replaceState({}, '', window.location.pathname + '?v=127');
+      renderHome(true, { checkResumeModal: false });
+    });
+    appEl.querySelectorAll('[data-gal-idx]').forEach((b) => {
+      b.addEventListener('click', () => {
+        audio.tap();
+        activeIdx = Number(b.dataset.galIdx);
+        drawGallery();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  };
+  drawGallery();
+}
+
+// Boot: support ?medals=1 (all 26 spinning medals showcase) & ?victory=<lessonId> direct medal preview;
 // otherwise ALWAYS land on Home first (auto-focused to the unfinished/next temple).
 clearActiveLessonId();
-const previewVictoryLesson = new URLSearchParams(window.location.search).get('victory');
-if (previewVictoryLesson && PLAYABLE_LESSONS[previewVictoryLesson]) {
+const bootParams = new URLSearchParams(window.location.search);
+const previewVictoryLesson = bootParams.get('victory');
+if (bootParams.get('medals') === '1') {
+  openMedalShowcaseGallery();
+} else if (previewVictoryLesson && PLAYABLE_LESSONS[previewVictoryLesson]) {
   openFullScreenLesson(previewVictoryLesson, { previewVictory: true });
 } else {
   renderHome(true, { checkResumeModal: true });
