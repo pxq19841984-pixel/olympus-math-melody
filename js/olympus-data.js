@@ -64,7 +64,7 @@ export const TEMPLES = [
       { id: 't02-l1', badge: 'poly', title: '图形分类', summary: '立体图形与平面图形分类，感受三角形的稳定性' },
       { id: 't02-l2', badge: 'triangle', title: '三角形分类', summary: '按角分（锐角/直角/钝角）与按边分（等腰/等边）' },
       { id: 't02-l3', badge: 'rhombus', title: '四边形分类', summary: '平行四边形、梯形、长方形与正方形的特征及包含关系' },
-      { id: 't02-l4', badge: 'shield', title: '整理与复习', summary: '三角形与四边形分类图谱及拓展思维挑战' }
+      { id: 't02-l4', badge: 'athena_shield', title: '整理与复习', summary: '三角形与四边形分类图谱及拓展思维挑战' }
     ]
   },
   {
@@ -127,7 +127,7 @@ export const TEMPLES = [
     godImg: './assets/processed/god_05_urania.png',
     elevation: '中峰云雾 · 观星石阵',
     lessons: [
-      { id: 't05-l1', badge: 'compass', title: '了解尺规作图', summary: '认识无刻度直尺与圆规的古希腊几何作图规则' },
+      { id: 't05-l1', badge: 'drafting_compass', title: '了解尺规作图', summary: '认识无刻度直尺与圆规的古希腊几何作图规则' },
       { id: 't05-l2', badge: 'ring', title: '捕食范围', summary: '用圆规感受定长距离与圆弧边界的几何意义' },
       { id: 't05-l3', badge: 'ruler', title: '画等长线段', summary: '掌握用直尺和圆规作一条线段等于已知线段' },
       { id: 't05-l4', badge: 'wave', title: '谁走的路程长', summary: '用圆规截取比较折线与路径的长短' },
@@ -240,7 +240,7 @@ export const HIDDEN_ISLAND = {
   symbolId: 'hourglass',
   desc: '藏在奥林匹斯山腰云雾中的神秘浮岛：探索沏茶、筹备祭典等统筹优化策略，用最短时间完成多项任务！',
   lessons: [
-    { id: 'h-l1', title: '怎样合理安排', summary: '区分先后顺序与可同时进行的事项，画流程图求最优耗时' }
+    { id: 'h-l1', badge: 'hourglass', title: '怎样合理安排', summary: '区分先后顺序与可同时进行的事项，画流程图求最优耗时' }
   ]
 };
 
@@ -250,10 +250,10 @@ export const SUMMIT_TRIAL = {
   title: '奥林匹斯云巅圣坛',
   desc: '点亮全部九座神殿后，山顶云雾彻底散开，开启全册四大领域终极试炼，加冕“奥林匹斯大贤者”！',
   lessons: [
-    { id: 's-l1', title: '数与代数', summary: '整数除法、等量代换、分数与小数的融会贯通' },
-    { id: 's-l2', title: '图形与几何', summary: '三角形四边形分类、尺规作图与面积综合应用' },
-    { id: 's-l3', title: '统计与概率', summary: '数据收集整理、条形统计图与平均数深度分析' },
-    { id: 's-l4', title: '综合与实践', summary: '度量衡演变、二十四节气与统筹优化终极考核' }
+    { id: 's-l1', badge: 'crown', title: '数与代数', summary: '整数除法、等量代换、分数与小数的融会贯通' },
+    { id: 's-l2', badge: 'crown', title: '图形与几何', summary: '三角形四边形分类、尺规作图与面积综合应用' },
+    { id: 's-l3', badge: 'crown', title: '统计与概率', summary: '数据收集整理、条形统计图与平均数深度分析' },
+    { id: 's-l4', badge: 'crown', title: '综合与实践', summary: '度量衡演变、二十四节气与统筹优化终极考核' }
   ]
 };
 

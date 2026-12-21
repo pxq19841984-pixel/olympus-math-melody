@@ -759,10 +759,10 @@ body.olympus-dark-body {
   transform: scale(0.97);
 }
 
-/* 3D Sculpted Embossed Laurel Coin SVG (Unlit Stone -> Lit Radiant Gold!) */
+/* 3D C4D Hexagonal Collector Medal Coin (Unlit Titanium Silver -> Lit Champagne Gold!) */
 .coin-medallion-wrap {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -771,23 +771,32 @@ body.olympus-dark-body {
 
 @media (min-width: 680px) {
   .coin-medallion-wrap {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
   }
 }
 
-.coin-svg {
+.coin-svg,
+.coin-medal-img {
   width: 100%;
   height: 100%;
   display: block;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: filter 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
-.coin-svg.is-stone {
-  filter: drop-shadow(0 2px 4px rgba(4, 10, 22, 0.55));
+.coin-svg.is-stone,
+.coin-medal-img.is-stone {
+  filter: grayscale(1) brightness(0.76) contrast(1.06) drop-shadow(0 2px 4px rgba(4, 10, 22, 0.55));
+  opacity: 0.78;
 }
 
-.coin-svg.is-gold {
-  filter: drop-shadow(0 2px 3px rgba(4, 10, 22, 0.62));
+.coin-svg.is-gold,
+.coin-medal-img.is-gold {
+  filter: brightness(1.04) saturate(1.06) drop-shadow(0 2px 5px rgba(4, 10, 22, 0.65));
+  opacity: 1;
 }
 
 .chapter-coin-title {
