@@ -6573,3 +6573,311 @@ body.keypad-is-open .duo-main {
     font-size: 10.5px;
   }
 }
+
+/* ==========================================================================
+   Unit 3 Lesson 2 《兑换卡片》: Exchange Cards, Tables, Mall Rides & 3-Tier Machine
+   ========================================================================== */
+
+.ex-rule-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #FBF7EE;
+  border: 1.5px dashed #DFCFAF;
+}
+
+.ex-rule-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #8A6120;
+  width: 100%;
+  text-align: left;
+  margin-bottom: -2px;
+}
+
+.ex-bottle-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+.ex-bottle-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1.5px solid #E3DAC6;
+  box-shadow: 0 2px 0 #DDD2BC;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.ex-bottle-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.ex-bottle-btn.is-sel {
+  background: #E9F3FE;
+  border-color: #2B6CA8;
+  box-shadow: 0 0 0 2px rgba(43, 108, 168, 0.2);
+}
+
+.ex-bottle-btn.is-done {
+  background: #F3F2EE;
+  border-color: #E3DFD6;
+  box-shadow: none;
+  opacity: 0.42;
+  cursor: default;
+}
+
+.ex-action-bar {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  border: none;
+  transition: all 0.14s ease;
+}
+
+.ex-action-bar.is-ready {
+  background: #17365D;
+  color: #FFFDF8;
+  box-shadow: 0 3px 0 #0E233E;
+  cursor: pointer;
+}
+
+.ex-action-bar.is-ready:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #0E233E;
+}
+
+.ex-action-bar:disabled {
+  background: #EAE4D8;
+  color: #9A9385;
+  cursor: not-allowed;
+}
+
+.ex-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.ex-log-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 11px;
+  background: #EDF7F1;
+  border: 1px solid #B5DEC7;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1A5E3E;
+}
+
+.ex-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #FFFFFF;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid #E5DAC5;
+}
+
+.ex-table th,
+.ex-table td {
+  padding: 10px 8px;
+  text-align: center;
+  font-size: 13.5px;
+  border-bottom: 1px solid #EFE8DA;
+}
+
+.ex-table th {
+  background: #F8F3E8;
+  color: #6E5429;
+  font-weight: 800;
+  font-size: 12.5px;
+}
+
+.ex-table tr:last-child td {
+  border-bottom: none;
+}
+
+.ex-star-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+}
+
+.ex-star-tile {
+  aspect-ratio: 1 / 1.05;
+  border-radius: 12px;
+  background: #EAF2FB;
+  border: 1.5px solid #C6DCEF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ex-ride-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.ex-ride-card {
+  background: #FFFFFF;
+  border: 1.5px solid #E4D9C4;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 12px rgba(15, 29, 50, 0.04);
+}
+
+.ex-ride-art {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ex-ride-info {
+  padding: 9px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ex-ride-name {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #162B47;
+}
+
+.ex-ride-rule {
+  font-size: 13px;
+  font-weight: 800;
+  color: #A66E1B;
+}
+
+.ex-method-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  width: 100%;
+}
+
+.ex-method-mini {
+  background: #FFFDF8;
+  border: 1px solid #DFCFAF;
+  border-radius: 12px;
+  padding: 9px 7px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ex-bank-banner {
+  width: 100%;
+  background: linear-gradient(135deg, #163256 0%, #234978 100%);
+  border: 1.5px solid #D2AE6D;
+  border-radius: 16px;
+  padding: 12px;
+  color: #FFFDF8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ex-tier-board {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1.5px solid #E4D9C4;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ex-tier-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #ECE4D4;
+}
+
+.ex-tier-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.ex-sim-panel {
+  width: 100%;
+  background: #FBF7EE;
+  border: 1.5px dashed #D6BC8D;
+  border-radius: 14px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ex-sim-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E6DCC9;
+  font-size: 12.5px;
+  color: #1D304C;
+}
+
+.ex-sim-step.is-lit {
+  background: #EDF7F1;
+  border-color: #9AD3B2;
+}
+
+@media (max-width: 350px) {
+  .ex-bottle-grid {
+    gap: 4px;
+  }
+  .ex-bottle-btn {
+    min-height: 48px;
+    border-radius: 9px;
+  }
+  .ex-method-trio {
+    grid-template-columns: 1fr;
+  }
+  .ex-ride-name {
+    font-size: 13.5px;
+  }
+  .ex-ride-rule {
+    font-size: 12px;
+  }
+}

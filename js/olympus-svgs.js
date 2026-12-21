@@ -725,6 +725,22 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
     </g>
   `;
 
+  const detailedCard = `
+    <!-- Sculpted twin exchange cards with golden swap motif matching 兑换卡片 Home coin -->
+    <g>
+      <rect x="54" y="64" width="38" height="52" rx="6" transform="rotate(-11 73 90)" opacity="0.88"/>
+      <rect x="82" y="62" width="40" height="54" rx="6" transform="rotate(8 102 89)"/>
+    </g>
+  `;
+
+  const cardEngraving = `
+    <g fill="none" stroke="#FFF8DE" stroke-linecap="round" stroke-linejoin="round" opacity="0.78">
+      <rect x="86" y="67" width="32" height="44" rx="4" transform="rotate(8 102 89)" stroke-width="1.25"/>
+      <path d="M102 77 L105 84 L112 85 L106.5 90 L108 97 L102 93.5 L96 97 L97.5 90 L92 85 L99 84 Z" fill="#FFF8DE" fill-opacity="0.72" stroke="none" transform="rotate(8 102 89)"/>
+      <path d="M62 78 H76 M62 86 H74" stroke-width="1.2" opacity="0.65" transform="rotate(-11 73 90)"/>
+    </g>
+  `;
+
   const fallbackCenter = `
     <g transform="translate(27,27) scale(3.5)">
       <path d="M18 9.2 L20.2 15.6 L26.6 18 L20.2 20.4 L18 26.8 L15.8 20.4 L9.4 18 L15.8 15.6 Z"/>
@@ -749,7 +765,9 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
                   ? detailedTriangle
                   : (badgeKey === 'rhombus'
                     ? detailedRhombus
-                    : (badgeKey === 'scale' ? detailedScale : fallbackCenter)))))))));
+                    : (badgeKey === 'scale'
+                      ? detailedScale
+                      : (badgeKey === 'card' ? detailedCard : fallbackCenter))))))))));
   const centerEngraving = badgeKey === 'tree'
     ? treeEngraving
     : (badgeKey === 'book'
@@ -770,7 +788,9 @@ export function renderOrnateVictoryMedalSVG(badgeKey = 'tree', uid = 'vm') {
                     ? triangleEngraving
                     : (badgeKey === 'rhombus'
                       ? rhombusEngraving
-                      : (badgeKey === 'scale' ? scaleEngraving : ''))))))))));
+                      : (badgeKey === 'scale'
+                        ? scaleEngraving
+                        : (badgeKey === 'card' ? cardEngraving : '')))))))))));
 
   return `
     <svg class="victory-medal-svg" viewBox="0 0 180 180" width="124" height="124" aria-label="通关荣耀金币勋章">
