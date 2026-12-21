@@ -9,10 +9,10 @@
 // 6: ③ 做练习 2/3 — ★★☆ 运动会队列调整（生活应用：2 排、3 排，无冗余原队列卡片，含可展开提示）
 // 7: ③ 做练习 3/3 — ★★★ 神秘算式挑战（思维挑战必做：179、32、3、99，含可展开提示）
 
-import { audio } from '../audio.js?v=131';
-import { createLessonSession } from '../lesson-session.js?v=131';
-import { keypad } from '../keypad.js?v=131';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=131';
+import { audio } from '../audio.js?v=132';
+import { createLessonSession } from '../lesson-session.js?v=132';
+import { keypad } from '../keypad.js?v=132';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=132';
 
 const TOTAL_STEPS = 8;
 
@@ -91,41 +91,51 @@ function renderLeleAvatarSVG() {
 
 /* ============================================================================
    COLLAPSIBLE PRINT LAYOUT VISUAL (Step 2 — 积不变的规律)
-   Shows 1 sheet = 12 small tickets vs 1 sheet = 3 big tickets (each 4x bigger)
+   Shows 1 original sheet (12 tickets) = 4 new sheets (3 tickets each)
    ============================================================================ */
-function renderPrintLayoutSVG() {
+function renderPrintLayoutSVG(revealed = false) {
   const smallCells = [];
   for (let r = 0; r < 3; r += 1) {
     for (let c = 0; c < 4; c += 1) {
-      smallCells.push(`<rect x="${16 + c * 28}" y="${30 + r * 22}" width="24" height="18" rx="3" fill="#EAF3FC" stroke="#4A85BD" stroke-width="1.2"/>`);
+      smallCells.push(`<rect x="${12 + c * 26}" y="${10 + r * 20}" width="22" height="16" rx="3.5" fill="#DCEBFB" stroke="#7AAAD6" stroke-width="1.2"/>`);
     }
   }
-  const bigCells = [];
-  for (let r = 0; r < 3; r += 1) {
-    bigCells.push(`<rect x="196" y="${30 + r * 22}" width="108" height="18" rx="3.5" fill="#FDF2DC" stroke="#C89238" stroke-width="1.35"/>`);
-  }
+  const oneNewSheet = `
+    <svg viewBox="0 0 116 68" width="100%" style="display:block;" aria-hidden="true">
+      <rect x="2" y="2" width="112" height="64" rx="7" fill="#FFFDF7" stroke="#C8A054" stroke-width="1.5"/>
+      <rect x="8" y="8" width="100" height="15" rx="3.5" fill="#F2D9A2" stroke="#C89E4C" stroke-width="1.1"/>
+      <rect x="8" y="26.5" width="100" height="15" rx="3.5" fill="#F2D9A2" stroke="#C89E4C" stroke-width="1.1"/>
+      <rect x="8" y="45" width="100" height="15" rx="3.5" fill="#F2D9A2" stroke="#C89E4C" stroke-width="1.1"/>
+    </svg>
+  `;
   return `
-    <div style="background:#FFFDF8;border:1.5px solid #E3D6BE;border-radius:14px;padding:10px 10px 8px;">
-      <svg viewBox="0 0 320 124" width="100%" style="display:block;max-width:340px;margin:0 auto;" aria-label="印刷排版对比图示">
-        <!-- Left sheet: 1 sheet = 12 tickets -->
-        <text x="72" y="16" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1A497A">原方案：每张纸印 12 张</text>
-        <rect x="10" y="24" width="122" height="76" rx="7" fill="#FFFFFF" stroke="#B7CBE0" stroke-width="1.5"/>
+    <div style="background:#FFFDF8;border:1.5px solid #E3D6BE;border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+      <div style="font-size:13px;font-weight:800;color:#285580;">原方案：1 张纸，印 12 张入场券</div>
+      <svg viewBox="0 0 124 76" width="124" height="76" style="display:block;" aria-label="原方案1张纸印12张入场券">
+        <rect x="2" y="2" width="120" height="72" rx="8" fill="#F5F9FD" stroke="#8EB3D6" stroke-width="1.5"/>
         ${smallCells.join('')}
-        <text x="71" y="115" text-anchor="middle" font-size="11" font-weight="700" fill="#4B5B70">需要 36 张纸</text>
-
-        <!-- Center transformation arrow -->
-        <path d="M140 62 H178 M172 56 L179 62 L172 68" fill="none" stroke="#C93B2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        <text x="160" y="50" text-anchor="middle" font-size="10.5" font-weight="800" fill="#C93B2B">张数 ÷ 4</text>
-        <text x="160" y="81" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9A6616">纸张 × 4</text>
-
-        <!-- Right sheet: 1 sheet = 3 tickets (each 4x area) -->
-        <text x="250" y="16" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9A6616">新方案：每张纸印 3 张</text>
-        <rect x="188" y="24" width="122" height="76" rx="7" fill="#FFFFFF" stroke="#DFC086" stroke-width="1.5"/>
-        ${bigCells.join('')}
-        <text x="249" y="115" text-anchor="middle" font-size="11" font-weight="800" fill="#9A6616">需要 ？ 张纸</text>
       </svg>
-      <div style="margin-top:4px;font-size:12px;color:#556377;text-align:center;line-height:1.45;">
-        每张纸印的入场券变成原来的 <strong class="num-font" style="color:#C93B2B;">1/4</strong>（<span class="num-font">12 ÷ 4 = 3</span>），总数不变，纸张数要变成原来的 <strong class="num-font" style="color:#9A6616;">4 倍</strong>！
+
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;color:#B94A34;font-weight:800;">
+        <span style="font-size:14px;line-height:1;">↓</span>
+        <span style="font-size:12.5px;">同样印 12 张入场券</span>
+      </div>
+
+      <div style="font-size:13px;font-weight:800;color:#9A6616;">新方案：需要 4 张纸，每张印 3 张</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,118px));gap:8px;width:100%;justify-content:center;" aria-label="新方案需要4张纸每张印3张">
+        ${oneNewSheet}${oneNewSheet}${oneNewSheet}${oneNewSheet}
+      </div>
+
+      <div style="width:100%;height:1px;background:#EFE7D8;margin-top:2px;"></div>
+      <div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+        <div>
+          <div style="font-size:11.5px;color:#5D6A7D;margin-bottom:2px;">每张纸印的入场券数量</div>
+          <div class="num-font" style="font-size:14px;font-weight:900;color:#B94A34;">12 ÷ 4 = 3</div>
+        </div>
+        <div>
+          <div style="font-size:11.5px;color:#5D6A7D;margin-bottom:2px;">需要的纸张数量</div>
+          <div class="num-font" style="font-size:14px;font-weight:900;color:#9A6616;">${revealed ? '36 × 4 = 144' : '36 × 4 = ？'}</div>
+        </div>
       </div>
     </div>
   `;
@@ -593,7 +603,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
             ${local.s2ShowDiagram ? '▲ 收起排版图示' : '📐 查看排版图示'}
           </button>
         </div>
-        ${local.s2ShowDiagram ? renderPrintLayoutSVG() : ''}
+        ${local.s2ShowDiagram ? renderPrintLayoutSVG(locked) : ''}
       </div>
     `;
 
