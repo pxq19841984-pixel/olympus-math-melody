@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（维度分类 · 平面二次分类 · 线段围成底层定义 · 多视角分类）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.16–17 及预习辅材 p.17–18
 
-import { audio } from '../audio.js?v=122';
-import { createLessonSession } from '../lesson-session.js?v=122';
-import { keypad } from '../keypad.js?v=122';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=122';
+import { audio } from '../audio.js?v=123';
+import { createLessonSession } from '../lesson-session.js?v=123';
+import { keypad } from '../keypad.js?v=123';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=123';
 
 const TOTAL_STEPS = 9;
 
