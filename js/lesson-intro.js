@@ -5,14 +5,15 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=138';
+import { audio } from './audio.js?v=139';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=139';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=138',
+    godImg: './assets/processed/god_01_zeus.webp?v=139',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -20,7 +21,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=138',
+    godImg: './assets/processed/god_02_athena.webp?v=139',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -28,7 +29,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=138',
+    godImg: './assets/processed/god_03_hermes.webp?v=139',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -36,7 +37,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=138',
+    godImg: './assets/processed/god_04_themis.webp?v=139',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -44,7 +45,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=138',
+    godImg: './assets/processed/god_05_urania.webp?v=139',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -52,7 +53,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=138',
+    godImg: './assets/processed/god_06_demeter.webp?v=139',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -60,7 +61,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=138',
+    godImg: './assets/processed/god_07_artemis.webp?v=139',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '清亮 · 干净 · 年轻灵动'
@@ -68,7 +69,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=138',
+    godImg: './assets/processed/god_08_poseidon.webp?v=139',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -76,7 +77,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=138',
+    godImg: './assets/processed/god_09_apollo.webp?v=139',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -554,8 +555,43 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
     return;
   }
   const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.hermes;
-  const lines = cfg.lines.map((t) => t.replace(/\{NAME\}/g, studentName));
-  const audioUrl = `./assets/audio/intros/intro_${lessonId}.mp3?v=138`;
+  const timingData = INTRO_CHAR_TIMINGS[lessonId];
+  const totalDur = timingData?.dur || cfg.dur;
+  const audioUrl = `./assets/audio/intros/intro_${lessonId}.mp3?v=139`;
+
+  // Build per-character display lines + exact millisecond start times (handles custom studentName seamlessly)
+  const escapeChar = (ch) => (ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch);
+  const lineCharSpecs = cfg.lines.map((rawLine, lineIdx) => {
+    const baseTimes = timingData?.charTimes?.[lineIdx] || null;
+    const baseLine = rawLine.replace(/\{NAME\}/g, 'Melody');
+    const dispLine = rawLine.replace(/\{NAME\}/g, studentName);
+    let times;
+    if (baseTimes && baseTimes.length === dispLine.length && studentName === 'Melody') {
+      times = baseTimes;
+    } else if (baseTimes && baseTimes.length === baseLine.length) {
+      // Map custom studentName length onto the exact 'Melody' time window
+      const namePos = rawLine.indexOf('{NAME}');
+      if (namePos >= 0) {
+        const prefixT = baseTimes.slice(0, namePos);
+        const nameStartT = baseTimes[namePos] ?? 0;
+        const nameEndT = baseTimes[namePos + 5] ?? (nameStartT + 0.45);
+        const suffixT = baseTimes.slice(namePos + 6);
+        const nLen = Math.max(1, studentName.length);
+        const nameT = Array.from({ length: studentName.length }, (_, k) =>
+          Number((nameStartT + ((nameEndT - nameStartT) * k) / nLen).toFixed(2))
+        );
+        times = [...prefixT, ...nameT, ...suffixT];
+      } else {
+        times = baseTimes;
+      }
+    } else {
+      const s0 = cfg.starts[lineIdx] || 0;
+      const s1 = cfg.starts[lineIdx + 1] || totalDur;
+      const len = Math.max(1, dispLine.length);
+      times = Array.from({ length: dispLine.length }, (_, k) => Number((s0 + ((s1 - s0) * k) / len).toFixed(2)));
+    }
+    return [...dispLine].map((ch, idx) => ({ ch, t: times[idx] ?? 0 }));
+  });
 
   // Pause Home BGM cleanly during god narration
   audio.leaveHomeForStudy();
@@ -597,8 +633,8 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
       </div>
 
       <div class="intro-script-box" id="intro-script-box" aria-live="polite">
-        ${lines.map((line, i) => `
-          <p class="intro-script-line ${i === 0 ? 'is-speaking' : ''}" data-intro-line="${i}">${line}</p>
+        ${lineCharSpecs.map((chars, i) => `
+          <p class="intro-script-line" data-intro-line="${i}">${chars.map((c) => `<span class="intro-ch" data-t="${c.t}">${escapeChar(c.ch)}</span>`).join('')}</p>
         `).join('')}
       </div>
 
@@ -616,7 +652,11 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
   const voiceBtn = overlay.querySelector('#btn-intro-voice');
   const voiceIco = overlay.querySelector('#intro-voice-ico');
   const voiceLbl = overlay.querySelector('#intro-voice-lbl');
-  const lineEls = [...overlay.querySelectorAll('[data-intro-line]')];
+  const charNodes = [...overlay.querySelectorAll('.intro-ch')].map((el) => ({
+    el,
+    t: parseFloat(el.dataset.t || '0'),
+    lit: false
+  }));
 
   const VOICE_ICONS = {
     playing: '<span class="intro-eq-bars"><i></i><i></i><i></i></span>',
@@ -632,19 +672,15 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
   let isPlaying = false;
   let closed = false;
 
-  function setActiveLine(idx) {
-    lineEls.forEach((el, i) => {
-      el.classList.toggle('is-speaking', i === idx);
-      el.classList.toggle('is-spoken', i < idx);
-    });
-  }
-
-  function findLineIdx(sec) {
-    let idx = 0;
-    for (let i = 0; i < cfg.starts.length; i += 1) {
-      if (sec >= cfg.starts[i] - 0.08) idx = i;
+  function syncKaraoke(sec) {
+    for (let i = 0; i < charNodes.length; i += 1) {
+      const item = charNodes[i];
+      const shouldLit = sec >= item.t - 0.04;
+      if (item.lit !== shouldLit) {
+        item.lit = shouldLit;
+        item.el.classList.toggle('is-lit', shouldLit);
+      }
     }
-    return idx;
   }
 
   function updateVoiceUI(stateMode) {
@@ -688,12 +724,12 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
         return;
       }
       const sec = (performance.now() - fallbackStartMs) / 1000;
-      setActiveLine(findLineIdx(sec));
-      if (sec >= cfg.dur + 0.5) {
+      syncKaraoke(sec);
+      if (sec >= totalDur + 0.5) {
         clearInterval(fallbackTimer);
         fallbackTimer = null;
       }
-    }, 180);
+    }, 80);
   }
 
   function startAudioSyncLoop() {
@@ -702,7 +738,7 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
         rafId = null;
         return;
       }
-      setActiveLine(findLineIdx(voiceEl.currentTime));
+      syncKaraoke(voiceEl.currentTime);
       rafId = requestAnimationFrame(tick);
     };
     rafId = requestAnimationFrame(tick);
@@ -715,7 +751,7 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
       voiceEl.preload = 'auto';
       voiceEl.addEventListener('ended', () => {
         isPlaying = false;
-        setActiveLine(lines.length - 1);
+        syncKaraoke(999);
         updateVoiceUI('ended');
       });
       voiceEl.addEventListener('error', () => {
@@ -725,6 +761,7 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
       });
     }
     if (fromStart) {
+      syncKaraoke(-1);
       try { voiceEl.currentTime = 0; } catch {}
     }
     const p = voiceEl.play();
