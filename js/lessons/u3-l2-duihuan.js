@@ -9,10 +9,10 @@
 // 6: ③ 做练习 2/3 — 绿色公益（2000km→3 棵树、100 度电→1 棵树，生活迁移 + 可选倍数提示）
 // 7: ③ 做练习 3/3 — 赫尔墨斯宝物兑换机（95 碎片多级兑换 + 余数思考 + 可选模拟器与答对后多级展示）
 
-import { audio } from '../audio.js?v=129';
-import { createLessonSession } from '../lesson-session.js?v=129';
-import { keypad } from '../keypad.js?v=129';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=129';
+import { audio } from '../audio.js?v=130';
+import { createLessonSession } from '../lesson-session.js?v=130';
+import { keypad } from '../keypad.js?v=130';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=130';
 
 const TOTAL_STEPS = 8;
 
@@ -1249,14 +1249,14 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
         <div class="ex-ride-grid">
           <div class="duo-method-card" style="padding:10px;gap:7px;background:#EEF8F2;border-color:#C5E4D2;">
             <div style="font-size:13.5px;font-weight:800;color:#1A6340;">🚲 绿色出行</div>
-            <img src="./assets/u3l2_eco_bike.jpg?v=129" alt="绿色出行骑行" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
+            <img src="./assets/u3l2_eco_bike.jpg?v=130" alt="绿色出行骑行" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
             <div style="font-size:11px;font-weight:700;color:#2E7D57;">步行、骑自行车等</div>
             <div style="font-size:11.5px;font-weight:700;color:#1F3128;line-height:1.4;white-space:nowrap;">团队每累计出行 <strong class="num-font">2000</strong>千米</div>
             <div style="border-top:1px solid #CBE7D7;padding-top:6px;font-size:13.5px;font-weight:800;color:#1A6C43;">主办方种植 <span class="num-font">3</span> 棵树</div>
           </div>
           <div class="duo-method-card" style="padding:10px;gap:7px;background:#FDF8EC;border-color:#EADAB5;">
             <div style="font-size:13.5px;font-weight:800;color:#8D5F16;">💡 节约用电</div>
-            <img src="./assets/u3l2_eco_switch.jpg?v=129" alt="随手关灯节约用电" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
+            <img src="./assets/u3l2_eco_switch.jpg?v=130" alt="随手关灯节约用电" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
             <div style="font-size:11px;font-weight:700;color:#9B6D21;">随手关灯、减少电器空转</div>
             <div style="font-size:11.5px;font-weight:700;color:#3A301F;line-height:1.4;white-space:nowrap;">社区每累计节约 <strong class="num-font">100</strong>度电</div>
             <div style="border-top:1px solid #ECE0C2;padding-top:6px;font-size:13.5px;font-weight:800;color:#9A6612;">主办方种植 <span class="num-font">1</span> 棵树</div>
