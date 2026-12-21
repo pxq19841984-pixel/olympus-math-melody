@@ -9,10 +9,10 @@
 // 6: ③ 做练习 2/3 — ★★☆ 哪种方法可行？（义卖 527 − 247，数字键 5 失灵，多选 A/B/C）
 // 7: ③ 做练习 3/3 — ★★★ 计算器错误侦探（赫尔墨斯宝库 597 − 324 少算 30，逆向找两种可能：567 / 354）
 
-import { audio } from '../audio.js?v=118';
-import { createLessonSession } from '../lesson-session.js?v=118';
-import { keypad } from '../keypad.js?v=118';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=118';
+import { audio } from '../audio.js?v=119';
+import { createLessonSession } from '../lesson-session.js?v=119';
+import { keypad } from '../keypad.js?v=119';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=119';
 
 const TOTAL_STEPS = 8;
 
@@ -115,15 +115,15 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
     s2TriedShift: false,
     s2Choice: null, // 'big' | 'small' | 'same'
 
-    // Step 3: 836 - 477 (two methods)
-    s3DirChoice: null, // 'up11' | 'down11'
+    // Step 3: 836 - 477 (two methods, streamlined per Image 2)
     s3Sign: null, // '+' | '-'
-    s3Inputs: { res: '', minuend2: '' },
+    s3Inputs: { minuend2: '' },
     s3ShowCalc: false,
+    openOpMenu: null, // 's3' | 's5' | null (transient UI popover)
 
-    // Step 4: ② 理知识 (4 word slots)
-    s4Slots: [null, null, null, null],
-    s4FocusSlot: 0,
+    // Step 4: ② 理知识 (two radio choices matching Image 3)
+    s4DiffPick: null, // 'add5' | 'sub5' | 'same'
+    s4SumPick: null,  // 'add5' | 'sub5' | 'same'
 
     // Step 5: ③ 做练习 1/3 — 4 pure equations
     s5Inputs: { q1: '', q2: '', q3: '', q4num: '' },
@@ -280,6 +280,7 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
     local.calcExpr = '';
     local.calcRes = '';
     local.calcWarn = '';
+    local.openOpMenu = null;
     session.advanceNext();
   }
 
@@ -391,38 +392,87 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
   }
 
   /* ==========================================================================
-     REUSABLE COMPONENT 1: BROKEN-KEY CALCULATOR
+     REUSABLE OPERATOR DROPDOWN PILL [ ? ⌄ ] (+ / −)
      ========================================================================== */
-  function renderBrokenCalculatorHtml({ brokenKey = '7', targetLabel = '' }) {
+  function opDropdownHtml(menuId, val, { locked, checked, expected, isNext }) {
+    const isOpen = !locked && local.openOpMenu === menuId;
+    const display = val === '+' ? '+' : (val === '-' ? '−' : '?');
+    let cls = val ? '' : 'is-empty';
+    if (checked) cls = val === expected ? 'is-correct' : 'is-wrong';
+    else if (isNext && !val) cls += ' is-next-hint';
+    return `
+      <span class="op-drop-wrap">
+        <button class="op-drop-btn num-font ${cls}" data-op-toggle="${menuId}" type="button" ${locked ? 'disabled' : ''} aria-label="选择加号或减号">
+          <span>${display}</span>
+          <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.2L6 7.8l3.5-3.6"/></svg>
+        </button>
+        ${isOpen ? `
+          <span class="op-drop-menu" role="menu">
+            <button class="op-drop-item num-font ${val === '+' ? 'is-sel' : ''}" data-op-pick="${menuId}:+" type="button">＋ 加</button>
+            <button class="op-drop-item num-font ${val === '-' ? 'is-sel' : ''}" data-op-pick="${menuId}:-" type="button">− 减</button>
+          </span>
+        ` : ''}
+      </span>
+    `;
+  }
+
+  function bindOpDropdown(mainEl, menuId, onSelect) {
+    mainEl.querySelector(`[data-op-toggle="${menuId}"]`)?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audio.tap();
+      keypad.close();
+      local.activeBlankKey = null;
+      local.openOpMenu = local.openOpMenu === menuId ? null : menuId;
+      render();
+    });
+    mainEl.querySelectorAll(`[data-op-pick^="${menuId}:"]`).forEach((b) => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.tap();
+        const picked = b.dataset.opPick.split(':')[1];
+        local.openOpMenu = null;
+        local.feedback = null;
+        onSelect(picked);
+        render();
+      });
+    });
+  }
+
+  /* ==========================================================================
+     REUSABLE COMPONENT 1: BROKEN-KEY CALCULATOR (Exact Image 4 palette & layout)
+     ========================================================================== */
+  function renderBrokenCalculatorHtml({ brokenKey = '7' }) {
     const keys = [
       { k: 'AC', cls: 'is-fn' }, { k: '⌫', cls: 'is-fn' }, { k: '÷', cls: 'is-op' }, { k: '×', cls: 'is-op' },
       { k: '7', cls: '' }, { k: '8', cls: '' }, { k: '9', cls: '' }, { k: '−', cls: 'is-op' },
       { k: '4', cls: '' }, { k: '5', cls: '' }, { k: '6', cls: '' }, { k: '+', cls: 'is-op' },
       { k: '1', cls: '' }, { k: '2', cls: '' }, { k: '3', cls: '' }, { k: '=', cls: 'is-eq' },
-      { k: '0', cls: '', span2: true }
+      { k: '0', cls: '', span4: true }
     ];
     return `
       <div class="calc-shell" aria-label="按键失灵计算器">
-        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:#EED397;">
-          <span>🧮 计算器（数字键「${brokenKey}」失灵）</span>
-          ${targetLabel ? `<span style="opacity:0.85;">${targetLabel}</span>` : ''}
+        <div class="calc-screen">
+          <div class="calc-screen-top">
+            <span>计算器</span>
+            <span class="calc-expr num-font">${local.calcRes ? local.calcExpr : ''}</span>
+          </div>
+          <div class="calc-val num-font">${local.calcRes ? local.calcRes.replace(/^=\s*/, '') : (local.calcExpr || '0')}</div>
         </div>
-        <div class="calc-screen num-font">
-          <div class="calc-expr">${local.calcExpr || '&nbsp;'}</div>
-          <div class="calc-val">${local.calcRes || local.calcExpr || '0'}</div>
-        </div>
-        ${local.calcWarn ? `<div class="calc-warn">⚠ ${local.calcWarn}</div>` : ''}
+        ${local.calcWarn ? `<div class="calc-warn">${local.calcWarn}</div>` : ''}
         <div class="calc-grid">
           ${keys.map((item) => {
             const isBroken = item.k === brokenKey;
             const isShake = local.calcShakeKey === item.k;
+            const labelHtml = item.k === '⌫'
+              ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-label="退格"><path d="M20.5 6H9.2L3.5 12l5.7 6h11.3a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 20.5 6z"/><path d="M12.2 9.8l4.4 4.4m0-4.4l-4.4 4.4"/></svg>'
+              : item.k;
             return `
               <button
-                class="calc-key num-font ${item.cls} ${isBroken ? 'is-broken' : ''} ${isShake ? 'is-shake' : ''}"
+                class="calc-key ${item.cls} ${isBroken ? 'is-broken' : ''} ${isShake ? 'is-shake' : ''}"
                 data-ck="${item.k}"
                 type="button"
-                style="${item.span2 ? 'grid-column:span 2;' : ''}"
-              >${item.k}</button>
+                style="${item.span4 ? 'grid-column:1 / -1;' : ''}"
+              >${labelHtml}</button>
             `;
           }).join('')}
         </div>
@@ -503,7 +553,7 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
       <h1 class="duo-prompt-stem">${state.studentName} 想用计算器计算 37 − 26，却发现数字键「7」失灵了。不能直接输入 37，该怎么办呢？</h1>
 
       <div class="duo-stage" style="gap:10px;">
-        ${renderBrokenCalculatorHtml({ brokenKey: '7', targetLabel: '目标：37 − 26' })}
+        ${renderBrokenCalculatorHtml({ brokenKey: '7' })}
 
         <div class="duo-method-card" style="gap:9px;">
           <div class="duo-method-head">
@@ -587,33 +637,12 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
     ];
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">还是这台「7」失灵的计算器，换一种方法算 37 − 26：如果先把 37 换成 36，最后应该怎样调整，才能得到正确结果？</h1>
+      <h1 class="duo-prompt-stem">还是刚才的计算器，我们换一种方法计算 37 − 26。如果先把 37 换成 36，最后应该怎样调整，才能得到正确结果？</h1>
 
       <div class="duo-stage" style="gap:10px;">
-        <div class="diff-bar-card">
-          <div style="font-size:12.5px;font-weight:800;color:#8A6120;">✦ 条形图观察：把 37 换成 36 后，少了哪一块？</div>
-          <div class="diff-row">
-            <span class="diff-lbl">原来 37</span>
-            <div class="diff-track">
-              <div class="diff-fill is-top num-font" style="width:78%;">36（已输入）</div>
-              <div class="diff-ghost-one num-font" style="width:16%;">少 1</div>
-            </div>
-          </div>
-          <div class="diff-row">
-            <span class="diff-lbl">减去 26</span>
-            <div class="diff-track">
-              <div class="diff-fill is-bot num-font" style="width:56%;">26</div>
-              <div class="diff-gap-bar num-font" style="left:57%;width:21%;">差 10</div>
-            </div>
-          </div>
-          <div style="font-size:12px;color:#5D6A7D;text-align:center;">
-            用 36 减 26 只算出了 <strong class="num-font">10</strong>，红色虚框那「少算的 1」还没算进去哦！
-          </div>
-        </div>
-
-        <div class="duo-method-card" style="gap:9px;">
-          <div class="num-font" style="text-align:center;font-size:17px;font-weight:900;color:#173257;padding:4px 0;">
-            37 − 26 = 36 − 26 <span style="display:inline-block;padding:1px 9px;border-radius:8px;background:#EAF3FC;border:1.5px solid #4A85BD;color:#144A80;">${pick === 'add1' ? '+ 1' : (pick === 'sub1' ? '− 1' : (pick === 'none' ? '不变' : '?'))}</span>
+        <div class="duo-method-card" style="gap:10px;">
+          <div class="num-font" style="text-align:center;font-size:18px;font-weight:900;color:#173257;padding:6px 0;">
+            37 − 26 = 36 − 26 <span style="display:inline-block;padding:1px 10px;border-radius:8px;background:#EAF3FC;border:1.5px solid #4A85BD;color:#144A80;">${pick === 'add1' ? '+ 1' : (pick === 'sub1' ? '− 1' : (pick === 'none' ? '不变' : '?'))}</span>
           </div>
           <div class="duo-reason-section" style="margin-top:0;">
             ${opts.map((o) => {
@@ -634,7 +663,7 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
             ${local.s1ShowCalc ? '▲ 收起失灵计算器' : '🧮 打开失灵计算器验算一下'}
           </button>
         </div>
-        ${local.s1ShowCalc ? renderBrokenCalculatorHtml({ brokenKey: '7', targetLabel: '36 − 26 + 1' }) : ''}
+        ${local.s1ShowCalc ? renderBrokenCalculatorHtml({ brokenKey: '7' }) : ''}
       </div>
     `;
 
@@ -672,7 +701,7 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
           local.feedback = {
             ok: false,
             canRetry: true,
-            head: '再看看条形图里少掉的那一块哦',
+            head: '再想想 37 换成 36 时被减数变小了多少哦',
             msg: '把 37 换成 36 时被减数变小了 1，36 − 26 得到 10，比原来的 11 少 1，要怎样才能变回 11？'
           };
         }
@@ -702,13 +731,13 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
     ];
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">如果 37 和 26 同时减去或加上相同的数，它们的差会发生什么变化？动手试一试！</h1>
+      <h1 class="duo-prompt-stem">还是按键「7」失灵的计算器，如果 37 和 26 同时减去 1，它们的差会发生什么变化？</h1>
 
       <div class="duo-stage" style="gap:10px;">
         <div class="diff-bar-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
             <span style="font-size:13px;font-weight:800;color:#173257;" class="num-font">
-              当前算式：${topVal} − ${botVal} = <strong style="color:#1E7549;">${topVal - botVal}</strong>
+              当前算式：${topVal} − ${botVal} = <strong style="color:#C93B2B;">${topVal - botVal}</strong>
             </span>
             <span style="font-size:11.5px;font-weight:700;color:#8D601A;">
               ${d === 0 ? '原算式' : (d < 0 ? `同时减 ${Math.abs(d)}` : `同时加 ${d}`)}
@@ -738,7 +767,7 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
 
         ${!local.s2TriedShift ? `
           <div style="text-align:center;">
-            <span class="duo-blink-red-tip" style="display:inline-block;">点击「− 同时减 1」或「+ 同时加 1」，观察绿色长度差！</span>
+            <span class="duo-blink-red-tip" style="display:inline-block;">点击「− 同时减 1」或「+ 同时加 1」，观察红色「差 = 11」的变化！</span>
           </div>
         ` : `
           <div class="duo-method-card" style="gap:9px;border-color:#DFCFAF;">
@@ -812,7 +841,7 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
             ok: false,
             canRetry: true,
             head: '再多点几次「同时减 1 / 同时加 1」观察一下',
-            msg: '看绿色「差 = 11」那一截的长度和数字，不管一起变长还是变短，它有没有变化？'
+            msg: '看红色虚框里「差 = 11」的长度和数字，不管一起变长还是变短，它有没有变化？'
           };
         }
         render();
@@ -821,7 +850,7 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
   }
 
   /* ==========================================================================
-     STEP 4 (index 3): 知识点 4 · 更复杂的按键故障（836 − 477，改变减数！）
+     STEP 4 (index 3): 知识点 4 · 更复杂的按键故障（836 − 477，严格按图2极简交互）
      ========================================================================== */
   function renderStep3Complex836(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
@@ -830,65 +859,39 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
 
     let nextKey = null;
     if (!checked && !locked && !local.activeBlankKey) {
-      if (!inp.res) nextKey = 's3res';
+      if (!local.s3Sign) nextKey = 's3op';
       else if (!inp.minuend2) nextKey = 's3m2';
     }
-
-    const dirCls = (id) => {
-      if (checked) {
-        if (id === 'up11' && local.s3DirChoice === 'up11') return 'correct';
-        if (id === local.s3DirChoice && id !== 'up11') return 'wrong';
-      } else if (local.s3DirChoice === id) return 'selected';
-      return '';
-    };
-
-    const signCls = (s) => {
-      if (checked) {
-        if (s === '-' && local.s3Sign === '-') return 'is-ok';
-        if (s === local.s3Sign && s !== '-') return 'is-err';
-      } else if (local.s3Sign === s) return 'is-sel';
-      return '';
-    };
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">数字键「7」仍然失灵，${state.studentName} 这次要计算 836 − 477（减数里有两个 7）。用两种方法算一算！</h1>
 
       <div class="duo-stage" style="gap:10px;">
-        <!-- Method 1: Compensate subtrahend -->
-        <div class="duo-method-card" style="gap:9px;">
+        <div class="duo-method-card" style="gap:10px;overflow:visible;position:relative;z-index:${local.openOpMenu === 's3' ? 20 : 1};">
           <div class="duo-method-head">
-            <span class="duo-method-title">方法一 · 换数补偿法（把 477 换成 466）</span>
+            <span class="duo-method-title" style="color:#C93B2B;">方法一 · 换数补偿法</span>
           </div>
-          <div style="font-size:13px;color:#475569;line-height:1.5;">
-            把减数 <strong class="num-font">477 → 466</strong>（少减了 <strong class="num-font">11</strong>），算出的结果会变大还是变小？
+          <div style="font-size:13.5px;color:#2C3B50;line-height:1.55;">
+            把减数 477 换成 466，少减了 11。怎样调整算式，才能使结果保持不变？
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button class="duo-seg-btn ${dirCls('up11')}" data-s3d="up11" type="button" ${locked ? 'disabled' : ''}>变大 11</button>
-            <button class="duo-seg-btn ${dirCls('down11')}" data-s3d="down11" type="button" ${locked ? 'disabled' : ''}>变小 11</button>
-          </div>
-          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px;font-weight:800;color:#173257;padding-top:2px;">
-            <span class="num-font">836 − 466</span>
-            <span class="sign-toggle-grp">
-              <button class="sign-toggle-btn ${signCls('+')}" data-s3s="+" type="button" ${locked ? 'disabled' : ''}>+</button>
-              <button class="sign-toggle-btn ${signCls('-')}" data-s3s="-" type="button" ${locked ? 'disabled' : ''}>−</button>
-            </span>
-            <span class="num-font">11 =</span>
-            ${blankBtnHtml('s3res', inp.res, { locked, checked, isOk: inp.res.trim() === '359', isNext: nextKey === 's3res', minW: 58 })}
+          <div class="num-font" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:16.5px;font-weight:900;color:#142845;padding:4px 0;">
+            <span>836 − 477 = 836 − 466</span>
+            ${opDropdownHtml('s3', local.s3Sign, { locked, checked, expected: '-', isNext: nextKey === 's3op' })}
+            <span>11</span>
           </div>
         </div>
 
-        <!-- Method 2: Difference-invariant -->
-        <div class="duo-method-card" style="gap:8px;">
+        <div class="duo-method-card" style="gap:10px;">
           <div class="duo-method-head">
-            <span class="duo-method-title">方法二 · 差不变的规律</span>
+            <span class="duo-method-title" style="color:#C93B2B;">方法二 · 差不变的规律</span>
           </div>
-          <div style="font-size:13px;color:#475569;line-height:1.5;">
-            如果减数 477 减去了 11（变成 466），被减数也要减 11：
+          <div style="font-size:13.5px;color:#2C3B50;line-height:1.55;">
+            把 477 减去 11 得到 466，要使差保持不变，836 应该换成多少？
           </div>
-          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:15px;font-weight:800;color:#173257;">
-            <span class="num-font">836 − 11 =</span>
-            ${blankBtnHtml('s3m2', inp.minuend2, { locked, checked, isOk: inp.minuend2.trim() === '825', isNext: nextKey === 's3m2', minW: 58 })}
-            <span style="font-size:12.5px;font-weight:700;color:#5D6A7D;">→ 再算 <span class="num-font">${inp.minuend2 || '?'} − 466</span></span>
+          <div class="num-font" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:16.5px;font-weight:900;color:#142845;padding:4px 0;">
+            <span>836 − 477 =</span>
+            ${blankBtnHtml('s3m2', inp.minuend2, { locked, checked, isOk: inp.minuend2.trim() === '825', isNext: nextKey === 's3m2', minW: 64 })}
+            <span>− 466</span>
           </div>
         </div>
 
@@ -897,26 +900,12 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
             ${local.s3ShowCalc ? '▲ 收起失灵计算器' : '🧮 打开失灵计算器验算（提示：结果允许出现 7）'}
           </button>
         </div>
-        ${local.s3ShowCalc ? renderBrokenCalculatorHtml({ brokenKey: '7', targetLabel: '836 − 477' }) : ''}
+        ${local.s3ShowCalc ? renderBrokenCalculatorHtml({ brokenKey: '7' }) : ''}
       </div>
     `;
 
-    mainEl.querySelectorAll('[data-s3d]').forEach((b) => {
-      b.addEventListener('click', () => {
-        audio.tap();
-        local.s3DirChoice = b.dataset.s3d;
-        local.feedback = null;
-        render();
-      });
-    });
-    mainEl.querySelectorAll('[data-s3s]').forEach((b) => {
-      b.addEventListener('click', () => {
-        audio.tap();
-        local.s3Sign = b.dataset.s3s;
-        local.feedback = null;
-        render();
-      });
-    });
+    bindOpDropdown(mainEl, 's3', (v) => { local.s3Sign = v; });
+
     mainEl.querySelector('#btn-s3-calc')?.addEventListener('click', () => {
       audio.tap();
       local.s3ShowCalc = !local.s3ShowCalc;
@@ -924,21 +913,19 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
     });
     if (local.s3ShowCalc) bindBrokenCalculator(mainEl, { brokenKey: '7' });
 
-    const isReady = () => Boolean(local.s3DirChoice && local.s3Sign && inp.res.trim() && inp.minuend2.trim());
+    const isReady = () => Boolean(local.s3Sign && inp.minuend2.trim());
     const doCheck = () => {
       if (!isReady()) return;
       keypad.close();
-      const ok = local.s3DirChoice === 'up11'
-        && local.s3Sign === '-'
-        && inp.res.trim() === '359'
-        && inp.minuend2.trim() === '825';
+      local.openOpMenu = null;
+      const ok = local.s3Sign === '-' && inp.minuend2.trim() === '825';
       recordStepResult(3, ok);
       if (ok) {
         audio.correct();
         local.feedback = {
           ok: true,
-          head: '✦ 太厉害了！减数变化方向完全拿捏！',
-          msg: '少减了 11，得数就变大 11，所以要再减去 11（836−466=370，370−11=359）；用差不变则是 825−466=359！'
+          head: '✦ 太厉害了！两种方法都完全正确！',
+          msg: '方法一：836 − 466 − 11 = 370 − 11 = 359（少减了 11 要再减 11）；方法二：825 − 466 = 359（被减数和减数同时减 11，差不变）！'
         };
       } else {
         audio.gentleWrong();
@@ -946,122 +933,135 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
           ok: false,
           canRetry: true,
           head: '注意！这次改变的是“减数”哦',
-          msg: '把减数从 477 换成 466，相当于少减了 11，剩下的数反而变大了 11，最后应该加 11 还是减 11？'
+          msg: '方法一：少减了 11，剩下的结果变大了 11，最后要加还是减 11？方法二：减数减去了 11，被减数也要同时减去多少？'
         };
       }
       render();
     };
 
-    bindKeypadBlank(mainEl, 's3res', () => local.s3Inputs.res, (v) => { local.s3Inputs.res = v; }, { locked, maxLen: 4, onUpdate: () => syncCheckBtn(isReady(), doCheck) });
     bindKeypadBlank(mainEl, 's3m2', () => local.s3Inputs.minuend2, (v) => { local.s3Inputs.minuend2 = v; }, { locked, maxLen: 4, onUpdate: () => syncCheckBtn(isReady(), doCheck) });
 
     renderFooter(footerEl, { ready: isReady(), onCheck: doCheck });
   }
 
   /* ==========================================================================
-     STEP 5 (index 4): ② 理知识 · 补全算式变形心法（含拓展：和不变的规律）
+     STEP 5 (index 4): ② 理知识 · 严格按图3结构与文案（上方两种方法总结 + 下方两道规律单选）
      ========================================================================== */
-  const SUMMARY_CHIPS = [
-    { id: 'sameNum', text: '相同' },
-    { id: 'sameVal', text: '不变' },
-    { id: 'opp', text: '相反' },
-    { id: 'add', text: '相加' }
-  ];
-  const SUMMARY_ANS = ['add', 'sameVal', 'sameNum', 'opp'];
-
   function renderStep4Summary(mainEl, footerEl) {
-    const slots = local.s4Slots;
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const chipText = (id) => SUMMARY_CHIPS.find((c) => c.id === id)?.text || '';
+    const diffOpts = [
+      { id: 'add5', text: '增加 5' },
+      { id: 'sub5', text: '减少 5' },
+      { id: 'same', text: '不变' }
+    ];
+    const sumOpts = [
+      { id: 'add5', text: '增加 5' },
+      { id: 'sub5', text: '减少 5' },
+      { id: 'same', text: '不变' }
+    ];
 
-    const renderSlot = (idx) => {
-      const val = slots[idx];
-      const isFocused = !checked && local.s4FocusSlot === idx;
-      let cls = '';
-      if (checked) cls = val === SUMMARY_ANS[idx] ? 'is-correct' : 'is-wrong';
-      else if (val) cls = isFocused ? 'is-filled is-focus' : 'is-filled';
-      else if (isFocused) cls = 'is-focus';
-      const label = val ? chipText(val) : (isFocused ? '▼ 填这里' : '待填');
-      return `<button class="duo-word-slot ${cls}" data-slot="${idx}" type="button" ${locked ? 'disabled' : ''}>${label}</button>`;
+    const radioCls = (cur, id, expected) => {
+      if (checked) {
+        if (id === expected && cur === expected) return 'correct';
+        if (id === cur && id !== expected) return 'wrong';
+      } else if (cur === id) return 'selected';
+      return '';
     };
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt" style="margin:6px 0 10px;">补全算式变形心法</h1>
-      <div class="duo-stage" style="gap:14px;">
-        <div class="duo-summary-card">
-          <div class="duo-summary-item">
-            <span class="duo-summary-num">1</span><strong>拆分法：</strong>把不能直接输入的数，用其他不含失灵数字的数${renderSlot(0)}来代替。
+      <h1 class="duo-prompt-stem">计算器的数字键 <span style="color:#C93B2B;">7</span> 失灵了，不能直接输入 37。计算 37 − 26 时，可以采用以下两种方法。</h1>
+
+      <div class="duo-stage" style="gap:11px;">
+        <div class="duo-method-card" style="gap:10px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:#9A6C22;margin-bottom:4px;">拆分法</div>
+            <div style="font-size:13.5px;color:#273447;margin-bottom:7px;">把 37 拆成 34 + 3，再进行计算。</div>
+            <div class="num-font" style="text-align:center;font-size:17px;font-weight:900;color:#173257;">
+              <span style="color:#9A6C22;">37</span> − 26 = <span style="color:#9A6C22;">34 + 3</span> − 26
+            </div>
           </div>
-          <div class="duo-summary-item">
-            <span class="duo-summary-num">2</span><strong>换数补偿法：</strong>把一个数换成另一个数后，通过适当调整，让计算结果保持${renderSlot(1)}。
-          </div>
-          <div class="duo-summary-item">
-            <span class="duo-summary-num">3</span><strong>差不变的规律：</strong>被减数和减数同时加上或减去${renderSlot(2)}的数，差不变。
-          </div>
-          <div class="duo-summary-item">
-            <span class="duo-summary-num">4</span><strong>拓展 · 和不变的规律：</strong>一个加数增加几，另一个加数就减少几，变化方向${renderSlot(3)}，和不变。<span class="num-font" style="font-size:12.5px;color:#6E5B3B;">（例：48 + 23 = 50 + 21）</span>
+          <div style="height:1px;background:#EFE7D8;"></div>
+          <div>
+            <div style="font-size:13.5px;font-weight:800;color:#9A6C22;margin-bottom:4px;">换数补偿法</div>
+            <div style="font-size:13.5px;color:#273447;margin-bottom:7px;">把 37 换成 36，少算了 1，最后再加上 1。</div>
+            <div class="num-font" style="text-align:center;font-size:17px;font-weight:900;color:#173257;">
+              <span style="color:#9A6C22;">37</span> − 26 = <span style="color:#9A6C22;">36</span> − 26 <span style="color:#C93B2B;">+ 1</span>
+            </div>
           </div>
         </div>
 
-        <div class="duo-word-bank">
-          ${SUMMARY_CHIPS.map((c) => {
-            const used = slots.includes(c.id);
-            return `<button class="duo-word-chip ${used ? 'is-used' : ''}" data-chip="${c.id}" type="button" ${locked || used ? 'disabled' : ''}>${c.text}</button>`;
-          }).join('')}
+        <div style="font-size:15px;font-weight:800;color:#172B46;margin-top:2px;">根据算式变化的规律，选择正确答案。</div>
+
+        <div class="duo-method-card" style="gap:12px;">
+          <div>
+            <div style="font-size:13.5px;color:#1E314B;line-height:1.55;">
+              <strong>差不变的规律：</strong>被减数增加 5，要使差不变，减数应该怎样变化？
+            </div>
+            <div class="u3-radio-group">
+              ${diffOpts.map((o) => `
+                <button class="u3-radio-opt ${radioCls(local.s4DiffPick, o.id, 'add5')}" data-s4d="${o.id}" type="button" ${locked ? 'disabled' : ''}>
+                  <span class="u3-radio-dot"></span><span>${o.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div style="height:1px;background:#EFE7D8;"></div>
+
+          <div>
+            <div style="font-size:13.5px;color:#1E314B;line-height:1.55;">
+              <strong>和不变的规律：</strong>一个加数增加 5，要使和不变，另一个加数应该怎样变化？
+            </div>
+            <div class="u3-radio-group">
+              ${sumOpts.map((o) => `
+                <button class="u3-radio-opt ${radioCls(local.s4SumPick, o.id, 'sub5')}" data-s4s="${o.id}" type="button" ${locked ? 'disabled' : ''}>
+                  <span class="u3-radio-dot"></span><span>${o.text}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
         </div>
       </div>
     `;
 
-    mainEl.querySelectorAll('[data-slot]').forEach((b) => {
+    mainEl.querySelectorAll('[data-s4d]').forEach((b) => {
       b.addEventListener('click', () => {
-        const idx = Number(b.dataset.slot);
         audio.tap();
+        local.s4DiffPick = b.dataset.s4d;
         local.feedback = null;
-        if (local.s4Slots[idx]) local.s4Slots[idx] = null;
-        local.s4FocusSlot = idx;
+        render();
+      });
+    });
+    mainEl.querySelectorAll('[data-s4s]').forEach((b) => {
+      b.addEventListener('click', () => {
+        audio.tap();
+        local.s4SumPick = b.dataset.s4s;
+        local.feedback = null;
         render();
       });
     });
 
-    mainEl.querySelectorAll('[data-chip]').forEach((b) => {
-      b.addEventListener('click', () => {
-        audio.tap();
-        local.feedback = null;
-        const cid = b.dataset.chip;
-        let target = local.s4FocusSlot;
-        if (target == null || target < 0 || local.s4Slots[target]) {
-          target = local.s4Slots.findIndex((x) => !x);
-        }
-        if (target >= 0) {
-          local.s4Slots[target] = cid;
-          const next = local.s4Slots.findIndex((x) => !x);
-          local.s4FocusSlot = next >= 0 ? next : -1;
-          render();
-        }
-      });
-    });
-
-    const allFilled = slots.every(Boolean);
+    const allPicked = Boolean(local.s4DiffPick && local.s4SumPick);
     renderFooter(footerEl, {
-      ready: allFilled,
+      ready: allPicked,
       onCheck: () => {
-        const ok = slots.every((v, i) => v === SUMMARY_ANS[i]);
+        const ok = local.s4DiffPick === 'add5' && local.s4SumPick === 'sub5';
         recordStepResult(4, ok);
         if (ok) {
           audio.correct();
           local.feedback = {
             ok: true,
-            head: '✦ 四大变形心法全掌握！已收录进笔记',
-            msg: '差不变要“同增同减”，和不变要“一增一减（方向相反）”，进入「③ 做练习」检验一下吧！'
+            head: '✦ 规律辨析满分！已收录进笔记',
+            msg: '差不变要“同增同减”（被减数加 5，减数也加 5）；和不变要“一增一减”（一个加数加 5，另一个减 5）！'
           };
         } else {
           audio.gentleWrong();
           local.feedback = {
             ok: false,
             canRetry: true,
-            head: '有词块放错位置啦',
-            msg: '点一下红框里的词块退回重放：区分清楚“差不变”是同向变化，“和不变”是一增一减哦！'
+            head: '再区分一下“差不变”和“和不变”哦',
+            msg: '举个小例子试一试：10 − 6 = 4，10 增加 5 变成 15，6 变多少差还是 4？10 + 6 = 16，10 增加 5 变成 15，6 变多少和还是 16？'
           };
         }
         render();
@@ -1070,7 +1070,7 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
   }
 
   /* ==========================================================================
-     STEP 6 (index 5): ③ 做练习 1/3 — ★☆☆ 算式变形（基础巩固）
+     STEP 6 (index 5): ③ 做练习 1/3 — ★☆☆ 算式变形（基础巩固，第4题用清晰下拉框选符号）
      ========================================================================== */
   function renderStep5EquationTransform(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
@@ -1082,16 +1082,9 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
       if (!inp.q1) nextKey = 's5q1';
       else if (!inp.q2) nextKey = 's5q2';
       else if (!inp.q3) nextKey = 's5q3';
+      else if (!local.s5Q4Sign) nextKey = 's5op';
       else if (!inp.q4num) nextKey = 's5q4n';
     }
-
-    const signCls = (s) => {
-      if (checked) {
-        if (s === '+' && local.s5Q4Sign === '+') return 'is-ok';
-        if (s === local.s5Q4Sign && s !== '+') return 'is-err';
-      } else if (local.s5Q4Sign === s) return 'is-sel';
-      return '';
-    };
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">在下面的空格中填入合适的数或运算符号，使等式成立。</h1>
@@ -1119,32 +1112,23 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
           </div>
         </div>
 
-        <div class="duo-dual-card" style="justify-content:center;">
+        <div class="duo-dual-card" style="justify-content:center;overflow:visible;position:relative;z-index:${local.openOpMenu === 's5' ? 20 : 1};">
           <div class="num-font" style="display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px;font-size:16.5px;font-weight:800;color:#173257;">
             <span>317 − 99 = 317 − 100</span>
-            <span class="sign-toggle-grp">
-              <button class="sign-toggle-btn ${signCls('+')}" data-s5s="+" type="button" ${locked ? 'disabled' : ''}>+</button>
-              <button class="sign-toggle-btn ${signCls('-')}" data-s5s="-" type="button" ${locked ? 'disabled' : ''}>−</button>
-            </span>
+            ${opDropdownHtml('s5', local.s5Q4Sign, { locked, checked, expected: '+', isNext: nextKey === 's5op' })}
             ${blankBtnHtml('s5q4n', inp.q4num, { locked, checked, isOk: inp.q4num.trim() === '1', isNext: nextKey === 's5q4n', minW: 48 })}
           </div>
         </div>
       </div>
     `;
 
-    mainEl.querySelectorAll('[data-s5s]').forEach((b) => {
-      b.addEventListener('click', () => {
-        audio.tap();
-        local.s5Q4Sign = b.dataset.s5s;
-        local.feedback = null;
-        render();
-      });
-    });
+    bindOpDropdown(mainEl, 's5', (v) => { local.s5Q4Sign = v; });
 
     const isReady = () => Boolean(inp.q1.trim() && inp.q2.trim() && inp.q3.trim() && local.s5Q4Sign && inp.q4num.trim());
     const doCheck = () => {
       if (!isReady()) return;
       keypad.close();
+      local.openOpMenu = null;
       const ok = inp.q1.trim() === '37'
         && inp.q2.trim() === '124'
         && inp.q3.trim() === '6'
@@ -1198,17 +1182,6 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
       <h1 class="duo-prompt-stem">学校义卖活动共收入 527 元，购买材料花费 247 元。记账时计算器的数字键「5」失灵了，下面哪些算式既能输入又能得到正确结果？（可多选）</h1>
 
       <div class="duo-stage" style="gap:10px;">
-        <div class="duo-method-card" style="padding:10px 12px;background:#FBF7EE;border-color:#DFCFAF;gap:6px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:13px;font-weight:700;color:#2A3B52;">
-            <span>义卖收入 <strong class="num-font">527 元</strong></span>
-            <span>材料支出 <strong class="num-font">247 元</strong></span>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding-top:5px;border-top:1px dashed #E2D5BC;">
-            <span class="num-font" style="font-size:14px;font-weight:800;color:#173257;">待计算：527 − 247</span>
-            <span style="font-size:12px;font-weight:800;color:#C93B2B;background:#FCECE9;border:1px solid #E5B2A8;padding:2px 8px;border-radius:999px;">数字键「5」失灵</span>
-          </div>
-        </div>
-
         <div class="duo-reason-section" style="margin-top:0;">
           ${options.map((o) => {
             const sel = picks.includes(o.id);
@@ -1480,6 +1453,14 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
     }
 
     session.mountProgressNav(mainEl);
+    if (local.openOpMenu) {
+      mainEl.addEventListener('click', () => {
+        if (local.openOpMenu) {
+          local.openOpMenu = null;
+          render();
+        }
+      });
+    }
     session.persist();
   }
 
