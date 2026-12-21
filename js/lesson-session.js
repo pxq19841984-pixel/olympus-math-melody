@@ -6,15 +6,15 @@
 // 4. Two-category completion gate modal (待订正 vs 未完成) with guided sequential remediation
 // 5. Two-step confirmation for 「重新从头做」
 
-import { audio } from './audio.js?v=119';
-import { keypad } from './keypad.js?v=119';
+import { audio } from './audio.js?v=120';
+import { keypad } from './keypad.js?v=120';
 import {
   loadLessonDraft,
   saveLessonDraft,
   clearLessonDraft,
   setActiveLessonId,
   clearActiveLessonId
-} from './storage.js?v=119';
+} from './storage.js?v=120';
 
 const TRANSIENT_KEY_RE = /^(feedback|activeBlankKey|.*Active$|.*JustAdded$|.*Unfold.*|.*JustMerged$|.*RestoredId$|.*Wobble$|.*Anim.*|.*Timer.*)$/;
 

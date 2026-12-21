@@ -9,10 +9,10 @@
 // 6: ③ 做练习 2/3 — ★★☆ 哪种方法可行？（义卖 527 − 247，数字键 5 失灵，多选 A/B/C）
 // 7: ③ 做练习 3/3 — ★★★ 计算器错误侦探（赫尔墨斯宝库 597 − 324 少算 30，逆向找两种可能：567 / 354）
 
-import { audio } from '../audio.js?v=119';
-import { createLessonSession } from '../lesson-session.js?v=119';
-import { keypad } from '../keypad.js?v=119';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=119';
+import { audio } from '../audio.js?v=120';
+import { createLessonSession } from '../lesson-session.js?v=120';
+import { keypad } from '../keypad.js?v=120';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=120';
 
 const TOTAL_STEPS = 8;
 
@@ -553,39 +553,33 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
       <h1 class="duo-prompt-stem">${state.studentName} 想用计算器计算 37 − 26，却发现数字键「7」失灵了。不能直接输入 37，该怎么办呢？</h1>
 
       <div class="duo-stage" style="gap:10px;">
-        ${renderBrokenCalculatorHtml({ brokenKey: '7' })}
-
-        <div class="duo-method-card" style="gap:9px;">
+        <div class="duo-method-card" style="gap:10px;">
           <div class="duo-method-head">
             <span class="duo-method-title">拆分法 · 把 37 拆成两个不含「7」的数相加</span>
           </div>
           ${!locked && !checked ? `
             <div style="text-align:center;">
               <span class="duo-blink-red-tip" style="display:inline-block;">
-                ${local.s0TriedBroken
-                  ? '把 37 拆成两个不含 7 的数，再用上面的计算器验证结果！'
-                  : '先试着按一下失灵的「7」，再把 37 拆成两个不含 7 的数！'}
+                把 37 拆成两个不含数字 7 的数，再算出 37 − 26 的结果！
               </span>
             </div>
           ` : ''}
-          <div style="display:flex;flex-direction:column;gap:9px;font-size:15px;font-weight:700;color:#172B46;">
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:15.5px;font-weight:700;color:#172B46;">
             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
               <span class="num-font">37 =</span>
-              ${blankBtnHtml('s0a', inp.a, { locked, checked, isOk: splitValid, isNext: nextKey === 's0a', minW: 52 })}
+              ${blankBtnHtml('s0a', inp.a, { locked, checked, isOk: splitValid, isNext: nextKey === 's0a', minW: 54 })}
               <span class="num-font">+</span>
-              ${blankBtnHtml('s0b', inp.b, { locked, checked, isOk: splitValid, isNext: nextKey === 's0b', minW: 52 })}
+              ${blankBtnHtml('s0b', inp.b, { locked, checked, isOk: splitValid, isNext: nextKey === 's0b', minW: 54 })}
               <span style="font-size:12px;color:#6E7A8B;">（不含数字 7）</span>
             </div>
             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
-              <span>验证结果：<span class="num-font">37 − 26 =</span></span>
-              ${blankBtnHtml('s0ans', inp.ans, { locked, checked, isOk: ansOk, isNext: nextKey === 's0ans', minW: 52 })}
+              <span>计算结果：<span class="num-font">37 − 26 =</span></span>
+              ${blankBtnHtml('s0ans', inp.ans, { locked, checked, isOk: ansOk, isNext: nextKey === 's0ans', minW: 54 })}
             </div>
           </div>
         </div>
       </div>
     `;
-
-    bindBrokenCalculator(mainEl, { brokenKey: '7' });
 
     const isReady = () => Boolean(inp.a.trim() && inp.b.trim() && inp.ans.trim());
     const doCheck = () => {
@@ -609,7 +603,7 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
           head: hasSeven ? '拆出来的数里不能有失灵的「7」哦！' : '再核对一下红框里的拆分或结果哦',
           msg: hasSeven
             ? '因为数字键「7」失灵了，选两个相加等于 37、且都不含数字 7 的数试一试！'
-            : '先检查两个数相加是否正好等于 37，再把拆分后的算式输进计算器减 26 验证一下！'
+            : '先检查两个数相加是否正好等于 37，再算一算 37 − 26 等于多少！'
         };
       }
       render();
