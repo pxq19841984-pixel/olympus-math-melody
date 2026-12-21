@@ -9,10 +9,10 @@
 // 6: ③ 做练习 2/3 — ★★☆ 哪种方法可行？（义卖 527 − 247，数字键 5 失灵，多选 A/B/C）
 // 7: ③ 做练习 3/3 — ★★★ 计算器错误侦探（赫尔墨斯宝库 597 − 324 少算 30，逆向找两种可能：567 / 354）
 
-import { audio } from '../audio.js?v=134';
-import { createLessonSession } from '../lesson-session.js?v=134';
-import { keypad } from '../keypad.js?v=134';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=134';
+import { audio } from '../audio.js?v=135';
+import { createLessonSession } from '../lesson-session.js?v=135';
+import { keypad } from '../keypad.js?v=135';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=135';
 
 const TOTAL_STEPS = 8;
 
@@ -560,7 +560,7 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
           ${!locked && !checked ? `
             <div style="text-align:center;">
               <span class="duo-blink-red-tip" style="display:inline-block;">
-                把 37 拆成两个不含数字 7 的数，再算出 37 − 26 的结果！
+                把 37 拆成两个不含 7 的数，再算 37 − 26！
               </span>
             </div>
           ` : ''}
@@ -964,29 +964,9 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
     };
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">计算器的数字键 <span style="color:#C93B2B;">7</span> 失灵了，不能直接输入 37。计算 37 − 26 时，可以采用以下两种方法。</h1>
+      <h1 class="duo-prompt-stem">根据算式变化的规律，选择正确答案。</h1>
 
-      <div class="duo-stage" style="gap:11px;">
-        <div class="duo-method-card" style="gap:10px;">
-          <div>
-            <div style="font-size:13.5px;font-weight:800;color:#9A6C22;margin-bottom:4px;">拆分法</div>
-            <div style="font-size:13.5px;color:#273447;margin-bottom:7px;">把 37 拆成 34 + 3，再进行计算。</div>
-            <div class="num-font" style="text-align:center;font-size:17px;font-weight:900;color:#173257;">
-              <span style="color:#9A6C22;">37</span> − 26 = <span style="color:#9A6C22;">34 + 3</span> − 26
-            </div>
-          </div>
-          <div style="height:1px;background:#EFE7D8;"></div>
-          <div>
-            <div style="font-size:13.5px;font-weight:800;color:#9A6C22;margin-bottom:4px;">换数补偿法</div>
-            <div style="font-size:13.5px;color:#273447;margin-bottom:7px;">把 37 换成 36，少算了 1，最后再加上 1。</div>
-            <div class="num-font" style="text-align:center;font-size:17px;font-weight:900;color:#173257;">
-              <span style="color:#9A6C22;">37</span> − 26 = <span style="color:#9A6C22;">36</span> − 26 <span style="color:#C93B2B;">+ 1</span>
-            </div>
-          </div>
-        </div>
-
-        <div style="font-size:15px;font-weight:800;color:#172B46;margin-top:2px;">根据算式变化的规律，选择正确答案。</div>
-
+      <div class="duo-stage" style="gap:12px;">
         <div class="duo-method-card" style="gap:12px;">
           <div>
             <div style="font-size:13.5px;color:#1E314B;line-height:1.55;">
@@ -1013,6 +993,25 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
                   <span class="u3-radio-dot"></span><span>${o.text}</span>
                 </button>
               `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="duo-ref-note-card">
+          <div style="font-size:12.5px;font-weight:700;color:#7C6A4E;">💡 方法回顾：计算器数字键 <span style="color:#C93B2B;">7</span> 失灵时，计算 37 − 26 的两种方法</div>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#8D6523;margin-bottom:3px;">拆分法</div>
+            <div style="font-size:13px;color:#475467;margin-bottom:5px;">把 37 拆成 34 + 3，再进行计算。</div>
+            <div class="num-font" style="text-align:center;font-size:16px;font-weight:800;color:#1E3554;">
+              <span style="color:#9A6C22;">37</span> − 26 = <span style="color:#9A6C22;">34 + 3</span> − 26
+            </div>
+          </div>
+          <div style="height:1px;background:rgba(205,186,152,0.32);"></div>
+          <div>
+            <div style="font-size:13px;font-weight:800;color:#8D6523;margin-bottom:3px;">换数补偿法</div>
+            <div style="font-size:13px;color:#475467;margin-bottom:5px;">把 37 换成 36，少算了 1，最后再加上 1。</div>
+            <div class="num-font" style="text-align:center;font-size:16px;font-weight:800;color:#1E3554;">
+              <span style="color:#9A6C22;">37</span> − 26 = <span style="color:#9A6C22;">36</span> − 26 <span style="color:#C93B2B;">+ 1</span>
             </div>
           </div>
         </div>
@@ -1347,7 +1346,7 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=134');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=135');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.70) 0%, rgba(18,36,64,0.58) 100%);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

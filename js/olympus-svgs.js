@@ -377,7 +377,7 @@ const VALID_MEDAL_KEYS = new Set([
   'leaf', 'pie', 'bars', 'star', 'sun', 'hourglass', 'crown'
 ]);
 
-const MEDAL_ASSET_VERSION = '?v=134';
+const MEDAL_ASSET_VERSION = '?v=135';
 
 function resolveMedalKey(badgeKey, fallback = 'shield') {
   return VALID_MEDAL_KEYS.has(badgeKey) ? badgeKey : fallback;
@@ -405,23 +405,71 @@ export function renderEmbossedCoinSVG(badgeKey = 'shield', isGold = false) {
   return `<img class="coin-medal-img ${isGold ? 'is-gold' : 'is-stone'}" src="./assets/medals/medal_${key}.webp${MEDAL_ASSET_VERSION}" alt="" width="30" height="30" loading="lazy" decoding="async" draggable="false"/>`;
 }
 
+// Auto-arm every newly mounted .victory-medal-stage ONLY after its WebP images finish decoding
+// so mobile WebKit / WeChat never displays a frozen, crooked, or half-loaded first frame!
+function armVictoryMedalStages() {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll('.victory-medal-stage:not([data-medal-armed])').forEach((stage) => {
+    stage.setAttribute('data-medal-armed', '1');
+    const imgs = [...stage.querySelectorAll('img')];
+    const trigger = () => {
+      if (!stage.isConnected || stage.classList.contains('is-entered')) return;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (stage.isConnected) stage.classList.add('is-entered');
+        });
+      });
+    };
+    const decodeAll = Promise.all(
+      imgs.map((img) => {
+        if (img.complete && img.naturalWidth > 0) {
+          return typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve();
+        }
+        return new Promise((resolve) => {
+          const done = () => {
+            if (typeof img.decode === 'function') img.decode().catch(() => {}).finally(resolve);
+            else resolve();
+          };
+          img.addEventListener('load', done, { once: true });
+          img.addEventListener('error', resolve, { once: true });
+        });
+      })
+    );
+    Promise.race([decodeAll, new Promise((r) => setTimeout(r, 260))]).then(trigger);
+  });
+}
+
+if (typeof window !== 'undefined' && typeof MutationObserver !== 'undefined') {
+  const _medalObs = new MutationObserver(() => armVictoryMedalStages());
+  const startObs = () => {
+    if (document.body) {
+      _medalObs.observe(document.body, { childList: true, subtree: true });
+      armVictoryMedalStages();
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startObs, { once: true });
+  else startObs();
+}
+
 export function renderOrnateVictoryMedalSVG(badgeKey = 'tree') {
   const key = resolveMedalKey(badgeKey, 'tree');
   const frontUrl = `./assets/medals/medal_${key}.webp${MEDAL_ASSET_VERSION}`;
   const backUrl = `./assets/medals/medal_back.webp${MEDAL_ASSET_VERSION}`;
   const wreathUrl = `./assets/medals/medal_wreath.webp${MEDAL_ASSET_VERSION}`;
   preloadMedalAsset(frontUrl);
+  preloadMedalAsset(backUrl);
+  preloadMedalAsset(wreathUrl);
   return `
-    <div class="victory-medal-stage" role="button" tabindex="0" title="点击再转一圈" aria-label="通关荣耀香槟金勋章，点击可再次旋转欣赏" onclick="const s=this;s.classList.remove('is-respin');void s.offsetWidth;s.classList.add('is-respin');">
+    <div class="victory-medal-stage" role="button" tabindex="0" title="点击再转一圈" aria-label="通关荣耀香槟金勋章，点击可再次旋转欣赏" onclick="const s=this;s.classList.add('is-entered');s.classList.remove('is-respin');void s.offsetWidth;s.classList.add('is-respin');">
       <div class="victory-medal-aura" aria-hidden="true"></div>
-      <img class="victory-medal-wreath" src="${wreathUrl}" alt="" width="176" height="176" decoding="sync" draggable="false" aria-hidden="true"/>
+      <img class="victory-medal-wreath" src="${wreathUrl}" alt="" width="176" height="176" decoding="async" draggable="false" aria-hidden="true"/>
       <div class="victory-medal-3d">
         <div class="victory-medal-face is-front">
-          <img class="victory-medal-img" src="${frontUrl}" alt="通关荣耀勋章正面" width="112" height="112" decoding="sync" draggable="false"/>
+          <img class="victory-medal-img" src="${frontUrl}" alt="通关荣耀勋章正面" width="112" height="112" decoding="async" draggable="false"/>
           <div class="victory-medal-glint" aria-hidden="true"></div>
         </div>
         <div class="victory-medal-face is-back">
-          <img class="victory-medal-img" src="${backUrl}" alt="通关荣耀勋章背面" width="112" height="112" decoding="sync" draggable="false"/>
+          <img class="victory-medal-img" src="${backUrl}" alt="通关荣耀勋章背面" width="112" height="112" decoding="async" draggable="false"/>
         </div>
       </div>
     </div>
