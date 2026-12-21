@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（按对边平行分平行四边形与梯形 · 拉动空间站折叠框架看包含关系 · 点亮四边形家族韦恩图 · 电动伸缩门不稳定性对比）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.21–22 及预习辅材 p.22–23，融入光伏/水坝/空间站/电动伸缩门/智能泊车/激光精密切割等科技与生活实景
 
-import { audio } from '../audio.js?v=137';
-import { createLessonSession } from '../lesson-session.js?v=137';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=137';
+import { audio } from '../audio.js?v=138';
+import { createLessonSession } from '../lesson-session.js?v=138';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=138';
 
 const TOTAL_STEPS = 9;
 
@@ -1913,7 +1913,7 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=137');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=138');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.70) 0%, rgba(18,36,64,0.58) 100%);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

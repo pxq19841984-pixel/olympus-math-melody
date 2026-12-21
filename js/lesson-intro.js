@@ -5,14 +5,14 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=137';
+import { audio } from './audio.js?v=138';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=137',
+    godImg: './assets/processed/god_01_zeus.webp?v=138',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -20,7 +20,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=137',
+    godImg: './assets/processed/god_02_athena.webp?v=138',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -28,7 +28,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=137',
+    godImg: './assets/processed/god_03_hermes.webp?v=138',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -36,7 +36,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=137',
+    godImg: './assets/processed/god_04_themis.webp?v=138',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -44,7 +44,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=137',
+    godImg: './assets/processed/god_05_urania.webp?v=138',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -52,7 +52,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=137',
+    godImg: './assets/processed/god_06_demeter.webp?v=138',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -60,7 +60,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=137',
+    godImg: './assets/processed/god_07_artemis.webp?v=138',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '清亮 · 干净 · 年轻灵动'
@@ -68,7 +68,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=137',
+    godImg: './assets/processed/god_08_poseidon.webp?v=138',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -76,7 +76,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=137',
+    godImg: './assets/processed/god_09_apollo.webp?v=138',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -555,7 +555,7 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
   }
   const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.hermes;
   const lines = cfg.lines.map((t) => t.replace(/\{NAME\}/g, studentName));
-  const audioUrl = `./assets/audio/intros/intro_${lessonId}.mp3?v=137`;
+  const audioUrl = `./assets/audio/intros/intro_${lessonId}.mp3?v=138`;
 
   // Pause Home BGM cleanly during god narration
   audio.leaveHomeForStudy();
@@ -570,12 +570,11 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
     <div class="intro-theater-card" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">
       <div class="intro-theater-top">
         <button class="intro-close-btn" id="btn-intro-back" type="button" aria-label="返回圣山">✕</button>
-        <div class="intro-top-meta">
-          <div class="intro-top-unit">${cfg.unitLabel}</div>
-          <div class="intro-top-title">《${cfg.lessonTitle}》</div>
+        <div class="intro-top-single" title="${cfg.unitLabel} · 《${cfg.lessonTitle}》">
+          <span class="intro-top-unit-inline">${cfg.unitLabel.replace(/\s*·\s*/g, '·').replace(/第\s*(\d+)\s*课/, '第$1课')}</span><span class="intro-top-dot">·</span><span class="intro-top-title-inline">《${cfg.lessonTitle}》</span>
         </div>
         <button class="intro-voice-pill" id="btn-intro-voice" type="button" aria-label="语音开关">
-          <span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="intro-voice-ico" id="intro-voice-ico" aria-hidden="true"></span>
           <span id="intro-voice-lbl">${soundEnabled ? '正在解说' : '暂停'}</span>
         </button>
       </div>
@@ -615,8 +614,16 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
   document.body.appendChild(overlay);
 
   const voiceBtn = overlay.querySelector('#btn-intro-voice');
+  const voiceIco = overlay.querySelector('#intro-voice-ico');
   const voiceLbl = overlay.querySelector('#intro-voice-lbl');
   const lineEls = [...overlay.querySelectorAll('[data-intro-line]')];
+
+  const VOICE_ICONS = {
+    playing: '<span class="intro-eq-bars"><i></i><i></i><i></i></span>',
+    paused: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M4.2 2.8a.9.9 0 0 1 1.35-.78l8.1 4.98a.9.9 0 0 1 0 1.54l-8.1 4.98a.9.9 0 0 1-1.35-.78V2.8z"/></svg>',
+    blocked: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2H5l3.2-2.7v9L5 9.8H2.5a.8.8 0 0 1-.8-.8V7a.8.8 0 0 1 .8-.8z" fill="currentColor" stroke="none"/><path d="M10.8 5.5a3.5 3.5 0 0 1 0 5"/><path d="M12.8 3.6a6 6 0 0 1 0 8.8"/></svg>',
+    ended: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 8a5.4 5.4 0 1 0 1.4-3.65L2.5 5.8"/><path d="M2.5 2.6v3.2h3.2"/></svg>'
+  };
 
   let voiceEl = null;
   let rafId = null;
@@ -644,6 +651,7 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
     // stateMode: 'playing' | 'paused' | 'blocked' | 'ended'
     voiceBtn.classList.toggle('is-playing', stateMode === 'playing');
     voiceBtn.classList.toggle('is-needs-tap', stateMode === 'blocked');
+    if (voiceIco) voiceIco.innerHTML = VOICE_ICONS[stateMode] || VOICE_ICONS.paused;
     if (stateMode === 'playing') voiceLbl.textContent = '正在解说';
     else if (stateMode === 'blocked') voiceLbl.textContent = '点我播语音';
     else if (stateMode === 'ended') voiceLbl.textContent = '重听';
