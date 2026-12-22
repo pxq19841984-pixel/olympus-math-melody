@@ -1,14 +1,14 @@
 // 第四单元 第2课：捕食范围（星象几何殿 · 乌拉尼亚守护，t05-l2）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 3 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=147';
-import { createLessonSession } from '../lesson-session.js?v=147';
+import { audio } from '../audio.js?v=148';
+import { createLessonSession } from '../lesson-session.js?v=148';
 import {
   createEmptyCRState,
   mountCompassRuler,
   hasFullCircle,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=147';
+} from '../compass-ruler.js?v=148';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -16,7 +16,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=147';
+} from '../lesson-kit.js?v=148';
 
 const TOTAL_STEPS = 8;
 

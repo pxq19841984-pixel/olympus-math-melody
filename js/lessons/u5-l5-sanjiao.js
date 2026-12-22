@@ -1,8 +1,8 @@
 // 第四单元 第5课：尺规作三角形（星象几何殿 · 乌拉尼亚守护，t05-l5）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 6 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=147';
-import { createLessonSession } from '../lesson-session.js?v=147';
+import { audio } from '../audio.js?v=148';
+import { createLessonSession } from '../lesson-session.js?v=148';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -10,7 +10,7 @@ import {
   hasArcCoveringSpan,
   hasSegment,
   hasMarkedPoint
-} from '../compass-ruler.js?v=147';
+} from '../compass-ruler.js?v=148';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -18,7 +18,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=147';
+} from '../lesson-kit.js?v=148';
 
 const TOTAL_STEPS = 8;
 const SQRT3 = Math.sqrt(3);
