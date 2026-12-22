@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=154';
-import { createLessonSession } from '../lesson-session.js?v=154';
-import { keypad } from '../keypad.js?v=154';
+import { audio } from '../audio.js?v=155';
+import { createLessonSession } from '../lesson-session.js?v=155';
+import { keypad } from '../keypad.js?v=155';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=154';
+} from '../lesson-kit.js?v=155';
 
 const TOTAL_STEPS = 8;
 
@@ -737,10 +737,10 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
 
       <div class="duo-stage" style="gap:10px;">
         <div id="s7-rank-board" style="background:${showSortedNow ? '#EEF8F2' : '#F1ECE0'};border:1.5px solid ${showSortedNow ? '#8CCFA5' : '#DFD4BE'};border-radius:14px;padding:13px 15px 12px;transition:background-color 0.45s ease,border-color 0.45s ease;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
-            <span style="font-size:14px;font-weight:800;color:${showSortedNow ? '#1D6B42' : '#6A4C1E'};">废纸回收统计</span>
-            <span id="s7-rank-badge" style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:${showSortedNow ? '#D7F1E2' : '#E7DEC8'};color:${showSortedNow ? '#1D6B42' : '#7A5820'};transition:all 0.45s ease;">
-              ${showSortedNow ? '✓ 已按千克修正' : '当前未统一单位'}
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;min-height:22px;">
+            <span id="s7-rank-title" style="font-size:14px;font-weight:800;color:${showSortedNow ? '#1D6B42' : '#6A4C1E'};">废纸回收统计</span>
+            <span id="s7-rank-badge" style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#D7F1E2;color:#1D6B42;opacity:${showSortedNow ? '1' : '0'};transform:scale(${showSortedNow ? '1' : '0.9'});transition:opacity 0.35s ease,transform 0.35s ease;pointer-events:none;">
+              ✓ 已按千克修正
             </span>
           </div>
           <div style="position:relative;height:102px;">
@@ -749,19 +749,19 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
               const rank = showSortedNow ? item.rightRank : item.wrongRank;
               const valText = showSortedNow ? item.kgVal : item.rawVal;
               const isChamp = showSortedNow && item.id === 'C';
+              const inkColor = isChamp ? '#1B663E' : '#5E421B';
+              const numBgColor = showSortedNow ? '#EEF8F2' : '#F1ECE0';
               return `
-                <div data-rank-id="${item.id}" style="position:absolute;left:0;right:0;top:0;height:32px;padding:0 6px;border-radius:8px;display:flex;align-items:center;gap:6px;background:${isChamp ? 'rgba(46,139,87,0.12)' : 'transparent'};transform:translateY(${slot * 35}px);transition:transform 0.72s cubic-bezier(0.22,1,0.36,1),background-color 0.45s ease;">
-                  <span class="b1-rank-left-txt" style="font-size:14.5px;font-weight:800;color:${isChamp ? '#1B663E' : '#5E421B'};white-space:nowrap;flex-shrink:0;">
-                    <span data-rank-num class="num-font">${rank}</span>、${item.name}
+                <div data-rank-id="${item.id}" style="position:absolute;left:0;right:0;top:0;height:32px;padding:0 6px;border-radius:8px;display:flex;align-items:center;gap:7px;background:${isChamp ? 'rgba(46,139,87,0.12)' : 'transparent'};transform:translateY(${slot * 35}px);transition:transform 0.72s cubic-bezier(0.22,1,0.36,1),background-color 0.45s ease;">
+                  <span class="b1-rank-left-txt" style="display:inline-flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;color:${inkColor};white-space:nowrap;flex-shrink:0;">
+                    <span data-rank-num class="num-font" style="width:20px;height:20px;border-radius:50%;background:${inkColor};color:${numBgColor};font-size:12px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;transition:background-color 0.45s ease,color 0.45s ease;">${rank}</span>
+                    <span>${item.name}</span>
                   </span>
                   <span style="flex:1;min-width:16px;height:0;border-bottom:1.6px dotted ${isChamp ? '#5DA87E' : '#BCA47C'};margin-top:2px;"></span>
-                  <span data-rank-val class="num-font" style="font-size:14.5px;font-weight:900;color:${isChamp ? '#1B663E' : '#5E421B'};white-space:nowrap;flex-shrink:0;">${valText}</span>
+                  <span data-rank-val class="num-font" style="font-size:14.5px;font-weight:900;color:${inkColor};white-space:nowrap;flex-shrink:0;">${valText}</span>
                 </div>
               `;
             }).join('')}
-          </div>
-          <div id="s7-rank-foot" style="margin-top:6px;padding-top:6px;border-top:1px dashed ${showSortedNow ? '#A4D8B9' : '#D8CCB2'};font-size:11.5px;font-weight:700;color:${showSortedNow ? '#1D6B42' : '#85642D'};transition:color 0.45s ease;">
-            ${showSortedNow ? '已统一换算为千克：丙班升至第 1 名，乙班降至第 3 名！' : '提示：排行榜目前直接按数字大小排序，尚未统一计量单位'}
           </div>
         </div>
 
@@ -815,17 +815,12 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
         const t = setTimeout(() => {
           board.style.background = '#EEF8F2';
           board.style.borderColor = '#8CCFA5';
+          const titleEl = board.querySelector('#s7-rank-title');
+          if (titleEl) titleEl.style.color = '#1D6B42';
           const badge = board.querySelector('#s7-rank-badge');
-          const foot = board.querySelector('#s7-rank-foot');
           if (badge) {
-            badge.textContent = '✓ 已按千克修正';
-            badge.style.background = '#D7F1E2';
-            badge.style.color = '#1D6B42';
-          }
-          if (foot) {
-            foot.textContent = '已统一换算为千克：丙班升至第 1 名，乙班降至第 3 名！';
-            foot.style.color = '#1D6B42';
-            foot.style.borderTopColor = '#A4D8B9';
+            badge.style.opacity = '1';
+            badge.style.transform = 'scale(1)';
           }
           boardItems.forEach((item) => {
             const row = board.querySelector(`[data-rank-id="${item.id}"]`);
@@ -834,7 +829,11 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
             const numEl = row.querySelector('[data-rank-num]');
             const valEl = row.querySelector('[data-rank-val]');
             const leftEl = row.querySelector('.b1-rank-left-txt');
-            if (numEl) numEl.textContent = String(item.rightRank);
+            if (numEl) {
+              numEl.textContent = String(item.rightRank);
+              numEl.style.color = '#EEF8F2';
+              if (item.id === 'C') numEl.style.background = '#1B663E';
+            }
             if (valEl) valEl.textContent = item.kgVal;
             if (item.id === 'C') {
               row.style.background = 'rgba(46,139,87,0.12)';

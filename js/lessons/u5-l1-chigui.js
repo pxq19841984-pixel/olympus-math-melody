@@ -1,8 +1,8 @@
 // 第四单元 第1课：了解尺规作图（星象几何殿 · 乌拉尼亚守护，t05-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 2 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=154';
-import { createLessonSession } from '../lesson-session.js?v=154';
+import { audio } from '../audio.js?v=155';
+import { createLessonSession } from '../lesson-session.js?v=155';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -11,7 +11,7 @@ import {
   hasSegment,
   hasLineThrough,
   intervalCoverage
-} from '../compass-ruler.js?v=154';
+} from '../compass-ruler.js?v=155';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -19,7 +19,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=154';
+} from '../lesson-kit.js?v=155';
 
 const TOTAL_STEPS = 8;
 

@@ -5,15 +5,15 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=154';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=154';
+import { audio } from './audio.js?v=155';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=155';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=154',
+    godImg: './assets/processed/god_01_zeus.webp?v=155',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -21,7 +21,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=154',
+    godImg: './assets/processed/god_02_athena.webp?v=155',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -29,7 +29,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=154',
+    godImg: './assets/processed/god_03_hermes.webp?v=155',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -37,7 +37,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=154',
+    godImg: './assets/processed/god_04_themis.webp?v=155',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -45,7 +45,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=154',
+    godImg: './assets/processed/god_05_urania.webp?v=155',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -53,7 +53,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=154',
+    godImg: './assets/processed/god_06_demeter.webp?v=155',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -61,7 +61,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=154',
+    godImg: './assets/processed/god_07_artemis.webp?v=155',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '清亮 · 干净 · 年轻灵动'
@@ -69,7 +69,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=154',
+    godImg: './assets/processed/god_08_poseidon.webp?v=155',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -77,7 +77,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=154',
+    godImg: './assets/processed/god_09_apollo.webp?v=155',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -299,8 +299,8 @@ const LESSON_INTROS = {
     unitLabel: '第四单元 · 第 1 课',
     lessonTitle: '了解尺规作图',
     propType: 'cr_line_arc',
-    dur: 16.71,
-    starts: [0.08, 8.61, 10.93],
+    dur: 15.45,
+    starts: [0.08, 7.98, 10.11],
     lines: [
       '{NAME}，古时候的数学家只用没有刻度的直尺和圆规，就能画出许多漂亮的几何图形。',
       '今天我们也来试一试。',
@@ -312,8 +312,8 @@ const LESSON_INTROS = {
     unitLabel: '第四单元 · 第 2 课',
     lessonTitle: '捕食范围',
     propType: 'cr_range',
-    dur: 18.09,
-    starts: [0.09, 7.25, 12.25],
+    dur: 16.77,
+    starts: [0.09, 6.67, 11.39],
     lines: [
       '{NAME}，变色龙的舌头能伸得很远，但不是每只飞过的蚊子都能被它捉到。',
       '机器人寻找物品时，也常常有自己的活动范围。',
@@ -325,8 +325,8 @@ const LESSON_INTROS = {
     unitLabel: '第四单元 · 第 3 课',
     lessonTitle: '画等长线段',
     propType: 'cr_copy_seg',
-    dur: 19.08,
-    starts: [0.07, 9.78, 15.5],
+    dur: 17.85,
+    starts: [0.07, 9.13, 14.55],
     lines: [
       '{NAME}，如果设计师手里只有一把没有刻度的尺子，怎样把图纸上的一个长度准确地复制到另一个位置？',
       '从种树到制作零件，许多事情都要求间隔或长度一致。',
@@ -338,8 +338,8 @@ const LESSON_INTROS = {
     unitLabel: '第四单元 · 第 4 课',
     lessonTitle: '谁走的路程长',
     propType: 'cr_path_cmp',
-    dur: 18.42,
-    starts: [0.08, 6.91, 14.35],
+    dur: 17.11,
+    starts: [0.08, 6.51, 13.36],
     lines: [
       '{NAME}，两只小蚂蚁分别沿不同形状的花坛走了一圈，谁走得更远呢？',
       '导航也常常面对类似的问题：两条路线弯弯折折，怎样比较它们的长短？',
@@ -351,8 +351,8 @@ const LESSON_INTROS = {
     unitLabel: '第四单元 · 第 5 课',
     lessonTitle: '尺规作三角形',
     propType: 'cr_three_segs',
-    dur: 20.41,
-    starts: [0.08, 6.38, 14.13],
+    dur: 18.78,
+    starts: [0.08, 5.84, 12.99],
     lines: [
       '{NAME}，飞船徽章、建筑窗花和许多设计图案里都有三角形。',
       '今天给你几条已知长度的线段，不使用刻度，你能把它们准确地拼成三角形吗？',
@@ -710,11 +710,11 @@ function renderScenePropSVG(propType) {
    - Plays from RAM blob: ObjectURL (< 20ms start!) while preserving iOS tap gesture.
    ============================================================================ */
 const AUDIO_REV = {
-  't05-l1': 3,
-  't05-l2': 3,
-  't05-l3': 3,
-  't05-l4': 3,
-  't05-l5': 3
+  't05-l1': 4,
+  't05-l2': 4,
+  't05-l3': 4,
+  't05-l4': 4,
+  't05-l5': 4
 };
 
 // 44-byte valid silent PCM WAV to unlock iOS Safari Audio element synchronously inside a user tap
@@ -728,18 +728,29 @@ export function getIntroAudioUrl(lessonId) {
   return `./assets/audio/intros/intro_${lessonId}.mp3?ar=${rev}`;
 }
 
-export function preloadLessonIntroAudio(lessonId) {
+export function preloadLessonIntroAudio(lessonId, highPriority = false) {
   if (!LESSON_INTROS[lessonId]) return Promise.resolve(null);
   if (introBlobCache.has(lessonId)) return Promise.resolve(introBlobCache.get(lessonId));
   if (introFetchInflight.has(lessonId)) return introFetchInflight.get(lessonId);
 
   const url = getIntroAudioUrl(lessonId);
-  const p = fetch(url, { credentials: 'same-origin' })
-    .then((res) => {
+  const early = typeof window !== 'undefined' && window.__EARLY_INTRO_AUDIO;
+  let blobPromise;
+  if (early && early.id === lessonId && early.promise) {
+    window.__EARLY_INTRO_AUDIO = null;
+    blobPromise = early.promise.then((b) => (b || fetch(url, { credentials: 'same-origin', priority: 'high' }).then((r) => (r.ok ? r.blob() : null))));
+  } else {
+    const fetchOpts = { credentials: 'same-origin' };
+    if (highPriority) fetchOpts.priority = 'high';
+    blobPromise = fetch(url, fetchOpts).then((res) => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.blob();
-    })
+    });
+  }
+
+  const p = blobPromise
     .then((blob) => {
+      if (!blob) throw new Error('empty blob');
       const objUrl = URL.createObjectURL(blob);
       introBlobCache.set(lessonId, objUrl);
       introFetchInflight.delete(lessonId);
@@ -1054,7 +1065,7 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
       if (unlockP && typeof unlockP.catch === 'function') unlockP.catch(() => {});
     } catch {}
 
-    preloadLessonIntroAudio(lessonId).then((blobUrl) => {
+    preloadLessonIntroAudio(lessonId, true).then((blobUrl) => {
       if (closed || !voiceEl) return;
       voiceSourceReady = true;
       voiceEl.src = blobUrl || audioUrl;
