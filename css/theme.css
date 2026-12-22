@@ -8179,6 +8179,9 @@ body.keypad-is-open .duo-main {
 }
 
 .cr-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   min-height: 40px;
   padding: 0 11px;
   border-radius: 11px;
@@ -8189,6 +8192,11 @@ body.keypad-is-open .duo-main {
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.cr-btn-ico {
+  flex: none;
+  display: inline-block;
 }
 
 .cr-tool-btn.is-active {
@@ -8323,6 +8331,138 @@ body.keypad-is-open .duo-main {
   transform-box: fill-box;
   transform-origin: center bottom;
   animation: crTreePop 0.22s ease-out both;
+}
+
+/* Realistic compass pencil hotzone & target-point breathing cues */
+@keyframes crPencilPulse {
+  0%, 100% { stroke-opacity: 0.92; fill-opacity: 0.14; }
+  50% { stroke-opacity: 0.45; fill-opacity: 0.28; }
+}
+.cr-pencil-pulse {
+  animation: crPencilPulse 1.55s ease-in-out infinite;
+}
+
+@keyframes crPtPulse {
+  0%, 100% { stroke-opacity: 0.9; fill-opacity: 0.14; }
+  50% { stroke-opacity: 0.35; fill-opacity: 0.3; }
+}
+.cr-pt-pulse {
+  animation: crPtPulse 1.45s ease-in-out infinite;
+}
+
+/* Step 0 textbook tool anatomy card */
+.cr-anatomy-card {
+  display: grid;
+  grid-template-columns: 1fr 1px 1.38fr;
+  align-items: center;
+  background: #FAF6EC;
+  border: 1px solid #E2D5BC;
+  border-radius: 14px;
+  padding: 6px 8px;
+  gap: 6px;
+}
+.cr-anatomy-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cr-anatomy-divider {
+  width: 1px;
+  height: 76px;
+  background: #E4D7BE;
+}
+
+/* Experiment action button (e.g. 增大开口 / 移动固定针) */
+.cr-exp-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid #D5C5A6;
+  background: #F3EDE0;
+  color: #828E9F;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease;
+}
+.cr-exp-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.cr-exp-btn.is-ready {
+  background: linear-gradient(180deg, #FFF7E0 0%, #F7DFA0 100%);
+  border-color: #C88D2A;
+  color: #172A45;
+  box-shadow: 0 2px 8px rgba(200, 141, 42, 0.22);
+}
+.cr-exp-btn.is-reset {
+  background: #FFFFFF;
+  border-color: #D5C5A6;
+  color: #42556E;
+  font-size: 12.5px;
+  min-height: 36px;
+  padding: 0 14px;
+}
+
+/* Step 7 creative goal chips & collapsible inspiration gallery */
+.cr-goal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  justify-content: center;
+}
+.cr-goal-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #4A5C74;
+  background: #F4EFE4;
+  border: 1px solid #DFD2B8;
+}
+.cr-goal-chip.is-done {
+  color: #1F7346;
+  background: #ECF9F1;
+  border-color: #A7DEC0;
+}
+
+.cr-ideas-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cr-ideas-toggle {
+  align-self: flex-start;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #DFCFAF;
+  background: #FFFBF0;
+  color: #7D5211;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cr-ideas-body {
+  background: #FFFDF8;
+  border: 1px solid #E3D6BE;
+  border-radius: 13px;
+  padding: 9px;
+  text-align: center;
+}
+.cr-ideas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.cr-idea-card {
+  background: #FAF5EA;
+  border: 1px solid #E8DEC8;
+  border-radius: 10px;
+  padding: 4px;
 }
 
 /* Batch 1 compact match rows, chips, and order slots */

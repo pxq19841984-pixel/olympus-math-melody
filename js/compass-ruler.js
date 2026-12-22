@@ -1,9 +1,13 @@
 // Reusable Unmarked Straightedge & Compass Interactive Engine for Unit 4 《尺规作图》
 // Strictly enforces compass-and-straightedge geometry rules:
-// - Straightedge has ZERO ticks/cm; draws real segments or full-canvas infinite lines through 2 chosen points.
-// - Compass captures Euclidean distance between 2 real points (or a selectable source edge), preserves exact
-//   opening across translations/rotations, sweeps real arcs by dragging or +/-30° step buttons, and detects
-//   ONLY real mathematical intersections actually covered by drawn arcs.
+// - Straightedge has ZERO ticks/cm; draws real segments or full-canvas infinite lines through 2 chosen points,
+//   with a translucent pale-blue unmarked straightedge visual aligned flush to the drawn line.
+// - Realistic 2D school drafting compass (black top handle, dark steel fixed needle leg, cobalt-blue drawing leg
+//   with sharpened pencil tip and breathing touch hotzone).
+// - Supports full progressive scaffolding:
+//   * presetCompass mode (pre-positioned compass for Lesson 1 intro, fades out smoothly once circle completes)
+//   * standard Euclidean measure/draw/transfer mode (used by Lessons 2–5)
+//   * freeCanvas mode (creative geometry canvas for Lesson 1 final task)
 // - Fully JSON-serializable state for lesson-session draft persistence & undo/reset.
 
 export function dist(a, b) {
@@ -76,7 +80,6 @@ export function intervalsCoverSpan(intervals, spanStart, spanEnd) {
 }
 
 function addAngleSweep(arc, fromDeg, toDeg) {
-  // Shortest angular delta between consecutive pointer samples
   let delta = normDeg(toDeg) - normDeg(fromDeg);
   if (delta > 180) delta -= 360;
   if (delta < -180) delta += 360;
@@ -168,6 +171,183 @@ function intersectCircleCircle(c1, r1, c2, r2) {
   ];
 }
 
+// Inline real-tool icons (replaces 🧭 compass emoji & 📏 ticked ruler emoji everywhere)
+export const ICON_STRAIGHTEDGE_SVG = `<svg class="cr-btn-ico" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><rect x="2.2" y="7.5" width="15.6" height="5" rx="1.4" transform="rotate(-24 10 10)" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.6"/><line x1="3.4" y1="11.2" x2="16.4" y2="5.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+export const ICON_DRAFTING_COMPASS_SVG = `<svg class="cr-btn-ico" viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><line x1="10" y1="2.2" x2="10" y2="5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="6.6" r="1.9" fill="currentColor"/><line x1="9.2" y1="8.1" x2="5.2" y2="17.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><line x1="10.8" y1="8.1" x2="14.8" y2="17.6" stroke="#3B82F6" stroke-width="1.9" stroke-linecap="round"/><path d="M 6.4 13.4 A 4.8 4.8 0 0 0 13.6 13.4" fill="none" stroke="currentColor" stroke-width="1.1" stroke-opacity="0.65" stroke-linecap="round"/></svg>`;
+
+// Build realistic 2D school drafting compass SVG (matching textbook reference:
+// black top handle, dark metal fixed leg with sharp steel needle, cobalt-blue drawing leg with sharpened pencil)
+function buildRealisticCompassInnerSVG(cx, cy, px, py, {
+  showGuideCircle = true,
+  showRotateHint = false,
+  labelParts = true,
+  showRadiusDash = false,
+  r = 50,
+  width = 320,
+  height = 200
+} = {}) {
+  const dx = px - cx;
+  const dy = py - cy;
+  const distR = Math.hypot(dx, dy) || r;
+  const mx = (cx + px) / 2;
+  const my = (cy + py) / 2;
+
+  // Natural upright hinge position above midpoint of needle & pencil
+  const legTarget = Math.max(60, distR * 0.94);
+  const rawLift = Math.sqrt(Math.max(1400, legTarget * legTarget - (distR * distR) / 4));
+  const lift = Math.max(40, Math.min(68, rawLift));
+  // Slight perspective offset when pencil is directly above/below needle so legs stay visually distinct
+  const sepBias = Math.abs(dx) < 12 ? (dy >= 0 ? 11 : -11) : 0;
+  const hx = Math.max(20, Math.min(width - 20, mx + sepBias));
+  const hy = Math.max(18, Math.min(my - 30, my - lift));
+
+  // Helper to construct tapered polygon along segment (x1,y1)->(x2,y2) from t0 to t1 with half-widths w0, w1
+  const taperedQuad = (x1, y1, x2, y2, t0, t1, w0, w1) => {
+    const vx = x2 - x1;
+    const vy = y2 - y1;
+    const L = Math.hypot(vx, vy) || 1;
+    const nx = -vy / L;
+    const ny = vx / L;
+    const ax = x1 + vx * t0;
+    const ay = y1 + vy * t0;
+    const bx = x1 + vx * t1;
+    const by = y1 + vy * t1;
+    return [
+      `${(ax + nx * w0).toFixed(1)},${(ay + ny * w0).toFixed(1)}`,
+      `${(ax - nx * w0).toFixed(1)},${(ay - ny * w0).toFixed(1)}`,
+      `${(bx - nx * w1).toFixed(1)},${(by - ny * w1).toFixed(1)}`,
+      `${(bx + nx * w1).toFixed(1)},${(by + ny * w1).toFixed(1)}`
+    ].join(' ');
+  };
+
+  // Curved rotational hint arrow along guide circle starting slightly past pencil angle
+  let rotateHintHtml = '';
+  if (showRotateHint) {
+    const curDeg = normDeg((Math.atan2(dy, dx) * 180) / Math.PI);
+    const a1 = curDeg + 20;
+    const a2 = curDeg + 72;
+    const arrowPath = svgArcPath(cx, cy, distR, a1, a2);
+    const endRad = (a2 * Math.PI) / 180;
+    const ex = cx + distR * Math.cos(endRad);
+    const ey = cy + distR * Math.sin(endRad);
+    // Tangent direction (clockwise in SVG y-down is (-sin, cos))
+    const tx = -Math.sin(endRad);
+    const ty = Math.cos(endRad);
+    const rx = Math.cos(endRad);
+    const ry = Math.sin(endRad);
+    const ah1x = ex - tx * 6.5 + rx * 3.8;
+    const ah1y = ey - ty * 6.5 + ry * 3.8;
+    const ah2x = ex - tx * 6.5 - rx * 3.8;
+    const ah2y = ey - ty * 6.5 - ry * 3.8;
+    rotateHintHtml = `
+      <g class="cr-rotate-hint" pointer-events="none">
+        <path d="${arrowPath}" fill="none" stroke="#2D74C4" stroke-width="1.8" stroke-linecap="round" opacity="0.82"/>
+        <polyline points="${ah1x.toFixed(1)},${ah1y.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${ah2x.toFixed(1)},${ah2y.toFixed(1)}" fill="none" stroke="#2D74C4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+      </g>
+    `;
+  }
+
+  // Smart label placement so labels stay inside SVG bounds and never cover tips
+  const needleLabelY = cy + 16 <= height - 6 ? cy + 16 : cy - 11;
+  const pencilOnRight = px >= cx;
+  const pencilLabelX = pencilOnRight
+    ? Math.min(width - 20, px + 22)
+    : Math.max(20, px - 22);
+  const pencilLabelY = py + 4;
+
+  // Pencil collar coordinates at t=0.68 along drawing leg
+  const collarX = hx + (px - hx) * 0.68;
+  const collarY = hy + (py - hy) * 0.68;
+
+  return `
+    ${showGuideCircle ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${distR.toFixed(1)}" fill="none" stroke="rgba(100,116,139,0.34)" stroke-width="1.15" stroke-dasharray="3.5 3.5" pointer-events="none"/>` : ''}
+    ${showRadiusDash ? `<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="rgba(100,116,139,0.45)" stroke-width="1.3" stroke-dasharray="3 3" pointer-events="none"/>` : ''}
+    ${rotateHintHtml}
+    <g class="cr-compass-body" pointer-events="none">
+      <!-- Fixed steel leg (固定针脚): dark metallic shaft + gleaming sharp needle tip -->
+      <polygon points="${taperedQuad(hx, hy, cx, cy, 0.04, 0.78, 3.3, 1.85)}" fill="#3E4B5E" stroke="#1E293B" stroke-width="0.6" stroke-linejoin="round"/>
+      <polygon points="${taperedQuad(hx, hy, cx, cy, 0.77, 1.0, 1.15, 0.22)}" fill="#94A3B8" stroke="#334155" stroke-width="0.5"/>
+      <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.1" fill="#8B5A12" stroke="#FFFDF8" stroke-width="0.9"/>
+
+      <!-- Drawing leg (蓝色绘图脚 + 削尖铅笔) -->
+      <polygon points="${taperedQuad(hx, hy, px, py, 0.04, 0.68, 3.6, 2.5)}" fill="#2D74C4" stroke="#1A4D8F" stroke-width="0.65" stroke-linejoin="round"/>
+      <!-- Pencil clamp sleeve -->
+      <circle cx="${collarX.toFixed(1)}" cy="${collarY.toFixed(1)}" r="3.1" fill="#232F42" stroke="#94A3B8" stroke-width="0.6"/>
+      <!-- Pencil body + sharpened wood cone + sharp graphite tip -->
+      <polygon points="${taperedQuad(hx, hy, px, py, 0.67, 0.84, 2.25, 2.0)}" fill="#5B9AE8" stroke="#1E4B8A" stroke-width="0.5"/>
+      <polygon points="${taperedQuad(hx, hy, px, py, 0.84, 0.945, 2.0, 0.85)}" fill="#EAC78E" stroke="#B68B4C" stroke-width="0.45"/>
+      <polygon points="${taperedQuad(hx, hy, px, py, 0.94, 1.0, 0.85, 0.2)}" fill="#1E293B"/>
+
+      <!-- Top black handle (手柄) + circular metallic hinge joint -->
+      <rect x="${(hx - 2.6).toFixed(1)}" y="${(hy - 15).toFixed(1)}" width="5.2" height="12" rx="2.4" fill="#1F2937" stroke="#0F172A" stroke-width="0.6"/>
+      <line x1="${(hx - 1.5).toFixed(1)}" y1="${(hy - 12.5).toFixed(1)}" x2="${(hx + 1.5).toFixed(1)}" y2="${(hy - 12.5).toFixed(1)}" stroke="#475569" stroke-width="0.7"/>
+      <line x1="${(hx - 1.5).toFixed(1)}" y1="${(hy - 10).toFixed(1)}" x2="${(hx + 1.5).toFixed(1)}" y2="${(hy - 10).toFixed(1)}" stroke="#475569" stroke-width="0.7"/>
+      <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="5.6" fill="#232D3F" stroke="#0F172A" stroke-width="0.8"/>
+      <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="2.2" fill="#CBD5E1"/>
+
+      ${labelParts ? `<text x="${cx.toFixed(1)}" y="${needleLabelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7D5211">固定针</text>` : ''}
+    </g>
+
+    <!-- Translucent circular touch hotzone around sharp pencil tip (never obscures needle sharpness) -->
+    <g class="cr-pencil-handle" data-cr-drag="1" style="cursor:grab;">
+      <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="23" fill="transparent"/>
+      <circle class="cr-pencil-pulse" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="13.5" fill="rgba(45,116,196,0.13)" stroke="#2D74C4" stroke-width="1.35" stroke-dasharray="3 2.2"/>
+      ${labelParts ? `<text x="${pencilLabelX.toFixed(1)}" y="${pencilLabelY.toFixed(1)}" text-anchor="${pencilOnRight ? 'start' : 'end'}" font-size="9.5" font-weight="800" fill="#235A9C" pointer-events="none">笔尖</text>` : ''}
+    </g>
+  `;
+}
+
+// Render translucent unmarked pale-blue straightedge aligned flush along a drawn line (zero ticks!)
+function buildStraightedgeBarSVG(x1, y1, x2, y2, { width = 320, height = 165, infinite = false } = {}) {
+  let sx1 = x1, sy1 = y1, sx2 = x2, sy2 = y2;
+  if (infinite) {
+    const clipped = clipLineToBox({ x: x1, y: y1 }, { x: x2, y: y2 }, width, height);
+    if (clipped) { sx1 = clipped[0].x; sy1 = clipped[0].y; sx2 = clipped[1].x; sy2 = clipped[1].y; }
+  }
+  const dx = sx2 - sx1;
+  const dy = sy2 - sy1;
+  const len = Math.hypot(dx, dy);
+  if (len < 12) return '';
+  const ux = dx / len;
+  const uy = dy / len;
+  // Choose normal pointing downward (positive y) so straightedge rests naturally below points & labels
+  let nx = -uy;
+  let ny = ux;
+  if (ny < 0) { nx = -nx; ny = -ny; }
+
+  const pad = infinite ? -8 : 16;
+  const ax = sx1 - ux * pad;
+  const ay = sy1 - uy * pad;
+  const bx = sx2 + ux * pad;
+  const by = sy2 + uy * pad;
+  const barW = 24;
+  // Offset slightly below the line (1.5px) so the dark-blue line sits cleanly right on the straightedge's top edge
+  const o = 1.6;
+  const p1x = ax + nx * o;
+  const p1y = ay + ny * o;
+  const p2x = bx + nx * o;
+  const p2y = by + ny * o;
+  const p3x = bx + nx * (o + barW);
+  const p3y = by + ny * (o + barW);
+  const p4x = ax + nx * (o + barW);
+  const p4y = ay + ny * (o + barW);
+
+  // Subtle sheen line inside straightedge body (strictly NO ticks/numbers!)
+  const h1x = ax + nx * (o + 5.5);
+  const h1y = ay + ny * (o + 5.5);
+  const h2x = bx + nx * (o + 5.5);
+  const h2y = by + ny * (o + 5.5);
+
+  return `
+    <g class="cr-straightedge-bar" pointer-events="none">
+      <polygon points="${p1x.toFixed(1)},${p1y.toFixed(1)} ${p2x.toFixed(1)},${p2y.toFixed(1)} ${p3x.toFixed(1)},${p3y.toFixed(1)} ${p4x.toFixed(1)},${p4y.toFixed(1)}"
+        fill="rgba(182,211,236,0.44)" stroke="#6C9AC4" stroke-width="1.35" stroke-linejoin="round"/>
+      <line x1="${h1x.toFixed(1)}" y1="${h1y.toFixed(1)}" x2="${h2x.toFixed(1)}" y2="${h2y.toFixed(1)}"
+        stroke="rgba(255,255,255,0.65)" stroke-width="1.2" stroke-linecap="round"/>
+    </g>
+  `;
+}
+
 export function createEmptyCRState(defaultTool = 'compass') {
   return {
     tool: defaultTool,          // 'ruler' | 'compass'
@@ -175,16 +355,16 @@ export function createEmptyCRState(defaultTool = 'compass') {
     radius: null,               // locked Euclidean radius (null until measured)
     radiusSource: null,         // { edgeId?, p1Id?, p2Id?, label? }
     measureFirst: null,         // point id when picking 2 points to set radius
-    rulerFirst: null,           // point id when picking 2 points for straightedge
+    rulerFirst: null,           // point id or { x, y } when picking 2 points for straightedge
     centerPt: null,             // { id, x, y } planted needle center
-    pencilDeg: -35,             // current visual pencil angle
+    pencilDeg: null,            // current visual pencil angle (null => use presetCompass.startDeg or 20)
     transferTarget: null,       // { baselineId, x, y } chosen start on a baseline for 截取
     arcs: [],                   // [{ id, cx, cy, r, intervals: [[s,e],...], sourceEdgeId?, color? }]
     segments: [],               // [{ id, x1, y1, x2, y2, infinite?, p1Id?, p2Id?, color? }]
     markedPoints: [],           // [{ id, x, y, label?, baselineId?, sourceEdgeId?, len?, tree? }]
     transfers: [],              // [{ baselineId, sourceEdgeId, x1, y1, x2, y2, len, color?, dashed? }]
     comparisons: [],            // [{ r, targetP1, targetP2, centerId }]
-    notice: '',                 // transient warning (e.g. "这次落点超出了路端，不能种在这里")
+    notice: '',                 // transient warning
     history: []                 // undo stack (max 24 shallow clones)
   };
 }
@@ -238,6 +418,14 @@ export function hasFullCircle(st, cx, cy, r, { minCoverageDeg = 352, rTol = 2.5,
   return intervalCoverage(combined) >= minCoverageDeg;
 }
 
+export function countFullCircles(st, { minCoverageDeg = 330 } = {}) {
+  let count = 0;
+  for (const a of st.arcs || []) {
+    if (!a.isTick && intervalCoverage(a.intervals) >= minCoverageDeg) count += 1;
+  }
+  return count;
+}
+
 export function hasArcCoveringAngles(st, cx, cy, r, requiredDegs, { rTol = 2.5, cTol = 3.2, angleTol = 5 } = {}) {
   const combined = [];
   for (const a of st.arcs || []) {
@@ -287,21 +475,6 @@ export function hasMarkedPoint(st, x, y, tol = 4.0) {
 
 /* ============================================================================
    MAIN MOUNT & RENDER FUNCTION
-   config:
-   - width: 320, height: number
-   - tools: ['ruler', 'compass']
-   - allowTransfer: boolean (streamlined 截取 mode on baselines/rays)
-   - rulerMode: 'segment' | 'infinite' (default 'segment')
-   - locked: boolean
-   - points: [{ id, x, y, label?, labelDx?, labelDy?, style?: 'main'|'guide'|'target'|'hidden', icon?, selectable? }]
-   - staticSegments: [{ id?, x1, y1, x2, y2, color?, width?, dashed?, label?, selectableEdge?, edgeLen? }]
-   - staticArcs: [{ cx, cy, r, startDeg, endDeg, color?, dashed? }]
-   - baselines: [{ id, x1, y1, x2, y2, maxDist?, label?, startId?, color?, dashed?, isTreeRoad?: boolean }]
-   - extraSvgBefore / extraSvgAfter: string (custom scene art like subtle chameleon silhouette or robot arm)
-   - hideStepBtns: boolean (default false when compass draw is available)
-   - showIntersectionTargets: boolean (default true)
-   - onStateChange: () => void
-   - state: CRState object stored inside lesson local state
    ============================================================================ */
 export function mountCompassRuler(hostEl, config) {
   const {
@@ -318,6 +491,13 @@ export function mountCompassRuler(hostEl, config) {
     extraSvgBefore = '',
     extraSvgAfter = '',
     showIntersectionTargets = true,
+    showStraightedgeBar = true,
+    hideStepBtns = false,
+    hideSubbar = false,
+    hideToolbar = false,
+    statusTextOverride = '',
+    presetCompass = null,   // { cx, cy, r, startDeg?, centerId?, lockCenter?, showGuideCircle?, showRotateHint?, showRadiusDash?, labelParts?, hideOnComplete?, isCompleted?: (st)=>bool, arcColor? }
+    freeCanvas = false,     // Creative free-drawing canvas mode (Lesson 1 Step 7)
     onStateChange = () => {},
     state: st
   } = config;
@@ -329,6 +509,42 @@ export function mountCompassRuler(hostEl, config) {
   if (!allowTransfer && st.compassMode === 'transfer') {
     st.compassMode = st.radius ? 'draw' : 'measure';
   }
+
+  // Apply presetCompass configuration (pre-positions needle & opening cleanly for Lesson 1!)
+  if (presetCompass) {
+    st.compassMode = 'draw';
+    st.radius = presetCompass.r;
+    if (presetCompass.lockCenter !== false || !st.centerPt) {
+      st.centerPt = {
+        id: presetCompass.centerId || 'O',
+        x: presetCompass.cx,
+        y: presetCompass.cy
+      };
+    }
+    if (st.pencilDeg === undefined || st.pencilDeg === null || st.pencilDeg === -35) {
+      st.pencilDeg = presetCompass.startDeg ?? 20;
+    }
+  }
+
+  // Apply freeCanvas default compass placement on first visit
+  if (freeCanvas) {
+    st.compassMode = 'draw';
+    if (!st.radius) st.radius = 42;
+    if (!st.centerPt) {
+      st.centerPt = { id: 'fc_center', x: Math.round(width / 2), y: Math.round(height / 2) };
+      st.pencilDeg = 20;
+    }
+  }
+
+  const presetCompleted = Boolean(
+    presetCompass
+    && presetCompass.hideOnComplete !== false
+    && (
+      typeof presetCompass.isCompleted === 'function'
+        ? presetCompass.isCompleted(st)
+        : hasFullCircle(st, presetCompass.cx, presetCompass.cy, presetCompass.r, { minCoverageDeg: 350 })
+    )
+  );
 
   // Collect all currently visible/lockable points (static + baseline starts + student-marked)
   function getAllVisiblePoints() {
@@ -365,7 +581,7 @@ export function mountCompassRuler(hostEl, config) {
 
   // Compute REAL mathematical intersections from actual swept arcs (never pre-drawn!)
   function computeRealIntersections() {
-    if (!showIntersectionTargets) return [];
+    if (!showIntersectionTargets || freeCanvas) return [];
     const arcs = st.arcs || [];
     if (!arcs.length) return [];
     const existingPts = getAllVisiblePoints();
@@ -379,7 +595,6 @@ export function mountCompassRuler(hostEl, config) {
       found.push({ x: Number(pt.x.toFixed(2)), y: Number(pt.y.toFixed(2)), ...meta });
     };
 
-    // 1. Arc × Line/Ray intersections (ONLY where arc actually swept across that angle!)
     for (const a of arcs) {
       for (const ln of lines) {
         const pts = intersectCircleLine(a.cx, a.cy, a.r, { x: ln.x1, y: ln.y1 }, { x: ln.x2, y: ln.y2 }, ln.segmentOnly);
@@ -392,7 +607,6 @@ export function mountCompassRuler(hostEl, config) {
       }
     }
 
-    // 2. Arc × Arc intersections (ONLY where BOTH arcs actually swept across that point!)
     for (let i = 0; i < arcs.length; i += 1) {
       for (let j = i + 1; j < arcs.length; j += 1) {
         const a1 = arcs[i];
@@ -413,11 +627,24 @@ export function mountCompassRuler(hostEl, config) {
 
   function getStatusInstruction() {
     if (st.notice) return st.notice;
+    if (statusTextOverride) return statusTextOverride;
     if (locked) return '已完成作图';
+    if (freeCanvas) {
+      if (st.tool === 'ruler') {
+        return st.rulerFirst
+          ? '无刻度直尺：再点击第二个位置，画出线段'
+          : '无刻度直尺：点击画布上任意两点画线段（自动吸附网格和圆心）';
+      }
+      return '圆规：拖动蓝色笔尖画圆；点击画布别处可移动固定针位置';
+    }
+    if (presetCompass) {
+      if (presetCompleted) return '圆已经画完整啦，圆规已自动收起！';
+      return '按住并拖动蓝色笔尖，绕固定针旋转画圆';
+    }
     if (st.tool === 'ruler') {
       return st.rulerFirst
-        ? '无刻度直尺：再点第二个点完成画线'
-        : (rulerMode === 'infinite' ? '无刻度直尺：依次点两个点画直线' : '无刻度直尺：依次点两个端点连成线段');
+        ? '无刻度直尺：再点第二个点，沿直尺画出线'
+        : (rulerMode === 'infinite' ? '无刻度直尺：依次点击两个点画直线' : '无刻度直尺：依次点两个端点连成线段');
     }
     if (st.compassMode === 'measure') {
       if (allowTransfer && staticSegments.some((s) => s.selectableEdge)) {
@@ -427,7 +654,7 @@ export function mountCompassRuler(hostEl, config) {
       }
       return st.measureFirst
         ? '圆规取长度：再点另一个端点锁定开口'
-        : (st.radius ? '开口已锁定：点下方「画弧」并放针尖，或重取长度' : '圆规取长度：依次点击参考线段的两个端点');
+        : (st.radius ? '开口已锁定：点下方「画弧」并放固定针，或重取长度' : '圆规取长度：依次点击参考线段的两个端点');
     }
     if (st.compassMode === 'transfer') {
       if (!st.radius) return '请先在「取长度」中选择一条参考边';
@@ -435,14 +662,12 @@ export function mountCompassRuler(hostEl, config) {
         ? '已选起点：点击下方「截取」在射线上留弧标点'
         : '圆规截取：点击目标射线上的当前起点，再点「截取」';
     }
-    // draw mode
     if (!st.radius) return '请先点「取长度」确定圆规开口';
     return st.centerPt
-      ? '针尖已固定：按住拖动笔尖画弧，或点下方 30° 按钮转动'
-      : '圆规画弧：点击画布上的一个点放置针尖';
+      ? '固定针已就位：拖动蓝色笔尖画弧，或点下方 30° 按钮转动'
+      : '圆规画弧：点击画布上的一个点放置固定针';
   }
 
-  // Perform a single-step 截取 transfer on the selected baseline
   function doTransferCut() {
     if (locked || !st.radius || !st.transferTarget) return;
     const b = baselines.find((item) => item.id === st.transferTarget.baselineId);
@@ -502,18 +727,17 @@ export function mountCompassRuler(hostEl, config) {
       color: st.radiusSource?.color || b.color || '#2C6AA0',
       dashed: Boolean(st.radiusSource?.dashed ?? b.dashed)
     });
-    // Clear transferTarget so child explicitly picks next start point (per spec: never auto-chain!)
     st.transferTarget = null;
     draw();
     onStateChange();
   }
 
-  // Rotate compass by +/- deltaDeg (accessibility step button for small phones)
   function stepRotateCompass(deltaDeg) {
     if (locked || !st.radius || !st.centerPt) return;
+    if (presetCompleted) return;
     pushUndo(st);
     st.notice = '';
-    const prevDeg = st.pencilDeg ?? -35;
+    const prevDeg = st.pencilDeg ?? 20;
     const nextDeg = prevDeg + deltaDeg;
     let arc = (st.arcs || []).find(
       (a) => !a.isTick && Math.hypot(a.cx - st.centerPt.x, a.cy - st.centerPt.y) < 1.5 && Math.abs(a.r - st.radius) < 1.5
@@ -525,7 +749,8 @@ export function mountCompassRuler(hostEl, config) {
         cy: st.centerPt.y,
         r: st.radius,
         intervals: [],
-        sourceEdgeId: st.radiusSource?.edgeId || null
+        sourceEdgeId: st.radiusSource?.edgeId || null,
+        color: presetCompass?.arcColor || '#C88D2A'
       };
       st.arcs.push(arc);
     }
@@ -537,34 +762,86 @@ export function mountCompassRuler(hostEl, config) {
 
   function renderCompassVisualSVG() {
     if (locked || st.tool !== 'compass' || !st.radius || !st.centerPt) return '';
-    if (st.compassMode !== 'draw') return '';
+    if (!freeCanvas && !presetCompass && st.compassMode !== 'draw') return '';
+    if (presetCompleted) return '';
+
     const cx = st.centerPt.x;
     const cy = st.centerPt.y;
     const r = st.radius;
-    const rad = ((st.pencilDeg ?? -35) * Math.PI) / 180;
+    const rad = ((st.pencilDeg ?? 20) * Math.PI) / 180;
     const px = cx + r * Math.cos(rad);
     const py = cy + r * Math.sin(rad);
-    // Compute compass hinge slightly above midpoint of needle & pencil
-    const mx = (cx + px) / 2;
-    const my = (cy + py) / 2;
-    const lift = Math.max(32, Math.min(54, r * 0.65));
-    const hx = mx;
-    const hy = Math.max(10, my - lift);
+
+    const activeArc = (st.arcs || []).find(
+      (a) => !a.isTick && Math.hypot(a.cx - cx, a.cy - cy) < 1.5 && Math.abs(a.r - r) < 1.5
+    );
+    const alreadyDrawnSome = activeArc && intervalCoverage(activeArc.intervals) >= 12;
+
+    const showGuide = presetCompass
+      ? (presetCompass.showGuideCircle !== false)
+      : (!freeCanvas);
+    const showHint = Boolean(presetCompass?.showRotateHint && !alreadyDrawnSome);
+    const showRadiusDash = Boolean(presetCompass?.showRadiusDash);
+    const labelParts = presetCompass ? (presetCompass.labelParts !== false) : !freeCanvas;
+
     return `
-      <g class="cr-compass-rig" pointer-events="none">
-        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(200,141,42,0.22)" stroke-width="1" stroke-dasharray="3 3"/>
-        <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="#4B5B70" stroke-width="2.6" stroke-linecap="round"/>
-        <line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#B88224" stroke-width="2.6" stroke-linecap="round"/>
-        <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="4.5" fill="#D5A142" stroke="#182A44" stroke-width="1.4"/>
-        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.5" fill="#334155" stroke="#FFFFFF" stroke-width="1.2"/>
-        <text x="${(cx - 12).toFixed(1)}" y="${(cy + 14).toFixed(1)}" font-size="9" font-weight="800" fill="#334155">针尖</text>
-      </g>
-      <g class="cr-pencil-handle" data-cr-drag="1" style="cursor:grab;">
-        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="15" fill="rgba(214,154,48,0.18)" stroke="#C88D2A" stroke-width="1.5" stroke-dasharray="3 2"/>
-        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5.5" fill="#C88D2A" stroke="#FFF8E4" stroke-width="1.8"/>
-        <text x="${(px + 9).toFixed(1)}" y="${(py - 8).toFixed(1)}" font-size="9.5" font-weight="800" fill="#9A6212" pointer-events="none">笔尖</text>
+      <g class="cr-compass-live">
+        ${buildRealisticCompassInnerSVG(cx, cy, px, py, {
+          showGuideCircle: showGuide,
+          showRotateHint: showHint,
+          showRadiusDash,
+          labelParts,
+          r,
+          width,
+          height
+        })}
       </g>
     `;
+  }
+
+  // Snap tap coordinate in freeCanvas mode to existing centers, endpoints, or subtle 20px grid
+  function snapFreePoint(sx, sy) {
+    const candidates = [];
+    (st.arcs || []).forEach((a) => {
+      if (!a.isTick) {
+        candidates.push({ x: a.cx, y: a.cy });
+        // Cardinal points on circles (top/bottom/left/right) make inscribed diamonds & crosshairs effortless!
+        candidates.push({ x: a.cx, y: a.cy - a.r });
+        candidates.push({ x: a.cx, y: a.cy + a.r });
+        candidates.push({ x: a.cx - a.r, y: a.cy });
+        candidates.push({ x: a.cx + a.r, y: a.cy });
+      }
+    });
+    (st.segments || []).forEach((s) => {
+      candidates.push({ x: s.x1, y: s.y1 }, { x: s.x2, y: s.y2 });
+    });
+    let best = null;
+    let bestD = 12;
+    for (const c of candidates) {
+      const d = Math.hypot(c.x - sx, c.y - sy);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    if (best) return { x: Number(best.x.toFixed(1)), y: Number(best.y.toFixed(1)) };
+    const gx = Math.round(sx / 20) * 20;
+    const gy = Math.round(sy / 20) * 20;
+    if (gx >= 20 && gx <= width - 20 && gy >= 20 && gy <= height - 20 && Math.hypot(gx - sx, gy - sy) <= 9) {
+      return { x: gx, y: gy };
+    }
+    return {
+      x: Math.max(14, Math.min(width - 14, Number(sx.toFixed(1)))),
+      y: Math.max(14, Math.min(height - 14, Number(sy.toFixed(1))))
+    };
+  }
+
+  function renderFreeGridSVG() {
+    if (!freeCanvas) return '';
+    const dots = [];
+    for (let x = 20; x <= width - 20; x += 20) {
+      for (let y = 20; y <= height - 20; y += 20) {
+        dots.push(`<circle cx="${x}" cy="${y}" r="1.25" fill="#D5C7AC"/>`);
+      }
+    }
+    return `<g pointer-events="none">${dots.join('')}</g>`;
   }
 
   function draw() {
@@ -572,6 +849,17 @@ export function mountCompassRuler(hostEl, config) {
     const realHits = computeRealIntersections();
     const hasRuler = tools.includes('ruler');
     const hasCompass = tools.includes('compass');
+
+    // Re-evaluate completion dynamically on every redraw
+    const isNowComplete = Boolean(
+      presetCompass
+      && presetCompass.hideOnComplete !== false
+      && (
+        typeof presetCompass.isCompleted === 'function'
+          ? presetCompass.isCompleted(st)
+          : hasFullCircle(st, presetCompass.cx, presetCompass.cy, presetCompass.r, { minCoverageDeg: 350 })
+      )
+    );
 
     // Static reference segments
     const staticSegsHtml = staticSegments.map((s) => {
@@ -590,9 +878,9 @@ export function mountCompassRuler(hostEl, config) {
       `;
     }).join('');
 
-    // Static reference arcs (e.g. broken arc repair or angle proof)
+    // Static reference arcs
     const staticArcsHtml = staticArcs.map((a) => `
-      <path d="${svgArcPath(a.cx, a.cy, a.r, a.startDeg, a.endDeg)}" fill="none" stroke="${a.color || '#1D3557'}" stroke-width="${a.width || 2.2}" ${a.dashed ? `stroke-dasharray="${a.dashed}"` : ''} stroke-linecap="round"/>
+      <path d="${svgArcPath(a.cx, a.cy, a.r, a.startDeg, a.endDeg)}" fill="none" stroke="${a.color || '#1D3557'}" stroke-width="${a.width || 2.3}" ${a.dashed ? `stroke-dasharray="${a.dashed}"` : ''} stroke-linecap="round"/>
     `).join('');
 
     // Target baselines / rays
@@ -616,10 +904,21 @@ export function mountCompassRuler(hostEl, config) {
       `;
     }).join('');
 
-    // Student-drawn transfers (colored segments along baselines)
+    // Student-drawn transfers
     const transfersHtml = (st.transfers || []).map((tr) => `
       <line x1="${tr.x1}" y1="${tr.y1}" x2="${tr.x2}" y2="${tr.y2}" stroke="${tr.color || '#2C6AA0'}" stroke-width="3.2" ${tr.dashed ? 'stroke-dasharray="6 3"' : ''} stroke-linecap="round"/>
     `).join('');
+
+    // Translucent unmarked straightedge visual behind the latest drawn straightedge line
+    let straightedgeVisualHtml = '';
+    if (showStraightedgeBar && st.tool === 'ruler' && (st.segments || []).length > 0) {
+      const lastSeg = st.segments[st.segments.length - 1];
+      straightedgeVisualHtml = buildStraightedgeBarSVG(lastSeg.x1, lastSeg.y1, lastSeg.x2, lastSeg.y2, {
+        width,
+        height,
+        infinite: Boolean(lastSeg.infinite)
+      });
+    }
 
     // Student-drawn segments / infinite lines
     const drawnSegsHtml = (st.segments || []).map((s) => {
@@ -628,18 +927,18 @@ export function mountCompassRuler(hostEl, config) {
         const clipped = clipLineToBox({ x: x1, y: y1 }, { x: x2, y: y2 }, width, height);
         if (clipped) { x1 = clipped[0].x; y1 = clipped[0].y; x2 = clipped[1].x; y2 = clipped[1].y; }
       }
-      return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${s.color || '#1D4E89'}" stroke-width="${s.infinite ? 2.1 : 2.6}" stroke-linecap="round"/>`;
+      return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${s.color || '#1F568F'}" stroke-width="${s.infinite ? 2.4 : 2.6}" stroke-linecap="round"/>`;
     }).join('');
 
     // Student-drawn arcs
     const drawnArcsHtml = (st.arcs || []).map((a) => {
       const merged = mergeIntervals(a.intervals);
       return merged.map(([sDeg, eDeg]) => `
-        <path d="${svgArcPath(a.cx, a.cy, a.r, sDeg, eDeg)}" fill="none" stroke="${a.color || '#C88D2A'}" stroke-width="${a.isTick ? 1.8 : 2.2}" stroke-linecap="round"/>
+        <path d="${svgArcPath(a.cx, a.cy, a.r, sDeg, eDeg)}" fill="none" stroke="${a.color || '#C88D2A'}" stroke-width="${a.isTick ? 1.8 : 2.4}" stroke-linecap="round"/>
       `).join('');
     }).join('');
 
-    // Real discovered intersection targets (tappable ONLY after actual arc sweep!)
+    // Real discovered intersection targets
     const hitsHtml = locked ? '' : realHits.map((h, idx) => `
       <g data-cr-hit="${idx}" style="cursor:pointer;">
         <circle cx="${h.x}" cy="${h.y}" r="12" fill="rgba(214,69,53,0.12)" stroke="#D64535" stroke-width="1.3" stroke-dasharray="2.5 2"/>
@@ -647,21 +946,30 @@ export function mountCompassRuler(hostEl, config) {
       </g>
     `).join('');
 
+    // Free-canvas ruler first-point marker
+    const freeRulerMarkerHtml = (freeCanvas && st.tool === 'ruler' && st.rulerFirst && typeof st.rulerFirst === 'object')
+      ? `<circle cx="${st.rulerFirst.x}" cy="${st.rulerFirst.y}" r="8" fill="rgba(45,116,196,0.18)" stroke="#2D74C4" stroke-width="1.5"/><circle cx="${st.rulerFirst.x}" cy="${st.rulerFirst.y}" r="3.6" fill="#2D74C4" stroke="#FFFFFF" stroke-width="1.4"/>`
+      : '';
+
     // Visible endpoints (static + marked)
     const ptsHtml = allPts.map((p) => {
       const isSelected =
         st.rulerFirst === p.id
         || st.measureFirst === p.id
-        || (st.centerPt && st.centerPt.id === p.id)
+        || (st.centerPt && st.centerPt.id === p.id && !presetCompass)
         || (st.transferTarget && st.transferTarget.id === p.id);
       const fill = isSelected ? '#C88D2A' : (p.isMarked ? '#2C6AA0' : (p.fill || '#173257'));
       const rDot = p.isMarked ? 4.4 : (p.r || 4.2);
       const lx = p.x + (p.labelDx ?? 0);
       const ly = p.y + (p.labelDy ?? -10);
+      const pulseRing = p.pulse && !locked
+        ? `<circle class="cr-pt-pulse" cx="${p.x}" cy="${p.y}" r="10.5" fill="rgba(200,141,42,0.16)" stroke="#C88D2A" stroke-width="1.5"/>`
+        : '';
       return `
         <g data-cr-pt="${p.id}" style="cursor:${locked ? 'default' : 'pointer'};">
           ${p.tree ? `<g transform="translate(${p.x - 9},${p.y - 24})"><g class="cr-tree-grow" style="transform-box:fill-box;transform-origin:center bottom;"><circle cx="9" cy="8" r="7" fill="#3B9B64"/><rect x="7.5" y="13" width="3" height="9" rx="1" fill="#8B5A2B"/></g></g>` : ''}
-          <circle cx="${p.x}" cy="${p.y}" r="14" fill="transparent"/>
+          <circle cx="${p.x}" cy="${p.y}" r="15" fill="transparent"/>
+          ${pulseRing}
           ${isSelected ? `<circle cx="${p.x}" cy="${p.y}" r="8.5" fill="rgba(200,141,42,0.22)" stroke="#C88D2A" stroke-width="1.5"/>` : ''}
           <circle cx="${p.x}" cy="${p.y}" r="${rDot}" fill="${fill}" stroke="#FFFFFF" stroke-width="1.6"/>
           ${p.label ? `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${p.labelColor || '#172B46'}" pointer-events="none">${p.label}</text>` : ''}
@@ -669,23 +977,28 @@ export function mountCompassRuler(hostEl, config) {
       `;
     }).join('');
 
-    const showStepRow = !locked && hasCompass && st.tool === 'compass' && st.compassMode === 'draw' && st.radius && st.centerPt;
+    const showStepRow = !locked && !hideStepBtns && !isNowComplete && hasCompass && st.tool === 'compass'
+      && (presetCompass || freeCanvas || st.compassMode === 'draw') && st.radius && st.centerPt;
     const showCutBtn = !locked && allowTransfer && st.tool === 'compass' && st.compassMode === 'transfer';
+    const showStandardSubbar = !locked && !hideSubbar && !presetCompass && !freeCanvas && hasCompass && st.tool === 'compass';
+    const showFreeRadiusBar = !locked && freeCanvas && st.tool === 'compass';
 
     hostEl.innerHTML = `
       <div class="cr-shell">
-        <div class="cr-toolbar">
-          <div class="cr-tool-group">
-            ${hasRuler ? `<button class="cr-tool-btn ${st.tool === 'ruler' ? 'is-active' : ''}" data-cr-tool="ruler" type="button" ${locked ? 'disabled' : ''}>📏 无刻度直尺</button>` : ''}
-            ${hasCompass ? `<button class="cr-tool-btn ${st.tool === 'compass' ? 'is-active' : ''}" data-cr-tool="compass" type="button" ${locked ? 'disabled' : ''}>🧭 圆规</button>` : ''}
+        ${hideToolbar ? '' : `
+          <div class="cr-toolbar">
+            <div class="cr-tool-group">
+              ${hasRuler ? `<button class="cr-tool-btn ${st.tool === 'ruler' ? 'is-active' : ''}" data-cr-tool="ruler" type="button" ${locked ? 'disabled' : ''}>${ICON_STRAIGHTEDGE_SVG}<span>无刻度直尺</span></button>` : ''}
+              ${hasCompass ? `<button class="cr-tool-btn ${st.tool === 'compass' ? 'is-active' : ''}" data-cr-tool="compass" type="button" ${locked ? 'disabled' : ''}>${ICON_DRAFTING_COMPASS_SVG}<span>圆规</span></button>` : ''}
+            </div>
+            <div class="cr-util-group">
+              <button class="cr-util-btn" data-cr-act="undo" type="button" ${locked || !(st.history && st.history.length) ? 'disabled' : ''}>撤销</button>
+              <button class="cr-util-btn" data-cr-act="reset" type="button" ${locked ? 'disabled' : ''}>重画</button>
+            </div>
           </div>
-          <div class="cr-util-group">
-            <button class="cr-util-btn" data-cr-act="undo" type="button" ${locked || !(st.history && st.history.length) ? 'disabled' : ''}>撤销</button>
-            <button class="cr-util-btn" data-cr-act="reset" type="button" ${locked ? 'disabled' : ''}>重做本题</button>
-          </div>
-        </div>
+        `}
 
-        ${hasCompass && st.tool === 'compass' && !locked ? `
+        ${showStandardSubbar ? `
           <div class="cr-subbar">
             <button class="cr-mode-btn ${st.compassMode === 'measure' ? 'is-active' : ''}" data-cr-mode="measure" type="button">
               ${st.radius ? '✓ 已取长度（重取）' : '① 取长度'}
@@ -701,20 +1014,35 @@ export function mountCompassRuler(hostEl, config) {
           </div>
         ` : ''}
 
+        ${showFreeRadiusBar ? `
+          <div class="cr-subbar">
+            ${[
+              { r: 26, label: '小开口' },
+              { r: 42, label: '中开口' },
+              { r: 60, label: '大开口' }
+            ].map((opt) => `
+              <button class="cr-mode-btn ${Math.abs((st.radius || 42) - opt.r) < 3 ? 'is-active' : ''}" data-cr-free-r="${opt.r}" type="button">${opt.label}</button>
+            `).join('')}
+          </div>
+        ` : ''}
+
         <div class="cr-status ${st.notice ? 'is-warn' : ''}">${getStatusInstruction()}</div>
 
         <div class="cr-canvas-frame">
           <svg class="cr-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="尺规作图画布">
+            ${renderFreeGridSVG()}
             ${extraSvgBefore}
             ${baselinesHtml}
             ${staticSegsHtml}
             ${staticArcsHtml}
             ${transfersHtml}
+            ${straightedgeVisualHtml}
             ${drawnSegsHtml}
             ${drawnArcsHtml}
             ${hitsHtml}
+            ${freeRulerMarkerHtml}
             ${ptsHtml}
-            ${renderCompassVisualSVG()}
+            ${isNowComplete ? '' : renderCompassVisualSVG()}
             ${extraSvgAfter}
           </svg>
         </div>
@@ -736,10 +1064,10 @@ export function mountCompassRuler(hostEl, config) {
       </div>
     `;
 
-    bindEvents(allPts, realHits);
+    bindEvents(allPts, realHits, isNowComplete);
   }
 
-  function bindEvents(allPts, realHits) {
+  function bindEvents(allPts, realHits, isNowComplete) {
     if (locked) return;
 
     hostEl.querySelectorAll('[data-cr-tool]').forEach((b) => {
@@ -765,8 +1093,21 @@ export function mountCompassRuler(hostEl, config) {
       });
     });
 
+    hostEl.querySelectorAll('[data-cr-free-r]').forEach((b) => {
+      b.addEventListener('click', () => {
+        st.radius = Number(b.dataset.crFreeR);
+        st.notice = '';
+        draw();
+        onStateChange();
+      });
+    });
+
     hostEl.querySelector('[data-cr-act="undo"]')?.addEventListener('click', () => {
       if (undoCR(st)) {
+        if (presetCompass) {
+          st.radius = presetCompass.r;
+          st.centerPt = { id: presetCompass.centerId || 'O', x: presetCompass.cx, y: presetCompass.cy };
+        }
         draw();
         onStateChange();
       }
@@ -774,6 +1115,17 @@ export function mountCompassRuler(hostEl, config) {
 
     hostEl.querySelector('[data-cr-act="reset"]')?.addEventListener('click', () => {
       resetCR(st, tools[0]);
+      if (presetCompass) {
+        st.compassMode = 'draw';
+        st.radius = presetCompass.r;
+        st.centerPt = { id: presetCompass.centerId || 'O', x: presetCompass.cx, y: presetCompass.cy };
+        st.pencilDeg = presetCompass.startDeg ?? 20;
+      } else if (freeCanvas) {
+        st.compassMode = 'draw';
+        st.radius = 42;
+        st.centerPt = { id: 'fc_center', x: Math.round(width / 2), y: Math.round(height / 2) };
+        st.pencilDeg = 20;
+      }
       draw();
       onStateChange();
     });
@@ -801,7 +1153,7 @@ export function mountCompassRuler(hostEl, config) {
       });
     });
 
-    // Click discovered real intersection to mark it permanently as a usable point
+    // Click discovered real intersection to mark it permanently
     hostEl.querySelectorAll('[data-cr-hit]').forEach((el) => {
       el.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -864,7 +1216,12 @@ export function mountCompassRuler(hostEl, config) {
           return;
         }
 
-        // 2. COMPASS MEASURE MODE (pick 2 endpoints to lock opening)
+        // If presetCompass locks center, ignore clicks on points to prevent accidental new circles!
+        if (presetCompass && presetCompass.lockCenter !== false) {
+          return;
+        }
+
+        // 2. COMPASS MEASURE MODE
         if (st.compassMode === 'measure') {
           if (!st.measureFirst) {
             st.measureFirst = pt.id;
@@ -883,14 +1240,12 @@ export function mountCompassRuler(hostEl, config) {
             const r = Math.hypot(pt.x - p1.x, pt.y - p1.y);
             if (r >= 4) {
               st.radius = r;
-              // Match static edge id if these 2 endpoints belong to one
               const matched = staticSegments.find((s) =>
                 (Math.hypot(s.x1 - p1.x, s.y1 - p1.y) < 3 && Math.hypot(s.x2 - pt.x, s.y2 - pt.y) < 3)
                 || (Math.hypot(s.x2 - p1.x, s.y2 - p1.y) < 3 && Math.hypot(s.x1 - pt.x, s.y1 - pt.y) < 3)
               );
               st.radiusSource = { p1Id: p1.id, p2Id: pt.id, edgeId: matched?.id || null, color: matched?.color, dashed: matched?.dashed };
               st.compassMode = allowTransfer ? 'transfer' : 'draw';
-              // If center was already set on one of these points, keep it convenient
             }
           }
           st.measureFirst = null;
@@ -899,9 +1254,8 @@ export function mountCompassRuler(hostEl, config) {
           return;
         }
 
-        // 3. COMPASS TRANSFER MODE (pick start point on a baseline)
+        // 3. COMPASS TRANSFER MODE
         if (st.compassMode === 'transfer') {
-          // Find which baseline this point lies on
           let bId = pt.baselineId;
           if (!bId) {
             const onB = baselines.find((b) => {
@@ -923,11 +1277,10 @@ export function mountCompassRuler(hostEl, config) {
           return;
         }
 
-        // 4. COMPASS DRAW MODE (plant needle at clicked point!)
+        // 4. COMPASS DRAW MODE (plant fixed needle at clicked point)
         if (st.compassMode === 'draw') {
           st.centerPt = { id: pt.id, x: pt.x, y: pt.y };
-          st.pencilDeg = -35;
-          // Record comparison touch if student plants needle on another point with locked radius
+          st.pencilDeg = 20;
           if (st.radius) {
             st.comparisons = st.comparisons || [];
             st.comparisons.push({
@@ -944,12 +1297,66 @@ export function mountCompassRuler(hostEl, config) {
       });
     });
 
-    // Pointer drag on compass pencil handle for real continuous arc drawing!
     const svgEl = hostEl.querySelector('.cr-svg');
+    let suppressNextClick = false;
+
+    // FreeCanvas click interaction (move needle in compass mode, or pick 2 points in ruler mode)
+    if (freeCanvas && svgEl) {
+      svgEl.addEventListener('click', (e) => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          return;
+        }
+        if (e.target.closest('[data-cr-drag]')) return;
+        const rect = svgEl.getBoundingClientRect();
+        const rawX = ((e.clientX - rect.left) / rect.width) * width;
+        const rawY = ((e.clientY - rect.top) / rect.height) * height;
+        const pt = snapFreePoint(rawX, rawY);
+        st.notice = '';
+
+        if (st.tool === 'ruler') {
+          if (!st.rulerFirst || typeof st.rulerFirst !== 'object') {
+            st.rulerFirst = pt;
+            draw();
+            onStateChange();
+            return;
+          }
+          if (Math.hypot(st.rulerFirst.x - pt.x, st.rulerFirst.y - pt.y) < 8) {
+            st.rulerFirst = null;
+            draw();
+            onStateChange();
+            return;
+          }
+          pushUndo(st);
+          st.segments.push({
+            id: `seg_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            x1: st.rulerFirst.x,
+            y1: st.rulerFirst.y,
+            x2: pt.x,
+            y2: pt.y,
+            infinite: false
+          });
+          st.rulerFirst = null;
+          draw();
+          onStateChange();
+          return;
+        }
+
+        if (st.tool === 'compass') {
+          // Move fixed needle to tapped position
+          st.centerPt = { id: `fc_${Date.now()}`, x: pt.x, y: pt.y };
+          st.pencilDeg = 20;
+          draw();
+          onStateChange();
+        }
+      });
+    }
+
+    // Pointer drag on compass pencil handle for smooth continuous arc drawing!
     const dragHandle = hostEl.querySelector('[data-cr-drag]');
-    if (svgEl && dragHandle && st.centerPt && st.radius) {
+    if (svgEl && dragHandle && st.centerPt && st.radius && !isNowComplete) {
       let dragging = false;
-      let lastDeg = st.pencilDeg ?? -35;
+      let lastDeg = st.pencilDeg ?? 20;
       let activeArc = null;
 
       const ptToSvgDeg = (ev) => {
@@ -959,7 +1366,7 @@ export function mountCompassRuler(hostEl, config) {
         return normDeg((Math.atan2(sy - st.centerPt.y, sx - st.centerPt.x) * 180) / Math.PI);
       };
 
-      dragHandle.addEventListener('pointerdown', (e) => {
+      const startDrag = (e) => {
         e.preventDefault();
         e.stopPropagation();
         dragging = true;
@@ -976,60 +1383,72 @@ export function mountCompassRuler(hostEl, config) {
             cy: st.centerPt.y,
             r: st.radius,
             intervals: [],
-            sourceEdgeId: st.radiusSource?.edgeId || null
+            sourceEdgeId: st.radiusSource?.edgeId || null,
+            color: presetCompass?.arcColor || '#C88D2A'
           };
           st.arcs.push(activeArc);
         }
         try { svgEl.setPointerCapture(e.pointerId); } catch {}
-      });
+      };
+
+      dragHandle.addEventListener('pointerdown', startDrag);
 
       svgEl.addEventListener('pointermove', (e) => {
         if (!dragging || !activeArc) return;
         e.preventDefault();
+        suppressNextClick = true;
         const curDeg = ptToSvgDeg(e);
         addAngleSweep(activeArc, lastDeg, curDeg);
         lastDeg = curDeg;
         st.pencilDeg = curDeg;
-        // Fast live SVG update without losing pointer capture: update arc paths & compass rig directly
-        const liveRig = svgEl.querySelector('.cr-compass-rig');
-        const liveHandle = svgEl.querySelector('.cr-pencil-handle');
-        if (liveRig && liveHandle) {
+
+        // Live rigid-body update of the entire realistic 2D compass SVG
+        const liveWrap = svgEl.querySelector('.cr-compass-live');
+        if (liveWrap) {
           const rad = (curDeg * Math.PI) / 180;
           const px = st.centerPt.x + st.radius * Math.cos(rad);
           const py = st.centerPt.y + st.radius * Math.sin(rad);
-          const mx = (st.centerPt.x + px) / 2;
-          const my = (st.centerPt.y + py) / 2;
-          const lift = Math.max(32, Math.min(54, st.radius * 0.65));
-          const hx = mx;
-          const hy = Math.max(10, my - lift);
-          const lines = liveRig.querySelectorAll('line');
-          if (lines[0]) { lines[0].setAttribute('x1', hx.toFixed(1)); lines[0].setAttribute('y1', hy.toFixed(1)); }
-          if (lines[1]) {
-            lines[1].setAttribute('x1', hx.toFixed(1)); lines[1].setAttribute('y1', hy.toFixed(1));
-            lines[1].setAttribute('x2', px.toFixed(1)); lines[1].setAttribute('y2', py.toFixed(1));
-          }
-          const hinge = liveRig.querySelectorAll('circle')[1];
-          if (hinge) { hinge.setAttribute('cx', hx.toFixed(1)); hinge.setAttribute('cy', hy.toFixed(1)); }
-          const hCircles = liveHandle.querySelectorAll('circle');
-          hCircles.forEach((c) => { c.setAttribute('cx', px.toFixed(1)); c.setAttribute('cy', py.toFixed(1)); });
-          const hText = liveHandle.querySelector('text');
-          if (hText) { hText.setAttribute('x', (px + 9).toFixed(1)); hText.setAttribute('y', (py - 8).toFixed(1)); }
+          liveWrap.innerHTML = buildRealisticCompassInnerSVG(st.centerPt.x, st.centerPt.y, px, py, {
+            showGuideCircle: presetCompass ? (presetCompass.showGuideCircle !== false) : !freeCanvas,
+            showRotateHint: false,
+            showRadiusDash: Boolean(presetCompass?.showRadiusDash),
+            labelParts: presetCompass ? (presetCompass.labelParts !== false) : !freeCanvas,
+            r: st.radius,
+            width,
+            height
+          });
         }
+
         // Live render active arc preview
         let preview = svgEl.querySelector('[data-cr-live-arc]');
         if (!preview) {
           preview = document.createElementNS('http://www.w3.org/2000/svg', 'path');
           preview.setAttribute('data-cr-live-arc', '1');
           preview.setAttribute('fill', 'none');
-          preview.setAttribute('stroke', '#C88D2A');
-          preview.setAttribute('stroke-width', '2.4');
+          preview.setAttribute('stroke', activeArc.color || '#C88D2A');
+          preview.setAttribute('stroke-width', '2.5');
           preview.setAttribute('stroke-linecap', 'round');
-          svgEl.insertBefore(preview, svgEl.querySelector('.cr-compass-rig'));
+          const compassLive = svgEl.querySelector('.cr-compass-live');
+          if (compassLive) svgEl.insertBefore(preview, compassLive);
+          else svgEl.appendChild(preview);
         }
         const dStr = mergeIntervals(activeArc.intervals)
           .map(([sD, eD]) => svgArcPath(activeArc.cx, activeArc.cy, activeArc.r, sD, eD))
           .join(' ');
         preview.setAttribute('d', dStr);
+
+        // If presetCompass just completed a full circle during drag, end smoothly and fade out compass!
+        if (presetCompass && presetCompass.hideOnComplete !== false) {
+          const doneNow = typeof presetCompass.isCompleted === 'function'
+            ? presetCompass.isCompleted(st)
+            : hasFullCircle(st, presetCompass.cx, presetCompass.cy, presetCompass.r, { minCoverageDeg: 350 });
+          if (doneNow) {
+            dragging = false;
+            try { svgEl.releasePointerCapture(e.pointerId); } catch {}
+            draw();
+            onStateChange();
+          }
+        }
       });
 
       const endDrag = (e) => {
