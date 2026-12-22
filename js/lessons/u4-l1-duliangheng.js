@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=144';
-import { createLessonSession } from '../lesson-session.js?v=144';
-import { keypad } from '../keypad.js?v=144';
+import { audio } from '../audio.js?v=145';
+import { createLessonSession } from '../lesson-session.js?v=145';
+import { keypad } from '../keypad.js?v=145';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=144';
+} from '../lesson-kit.js?v=145';
 
 const TOTAL_STEPS = 8;
 
@@ -527,7 +527,7 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
     const rows = [
       { text: '1. 用不同人的一拃作单位测同一物体，结果可能不同。', ans: '正确' },
       { text: '2. 测量越精细，就可以不需要统一的单位。', ans: '错误' },
-      { text: '3. 调查计量历史时，需要记录资料的来源。', ans: '正确' }
+      { text: '3. 古代各地的度量衡标准不统一，可能会给商品交易带来不便。', ans: '正确' }
     ];
 
     mainEl.innerHTML = `
@@ -559,7 +559,7 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
             • 随着计量技术发展，方法和工具逐渐从粗略走向精细。
           </div>
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[4], '精细测量和统一标准分别解决什么问题？调查信息从哪里来？') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[4], '精细测量和统一标准分别解决什么问题？想想前面甲地和乙地“1斤”不同的例子。') : ''}
       </div>
     `;
 
@@ -583,10 +583,10 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
         recordResult(4, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 全部判断正确！', msg: '统一标准、精细测量、可靠资料是理解计量发展故事的关键。' };
+          local.feedback = { ok: true, head: '✦ 全部判断正确！', msg: '统一标准、精细测量都是计量发展中的关键，各地标准统一后，交易与交流才不会产生误会。' };
         } else {
           audio.gentleWrong();
-          local.feedback = { ok: false, head: '再核对一下标红的判断', msg: '精细的工具也需要一致的单位；调查历史要能够查证来源。' };
+          local.feedback = { ok: false, head: '再核对一下标红的判断', msg: '精细的工具也需要一致的单位；标准不统一时，同样说“1斤”实际重量却不同，交易就会不便。' };
         }
         render();
       },
