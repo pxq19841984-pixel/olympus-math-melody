@@ -2,10 +2,10 @@
 // 三步架构：① 学例题（全单元四大核心复盘 + 宙斯趣味情景）→ ② 理知识（单元总图谱）→ ③ 做练习（教材综合 + 宙斯试炼）
 // 100% 对齐 2027 春北师大版四下教材 p.13–14
 
-import { audio } from '../audio.js?v=152';
-import { createLessonSession } from '../lesson-session.js?v=152';
-import { keypad } from '../keypad.js?v=152';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=152';
+import { audio } from '../audio.js?v=153';
+import { createLessonSession } from '../lesson-session.js?v=153';
+import { keypad } from '../keypad.js?v=153';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=153';
 
 const TOTAL_STEPS = 9;
 
@@ -1242,7 +1242,7 @@ export function mountUnit1Lesson6Fuxi(container, ctx) {
     const t01Lit = state.templeProgress?.t01?.status === 'lit';
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=152');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=153');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

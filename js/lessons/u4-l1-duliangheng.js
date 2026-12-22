@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=152';
-import { createLessonSession } from '../lesson-session.js?v=152';
-import { keypad } from '../keypad.js?v=152';
+import { audio } from '../audio.js?v=153';
+import { createLessonSession } from '../lesson-session.js?v=153';
+import { keypad } from '../keypad.js?v=153';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=152';
+} from '../lesson-kit.js?v=153';
 
 const TOTAL_STEPS = 8;
 
@@ -752,10 +752,10 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
               return `
                 <div data-rank-id="${item.id}" style="position:absolute;left:0;right:0;top:0;height:32px;padding:0 6px;border-radius:8px;display:flex;align-items:center;gap:6px;background:${isChamp ? 'rgba(46,139,87,0.12)' : 'transparent'};transform:translateY(${slot * 35}px);transition:transform 0.72s cubic-bezier(0.22,1,0.36,1),background-color 0.45s ease;">
                   <span class="b1-rank-left-txt" style="font-size:14.5px;font-weight:800;color:${isChamp ? '#1B663E' : '#5E421B'};white-space:nowrap;flex-shrink:0;">
-                    <span class="b1-rank-num num-font">${rank}</span>、${item.name}
+                    <span data-rank-num class="num-font">${rank}</span>、${item.name}
                   </span>
                   <span style="flex:1;min-width:16px;height:0;border-bottom:1.6px dotted ${isChamp ? '#5DA87E' : '#BCA47C'};margin-top:2px;"></span>
-                  <span class="b1-rank-val num-font" style="font-size:14.5px;font-weight:900;color:${isChamp ? '#1B663E' : '#5E421B'};white-space:nowrap;flex-shrink:0;">${valText}</span>
+                  <span data-rank-val class="num-font" style="font-size:14.5px;font-weight:900;color:${isChamp ? '#1B663E' : '#5E421B'};white-space:nowrap;flex-shrink:0;">${valText}</span>
                 </div>
               `;
             }).join('')}
@@ -839,8 +839,8 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
             const row = board.querySelector(`[data-rank-id="${item.id}"]`);
             if (!row) return;
             row.style.transform = `translateY(${item.rightSlot * 35}px)`;
-            const numEl = row.querySelector('.b1-rank-num');
-            const valEl = row.querySelector('.b1-rank-val');
+            const numEl = row.querySelector('[data-rank-num]');
+            const valEl = row.querySelector('[data-rank-val]');
             const leftEl = row.querySelector('.b1-rank-left-txt');
             if (numEl) numEl.textContent = String(item.rightRank);
             if (valEl) valEl.textContent = item.kgVal;
