@@ -8353,11 +8353,43 @@ body.keypad-is-open .duo-main {
 }
 
 @keyframes crPtPulse {
-  0%, 100% { stroke-opacity: 0.9; fill-opacity: 0.14; }
-  50% { stroke-opacity: 0.35; fill-opacity: 0.3; }
+  0% {
+    stroke-opacity: 0.95;
+    fill-opacity: 0.28;
+    transform: scale(0.84);
+  }
+  65% {
+    stroke-opacity: 0.22;
+    fill-opacity: 0.06;
+    transform: scale(1.36);
+  }
+  100% {
+    stroke-opacity: 0;
+    fill-opacity: 0;
+    transform: scale(1.48);
+  }
 }
 .cr-pt-pulse {
-  animation: crPtPulse 1.45s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crPtPulse 1.25s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+@keyframes crPtPulseInner {
+  0%, 100% {
+    stroke-opacity: 0.95;
+    fill-opacity: 0.24;
+    transform: scale(0.95);
+  }
+  50% {
+    stroke-opacity: 0.65;
+    fill-opacity: 0.38;
+    transform: scale(1.14);
+  }
+}
+.cr-pt-pulse-inner {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crPtPulseInner 1.25s ease-in-out infinite;
 }
 
 /* Step 0 textbook tool anatomy card */
@@ -8591,10 +8623,10 @@ body.keypad-is-open .duo-main {
   white-space: nowrap;
 }
 
-/* Unit 4 V2.0 Prominent Step Guide Banner, Breathing Cues & Sprinkler Spray */
+/* Unit 4 V2.0 Prominent Step Guide Banner, Breathing Cues & Celebration Motion */
 .b2-step-banner {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   padding: 8px 11px;
   border-radius: 12px;
@@ -8611,12 +8643,14 @@ body.keypad-is-open .duo-main {
   flex: none;
   display: inline-flex;
   align-items: center;
+  margin-top: 1px;
   padding: 2px 8px;
   border-radius: 999px;
   background: #173257;
   color: #FFE7A6;
   font-size: 11.5px;
   font-weight: 900;
+  line-height: 1.3;
   white-space: nowrap;
 }
 .b2-step-banner.is-done .b2-step-tag {
@@ -8658,6 +8692,27 @@ body.keypad-is-open .duo-main {
 }
 .b2-spray-spin {
   animation: b2SpraySpin 3.6s linear infinite;
+}
+
+@keyframes b2TongueZap {
+  0% { stroke-dashoffset: 120; opacity: 0.95; }
+  45% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0.78; }
+}
+.b2-tongue-zap {
+  stroke-dasharray: 120;
+  animation: b2TongueZap 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes b2CatchSpark {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.22); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.9; }
+}
+.b2-catch-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: b2CatchSpark 0.55s ease-out 0.3s both;
 }
 
 /* Batch 1 compact match rows, chips, and order slots */

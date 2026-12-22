@@ -5,15 +5,15 @@
 // - Unified realistic 2D school drafting compass, single-frame canvas + bottom 撤销/重画 + pan-y smooth scrolling
 // - Real character art (chameleon, mosquitoes, garden sprinkler, flowers) strictly sharing math coordinates
 
-import { audio } from '../audio.js?v=162';
-import { createLessonSession } from '../lesson-session.js?v=162';
+import { audio } from '../audio.js?v=163';
+import { createLessonSession } from '../lesson-session.js?v=163';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasFullCircle,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=162';
+} from '../compass-ruler.js?v=163';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=162';
+} from '../lesson-kit.js?v=163';
 
 const TOTAL_STEPS = 8;
 
@@ -164,17 +164,92 @@ function renderStepBanner(stepTag, text, done = false) {
   `;
 }
 
-// Helper: small golden comparison tick arc at exact distance r along segment (x1,y1)->(x2,y2)
-function svgCompareTickArc(x1, y1, x2, y2, r) {
+// Vivid coral-red double-ring radar pulse for clickable target points
+function svgRedPulseTarget(x, y, { hitR = 26, dotR = 5 } = {}) {
+  return `
+    <circle cx="${x}" cy="${y}" r="${hitR}" fill="transparent"/>
+    <circle class="cr-pt-pulse" cx="${x}" cy="${y}" r="14.5" fill="rgba(224,70,56,0.22)" stroke="#E04638" stroke-width="2.1"/>
+    <circle class="cr-pt-pulse-inner" cx="${x}" cy="${y}" r="9.5" fill="rgba(224,70,56,0.24)" stroke="#E04638" stroke-width="1.5"/>
+    <circle cx="${x}" cy="${y}" r="${dotR}" fill="#E04638" stroke="#FFFDF8" stroke-width="1.7"/>
+  `;
+}
+
+// Persistent golden length trace + arc tick stamped along a compared segment (stays visible when comparing others!)
+function svgCompareTrace(x1, y1, x2, y2, r, { emphasize = false } = {}) {
   const ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
-  const d = svgArc(x1, y1, r, ang - 18, ang + 18);
+  const d = svgArc(x1, y1, r, ang - 17, ang + 17);
   const rad = (ang * Math.PI) / 180;
   const tx = x1 + r * Math.cos(rad);
   const ty = y1 + r * Math.sin(rad);
+  const segLen = Math.hypot(x2 - x1, y2 - y1);
+  const exactMatch = Math.abs(r - segLen) <= 2;
   return `
-    <path d="${d}" fill="none" stroke="#C88D2A" stroke-width="2.4" stroke-linecap="round"/>
-    <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.5" fill="#C88D2A" stroke="#FFFDF8" stroke-width="1.3"/>
+    <g pointer-events="none">
+      <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"
+        stroke="${emphasize ? 'rgba(200,141,42,0.72)' : 'rgba(200,141,42,0.48)'}"
+        stroke-width="${emphasize ? 2.6 : 2.1}" stroke-dasharray="4 3" stroke-linecap="round"/>
+      <path d="${d}" fill="none" stroke="#C88D2A" stroke-width="${emphasize ? 2.8 : 2.3}" stroke-linecap="round"/>
+      ${exactMatch ? `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="7.5" fill="rgba(200,141,42,0.2)" stroke="#C88D2A" stroke-width="1.4"/>` : ''}
+      <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.6" fill="#C88D2A" stroke="#FFFDF8" stroke-width="1.4"/>
+    </g>
   `;
+}
+
+// Celebration chameleon tongue-catch visual shown after solving Step 0 & Step 7
+function svgTongueCatchFX(mouthX, mouthY, targets) {
+  return `
+    <g pointer-events="none">
+      ${targets.map((t, i) => `
+        <line class="b2-tongue-zap" style="animation-delay:${i * 0.16}s;"
+          x1="${mouthX}" y1="${mouthY}" x2="${t.x}" y2="${t.y}"
+          stroke="#D4574E" stroke-width="3.2" stroke-linecap="round"/>
+        <g class="b2-catch-spark" style="animation-delay:${0.26 + i * 0.16}s;">
+          <circle cx="${t.x}" cy="${t.y}" r="8.5" fill="rgba(242,202,82,0.28)" stroke="#D4962A" stroke-width="1.5"/>
+          <circle cx="${t.x}" cy="${t.y}" r="3.4" fill="#E04638" stroke="#FFFDF8" stroke-width="1.3"/>
+        </g>
+      `).join('')}
+    </g>
+  `;
+}
+
+// Smooth 60fps rigid-body compass glide & rotation animation (preserves exact opening r!)
+function animateCompassGlide(animState, layerEl, from, to, { width = 320, height = 202, duration = 460, sidewaysIfVertical = true } = {}, onDone = () => {}) {
+  stopAnimState(animState);
+  if (!layerEl) { onDone(); return; }
+  const norm = (a) => ((a % 360) + 360) % 360;
+  let dAng = norm(to.ang) - norm(from.ang);
+  if (dAng > 180) dAng -= 360;
+  if (dAng < -180) dAng += 360;
+
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = Math.min(1, (now - t0) / duration);
+    const e = 1 - Math.pow(1 - p, 3);
+    const cx = from.cx + (to.cx - from.cx) * e;
+    const cy = from.cy + (to.cy - from.cy) * e;
+    const r = from.r + (to.r - from.r) * e;
+    const ang = from.ang + dAng * e;
+    const rad = (ang * Math.PI) / 180;
+    const px = cx + r * Math.cos(rad);
+    const py = cy + r * Math.sin(rad);
+    layerEl.innerHTML = buildRealisticCompassInnerSVG(cx, cy, px, py, {
+      showGuideCircle: false,
+      showRotateHint: false,
+      labelParts: false,
+      hidePencilHotzone: true,
+      sidewaysIfVertical,
+      r,
+      width,
+      height
+    });
+    if (p < 1) {
+      animState.rafId = requestAnimationFrame(tick);
+    } else {
+      animState.rafId = null;
+      onDone();
+    }
+  };
+  animState.rafId = requestAnimationFrame(tick);
 }
 
 export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, previewVictory = false }) {
@@ -215,11 +290,13 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     // Step 5: 做练习 1/3 横放和竖放的线段
     s5Measured: false,
     s5Compared: false,
+    s5CompassOn: 'h', // 'h' | 'v' (allows gliding back and forth anytime!)
     s5Pick: '',
 
     // Step 6: 做练习 2/3 三个观测站
     s6BaseId: '',
     s6CompareId: '',
+    s6ComparedList: [],
     s6ComparedCount: 0,
     s6Pick: '',
 
@@ -252,6 +329,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
   if (!Array.isArray(local.s4Picks) || local.s4Picks.length < 3) local.s4Picks = ['', '', ''];
   if (!Array.isArray(local.s7Picks)) local.s7Picks = [];
   if (!Array.isArray(local.s2ComparedList)) local.s2ComparedList = [];
+  if (!Array.isArray(local.s6ComparedList)) local.s6ComparedList = [];
 
   if (previewVictory) {
     local.step = TOTAL_STEPS;
@@ -340,6 +418,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       <line x1="16" y1="74" x2="304" y2="74" stroke="#E4D7BE" stroke-width="1.2"/>
 
       <!-- Bottom play area: Chameleon + 3 Mosquitoes -->
+      ${locked ? svgTongueCatchFX(O.x, O.y, [MOS[1], MOS[2]]) : ''}
       ${svgChameleon(O.x, O.y, { scale: 0.96, label: '变色龙' })}
       ${MOS.map((m) => svgMosquito(m.x, m.y, m.label, { dx: m.dx, dy: m.dy })).join('')}
     `;
@@ -373,7 +452,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
             <svg class="cr-svg" viewBox="0 0 320 226" role="img" aria-label="变色龙捕食范围画布">
               ${sceneBefore}
               <!-- Realistic 2D compass on reference segment -->
-              <g pointer-events="none">
+              <g id="s0-compass-layer" pointer-events="none">
                 ${buildRealisticCompassInnerSVG(REF_X1, REF_Y, compX, REF_Y, {
                   showGuideCircle: false,
                   showRotateHint: false,
@@ -387,16 +466,13 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
               ${local.s0Phase === 0 && !locked ? `
                 <g data-s0-measure="1" style="cursor:pointer;">
                   <rect x="${REF_X1 - 6}" y="${REF_Y - 18}" width="${L + 22}" height="36" fill="transparent"/>
-                  <circle class="cr-pt-pulse" cx="${REF_X2}" cy="${REF_Y}" r="14" fill="rgba(200,141,42,0.18)" stroke="#C88D2A" stroke-width="1.8"/>
-                  <circle cx="${REF_X2}" cy="${REF_Y}" r="4.5" fill="#C88D2A" stroke="#FFFDF8" stroke-width="1.6"/>
+                  ${svgRedPulseTarget(REF_X2, REF_Y, { hitR: 26, dotR: 5 })}
                 </g>
               ` : ''}
               ${local.s0Phase === 1 && !locked ? `
-                <path d="M ${REF_X1 + 14} ${REF_Y + 8} Q 72 96 ${O.x} ${O.y - 16}" fill="none" stroke="#2D74C4" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.75" pointer-events="none"/>
+                <path d="M ${REF_X1 + 14} ${REF_Y + 8} Q 72 96 ${O.x} ${O.y - 16}" fill="none" stroke="#E04638" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.72" pointer-events="none"/>
                 <g data-s0-plant="1" style="cursor:pointer;">
-                  <circle cx="${O.x}" cy="${O.y}" r="28" fill="transparent"/>
-                  <circle class="cr-pt-pulse" cx="${O.x}" cy="${O.y}" r="15" fill="rgba(45,116,196,0.16)" stroke="#2D74C4" stroke-width="1.8"/>
-                  <circle cx="${O.x}" cy="${O.y}" r="4.5" fill="#173257" stroke="#FFFDF8" stroke-width="1.6"/>
+                  ${svgRedPulseTarget(O.x, O.y, { hitR: 30, dotR: 5 })}
                 </g>
               ` : ''}
             </svg>
@@ -411,17 +487,37 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       `;
       host.querySelector('[data-s0-measure]')?.addEventListener('click', () => {
         audio.tap();
-        local.s0Phase = 1;
-        local.feedback = null;
-        render();
+        const layer = host.querySelector('#s0-compass-layer');
+        animateCompassGlide(
+          animState,
+          layer,
+          { cx: REF_X1, cy: REF_Y, r: 36, ang: 0 },
+          { cx: REF_X1, cy: REF_Y, r: L, ang: 0 },
+          { width: 320, height: 226, duration: 300 },
+          () => {
+            local.s0Phase = 1;
+            local.feedback = null;
+            render();
+          }
+        );
       });
       host.querySelector('[data-s0-plant]')?.addEventListener('click', () => {
         audio.tap();
-        local.s0Phase = 2;
-        local.s0CR = createEmptyCRState('compass');
-        local.s0CR.pencilDeg = -46;
-        local.feedback = null;
-        render();
+        const layer = host.querySelector('#s0-compass-layer');
+        animateCompassGlide(
+          animState,
+          layer,
+          { cx: REF_X1, cy: REF_Y, r: L, ang: 0 },
+          { cx: O.x, cy: O.y, r: L, ang: -46 },
+          { width: 320, height: 226, duration: 420 },
+          () => {
+            local.s0Phase = 2;
+            local.s0CR = createEmptyCRState('compass');
+            local.s0CR.pencilDeg = -46;
+            local.feedback = null;
+            render();
+          }
+        );
       });
       host.querySelector('#s0-undo')?.addEventListener('click', () => {
         audio.tap();
@@ -697,39 +793,47 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       { id: '3', label: '③', x1: 214, y1: 174, x2: 274, y2: 89, len: Math.hypot(60, -85), lx: 278, ly: 78, note: '笔尖还没到达终点（③ 更长）' }
     ];
     const activeSeg = SEGS.find((s) => s.id === local.s2ComparedId) || null;
+    const poseForSeg = (seg) => ({
+      cx: seg.x1,
+      cy: seg.y1,
+      r: REF.len,
+      ang: (Math.atan2(seg.y2 - seg.y1, seg.x2 - seg.x1) * 180) / Math.PI
+    });
+    const currentPose = !local.s2Measured
+      ? { cx: REF.x1, cy: REF.y1, r: 32, ang: 0 }
+      : (activeSeg ? poseForSeg(activeSeg) : { cx: REF.x1, cy: REF.y1, r: REF.len, ang: 0 });
 
     let stepTag = '第一步';
-    let stepTxt = '点击金色线段右端，用圆规取出它的长度';
+    let stepTxt = '点击金色线段右端红点，用圆规取出它的长度';
     if (local.s2Measured && !activeSeg) {
       stepTag = '第二步';
-      stepTxt = '点击蓝色线段 ① ② ③，用圆规比一比长短';
+      stepTxt = '点击蓝色线段 ① ② ③，圆规将保持开口平移过去并留下比长痕迹';
     } else if (activeSeg) {
       stepTag = '第三步';
-      stepTxt = `已对准 ${activeSeg.label} 号线段：观察笔尖与终点的位置，再选出答案`;
+      stepTxt = `已对准 ${activeSeg.label} 号线段（痕迹已保留）：可继续点击其他线段对比，或选出答案`;
     }
 
-    // Compute exact compass placement (strictly preserving L = 84!)
+    // Persistent golden comparison traces on ALL compared segments so child can compare ① ② ③ side-by-side!
+    const tracesHtml = local.s2ComparedList.map((cid) => {
+      const s = SEGS.find((x) => x.id === cid);
+      return s ? svgCompareTrace(s.x1, s.y1, s.x2, s.y2, REF.len, { emphasize: cid === local.s2ComparedId }) : '';
+    }).join('');
+
     let compSvg = '';
     if (!locked) {
-      if (!local.s2Measured) {
-        compSvg = buildRealisticCompassInnerSVG(REF.x1, REF.y1, REF.x1 + 32, REF.y1, {
-          showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 32, width: 320, height: 202
-        });
-      } else if (!activeSeg) {
-        compSvg = buildRealisticCompassInnerSVG(REF.x1, REF.y1, REF.x2, REF.y2, {
-          showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: REF.len, width: 320, height: 202
-        });
-      } else {
-        const ang = Math.atan2(activeSeg.y2 - activeSeg.y1, activeSeg.x2 - activeSeg.x1);
-        const px = activeSeg.x1 + REF.len * Math.cos(ang);
-        const py = activeSeg.y1 + REF.len * Math.sin(ang);
-        compSvg = `
-          ${svgCompareTickArc(activeSeg.x1, activeSeg.y1, activeSeg.x2, activeSeg.y2, REF.len)}
-          ${buildRealisticCompassInnerSVG(activeSeg.x1, activeSeg.y1, px, py, {
-            showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, sidewaysIfVertical: true, r: REF.len, width: 320, height: 202
-          })}
-        `;
-      }
+      const rad = (currentPose.ang * Math.PI) / 180;
+      const px = currentPose.cx + currentPose.r * Math.cos(rad);
+      const py = currentPose.cy + currentPose.r * Math.sin(rad);
+      compSvg = buildRealisticCompassInnerSVG(currentPose.cx, currentPose.cy, px, py, {
+        showGuideCircle: false,
+        showRotateHint: false,
+        labelParts: false,
+        hidePencilHotzone: true,
+        sidewaysIfVertical: true,
+        r: currentPose.r,
+        width: 320,
+        height: 202
+      });
     }
 
     mainEl.innerHTML = `
@@ -751,7 +855,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
               ${!local.s2Measured && !locked ? `
                 <g data-s2-measure="1" style="cursor:pointer;">
                   <rect x="${REF.x1 - 8}" y="${REF.y1 - 18}" width="${REF.len + 24}" height="36" fill="transparent"/>
-                  <circle class="cr-pt-pulse" cx="${REF.x2}" cy="${REF.y2}" r="14" fill="rgba(200,141,42,0.18)" stroke="#C88D2A" stroke-width="1.8"/>
+                  ${svgRedPulseTarget(REF.x2, REF.y2, { hitR: 26, dotR: 5 })}
                 </g>
               ` : ''}
 
@@ -761,7 +865,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                 const shouldPulse = local.s2Measured && !local.s2ComparedList.includes(s.id) && !locked;
                 return `
                   <g data-s2-seg="${s.id}" style="cursor:${local.s2Measured && !locked ? 'pointer' : 'default'};">
-                    ${shouldPulse ? `<line class="b2-line-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="rgba(45,116,196,0.28)" stroke-width="11" stroke-linecap="round"/>` : ''}
+                    ${shouldPulse ? `<line class="b2-line-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="rgba(224,70,56,0.34)" stroke-width="11" stroke-linecap="round"/>` : ''}
                     <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${isAct ? '#1D4ED8' : '#2E6295'}" stroke-width="${isAct ? 3.8 : 3.2}" stroke-linecap="round"/>
                     <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="26" stroke-linecap="round"/>
                     <circle cx="${s.x1}" cy="${s.y1}" r="4.2" fill="#173257" stroke="#FFFDF8" stroke-width="1.4"/>
@@ -771,8 +875,11 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                 `;
               }).join('')}
 
-              <!-- Realistic 2D Compass -->
-              <g pointer-events="none">${compSvg}</g>
+              <!-- Persistent golden comparison traces on all compared segments -->
+              ${tracesHtml}
+
+              <!-- Gliding Realistic 2D Compass -->
+              <g id="s2-compass-layer" pointer-events="none">${compSvg}</g>
             </svg>
           </div>
 
@@ -801,9 +908,19 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
 
     mainEl.querySelector('[data-s2-measure]')?.addEventListener('click', () => {
       audio.tap();
-      local.s2Measured = true;
-      local.feedback = null;
-      render();
+      const layer = mainEl.querySelector('#s2-compass-layer');
+      animateCompassGlide(
+        animState,
+        layer,
+        { cx: REF.x1, cy: REF.y1, r: 32, ang: 0 },
+        { cx: REF.x1, cy: REF.y1, r: REF.len, ang: 0 },
+        { width: 320, height: 202, duration: 280 },
+        () => {
+          local.s2Measured = true;
+          local.feedback = null;
+          render();
+        }
+      );
     });
 
     mainEl.querySelectorAll('[data-s2-seg]').forEach((el) => {
@@ -811,10 +928,23 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         if (!local.s2Measured || locked) return;
         audio.tap();
         const sid = el.dataset.s2Seg;
-        local.s2ComparedId = sid;
-        if (!local.s2ComparedList.includes(sid)) local.s2ComparedList.push(sid);
-        local.feedback = null;
-        render();
+        const targetSeg = SEGS.find((s) => s.id === sid);
+        if (!targetSeg) return;
+        const layer = mainEl.querySelector('#s2-compass-layer');
+        const toPose = poseForSeg(targetSeg);
+        animateCompassGlide(
+          animState,
+          layer,
+          currentPose,
+          toPose,
+          { width: 320, height: 202, duration: 420 },
+          () => {
+            local.s2ComparedId = sid;
+            if (!local.s2ComparedList.includes(sid)) local.s2ComparedList.push(sid);
+            local.feedback = null;
+            render();
+          }
+        );
       });
     });
 
@@ -948,8 +1078,14 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         arcColor: '#C88D2A',
         isCompleted: () => circleDone
       },
+      extraSvgAfter: `
+        <g pointer-events="none">
+          <rect x="${P.x + 15}" y="${P.y - 23}" width="21" height="19" rx="6" fill="#173257" stroke="#FFFDF8" stroke-width="1.4"/>
+          <text x="${P.x + 25.5}" y="${P.y - 9.5}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#FFE7A6">P</text>
+        </g>
+      `,
       points: [
-        { id: 'P', x: P.x, y: P.y, label: 'P', labelDx: 10, labelDy: -6, r: 3.8, fill: '#173257' }
+        { id: 'P', x: P.x, y: P.y, r: 4.2, fill: '#173257' }
       ],
       state: local.s3CR,
       onStateChange: () => { local.feedback = null; render(); }
@@ -1075,34 +1211,37 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     const H = { x1: 110, y1: 146, x2: 210, y2: 146, len: 100 };
     const V = { x1: 160, y1: 146, x2: 160, y2: 46, len: 100 };
 
+    const poseH = { cx: H.x1, cy: H.y1, r: H.len, ang: 0 };
+    const poseV = { cx: V.x1, cy: V.y1, r: H.len, ang: -90 };
+    const currentPose = !local.s5Measured
+      ? { cx: H.x1, cy: H.y1, r: 38, ang: 0 }
+      : (local.s5CompassOn === 'v' ? poseV : poseH);
+
     let stepTag = '第一步';
-    let stepTxt = '点击横线右端，用圆规取出横线的长度';
+    let stepTxt = '点击横线右端红点，用圆规取出横线的长度';
     if (local.s5Measured && !local.s5Compared) {
       stepTag = '第二步';
-      stepTxt = '点击竖线，用同一个圆规开口比一比';
+      stepTxt = '点击竖线，看圆规保持开口平移过去比一比';
     } else if (local.s5Compared) {
       stepTag = '第三步';
-      stepTxt = '观察笔尖与竖线顶端的位置，选出结论';
+      stepTxt = '观察金色弧标与竖线顶端（可点横线/竖线反复平移对比），选出结论';
     }
 
     let compSvg = '';
     if (!locked) {
-      if (!local.s5Measured) {
-        compSvg = buildRealisticCompassInnerSVG(H.x1, H.y1, H.x1 + 38, H.y1, {
-          showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 38, width: 320, height: 178
-        });
-      } else if (!local.s5Compared) {
-        compSvg = buildRealisticCompassInnerSVG(H.x1, H.y1, H.x2, H.y2, {
-          showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: H.len, width: 320, height: 178
-        });
-      } else {
-        compSvg = `
-          ${svgCompareTickArc(V.x1, V.y1, V.x2, V.y2, H.len)}
-          ${buildRealisticCompassInnerSVG(V.x1, V.y1, V.x2, V.y2, {
-            showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, sidewaysIfVertical: true, r: H.len, width: 320, height: 178
-          })}
-        `;
-      }
+      const rad = (currentPose.ang * Math.PI) / 180;
+      const px = currentPose.cx + currentPose.r * Math.cos(rad);
+      const py = currentPose.cy + currentPose.r * Math.sin(rad);
+      compSvg = buildRealisticCompassInnerSVG(currentPose.cx, currentPose.cy, px, py, {
+        showGuideCircle: false,
+        showRotateHint: false,
+        labelParts: false,
+        hidePencilHotzone: true,
+        sidewaysIfVertical: true,
+        r: currentPose.r,
+        width: 320,
+        height: 178
+      });
     }
 
     const opts = ['横线更长', '竖线更长', '一样长'];
@@ -1114,17 +1253,23 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         <div class="cr-shell is-minimal">
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 178" role="img" aria-label="横线与竖线长度对比图">
-              <!-- Horizontal line -->
-              <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="#C88D2A" stroke-width="3.6" stroke-linecap="round"/>
-              <text x="160" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="#8C5B12">横线</text>
+              <!-- Horizontal line (clickable after measuring to glide back & compare repeatedly!) -->
+              <g data-s5-horiz="1" style="cursor:${local.s5Measured && !locked ? 'pointer' : 'default'};">
+                <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="#C88D2A" stroke-width="3.6" stroke-linecap="round"/>
+                <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
+                <text x="160" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="#8C5B12">横线</text>
+              </g>
 
               <!-- Vertical line -->
               <g data-s5-vert="1" style="cursor:${local.s5Measured && !locked ? 'pointer' : 'default'};">
-                ${local.s5Measured && !local.s5Compared && !locked ? `<line class="b2-line-breathe" x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="rgba(45,116,196,0.28)" stroke-width="12" stroke-linecap="round"/>` : ''}
+                ${local.s5Measured && !local.s5Compared && !locked ? `<line class="b2-line-breathe" x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="rgba(224,70,56,0.34)" stroke-width="12" stroke-linecap="round"/>` : ''}
                 <line x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="#2E6295" stroke-width="3.6" stroke-linecap="round"/>
                 <line x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="transparent" stroke-width="30" stroke-linecap="round"/>
-                <text x="180" y="96" font-size="11.5" font-weight="800" fill="#1D4E89">竖线</text>
+                <text x="150" y="66" text-anchor="end" font-size="11.5" font-weight="800" fill="#1D4E89">竖线</text>
               </g>
+
+              <!-- Persistent golden trace on vertical line once compared -->
+              ${local.s5Compared ? svgCompareTrace(V.x1, V.y1, V.x2, V.y2, H.len, { emphasize: true }) : ''}
 
               <!-- Endpoints -->
               <circle cx="${H.x1}" cy="${H.y1}" r="4" fill="#173257" stroke="#FFFDF8" stroke-width="1.3"/>
@@ -1134,11 +1279,11 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
               ${!local.s5Measured && !locked ? `
                 <g data-s5-measure="1" style="cursor:pointer;">
                   <rect x="${H.x1 - 8}" y="${H.y1 - 18}" width="${H.len + 24}" height="36" fill="transparent"/>
-                  <circle class="cr-pt-pulse" cx="${H.x2}" cy="${H.y2}" r="14" fill="rgba(200,141,42,0.18)" stroke="#C88D2A" stroke-width="1.8"/>
+                  ${svgRedPulseTarget(H.x2, H.y2, { hitR: 26, dotR: 5 })}
                 </g>
               ` : ''}
 
-              <g pointer-events="none">${compSvg}</g>
+              <g id="s5-compass-layer" pointer-events="none">${compSvg}</g>
             </svg>
           </div>
           ${!locked ? `
@@ -1166,20 +1311,58 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
 
     mainEl.querySelector('[data-s5-measure]')?.addEventListener('click', () => {
       audio.tap();
-      local.s5Measured = true;
-      local.feedback = null;
-      render();
+      const layer = mainEl.querySelector('#s5-compass-layer');
+      animateCompassGlide(
+        animState,
+        layer,
+        { cx: H.x1, cy: H.y1, r: 38, ang: 0 },
+        poseH,
+        { width: 320, height: 178, duration: 280 },
+        () => {
+          local.s5Measured = true;
+          local.s5CompassOn = 'h';
+          local.feedback = null;
+          render();
+        }
+      );
     });
     mainEl.querySelector('[data-s5-vert]')?.addEventListener('click', () => {
       if (!local.s5Measured || locked) return;
       audio.tap();
-      local.s5Compared = true;
-      local.feedback = null;
-      render();
+      const layer = mainEl.querySelector('#s5-compass-layer');
+      animateCompassGlide(
+        animState,
+        layer,
+        currentPose,
+        poseV,
+        { width: 320, height: 178, duration: 460 },
+        () => {
+          local.s5Compared = true;
+          local.s5CompassOn = 'v';
+          local.feedback = null;
+          render();
+        }
+      );
+    });
+    mainEl.querySelector('[data-s5-horiz]')?.addEventListener('click', () => {
+      if (!local.s5Measured || local.s5CompassOn === 'h' || locked) return;
+      audio.tap();
+      const layer = mainEl.querySelector('#s5-compass-layer');
+      animateCompassGlide(
+        animState,
+        layer,
+        currentPose,
+        poseH,
+        { width: 320, height: 178, duration: 420 },
+        () => {
+          local.s5CompassOn = 'h';
+          render();
+        }
+      );
     });
     mainEl.querySelector('#s5-undo')?.addEventListener('click', () => {
       audio.tap();
-      if (local.s5Compared) local.s5Compared = false;
+      if (local.s5Compared) { local.s5Compared = false; local.s5CompassOn = 'h'; }
       else local.s5Measured = false;
       render();
     });
@@ -1187,6 +1370,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       audio.tap();
       local.s5Measured = false;
       local.s5Compared = false;
+      local.s5CompassOn = 'h';
       local.feedback = null;
       render();
     });
@@ -1248,29 +1432,50 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     ];
     const baseE = EDGES.find((e) => e.id === local.s6BaseId) || null;
     const compE = EDGES.find((e) => e.id === local.s6CompareId) || null;
+    const poseForEdge = (edge, rLen) => ({
+      cx: edge.x1,
+      cy: edge.y1,
+      r: rLen,
+      ang: (Math.atan2(edge.y2 - edge.y1, edge.x2 - edge.x1) * 180) / Math.PI
+    });
+    // Compass is ALWAYS visible on entry (ready beside A) so user never sees an empty canvas!
+    const currentPose = !baseE
+      ? { cx: A.x, cy: A.y, r: 42, ang: 0 }
+      : poseForEdge(compE || baseE, baseE.len);
 
     let stepTag = '第一步';
     let stepTxt = '点击任意一条线段，用圆规取下它的长度';
     if (baseE && !compE) {
       stepTag = '第二步';
-      stepTxt = `已取 ${baseE.id} 长度！再点击另一条线段比一比`;
+      stepTxt = `已取 ${baseE.id} 长度！再点击另一条线段，圆规将保持开口平移对比`;
     } else if (baseE && compE) {
       stepTag = '第三步';
-      stepTxt = `已将 ${baseE.id} 移到 ${compE.id} 旁：观察金色弧标位置，再选出最长线段`;
+      stepTxt = `已将 ${baseE.id} 平移到 ${compE.id}（痕迹已保留）：可继续点击第三条对比，或选出最长线段`;
     }
 
+    // Persistent golden traces on ALL compared edges for this base edge!
+    const tracesHtml = baseE
+      ? local.s6ComparedList.map((cid) => {
+          const e = EDGES.find((x) => x.id === cid);
+          return e ? svgCompareTrace(e.x1, e.y1, e.x2, e.y2, baseE.len, { emphasize: cid === local.s6CompareId }) : '';
+        }).join('')
+      : '';
+
     let compSvg = '';
-    if (!locked && baseE) {
-      const target = compE || baseE;
-      const ang = Math.atan2(target.y2 - target.y1, target.x2 - target.x1);
-      const px = target.x1 + baseE.len * Math.cos(ang);
-      const py = target.y1 + baseE.len * Math.sin(ang);
-      compSvg = `
-        ${compE ? svgCompareTickArc(target.x1, target.y1, target.x2, target.y2, baseE.len) : ''}
-        ${buildRealisticCompassInnerSVG(target.x1, target.y1, px, py, {
-          showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: baseE.len, width: 320, height: 186
-        })}
-      `;
+    if (!locked) {
+      const rad = (currentPose.ang * Math.PI) / 180;
+      const px = currentPose.cx + currentPose.r * Math.cos(rad);
+      const py = currentPose.cy + currentPose.r * Math.sin(rad);
+      compSvg = buildRealisticCompassInnerSVG(currentPose.cx, currentPose.cy, px, py, {
+        showGuideCircle: false,
+        showRotateHint: false,
+        labelParts: false,
+        hidePencilHotzone: true,
+        sidewaysIfVertical: true,
+        r: currentPose.r,
+        width: 320,
+        height: 186
+      });
     }
 
     mainEl.innerHTML = `
@@ -1284,11 +1489,11 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
               ${EDGES.map((e) => {
                 const isBase = local.s6BaseId === e.id;
                 const isComp = local.s6CompareId === e.id;
-                const pulse = (!baseE || (baseE && !compE && !isBase)) && !locked;
+                const pulse = (!baseE || (baseE && !local.s6ComparedList.includes(e.id) && !isBase)) && !locked;
                 const col = isBase ? '#C88D2A' : (isComp ? '#1D4ED8' : '#2E6295');
                 return `
                   <g data-s6-edge="${e.id}" style="cursor:${locked ? 'default' : 'pointer'};">
-                    ${pulse ? `<line class="b2-line-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="rgba(200,141,42,0.26)" stroke-width="11" stroke-linecap="round"/>` : ''}
+                    ${pulse ? `<line class="b2-line-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="rgba(224,70,56,0.34)" stroke-width="11" stroke-linecap="round"/>` : ''}
                     <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${col}" stroke-width="${isBase || isComp ? 3.8 : 3.0}" stroke-linecap="round"/>
                     <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
                     <text x="${e.mx}" y="${e.my}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${col}">${e.id}</text>
@@ -1306,7 +1511,8 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                 <text x="${pt.x + dx}" y="${pt.y + dy}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#172B46" pointer-events="none">${lbl}</text>
               `).join('')}
 
-              <g pointer-events="none">${compSvg}</g>
+              ${tracesHtml}
+              <g id="s6-compass-layer" pointer-events="none">${compSvg}</g>
             </svg>
           </div>
           ${!locked ? `
@@ -1337,24 +1543,67 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         if (locked) return;
         audio.tap();
         const eid = el.dataset.s6Edge;
+        const targetEdge = EDGES.find((e) => e.id === eid);
+        if (!targetEdge) return;
+        const layer = mainEl.querySelector('#s6-compass-layer');
         if (!local.s6BaseId) {
-          local.s6BaseId = eid;
-          local.s6CompareId = '';
+          const toPose = poseForEdge(targetEdge, targetEdge.len);
+          animateCompassGlide(
+            animState,
+            layer,
+            currentPose,
+            toPose,
+            { width: 320, height: 186, duration: 320 },
+            () => {
+              local.s6BaseId = eid;
+              local.s6CompareId = '';
+              local.s6ComparedList = [];
+              local.feedback = null;
+              render();
+            }
+          );
         } else if (eid === local.s6BaseId) {
-          local.s6CompareId = '';
+          const toPose = poseForEdge(baseE, baseE.len);
+          animateCompassGlide(
+            animState,
+            layer,
+            currentPose,
+            toPose,
+            { width: 320, height: 186, duration: 380 },
+            () => {
+              local.s6CompareId = '';
+              render();
+            }
+          );
         } else {
-          local.s6CompareId = eid;
-          local.s6ComparedCount += 1;
+          const toPose = poseForEdge(targetEdge, baseE.len);
+          animateCompassGlide(
+            animState,
+            layer,
+            currentPose,
+            toPose,
+            { width: 320, height: 186, duration: 420 },
+            () => {
+              local.s6CompareId = eid;
+              if (!local.s6ComparedList.includes(eid)) local.s6ComparedList.push(eid);
+              local.s6ComparedCount += 1;
+              local.feedback = null;
+              render();
+            }
+          );
         }
-        local.feedback = null;
-        render();
       });
     });
 
     mainEl.querySelector('#s6-undo')?.addEventListener('click', () => {
       audio.tap();
-      if (local.s6CompareId) local.s6CompareId = '';
-      else local.s6BaseId = '';
+      if (local.s6CompareId) {
+        local.s6ComparedList = local.s6ComparedList.filter((x) => x !== local.s6CompareId);
+        local.s6CompareId = local.s6ComparedList[local.s6ComparedList.length - 1] || '';
+      } else {
+        local.s6BaseId = '';
+        local.s6ComparedList = [];
+      }
       render();
     });
 
@@ -1362,6 +1611,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       audio.tap();
       local.s6BaseId = '';
       local.s6CompareId = '';
+      local.s6ComparedList = [];
       local.s6ComparedCount = 0;
       local.feedback = null;
       render();
@@ -1465,6 +1715,8 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       <line x1="16" y1="50" x2="304" y2="50" stroke="#E4D7BE" stroke-width="1.1"/>
 
       <!-- Left & Right Chameleons -->
+      ${locked ? svgTongueCatchFX(O1.x, O1.y, [MOS[0], MOS[1]]) : ''}
+      ${locked ? svgTongueCatchFX(O2.x, O2.y, [MOS[3]]) : ''}
       ${svgChameleon(O1.x, O1.y, { facing: 'right', scale: 0.78, label: '左变色龙' })}
       ${svgChameleon(O2.x, O2.y, { facing: 'left', scale: 0.78, label: '右变色龙' })}
       <circle cx="${O1.x}" cy="${O1.y}" r="3.2" fill="#173257" stroke="#FFFDF8" stroke-width="1.2"/>
@@ -1500,7 +1752,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 218" role="img" aria-label="两只变色龙捕食范围画布">
               ${sceneBefore}
-              <g pointer-events="none">
+              <g id="s7-compass-layer" pointer-events="none">
                 ${buildRealisticCompassInnerSVG(REF_X1, REF_Y, REF_X1 + 30, REF_Y, {
                   showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 30, width: 320, height: 218
                 })}
@@ -1508,8 +1760,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
               ${!locked ? `
                 <g data-s7-measure="1" style="cursor:pointer;">
                   <rect x="${REF_X1 - 8}" y="${REF_Y - 16}" width="${L + 24}" height="34" fill="transparent"/>
-                  <circle class="cr-pt-pulse" cx="${REF_X2}" cy="${REF_Y}" r="13.5" fill="rgba(200,141,42,0.18)" stroke="#C88D2A" stroke-width="1.8"/>
-                  <circle cx="${REF_X2}" cy="${REF_Y}" r="4.2" fill="#C88D2A" stroke="#FFFDF8" stroke-width="1.5"/>
+                  ${svgRedPulseTarget(REF_X2, REF_Y, { hitR: 26, dotR: 5 })}
                 </g>
               ` : ''}
             </svg>
@@ -1524,11 +1775,30 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       `;
       host.querySelector('[data-s7-measure]')?.addEventListener('click', () => {
         audio.tap();
-        local.s7Phase = 1;
-        local.s7CR = createEmptyCRState('compass');
-        local.s7CR.pencilDeg = -68;
-        local.feedback = null;
-        render();
+        const layer = host.querySelector('#s7-compass-layer');
+        animateCompassGlide(
+          animState,
+          layer,
+          { cx: REF_X1, cy: REF_Y, r: 30, ang: 0 },
+          { cx: REF_X1, cy: REF_Y, r: L, ang: 0 },
+          { width: 320, height: 218, duration: 260 },
+          () => {
+            animateCompassGlide(
+              animState,
+              layer,
+              { cx: REF_X1, cy: REF_Y, r: L, ang: 0 },
+              { cx: O1.x, cy: O1.y, r: L, ang: -68 },
+              { width: 320, height: 218, duration: 400 },
+              () => {
+                local.s7Phase = 1;
+                local.s7CR = createEmptyCRState('compass');
+                local.s7CR.pencilDeg = -68;
+                local.feedback = null;
+                render();
+              }
+            );
+          }
+        );
       });
     } else {
       const onRight = local.s7Phase >= 2;

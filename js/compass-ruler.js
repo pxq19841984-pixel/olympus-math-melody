@@ -998,15 +998,16 @@ export function mountCompassRuler(hostEl, config) {
       const lx = p.x + (p.labelDx ?? 0);
       const ly = p.y + (p.labelDy ?? -10);
       const pulseRing = p.pulse && !locked
-        ? `<circle class="cr-pt-pulse" cx="${p.x}" cy="${p.y}" r="10.5" fill="rgba(200,141,42,0.16)" stroke="#C88D2A" stroke-width="1.5"/>`
+        ? `<circle class="cr-pt-pulse" cx="${p.x}" cy="${p.y}" r="14" fill="rgba(224,70,56,0.18)" stroke="#E04638" stroke-width="2"/><circle class="cr-pt-pulse-inner" cx="${p.x}" cy="${p.y}" r="9.5" fill="rgba(224,70,56,0.2)" stroke="#E04638" stroke-width="1.4"/>`
         : '';
+      const dotFill = p.pulse && !locked && !isSelected ? '#E04638' : fill;
       return `
         <g class="${!locked && st.tool === 'ruler' ? 'cr-pt-target' : ''}" data-cr-pt="${p.id}" style="cursor:${locked ? 'default' : 'pointer'};">
           ${p.tree ? `<g transform="translate(${p.x - 9},${p.y - 24})"><g class="cr-tree-grow" style="transform-box:fill-box;transform-origin:center bottom;"><circle cx="9" cy="8" r="7" fill="#3B9B64"/><rect x="7.5" y="13" width="3" height="9" rx="1" fill="#8B5A2B"/></g></g>` : ''}
           <circle cx="${p.x}" cy="${p.y}" r="${!locked && st.tool === 'ruler' ? 26 : 16}" fill="transparent"/>
           ${pulseRing}
           ${isSelected ? `<circle cx="${p.x}" cy="${p.y}" r="8.5" fill="rgba(200,141,42,0.22)" stroke="#C88D2A" stroke-width="1.5"/>` : ''}
-          <circle cx="${p.x}" cy="${p.y}" r="${rDot}" fill="${fill}" stroke="#FFFFFF" stroke-width="1.6"/>
+          <circle cx="${p.x}" cy="${p.y}" r="${rDot}" fill="${dotFill}" stroke="#FFFFFF" stroke-width="1.6"/>
           ${p.label ? `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${p.labelColor || '#172B46'}" pointer-events="none">${p.label}</text>` : ''}
         </g>
       `;
