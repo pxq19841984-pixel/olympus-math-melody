@@ -5,15 +5,15 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=157';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=157';
+import { audio } from './audio.js?v=158';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=158';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=157',
+    godImg: './assets/processed/god_01_zeus.webp?v=158',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -21,7 +21,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=157',
+    godImg: './assets/processed/god_02_athena.webp?v=158',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -29,7 +29,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=157',
+    godImg: './assets/processed/god_03_hermes.webp?v=158',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -37,7 +37,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=157',
+    godImg: './assets/processed/god_04_themis.webp?v=158',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -45,7 +45,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=157',
+    godImg: './assets/processed/god_05_urania.webp?v=158',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -53,7 +53,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=157',
+    godImg: './assets/processed/god_06_demeter.webp?v=158',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -61,7 +61,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=157',
+    godImg: './assets/processed/god_07_artemis.webp?v=158',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '清亮 · 干净 · 年轻灵动'
@@ -69,7 +69,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=157',
+    godImg: './assets/processed/god_08_poseidon.webp?v=158',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -77,7 +77,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=157',
+    godImg: './assets/processed/god_09_apollo.webp?v=158',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -480,27 +480,78 @@ function renderScenePropSVG(propType) {
       `;
 
     case 'quad_rails':
+      // 图4｜四边形分类: 梯形 -> 平行四边形 -> 长方形 -> 正方形 (4-frame voice-synced progression)
       return `
-        <svg class="intro-prop-svg" viewBox="0 0 148 124" aria-hidden="true">
-          <g class="intro-prop-bob">
-            <polygon points="42,26 118,26 102,88 26,88" fill="rgba(142,197,245,0.18)" stroke="#F3D282" stroke-width="2.2" stroke-linejoin="round"/>
-            <line x1="56" y1="26" x2="104" y2="26" stroke="#FFF0BE" stroke-width="3" stroke-linecap="round"/>
-            <line x1="40" y1="88" x2="88" y2="88" stroke="#FFF0BE" stroke-width="3" stroke-linecap="round"/>
-          </g>
-          <text x="74" y="112" text-anchor="middle" font-size="11" font-weight="800" fill="#FFE7A6">平行四边形 · 梯形</text>
-        </svg>
+        <div class="intro-micro-svg-card" aria-hidden="true">
+          <svg viewBox="0 0 148 118">
+            <!-- Stage 0: 梯形 (只有一组对边平行: 上下金边) -->
+            <g class="im-qframe im-qf0">
+              <polygon points="48,22 100,22 118,68 30,68" fill="rgba(245,208,126,0.1)"/>
+              <line x1="48" y1="22" x2="100" y2="22" stroke="#F5D07E" stroke-width="2.6" stroke-linecap="round"/>
+              <line x1="30" y1="68" x2="118" y2="68" stroke="#F5D07E" stroke-width="2.6" stroke-linecap="round"/>
+              <line x1="48" y1="22" x2="30" y2="68" stroke="rgba(210,226,246,0.55)" stroke-width="2" stroke-linecap="round"/>
+              <line x1="100" y1="22" x2="118" y2="68" stroke="rgba(210,226,246,0.55)" stroke-width="2" stroke-linecap="round"/>
+              <text x="74" y="90" text-anchor="middle" font-size="12" font-weight="900" fill="#FFE6A0">梯形</text>
+              <text x="74" y="106" text-anchor="middle" font-size="9.5" font-weight="700" fill="rgba(206,224,248,0.8)">只有一组对边平行</text>
+            </g>
+
+            <!-- Stage 1: 平行四边形 (两组对边分别平行: 上下金 + 左右浅蓝) -->
+            <g class="im-qframe im-qf1">
+              <polygon points="44,22 114,22 104,68 34,68" fill="rgba(142,197,245,0.12)"/>
+              <line x1="44" y1="22" x2="114" y2="22" stroke="#F5D07E" stroke-width="2.6" stroke-linecap="round"/>
+              <line x1="34" y1="68" x2="104" y2="68" stroke="#F5D07E" stroke-width="2.6" stroke-linecap="round"/>
+              <line x1="44" y1="22" x2="34" y2="68" stroke="#8EC5F5" stroke-width="2.6" stroke-linecap="round"/>
+              <line x1="114" y1="22" x2="104" y2="68" stroke="#8EC5F5" stroke-width="2.6" stroke-linecap="round"/>
+              <text x="74" y="90" text-anchor="middle" font-size="12" font-weight="900" fill="#8EC5F5">平行四边形</text>
+              <text x="74" y="106" text-anchor="middle" font-size="9.5" font-weight="700" fill="rgba(206,224,248,0.8)">两组对边分别平行</text>
+            </g>
+
+            <!-- Stage 2: 长方形 (上下金 + 左右蓝 + 四个直角标记) -->
+            <g class="im-qframe im-qf2">
+              <rect x="34" y="22" width="80" height="46" fill="rgba(142,197,245,0.12)"/>
+              <line x1="34" y1="22" x2="114" y2="22" stroke="#F5D07E" stroke-width="2.6" stroke-linecap="round"/>
+              <line x1="34" y1="68" x2="114" y2="68" stroke="#F5D07E" stroke-width="2.6" stroke-linecap="round"/>
+              <line x1="34" y1="22" x2="34" y2="68" stroke="#8EC5F5" stroke-width="2.6" stroke-linecap="round"/>
+              <line x1="114" y1="22" x2="114" y2="68" stroke="#8EC5F5" stroke-width="2.6" stroke-linecap="round"/>
+              <path d="M34 30 H42 V22 M106 22 V30 H114 M34 60 H42 V68 M106 68 V60 H114" fill="none" stroke="#7EE4B2" stroke-width="1.3"/>
+              <text x="74" y="90" text-anchor="middle" font-size="12" font-weight="900" fill="#FFE6A0">长方形</text>
+              <text x="74" y="106" text-anchor="middle" font-size="9.5" font-weight="700" fill="#7EE4B2">四个角都是直角</text>
+            </g>
+
+            <!-- Stage 3: 正方形 (四边相等 + 四个直角标记) -->
+            <g class="im-qframe im-qf3">
+              <rect x="51" y="22" width="46" height="46" fill="rgba(126,228,178,0.14)" stroke="#7EE4B2" stroke-width="2.6"/>
+              <path d="M51 30 H59 V22 M89 22 V30 H97 M51 60 H59 V68 M89 68 V60 H97" fill="none" stroke="#FFE6A0" stroke-width="1.3"/>
+              <text x="74" y="90" text-anchor="middle" font-size="12" font-weight="900" fill="#7EE4B2">正方形</text>
+              <text x="74" y="106" text-anchor="middle" font-size="9.5" font-weight="700" fill="rgba(246,232,198,0.88)">四边相等 · 四个直角</text>
+            </g>
+          </svg>
+        </div>
       `;
 
     case 'city_grid':
+      // 图5｜整理与复习: 动态路线行进，转角亮出直角标记，去掉底部“智慧几何地图”装饰文字
       return `
-        <svg class="intro-prop-svg" viewBox="0 0 148 124" aria-hidden="true">
-          <rect x="20" y="18" width="108" height="82" rx="12" fill="rgba(14,29,52,0.86)" stroke="#8EC5F5" stroke-width="1.6"/>
-          <path d="M20 45 H128 M20 72 H128 M56 18 V100 M92 18 V100" stroke="rgba(142,197,245,0.28)" stroke-width="1.2"/>
-          <path d="M38 86 V45 H92 V31" fill="none" stroke="#F6C860" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3"/>
-          <circle cx="38" cy="86" r="5" fill="#7CE0B0"/>
-          <circle cx="92" cy="31" r="5.5" fill="#F6C860" class="intro-prop-pulse"/>
-          <text x="74" y="116" text-anchor="middle" font-size="11" font-weight="800" fill="#BCE0FF">智慧几何地图</text>
-        </svg>
+        <div class="intro-micro-svg-card" aria-hidden="true">
+          <svg viewBox="0 0 148 114">
+            <!-- Street grid -->
+            <path d="M16 28 H132 M16 52 H132 M16 76 H132 M16 96 H132 M34 14 V102 M60 14 V102 M84 14 V102 M112 14 V102" stroke="rgba(142,197,245,0.22)" stroke-width="1.1"/>
+            <!-- Ghost route preview -->
+            <path d="M34 86 V52 H84 V28 H112" fill="none" stroke="rgba(246,200,96,0.2)" stroke-width="2.4" stroke-dasharray="3 3" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Animated lit golden path -->
+            <path d="M34 86 V52 H84 V28 H112" fill="none" stroke="#F6C860" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="im-nav-route"/>
+            <!-- Right-angle corner highlights at turns (34,52) & (84,52) & (84,28) -->
+            <path d="M34 60 H42 V52" fill="none" stroke="#7EE4B2" stroke-width="1.5" class="im-nav-corner im-nav-c1"/>
+            <path d="M76 52 V44 H84" fill="none" stroke="#7EE4B2" stroke-width="1.5" class="im-nav-corner im-nav-c1"/>
+            <path d="M84 36 H92 V28" fill="none" stroke="#7EE4B2" stroke-width="1.5" class="im-nav-corner im-nav-c2"/>
+            <!-- Fixed green start dot -->
+            <circle cx="34" cy="86" r="5" fill="#7CE0B0" stroke="#0F223D" stroke-width="1.4"/>
+            <!-- Destination ring -->
+            <circle cx="112" cy="28" r="5.5" fill="rgba(246,200,96,0.25)" stroke="#F6C860" stroke-width="1.5"/>
+            <!-- Moving golden navigator dot along the exact path -->
+            <circle cx="0" cy="0" r="4.5" fill="#FFE69A" stroke="#132540" stroke-width="1.2" class="im-nav-dot"/>
+          </svg>
+        </div>
       `;
 
     case 'compass':
@@ -527,32 +578,23 @@ function renderScenePropSVG(propType) {
       `;
 
     case 'sapling':
-      // Eco book-to-sapling energy capsule for 捐旧还绿
+      // 图2｜捐旧还绿: 180 ÷ 30 -> ↓ -> 18 ÷ 3 = 6 -> 6包 (整十数除法转化思维)
       return `
-        <svg class="intro-prop-svg" viewBox="0 0 148 124" aria-hidden="true">
-          <rect x="24" y="78" width="40" height="24" rx="5" fill="#D59E48" stroke="#FFF2CC" stroke-width="1.3"/>
-          <line x1="28" y1="86" x2="60" y2="86" stroke="#7A4F12" stroke-width="1.5"/>
-          <line x1="28" y1="93" x2="56" y2="93" stroke="#7A4F12" stroke-width="1.5"/>
-          <path d="M70 86 H84" stroke="#F6D07A" stroke-width="2.2" stroke-linecap="round" class="intro-prop-pulse"/>
-          <path d="M80 81 L86 86 L80 91" fill="none" stroke="#F6D07A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <g class="intro-prop-bob">
-            <rect x="92" y="88" width="32" height="14" rx="4" fill="#8A6128" stroke="#F2D28B" stroke-width="1.2"/>
-            <line x1="108" y1="88" x2="108" y2="48" stroke="#6BD496" stroke-width="3.2" stroke-linecap="round"/>
-            <path d="M108 66 C92 64 88 50 96 44 C104 42 108 54 108 66 Z" fill="#5AC786" stroke="#DDFCE9" stroke-width="1.2"/>
-            <path d="M108 58 C124 55 128 41 120 35 C112 33 108 46 108 58 Z" fill="#7CE0A3" stroke="#DDFCE9" stroke-width="1.2"/>
-          </g>
-          <text x="74" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#A6F2CE">旧书 → 绿芽</text>
-        </svg>
+        <div class="intro-micro-card" aria-hidden="true" style="gap:4px;">
+          <div class="im-row num-font" style="font-size:15px;"><span class="im-gold">180 ÷ 30</span></div>
+          <div class="im-sub num-font im-s1" style="color:#8EC5F5;line-height:1;">↓</div>
+          <div class="im-row num-font im-s1" style="font-size:14.5px;"><span class="im-blue">18 ÷ 3</span><span class="im-dim">=</span><span class="im-mint" style="font-size:16px;">6</span></div>
+          <div class="im-pill-res num-font im-s2" style="margin-top:3px;">6 包</div>
+        </div>
       `;
 
     case 'books':
-      // 图书包装: 200本 -> 10包, 40本 -> 2包, 合并成 12包
+      // 图1｜图书包装: 200本 -> 10包, 40本 -> 2包, 共 12 包 (去掉中间横线，用间距区分)
       return `
-        <div class="intro-micro-card" aria-hidden="true">
+        <div class="intro-micro-card" aria-hidden="true" style="gap:7px;">
           <div class="im-row num-font"><span class="im-gold">200本</span><span class="im-dim">→</span><span class="im-gold">10包</span></div>
           <div class="im-row num-font im-s1"><span class="im-blue">40本</span><span class="im-dim">→</span><span class="im-blue">2包</span></div>
-          <div class="im-divider im-s2"></div>
-          <div class="im-pill-res num-font im-s2">共 12 包</div>
+          <div class="im-pill-res num-font im-s2" style="margin-top:4px;">共 12 包</div>
         </div>
       `;
 
@@ -572,13 +614,29 @@ function renderScenePropSVG(propType) {
       `;
 
     case 'orbit':
-      // 找规律: 36 ÷ 6 = 6 -> ×10 ↓ ×10 ↓ -> 360 ÷ 60 = 6 (商不变)
+      // 图3｜找规律: 固定5列严格纵向居中对齐 (被除数 | ÷ | 除数 | = | 商)
       return `
-        <div class="intro-micro-card" aria-hidden="true">
-          <div class="im-row num-font" style="font-size:13.5px;">36 ÷ 6 = <span class="im-mint">6</span></div>
-          <div class="im-sub num-font im-s1" style="color:#8EC5F5;letter-spacing:0.06em;">×10 ↓ &nbsp; ×10 ↓</div>
-          <div class="im-row num-font im-s2" style="font-size:14.5px;"><span class="im-gold">360 ÷ 60</span> = <span class="im-mint" style="font-size:16px;">6</span></div>
-          <div class="im-sub im-s2" style="color:#7EE4B2;">商不变</div>
+        <div class="intro-micro-card" aria-hidden="true" style="gap:4px;">
+          <div class="im-align-grid num-font">
+            <span style="font-size:13.5px;font-weight:800;color:#F4E9D2;">36</span>
+            <span style="font-size:13px;color:rgba(244,233,210,0.75);">÷</span>
+            <span style="font-size:13.5px;font-weight:800;color:#F4E9D2;">6</span>
+            <span style="font-size:13px;color:rgba(244,233,210,0.75);">=</span>
+            <span class="im-mint" style="font-size:14.5px;font-weight:900;">6</span>
+
+            <span class="im-s1 im-blue" style="font-size:10px;font-weight:800;">×10↓</span>
+            <span></span>
+            <span class="im-s1 im-blue" style="font-size:10px;font-weight:800;">×10↓</span>
+            <span></span>
+            <span></span>
+
+            <span class="im-s2 im-gold" style="font-size:14px;font-weight:900;">360</span>
+            <span class="im-s2" style="font-size:13px;color:rgba(244,233,210,0.75);">÷</span>
+            <span class="im-s2 im-gold" style="font-size:14px;font-weight:900;">60</span>
+            <span class="im-s2" style="font-size:13px;color:rgba(244,233,210,0.75);">=</span>
+            <span class="im-s2 im-mint" style="font-size:15.5px;font-weight:900;">6</span>
+          </div>
+          <div class="im-sub im-s2" style="color:#7EE4B2;width:112px;text-align:right;margin-top:2px;">商不变</div>
         </div>
       `;
 
@@ -613,33 +671,28 @@ function renderScenePropSVG(propType) {
       `;
 
     case 'themis_measure':
-      // 度量衡的故事: 同一段长度先用6短格、4长格量出不同数 -> 统一成相同标准5格！
+      // 图6｜度量衡的故事: 三行严格左右对齐(x=14..134, width=120)，去掉“6份”“4份”文字，后续绿格从4格变为6格与蓝格对齐 -> “标准统一”
       return `
         <div class="intro-micro-svg-card" aria-hidden="true">
           <svg viewBox="0 0 148 118">
-            <!-- Same cloth bar (width = 120: x=14..134) -->
-            <rect x="14" y="14" width="120" height="12" rx="4" fill="#F5D07E" stroke="#FFF4D0" stroke-width="1"/>
-            <line x1="14" y1="26" x2="14" y2="96" stroke="rgba(255,240,196,0.28)" stroke-width="1" stroke-dasharray="2 2"/>
-            <line x1="134" y1="26" x2="134" y2="96" stroke="rgba(255,240,196,0.28)" stroke-width="1" stroke-dasharray="2 2"/>
+            <!-- Row 1: Gold reference bar (x=14..134, width=120) -->
+            <rect x="14" y="18" width="120" height="12" rx="4" fill="#E8BE67"/>
 
-            <!-- Stage 0 & 1: Different local units (6 blue vs 4 mint) -->
+            <!-- Row 2: 6 equal blue cells strictly spanning x=14..134 -->
+            ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${(14 + i * 20.2).toFixed(1)}" y="39" width="19" height="15" rx="3.5" fill="rgba(142,197,245,0.2)" stroke="#8EC5F5" stroke-width="1.15"/>`).join('')}
+
+            <!-- Row 3 (Stage 0 & 1): 4 equal green cells strictly spanning x=14..134 -->
             <g class="im-hide-s2">
-              <g>
-                ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${14 + i * 20 + 1}" y="38" width="18" height="14" rx="3" fill="rgba(142,197,245,0.25)" stroke="#8EC5F5" stroke-width="1.2"/>`).join('')}
-                <text x="74" y="49" text-anchor="middle" font-size="9.5" font-weight="900" fill="#D4ECFF">6 份</text>
-              </g>
               <g class="im-fade-s1">
-                ${[0, 1, 2, 3].map((i) => `<rect x="${14 + i * 30 + 1}" y="62" width="28" height="14" rx="3" fill="rgba(126,228,178,0.22)" stroke="#7EE4B2" stroke-width="1.2"/>`).join('')}
-                <text x="74" y="73" text-anchor="middle" font-size="9.5" font-weight="900" fill="#D5FCE7">4 份</text>
+                ${[0, 1, 2, 3].map((i) => `<rect x="${(14 + i * 30.33).toFixed(1)}" y="62" width="29" height="15" rx="3.5" fill="rgba(126,228,178,0.18)" stroke="#7EE4B2" stroke-width="1.15"/>`).join('')}
               </g>
-              <text x="74" y="102" text-anchor="middle" font-size="10.5" font-weight="800" fill="rgba(246,224,170,0.86)">同样长 · 标准不同</text>
+              <text x="74" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#E8C679">同样长 · 标准不同</text>
             </g>
 
-            <!-- Stage 2: Unified standard (5 aligned gold units on both tracks!) -->
+            <!-- Row 3 (Stage 2): Unified to 6 equal green cells matching the 6 blue cells 1-to-1! -->
             <g class="im-fade-s2">
-              ${[0, 1, 2, 3, 4].map((i) => `<rect x="${14 + i * 24 + 1}" y="42" width="22" height="15" rx="3.5" fill="rgba(245,208,126,0.28)" stroke="#F5D07E" stroke-width="1.3"/>`).join('')}
-              ${[0, 1, 2, 3, 4].map((i) => `<rect x="${14 + i * 24 + 1}" y="63" width="22" height="15" rx="3.5" fill="rgba(245,208,126,0.28)" stroke="#F5D07E" stroke-width="1.3"/>`).join('')}
-              <text x="74" y="102" text-anchor="middle" font-size="11" font-weight="900" fill="#7EE4B2">✓ 统一单位 · 同为 5</text>
+              ${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${(14 + i * 20.2).toFixed(1)}" y="62" width="19" height="15" rx="3.5" fill="rgba(126,228,178,0.22)" stroke="#7EE4B2" stroke-width="1.15"/>`).join('')}
+              <text x="74" y="99" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7EE4B2">标准统一</text>
             </g>
           </svg>
         </div>
@@ -973,9 +1026,11 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
     lit: false
   }));
 
-  // Sync visual micro-demo stages (0 -> 1 -> 2) cleanly to narration paragraph boundaries!
-  const stageT1 = Math.max(1.8, Math.min(totalDur * 0.34, (cfg.starts && cfg.starts[1]) ? cfg.starts[1] * 0.72 : totalDur * 0.25));
-  const stageT2 = Math.max(stageT1 + 2.0, Math.min(totalDur * 0.68, (cfg.starts && cfg.starts[2]) ? cfg.starts[2] * 0.85 : totalDur * 0.56));
+  // Sync visual micro-demo stages cleanly to narration progress (4 stages for quad_rails, 3 stages for others!)
+  const isFourStage = cfg.propType === 'quad_rails';
+  const stageT1 = isFourStage ? totalDur * 0.22 : Math.max(1.8, Math.min(totalDur * 0.34, (cfg.starts && cfg.starts[1]) ? cfg.starts[1] * 0.72 : totalDur * 0.25));
+  const stageT2 = isFourStage ? totalDur * 0.48 : Math.max(stageT1 + 2.0, Math.min(totalDur * 0.68, (cfg.starts && cfg.starts[2]) ? cfg.starts[2] * 0.85 : totalDur * 0.56));
+  const stageT3 = totalDur * 0.74;
   let curStage = -1;
 
   const VOICE_ICONS = {
@@ -1005,7 +1060,11 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
       }
     }
     if (propWrap) {
-      const nextStage = sec < 0 ? 0 : (sec >= stageT2 ? 2 : (sec >= stageT1 ? 1 : 0));
+      let nextStage = 0;
+      if (sec >= 0) {
+        if (isFourStage) nextStage = sec >= stageT3 ? 3 : (sec >= stageT2 ? 2 : (sec >= stageT1 ? 1 : 0));
+        else nextStage = sec >= stageT2 ? 2 : (sec >= stageT1 ? 1 : 0);
+      }
       if (nextStage !== curStage) {
         curStage = nextStage;
         propWrap.dataset.stage = String(nextStage);

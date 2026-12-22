@@ -1,12 +1,12 @@
 // 第四单元 第4课：谁走的路程长（星象几何殿 · 乌拉尼亚守护，t05-l4）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 5 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=157';
-import { createLessonSession } from '../lesson-session.js?v=157';
+import { audio } from '../audio.js?v=158';
+import { createLessonSession } from '../lesson-session.js?v=158';
 import {
   createEmptyCRState,
   mountCompassRuler
-} from '../compass-ruler.js?v=157';
+} from '../compass-ruler.js?v=158';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=157';
+} from '../lesson-kit.js?v=158';
 
 const TOTAL_STEPS = 8;
 
