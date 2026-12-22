@@ -2,8 +2,8 @@
 // Redesigned per final curriculum plan:
 // 认识真实的尺规 → 亲手画直线、圆弧和圆 → 改变圆规开口观察变化 → 理解尺规作图规律 → 独立创作几何图案
 
-import { audio } from '../audio.js?v=160';
-import { createLessonSession } from '../lesson-session.js?v=160';
+import { audio } from '../audio.js?v=161';
+import { createLessonSession } from '../lesson-session.js?v=161';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -12,7 +12,7 @@ import {
   hasArcCoveringSpan,
   hasLineThrough,
   intervalCoverage
-} from '../compass-ruler.js?v=160';
+} from '../compass-ruler.js?v=161';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -20,7 +20,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=160';
+} from '../lesson-kit.js?v=161';
 
 const TOTAL_STEPS = 8;
 
@@ -948,6 +948,11 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
       audio.tap();
       local.s7IdeasOpen = !local.s7IdeasOpen;
       render();
+      if (local.s7IdeasOpen) {
+        requestAnimationFrame(() => {
+          mainEl.querySelector('.cr-ideas-body')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
     });
 
     const hasAnything = (local.s7CR.arcs || []).length > 0 || segCnt > 0;

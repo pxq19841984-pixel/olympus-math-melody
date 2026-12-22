@@ -292,7 +292,7 @@ function buildRealisticCompassInnerSVG(cx, cy, px, py, {
     <!-- Translucent circular touch hotzone around sharp pencil tip (never obscures needle sharpness) -->
     ${hidePencilHotzone ? '' : `
       <g class="cr-pencil-handle" data-cr-drag="1" style="cursor:grab;">
-        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="23" fill="transparent"/>
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="26" fill="transparent"/>
         <circle class="cr-pencil-pulse" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="13.5" fill="rgba(45,116,196,0.13)" stroke="#2D74C4" stroke-width="1.35" stroke-dasharray="3 2.2"/>
         ${labelParts ? `<text x="${pencilLabelX.toFixed(1)}" y="${pencilLabelY.toFixed(1)}" text-anchor="${pencilOnRight ? 'start' : 'end'}" font-size="9.5" font-weight="800" fill="#235A9C" pointer-events="none">笔尖</text>` : ''}
       </g>
@@ -993,9 +993,9 @@ export function mountCompassRuler(hostEl, config) {
         ? `<circle class="cr-pt-pulse" cx="${p.x}" cy="${p.y}" r="10.5" fill="rgba(200,141,42,0.16)" stroke="#C88D2A" stroke-width="1.5"/>`
         : '';
       return `
-        <g data-cr-pt="${p.id}" style="cursor:${locked ? 'default' : 'pointer'};">
+        <g class="${!locked && st.tool === 'ruler' ? 'cr-pt-target' : ''}" data-cr-pt="${p.id}" style="cursor:${locked ? 'default' : 'pointer'};">
           ${p.tree ? `<g transform="translate(${p.x - 9},${p.y - 24})"><g class="cr-tree-grow" style="transform-box:fill-box;transform-origin:center bottom;"><circle cx="9" cy="8" r="7" fill="#3B9B64"/><rect x="7.5" y="13" width="3" height="9" rx="1" fill="#8B5A2B"/></g></g>` : ''}
-          <circle cx="${p.x}" cy="${p.y}" r="15" fill="transparent"/>
+          <circle cx="${p.x}" cy="${p.y}" r="${!locked && st.tool === 'ruler' ? 26 : 16}" fill="transparent"/>
           ${pulseRing}
           ${isSelected ? `<circle cx="${p.x}" cy="${p.y}" r="8.5" fill="rgba(200,141,42,0.22)" stroke="#C88D2A" stroke-width="1.5"/>` : ''}
           <circle cx="${p.x}" cy="${p.y}" r="${rDot}" fill="${fill}" stroke="#FFFFFF" stroke-width="1.6"/>
@@ -1059,7 +1059,7 @@ export function mountCompassRuler(hostEl, config) {
 
         ${showStatusBar ? `<div class="cr-status ${st.notice ? 'is-warn' : ''}">${getStatusInstruction()}</div>` : ''}
 
-        <div class="${minimalLayout ? 'cr-canvas-plain' : 'cr-canvas-frame'}">
+        <div class="${minimalLayout ? `cr-canvas-plain ${freeCanvas && st.tool === 'ruler' ? 'has-scroll-rails' : ''}` : 'cr-canvas-frame'}">
           ${showFreeCornerStepper ? `
             <div class="cr-corner-stepper" role="group" aria-label="调节圆规开口大小">
               <button class="cr-stepper-btn" data-cr-rstep="-8" type="button" aria-label="减小开口" ${(st.radius || 42) <= 16 ? 'disabled' : ''}>−</button>
@@ -1067,7 +1067,7 @@ export function mountCompassRuler(hostEl, config) {
               <button class="cr-stepper-btn" data-cr-rstep="8" type="button" aria-label="加大开口" ${(st.radius || 42) >= 88 ? 'disabled' : ''}>+</button>
             </div>
           ` : ''}
-          <svg class="cr-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="尺规作图画布">
+          <svg class="cr-svg ${freeCanvas && st.tool === 'ruler' && !locked ? 'is-free-ruler' : ''}" viewBox="0 0 ${width} ${height}" role="img" aria-label="尺规作图画布">
             ${renderFreeGridSVG()}
             ${extraSvgBefore}
             ${baselinesHtml}
@@ -1370,7 +1370,9 @@ export function mountCompassRuler(hostEl, config) {
       };
     };
 
-    // Real-time finger-drag straightedge drawing (works on both fixed-point & freeCanvas!)
+    // Real-time finger-drag straightedge drawing
+    // - On fixed-point canvases: only begins when touching a point target (leaving blank canvas 100% scrollable!)
+    // - On freeCanvas: drags smoothly anywhere inside the dot grid
     if (svgEl && st.tool === 'ruler') {
       let rDragging = false;
       let rMoved = false;
@@ -1380,14 +1382,21 @@ export function mountCompassRuler(hostEl, config) {
 
       svgEl.addEventListener('pointerdown', (e) => {
         if (e.target.closest('[data-cr-hit]')) return;
+        const raw = clientToSvg(e);
+        const snapped = snapRulerPoint(raw.x, raw.y);
+        // On fixed-point tasks, ignore touches on empty background so vertical page scrolling stays 100% native!
+        if (!freeCanvas && !e.target.closest('[data-cr-pt]') && !snapped.id) return;
         rDragging = true;
         rMoved = false;
         rStartClient = { x: e.clientX, y: e.clientY };
-        const raw = clientToSvg(e);
-        rStartPt = snapRulerPoint(raw.x, raw.y);
+        rStartPt = snapped;
         rCurPt = rStartPt;
         try { svgEl.setPointerCapture(e.pointerId); } catch {}
       });
+
+      svgEl.addEventListener('touchmove', (e) => {
+        if (rDragging) e.preventDefault();
+      }, { passive: false });
 
       svgEl.addEventListener('pointermove', (e) => {
         if (!rDragging || !rStartPt) return;
@@ -1542,6 +1551,10 @@ export function mountCompassRuler(hostEl, config) {
       };
 
       dragHandle.addEventListener('pointerdown', startDrag);
+
+      svgEl.addEventListener('touchmove', (e) => {
+        if (dragging) e.preventDefault();
+      }, { passive: false });
 
       svgEl.addEventListener('pointermove', (e) => {
         if (!dragging || !activeArc) return;

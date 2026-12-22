@@ -8284,6 +8284,16 @@ body.keypad-is-open .duo-main {
   display: block;
   width: 100%;
   height: auto;
+  /* Allow native vertical page scrolling anywhere on the canvas outside active drag handles */
+  touch-action: pan-y;
+}
+
+/* Lock touch gestures ONLY on actual drag handles / points (or free-canvas straightedge grid) */
+.cr-pencil-handle,
+.cr-pencil-handle *,
+.cr-pt-target,
+.cr-pt-target *,
+.cr-svg.is-free-ruler {
   touch-action: none;
 }
 
@@ -8478,6 +8488,11 @@ body.keypad-is-open .duo-main {
   width: 100%;
   user-select: none;
   -webkit-user-select: none;
+  touch-action: pan-y;
+}
+.cr-canvas-plain.has-scroll-rails {
+  padding: 0 12px;
+  box-sizing: border-box;
 }
 .cr-toolbar.is-tools-only {
   justify-content: center;
