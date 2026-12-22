@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=143';
-import { createLessonSession } from '../lesson-session.js?v=143';
-import { keypad } from '../keypad.js?v=143';
+import { audio } from '../audio.js?v=144';
+import { createLessonSession } from '../lesson-session.js?v=144';
+import { keypad } from '../keypad.js?v=144';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=143';
+} from '../lesson-kit.js?v=144';
 
 const TOTAL_STEPS = 8;
 
@@ -390,17 +390,36 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
     const opts = ['甲地', '乙地', '一样多'];
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">以前，各地的计量标准可能不同。假设市场原来有两种“1斤”的砝码：甲地为500克，乙地为600克。一位顾客分别买2斤粮食，哪一种称量标准得到的粮食更多？</h1>
-      <div class="duo-stage" style="gap:9px;">
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+      <h1 class="duo-prompt-stem">古代，各地使用的计量标准并不完全相同。假设两个地方规定的“1斤”分别如下：</h1>
+      <div class="duo-stage" style="gap:11px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div style="background:#EAF2FB;border:1.5px solid #C2D9EE;border-radius:14px;padding:13px 10px;text-align:center;">
+            <div style="font-size:13.5px;font-weight:800;color:#1A2D46;margin-bottom:5px;">甲地</div>
+            <div class="num-font" style="font-size:16.5px;font-weight:900;color:#21548C;white-space:nowrap;">1斤 ＝ 500克</div>
+          </div>
+          <div style="background:#FBF2E1;border:1.5px solid #E5CE9E;border-radius:14px;padding:13px 10px;text-align:center;">
+            <div style="font-size:13.5px;font-weight:800;color:#1A2D46;margin-bottom:5px;">乙地</div>
+            <div class="num-font" style="font-size:16.5px;font-weight:900;color:#9A6212;white-space:nowrap;">1斤 ＝ 600克</div>
+          </div>
+        </div>
+
+        <div style="font-size:14.5px;font-weight:700;color:#172B46;line-height:1.5;margin-top:2px;">
+          如果分别在甲地和乙地购买2斤粮食，在哪里买到的粮食更多？
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
           ${opts.map((o) => {
-            let cls = '';
-            if (checked && local.s2Pick === o) cls = o === '乙地' ? 'correct' : 'wrong';
-            else if (local.s2Pick === o) cls = 'selected';
-            return `<button class="duo-seg-btn ${cls}" data-s2="${o}" type="button" style="min-height:48px;font-size:15px;" ${locked ? 'disabled' : ''}>${o}</button>`;
+            let cls = local.s2Pick === o ? 'is-sel' : '';
+            if (checked && local.s2Pick === o) cls = o === '乙地' ? 'is-ok' : 'is-err';
+            return `
+              <button class="b1-check-opt ${cls}" data-s2="${o}" type="button" ${locked ? 'disabled' : ''}>
+                <span class="b1-radio-dot" aria-hidden="true"></span>
+                <span>${o}</span>
+              </button>
+            `;
           }).join('')}
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[2], '分别想想按照甲地和乙地的标准，2斤粮食各是多少克。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[2], '分别算算在甲地和乙地买2斤粮食，各是多少克。') : ''}
       </div>
     `;
 
@@ -417,16 +436,16 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready: Boolean(local.s2Pick),
-      missingMsg: '请选择一种称量标准',
+      missingMsg: '请选择在哪里买到的粮食更多',
       onCheck: () => {
         const ok = local.s2Pick === '乙地';
         recordResult(2, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 判断准确！', msg: '甲地是1000克，乙地是1200克。同样说“2斤”，实际质量可能不同。统一标准，让交易双方都能理解数量。' };
+          local.feedback = { ok: true, head: '✦ 判断准确！', msg: '在甲地买2斤是1000克，在乙地买2斤是1200克。同样叫“2斤”，实际质量可能不同，所以统一计量标准很重要。' };
         } else {
           audio.gentleWrong();
-          local.feedback = { ok: false, head: '再算算两种标准下的实际克数', msg: '两个地方每斤的质量不相同，不能只比较“2斤”中的数字2。' };
+          local.feedback = { ok: false, head: '再算算两个地方的实际克数', msg: '两个地方规定的“1斤”不一样重，不能只看数字2就判断一样多哦。' };
         }
         render();
       },
