@@ -377,7 +377,7 @@ const VALID_MEDAL_KEYS = new Set([
   'leaf', 'pie', 'bars', 'star', 'sun', 'hourglass', 'crown'
 ]);
 
-const MEDAL_ASSET_VERSION = '?v=156';
+const MEDAL_ASSET_VERSION = '?v=157';
 
 function resolveMedalKey(badgeKey, fallback = 'shield') {
   return VALID_MEDAL_KEYS.has(badgeKey) ? badgeKey : fallback;

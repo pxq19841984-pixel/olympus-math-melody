@@ -1,16 +1,16 @@
 // 第四单元 第3课：画等长线段（星象几何殿 · 乌拉尼亚守护，t05-l3）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 4 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=156';
-import { createLessonSession } from '../lesson-session.js?v=156';
-import { keypad } from '../keypad.js?v=156';
+import { audio } from '../audio.js?v=157';
+import { createLessonSession } from '../lesson-session.js?v=157';
+import { keypad } from '../keypad.js?v=157';
 import {
   createEmptyCRState,
   mountCompassRuler,
   hasArcCoveringAngles,
   hasLineThrough,
   hasMarkedPoint
-} from '../compass-ruler.js?v=156';
+} from '../compass-ruler.js?v=157';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=156';
+} from '../lesson-kit.js?v=157';
 
 const TOTAL_STEPS = 8;
 

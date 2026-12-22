@@ -7582,7 +7582,7 @@ body.keypad-is-open .duo-main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--god-accent, #F5C96A);
+  color: currentColor;
 }
 
 .intro-voice-pill.is-needs-tap {
@@ -7601,15 +7601,15 @@ body.keypad-is-open .duo-main {
   display: inline-flex;
   align-items: flex-end;
   gap: 2px;
-  height: 12px;
+  height: 11px;
 }
 
 .intro-eq-bars i {
   display: block;
-  width: 2.5px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--god-accent, #F5C96A);
+  width: 1.5px;
+  height: 3.5px;
+  border-radius: 1.5px;
+  background: currentColor;
   transition: height 0.2s ease;
 }
 
@@ -7716,6 +7716,177 @@ body.keypad-is-open .duo-main {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Compact Voice-Synchronized Math Micro-Demo Cards (<= 158 x 128px) */
+.intro-micro-card {
+  width: 100%;
+  max-width: 158px;
+  min-height: 124px;
+  padding: 9px 9px 8px;
+  border-radius: 15px;
+  background: rgba(14, 30, 56, 0.84);
+  border: 0.75px solid rgba(226, 186, 104, 0.46);
+  box-shadow: 0 8px 18px rgba(3, 10, 22, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  overflow: hidden;
+}
+
+.intro-micro-svg-card {
+  width: 100%;
+  max-width: 158px;
+  height: 126px;
+  padding: 4px;
+  border-radius: 15px;
+  background: rgba(14, 30, 56, 0.84);
+  border: 0.75px solid rgba(226, 186, 104, 0.46);
+  box-shadow: 0 8px 18px rgba(3, 10, 22, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.intro-micro-svg-card svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.im-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #F4E9D2;
+  white-space: nowrap;
+}
+
+.im-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(206, 224, 248, 0.78);
+  white-space: nowrap;
+}
+
+.im-gold { color: #F7D47A; }
+.im-blue { color: #8EC5F5; }
+.im-mint { color: #7EE4B2; }
+.im-dim { color: rgba(235, 226, 206, 0.48); }
+
+.im-pill-res {
+  margin-top: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(126, 228, 178, 0.14);
+  border: 0.75px solid rgba(126, 228, 178, 0.48);
+  color: #8CF0BE;
+  font-size: 12.5px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.im-pill-gold {
+  margin-top: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(247, 212, 122, 0.16);
+  border: 0.75px solid rgba(247, 212, 122, 0.5);
+  color: #FFE494;
+  font-size: 12.5px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.im-divider {
+  width: 82%;
+  height: 1px;
+  background: rgba(235, 202, 134, 0.25);
+  margin: 1px 0;
+}
+
+/* Voice-synced progressive stage reveal (0 -> 1 -> 2, freezes at 2, resets on replay!) */
+.im-s1,
+.im-s2 {
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.intro-prop-wrap[data-stage="1"] .im-s1,
+.intro-prop-wrap[data-stage="2"] .im-s1,
+.intro-prop-wrap[data-stage="2"] .im-s2 {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.im-only-s0 {
+  transition: opacity 0.4s ease;
+}
+.intro-prop-wrap[data-stage="2"] .im-hide-s2 {
+  opacity: 0;
+}
+.intro-prop-wrap[data-stage="2"] .im-strike-s2 {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+/* SVG progressive geometric animations */
+.im-draw-arc {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  transition: stroke-dashoffset 1.35s cubic-bezier(0.25, 0.9, 0.3, 1), opacity 0.35s ease;
+}
+.intro-prop-wrap[data-stage="1"] .im-draw-arc,
+.intro-prop-wrap[data-stage="2"] .im-draw-arc {
+  stroke-dashoffset: 0;
+}
+
+.im-sweep-arm {
+  transform-box: view-box;
+  transform: rotate(0deg);
+  transition: transform 1.35s cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+.intro-prop-wrap[data-stage="1"] .im-sweep-arm,
+.intro-prop-wrap[data-stage="2"] .im-sweep-arm {
+  transform: rotate(300deg);
+}
+
+.im-compass-move {
+  transform: translate(0px, 0px);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.intro-prop-wrap[data-stage="1"] .im-compass-move,
+.intro-prop-wrap[data-stage="2"] .im-compass-move {
+  transform: translate(0px, 44px);
+}
+
+.im-line-grow {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  transition: stroke-dashoffset 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.intro-prop-wrap[data-stage="1"] .im-line-grow.im-on-s1,
+.intro-prop-wrap[data-stage="2"] .im-line-grow.im-on-s1,
+.intro-prop-wrap[data-stage="2"] .im-line-grow.im-on-s2 {
+  stroke-dashoffset: 0;
+}
+
+.im-fade-s1, .im-fade-s2 {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.intro-prop-wrap[data-stage="1"] .im-fade-s1,
+.intro-prop-wrap[data-stage="2"] .im-fade-s1,
+.intro-prop-wrap[data-stage="2"] .im-fade-s2 {
+  opacity: 1;
 }
 
 /* Auto-playing non-spoiler number-swap demonstration panel for 换数游戏 */
