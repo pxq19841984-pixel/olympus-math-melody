@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=149';
-import { createLessonSession } from '../lesson-session.js?v=149';
-import { keypad } from '../keypad.js?v=149';
+import { audio } from '../audio.js?v=150';
+import { createLessonSession } from '../lesson-session.js?v=150';
+import { keypad } from '../keypad.js?v=150';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=149';
+} from '../lesson-kit.js?v=150';
 
 const TOTAL_STEPS = 8;
 
