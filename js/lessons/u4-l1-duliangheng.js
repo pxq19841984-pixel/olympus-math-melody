@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=146';
-import { createLessonSession } from '../lesson-session.js?v=146';
-import { keypad } from '../keypad.js?v=146';
+import { audio } from '../audio.js?v=147';
+import { createLessonSession } from '../lesson-session.js?v=147';
+import { keypad } from '../keypad.js?v=147';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=146';
+} from '../lesson-kit.js?v=147';
 
 const TOTAL_STEPS = 8;
 
@@ -26,7 +26,7 @@ const STEP_KP_BANNERS = [
   '★ 理知识：<span class="kp-text-gold">从测量到统一标准</span>',
   '★ 做练习 · 智能快递分拣（<span class="kp-text-gold">选择合适单位</span>）',
   '★ 做练习 · 机器人零件验收（<span class="kp-text-gold">数字与单位</span>）',
-  '★ 做练习 · 我的度量衡调查小展板（<span class="kp-text-gold">综合实践</span>）'
+  '★ 做练习 · 智能回收数据统计（<span class="kp-text-gold">统一单位排序</span>）'
 ];
 
 export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onComplete, previewVictory = false }) {
@@ -69,12 +69,13 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
     // Step 6: 机器人零件验收 (multi: A, B)
     s6Picks: [],
 
-    // Step 7: 我的度量衡调查小展板
-    s7Sources: [],      // multi: A, B
-    s7Conc1: '',        // 'diff' | 'same'
-    s7Conc2: '',        // 'comm' | 'change'
-    s7Question: '',     // required >=5 chars or quick pick
-    s7PosterReady: false
+    // Step 7: 智能回收数据统计 (甲8千克, 乙6000克=6千克, 丙18斤=9千克 -> 丙班最多)
+    s7AnsA: '',
+    s7AnsB: '',
+    s7AnsC: '',
+    s7Pick: '',
+    s7Sorted: false,
+    s7SortAnimPending: false
   };
 
   const animState = { rafId: null, timers: [] };
@@ -86,7 +87,7 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
     totalSteps: TOTAL_STEPS,
     stepLabels: [
       '三种测量', '手掌尺实验', '市场里的秤', '统一度量衡',
-      '理知识：从测量到标准', '智能快递分拣', '机器人零件验收', '度量衡调查小展板'
+      '理知识：从测量到标准', '智能快递分拣', '机器人零件验收', '智能回收数据统计'
     ],
     local,
     onRender: () => render(),
@@ -729,164 +730,175 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
   function renderStep7(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const sources = [
-      { id: 'A', text: 'A. 博物馆对古代计量器具的展品说明。', ok: true },
-      { id: 'B', text: 'B. 正规计量机构发布的计量知识介绍。', ok: true },
-      { id: 'C', text: 'C. 一条没有作者、出处和证据的网络传言。', ok: false }
+    const showSortedNow = local.s7Sorted && !local.s7SortAnimPending;
+
+    // Leaderboard rows: fixed identity per class so CSS transform glides them into true order!
+    const boardItems = [
+      { id: 'B', name: '乙班', rawVal: '6000 克', kgVal: '6 千克', wrongSlot: 0, rightSlot: 2, wrongRank: 1, rightRank: 3 },
+      { id: 'C', name: '丙班', rawVal: '18 斤',   kgVal: '9 千克', wrongSlot: 1, rightSlot: 0, wrongRank: 2, rightRank: 1 },
+      { id: 'A', name: '甲班', rawVal: '8 千克',  kgVal: '8 千克', wrongSlot: 2, rightSlot: 1, wrongRank: 3, rightRank: 2 }
     ];
-    const suggestions = ['古人怎样测长度？', '古人怎样称重？', '容量单位如何变化？'];
-    const qValid = local.s7Question.trim().length >= 5;
+
+    const firstEmpty = !local.s7AnsA.trim() ? 's7a' : (!local.s7AnsB.trim() ? 's7b' : (!local.s7AnsC.trim() ? 's7c' : null));
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">你要为学校科技节制作一张“度量衡的故事”展板。先选出适合调查的资料，再完成展板的结论。</h1>
+      <h1 class="duo-prompt-stem">学校开展废纸回收活动，三个班级分别上传了废纸的质量。由于使用的计量单位不同，统计系统直接按照数字大小排序，把乙班排在了第一名。</h1>
 
       <div class="duo-stage" style="gap:10px;">
-        <div class="duo-method-card" style="gap:8px;">
-          <div style="font-size:13.5px;font-weight:800;color:#172B46;">（1）下面哪些资料更适合作为调查依据？选出所有合适的资料。<span style="color:#B87814;">（多选）</span></div>
-          ${sources.map((s) => {
-            const sel = local.s7Sources.includes(s.id);
-            let cls = sel ? 'is-sel' : '';
-            if (checked && sel) cls = s.ok ? 'is-ok' : 'is-err';
-            return `
-              <button class="b1-check-opt ${cls}" data-s7s="${s.id}" type="button" ${locked ? 'disabled' : ''}>
-                <span class="b1-check-box">${sel ? '✓' : ''}</span>
-                <span>${s.text}</span>
-              </button>
-            `;
-          }).join('')}
-        </div>
-
-        <div class="duo-method-card" style="gap:9px;">
-          <div style="font-size:13.5px;font-weight:800;color:#172B46;">（2）把两条结论补完整：</div>
-          <div style="font-size:13.5px;color:#1E314B;line-height:1.55;">
-            “同一个物体用不同的旧标准测量，得到的数值可能 <strong>${local.s7Conc1 === 'diff' ? '不同' : (local.s7Conc1 === 'same' ? '一定相同' : '____')}</strong>。”
+        <div class="b1-rank-board ${showSortedNow ? 'is-sorted' : ''}" id="s7-rank-board">
+          <div class="b1-rank-head">
+            <span class="b1-rank-title">废纸回收统计</span>
+            <span class="b1-rank-badge" id="s7-rank-badge">${showSortedNow ? '✓ 已按千克修正' : '未统一单位'}</span>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-            ${[
-              { id: 'diff', text: '不同' },
-              { id: 'same', text: '一定相同' }
-            ].map((o) => {
-              let cls = local.s7Conc1 === o.id ? 'is-sel' : '';
-              if (checked && local.s7Conc1 === o.id) cls = o.id === 'diff' ? 'is-ok' : 'is-err';
-              return `<button class="b1-pill ${cls}" data-s7c1="${o.id}" type="button" ${locked ? 'disabled' : ''}>${o.text}</button>`;
+          <div class="b1-rank-stage">
+            ${boardItems.map((item) => {
+              const slot = showSortedNow ? item.rightSlot : item.wrongSlot;
+              const rank = showSortedNow ? item.rightRank : item.wrongRank;
+              const valText = showSortedNow ? item.kgVal : item.rawVal;
+              const isChamp = showSortedNow && item.id === 'C';
+              return `
+                <div class="b1-rank-row ${isChamp ? 'is-champ' : ''}" data-rank-id="${item.id}" style="transform:translateY(${slot * 42}px);">
+                  <div class="b1-rank-left">
+                    <span class="b1-rank-num num-font">${rank}</span>
+                    <span class="b1-rank-name">${item.name}</span>
+                  </div>
+                  <span class="b1-rank-val num-font">${valText}</span>
+                </div>
+              `;
             }).join('')}
           </div>
-
-          <div style="font-size:13.5px;color:#1E314B;line-height:1.55;margin-top:4px;">
-            “使用统一的计量单位，有助于人们 <strong>${local.s7Conc2 === 'comm' ? '比较和交流测量结果' : (local.s7Conc2 === 'change' ? '改变物体本身的大小' : '____')}</strong>。”
-          </div>
-          <div style="display:flex;flex-direction:column;gap:7px;">
-            ${[
-              { id: 'comm', text: '比较和交流测量结果' },
-              { id: 'change', text: '改变物体本身的大小' }
-            ].map((o) => {
-              let cls = local.s7Conc2 === o.id ? 'is-sel' : '';
-              if (checked && local.s7Conc2 === o.id) cls = o.id === 'comm' ? 'is-ok' : 'is-err';
-              return `<button class="b1-check-opt ${cls}" data-s7c2="${o.id}" type="button" ${locked ? 'disabled' : ''}>${o.text}</button>`;
-            }).join('')}
+          <div class="b1-rank-foot" id="s7-rank-foot">
+            ${showSortedNow ? '已统一换算为千克：丙班升至第 1 名，乙班降至第 3 名！' : '当前排序未统一计量单位'}
           </div>
         </div>
 
         <div class="duo-method-card" style="gap:8px;">
-          <div style="font-size:13.5px;font-weight:800;color:#172B46;">我还想调查：（点选建议或自行输入 5 字以上）</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            ${suggestions.map((sg) => `
-              <button class="b1-pill ${local.s7Question === sg ? 'is-sel' : ''}" data-s7q="${sg}" type="button" style="font-size:12px;min-height:34px;padding:0 10px;" ${locked ? 'disabled' : ''}>${sg}</button>
-            `).join('')}
+          <div style="font-size:13.5px;font-weight:800;color:#172B46;">（1）请将各班回收的废纸质量统一换算成千克。</div>
+          <div class="num-font" style="font-size:12px;color:#6A778C;font-weight:700;margin-top:-2px;">1千克 ＝ 1000克，1斤 ＝ 500克</div>
+
+          <div class="b1-conv-row">
+            <span class="b1-conv-label">甲班：<strong class="num-font">8 千克</strong></span>
+            <span class="b1-conv-right">
+              ${blankBtnHtml('s7a', local.s7AnsA, { activeKey: local.activeBlankKey, locked, checked, isOk: local.s7AnsA.trim() === '8', isNext: firstEmpty === 's7a', minW: 54 })}
+              <span class="b1-conv-unit">千克</span>
+            </span>
           </div>
-          <input class="b1-text-input" id="s7-q-input" type="text" placeholder="写下你想继续调查的问题（至少5个字）" value="${local.s7Question.replace(/"/g, '&quot;')}" ${locked ? 'disabled' : ''} />
+
+          <div class="b1-conv-row">
+            <span class="b1-conv-label">乙班：<strong class="num-font">6000 克</strong></span>
+            <span class="b1-conv-right">
+              ${blankBtnHtml('s7b', local.s7AnsB, { activeKey: local.activeBlankKey, locked, checked, isOk: local.s7AnsB.trim() === '6', isNext: firstEmpty === 's7b', minW: 54 })}
+              <span class="b1-conv-unit">千克</span>
+            </span>
+          </div>
+
+          <div class="b1-conv-row">
+            <span class="b1-conv-label">丙班：<strong class="num-font">18 斤</strong></span>
+            <span class="b1-conv-right">
+              ${blankBtnHtml('s7c', local.s7AnsC, { activeKey: local.activeBlankKey, locked, checked, isOk: local.s7AnsC.trim() === '9', isNext: firstEmpty === 's7c', minW: 54 })}
+              <span class="b1-conv-unit">千克</span>
+            </span>
+          </div>
         </div>
 
-        ${local.s7PosterReady ? `
-          <div class="b1-poster-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong style="font-size:15px;color:#173257;">🏛️ 度量衡的故事</strong>
-              <span style="font-size:11px;font-weight:800;color:#8D5F16;background:#F6E7C3;padding:2px 8px;border-radius:999px;">课堂调查计划</span>
-            </div>
-            <div style="font-size:12.5px;color:#2C3D54;"><strong>三大类别：</strong>度（长度） · 量（容量） · 衡（质量）</div>
-            <div style="font-size:12.5px;color:#2C3D54;line-height:1.5;">
-              <strong>核心结论：</strong><br/>
-              1. 同一个物体用不同的旧标准测量，得到的数值可能不同。<br/>
-              2. 使用统一的计量单位，有助于人们比较和交流测量结果。
-            </div>
-            <div style="font-size:12.5px;color:#2C3D54;"><strong>可信资料来源：</strong>博物馆展品说明、正规计量机构资料</div>
-            <div style="font-size:12.5px;color:#7C510F;"><strong>我的后续调查问题：</strong>${local.s7Question}</div>
+        <div class="duo-method-card" style="gap:8px;">
+          <div style="font-size:13.5px;font-weight:800;color:#172B46;">（2）哪个班回收的废纸最多？</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            ${['甲班', '乙班', '丙班'].map((clsName) => {
+              let cls = local.s7Pick === clsName ? 'is-sel' : '';
+              if (checked && local.s7Pick === clsName) cls = clsName === '丙班' ? 'is-ok' : 'is-err';
+              return `
+                <button class="b1-check-opt ${cls}" data-s7p="${clsName}" type="button" style="justify-content:center;align-items:center;padding:10px 8px;" ${locked ? 'disabled' : ''}>
+                  <span class="b1-radio-dot" style="margin-top:0;" aria-hidden="true"></span>
+                  <span>${clsName}</span>
+                </button>
+              `;
+            }).join('')}
           </div>
-        ` : ''}
+        </div>
 
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[7], '可靠的资料应该可以查证；同一件物体的实际大小不因单位变化而改变。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[7], '6000克里有几个1000克？2斤正好是1000克（1千克），18斤里有几个2斤？统一成千克后再比较大小。') : ''}
       </div>
     `;
 
-    mainEl.querySelectorAll('[data-s7s]').forEach((b) => {
+    // Trigger smooth animated leaderboard re-sort right after answering correctly!
+    if (local.s7Sorted && local.s7SortAnimPending) {
+      local.s7SortAnimPending = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const board = mainEl.querySelector('#s7-rank-board');
+      if (board) {
+        const t = setTimeout(() => {
+          board.classList.add('is-sorted');
+          const badge = board.querySelector('#s7-rank-badge');
+          const foot = board.querySelector('#s7-rank-foot');
+          if (badge) badge.textContent = '✓ 已按千克修正';
+          if (foot) foot.textContent = '已统一换算为千克：丙班升至第 1 名，乙班降至第 3 名！';
+          boardItems.forEach((item) => {
+            const row = board.querySelector(`[data-rank-id="${item.id}"]`);
+            if (!row) return;
+            row.style.transform = `translateY(${item.rightSlot * 42}px)`;
+            if (item.id === 'C') row.classList.add('is-champ');
+            const numEl = row.querySelector('.b1-rank-num');
+            const valEl = row.querySelector('.b1-rank-val');
+            if (numEl) numEl.textContent = String(item.rightRank);
+            if (valEl) valEl.textContent = item.kgVal;
+          });
+        }, 120);
+        animState.timers.push(t);
+      }
+    }
+
+    mainEl.querySelectorAll('[data-s7p]').forEach((b) => {
       b.addEventListener('click', () => {
         audio.tap();
-        const id = b.dataset.s7s;
-        const idx = local.s7Sources.indexOf(id);
-        if (idx >= 0) local.s7Sources.splice(idx, 1);
-        else local.s7Sources.push(id);
+        local.s7Pick = b.dataset.s7p;
         local.feedback = null;
         render();
       });
     });
-    mainEl.querySelectorAll('[data-s7c1]').forEach((b) => {
-      b.addEventListener('click', () => {
-        audio.tap();
-        local.s7Conc1 = b.dataset.s7c1;
-        local.feedback = null;
-        render();
-      });
-    });
-    mainEl.querySelectorAll('[data-s7c2]').forEach((b) => {
-      b.addEventListener('click', () => {
-        audio.tap();
-        local.s7Conc2 = b.dataset.s7c2;
-        local.feedback = null;
-        render();
-      });
-    });
-    mainEl.querySelectorAll('[data-s7q]').forEach((b) => {
-      b.addEventListener('click', () => {
-        audio.tap();
-        local.s7Question = b.dataset.s7q;
-        local.feedback = null;
-        render();
-      });
-    });
-    const qInput = mainEl.querySelector('#s7-q-input');
-    const isReady = () => local.s7Sources.length > 0 && Boolean(local.s7Conc1 && local.s7Conc2) && local.s7Question.trim().length >= 5;
+
+    const isReady = () => Boolean(local.s7AnsA.trim() && local.s7AnsB.trim() && local.s7AnsC.trim() && local.s7Pick);
     const doCheck = () => {
       if (!isReady()) return;
-      const srcOk = local.s7Sources.length === 2 && local.s7Sources.includes('A') && local.s7Sources.includes('B');
-      const ok = srcOk && local.s7Conc1 === 'diff' && local.s7Conc2 === 'comm' && local.s7Question.trim().length >= 5;
+      keypad.close();
+      const aOk = local.s7AnsA.trim() === '8';
+      const bOk = local.s7AnsB.trim() === '6';
+      const cOk = local.s7AnsC.trim() === '9';
+      const pOk = local.s7Pick === '丙班';
+      const ok = aOk && bOk && cOk && pOk;
       recordResult(7, ok);
       if (ok) {
         audio.correct();
-        local.s7PosterReady = true;
-        local.feedback = { ok: true, head: '✦ 调查小展板已生成！', msg: '你的调查展板已经整理完成！你不仅理解了统一计量标准的原因，也知道了怎样寻找和记录可信资料。以后可以带着自己的问题去查证。' };
+        local.s7Sorted = true;
+        local.s7SortAnimPending = true;
+        local.feedback = {
+          ok: true,
+          head: '✦ 成功纠正统计系统的排名错误！',
+          msg: '统一换算成千克后：丙班 9 千克 > 甲班 8 千克 > 乙班 6 千克。只有先统一计量单位，数据统计和排序才会准确！'
+        };
       } else {
         audio.gentleWrong();
-        local.feedback = { ok: false, head: '再检查一下资料或结论', msg: '请检查资料是否有可信出处，以及展板结论是否把单位和物体本身混淆。' };
+        local.feedback = {
+          ok: false,
+          head: '再核对一下换算结果或班级排名',
+          msg: '1千克=1000克，2斤=1000克=1千克。先把三个班都换成“千克”，再比较谁最多。'
+        };
       }
       render();
     };
-    qInput?.addEventListener('input', () => {
-      local.s7Question = qInput.value;
-      syncCheckButton(container, isReady(), doCheck);
-    });
+
+    bindKeypadBlank(container, mainEl, local, 's7a', () => local.s7AnsA, (v) => { local.s7AnsA = v; }, { locked, maxLen: 3, onUpdate: () => syncCheckButton(container, isReady(), doCheck), onRender: render });
+    bindKeypadBlank(container, mainEl, local, 's7b', () => local.s7AnsB, (v) => { local.s7AnsB = v; }, { locked, maxLen: 3, onUpdate: () => syncCheckButton(container, isReady(), doCheck), onRender: render });
+    bindKeypadBlank(container, mainEl, local, 's7c', () => local.s7AnsC, (v) => { local.s7AnsC = v; }, { locked, maxLen: 3, onUpdate: () => syncCheckButton(container, isReady(), doCheck), onRender: render });
     bindHint(mainEl, 7);
 
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready: isReady(),
-      missingMsg: !qValid ? '请完成资料、结论选择，并填写 5 字以上的调查问题' : '请完成所有必选项',
+      missingMsg: '请填完三个班的千克数，并选出回收最多的班级',
       onCheck: doCheck,
       onContinue: () => session.advanceNext(),
-      onRetry: () => {
-        local.s7Sources = local.s7Sources.filter((x) => x !== 'C');
-        local.feedback = null;
-        render();
-      }
+      onRetry: () => { local.feedback = null; render(); }
     });
   }
 
