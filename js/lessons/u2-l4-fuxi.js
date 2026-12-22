@@ -2,9 +2,9 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=139';
-import { createLessonSession } from '../lesson-session.js?v=139';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=139';
+import { audio } from '../audio.js?v=140';
+import { createLessonSession } from '../lesson-session.js?v=140';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=140';
 
 const TOTAL_STEPS = 9;
 
@@ -1731,10 +1731,10 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 40 : 30;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=139');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=140');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
-        <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.70) 0%, rgba(18,36,64,0.58) 100%);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">
+        <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">
           <div style="display:flex;justify-content:center;margin:0 auto 6px;">
             ${renderOrnateVictoryMedalSVG('athena_shield', 'u2l4')}
           </div>
@@ -1743,15 +1743,15 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
           <p style="margin:0;font-size:13.5px;color:rgba(250,242,227,0.88);">《认识三角形和四边形》4 课全通，雅典娜为你点亮智慧圣殿并开启第三圣殿！</p>
 
           <div class="victory-stats">
-            <div class="v-stat-box" style="background:rgba(255,255,255,0.08);backdrop-filter:blur(6px);">
+            <div class="v-stat-box" style="background:rgba(255,255,255,0.08);">
               <div class="v-stat-num num-font">${local.correctCount}/${TOTAL_STEPS}</div>
               <div class="v-stat-label">首次答对</div>
             </div>
-            <div class="v-stat-box" style="background:rgba(255,255,255,0.08);backdrop-filter:blur(6px);">
+            <div class="v-stat-box" style="background:rgba(255,255,255,0.08);">
               <div class="v-stat-num num-font">+${earnedStars} ★</div>
               <div class="v-stat-label">智慧星星</div>
             </div>
-            <div class="v-stat-box" style="background:rgba(255,255,255,0.08);backdrop-filter:blur(6px);">
+            <div class="v-stat-box" style="background:rgba(255,255,255,0.08);">
               <div class="v-stat-num num-font">+${earnedEnergy} ⚡</div>
               <div class="v-stat-label">神殿能量</div>
             </div>

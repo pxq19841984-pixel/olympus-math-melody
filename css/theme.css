@@ -7455,10 +7455,10 @@ body.keypad-is-open .duo-main {
   align-items: center;
   justify-content: center;
   padding: max(14px, env(safe-area-inset-top)) 14px max(16px, env(safe-area-inset-bottom));
-  background:
-    radial-gradient(circle at 50% 24%, rgba(28, 56, 98, 0.78) 0%, rgba(8, 17, 32, 0.94) 72%),
-    url('../assets/processed/olympus_backdrop_dark.webp?v=139') center/cover no-repeat;
-  animation: introFadeIn 0.34s ease-out both;
+  background: radial-gradient(circle at 50% 42%, rgba(7, 16, 32, 0.42) 0%, rgba(4, 10, 22, 0.62) 100%);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: introFadeIn 0.3s ease-out both;
   overflow-y: auto;
 }
 
@@ -7482,11 +7482,14 @@ body.keypad-is-open .duo-main {
   margin: auto;
   border-radius: 22px;
   padding: 13px 15px 15px;
-  background: linear-gradient(162deg, rgba(13, 27, 50, 0.88) 0%, rgba(19, 39, 70, 0.8) 100%);
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  border: 0.85px solid rgba(235, 202, 134, 0.42);
-  box-shadow: 0 22px 54px rgba(3, 9, 20, 0.68), inset 0 1px 0 rgba(255, 245, 214, 0.14);
+  background: linear-gradient(155deg, rgba(16, 34, 62, 0.72) 0%, rgba(10, 23, 44, 0.66) 100%);
+  backdrop-filter: blur(28px) saturate(1.55);
+  -webkit-backdrop-filter: blur(28px) saturate(1.55);
+  border: 1px solid rgba(246, 224, 168, 0.46);
+  box-shadow:
+    0 24px 60px rgba(2, 8, 20, 0.58),
+    inset 0 1px 0 rgba(255, 250, 232, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -7826,8 +7829,8 @@ body.keypad-is-open .duo-main {
 }
 
 .intro-script-box {
-  background: rgba(8, 17, 33, 0.44);
-  border: 1px solid rgba(235, 202, 134, 0.18);
+  background: rgba(6, 15, 30, 0.52);
+  border: 1px solid rgba(240, 214, 154, 0.24);
   border-radius: 14px;
   padding: 10px 13px;
   display: flex;

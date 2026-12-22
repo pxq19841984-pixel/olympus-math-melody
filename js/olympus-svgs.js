@@ -377,7 +377,7 @@ const VALID_MEDAL_KEYS = new Set([
   'leaf', 'pie', 'bars', 'star', 'sun', 'hourglass', 'crown'
 ]);
 
-const MEDAL_ASSET_VERSION = '?v=139';
+const MEDAL_ASSET_VERSION = '?v=140';
 
 function resolveMedalKey(badgeKey, fallback = 'shield') {
   return VALID_MEDAL_KEYS.has(badgeKey) ? badgeKey : fallback;
@@ -451,14 +451,19 @@ if (typeof window !== 'undefined' && typeof MutationObserver !== 'undefined') {
   else startObs();
 }
 
+export function preloadLessonVictoryMedal(badgeKey = 'tree') {
+  const key = resolveMedalKey(badgeKey, 'tree');
+  preloadMedalAsset(`./assets/medals/medal_${key}.webp${MEDAL_ASSET_VERSION}`);
+  preloadMedalAsset(`./assets/medals/medal_back.webp${MEDAL_ASSET_VERSION}`);
+  preloadMedalAsset(`./assets/medals/medal_wreath.webp${MEDAL_ASSET_VERSION}`);
+}
+
 export function renderOrnateVictoryMedalSVG(badgeKey = 'tree') {
   const key = resolveMedalKey(badgeKey, 'tree');
   const frontUrl = `./assets/medals/medal_${key}.webp${MEDAL_ASSET_VERSION}`;
   const backUrl = `./assets/medals/medal_back.webp${MEDAL_ASSET_VERSION}`;
   const wreathUrl = `./assets/medals/medal_wreath.webp${MEDAL_ASSET_VERSION}`;
-  preloadMedalAsset(frontUrl);
-  preloadMedalAsset(backUrl);
-  preloadMedalAsset(wreathUrl);
+  preloadLessonVictoryMedal(key);
   return `
     <div class="victory-medal-stage" role="button" tabindex="0" title="点击再转一圈" aria-label="通关荣耀香槟金勋章，点击可再次旋转欣赏" onclick="const s=this;s.classList.add('is-entered');s.classList.remove('is-respin');void s.offsetWidth;s.classList.add('is-respin');">
       <div class="victory-medal-aura" aria-hidden="true"></div>
