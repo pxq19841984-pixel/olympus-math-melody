@@ -5,15 +5,15 @@
 // - Unified realistic 2D school drafting compass, single-frame canvas + bottom 撤销/重画 + pan-y smooth scrolling
 // - Real character art (chameleon, mosquitoes, garden sprinkler, flowers) strictly sharing math coordinates
 
-import { audio } from '../audio.js?v=164';
-import { createLessonSession } from '../lesson-session.js?v=164';
+import { audio } from '../audio.js?v=165';
+import { createLessonSession } from '../lesson-session.js?v=165';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasFullCircle,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=164';
+} from '../compass-ruler.js?v=165';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=164';
+} from '../lesson-kit.js?v=165';
 
 const TOTAL_STEPS = 8;
 
@@ -174,23 +174,67 @@ function svgRedPulseTarget(x, y, { hitR = 26, dotR = 5 } = {}) {
   `;
 }
 
-// Persistent golden length trace + arc tick stamped along a compared segment (stays visible when comparing others!)
+// Persistent high-contrast RED length-comparison trace stamped along a gray candidate segment:
+// - If r > segLen (compass exceeds segment): vivid red overhang extension + soft red band + red arc!
+// - If r ≈ segLen (exact match): red line + concentric red target bullseye ring locked on endpoint!
+// - If r < segLen (segment longer than compass): red line stops at crisp red cut-bar/arc, dark-slate leftover tail stands out!
 function svgCompareTrace(x1, y1, x2, y2, r, { emphasize = false } = {}) {
-  const ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
-  const d = svgArc(x1, y1, r, ang - 17, ang + 17);
-  const rad = (ang * Math.PI) / 180;
-  const tx = x1 + r * Math.cos(rad);
-  const ty = y1 + r * Math.sin(rad);
-  const segLen = Math.hypot(x2 - x1, y2 - y1);
-  const exactMatch = Math.abs(r - segLen) <= 2;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const segLen = Math.hypot(dx, dy) || 1;
+  const ux = dx / segLen;
+  const uy = dy / segLen;
+  const nx = -uy;
+  const ny = ux;
+  const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+  const arcD = svgArc(x1, y1, r, ang - 18, ang + 18);
+  const tx = x1 + r * ux;
+  const ty = y1 + r * uy;
+  const diff = r - segLen;
+  const exactMatch = Math.abs(diff) <= 2.2;
+  const exceeds = diff > 2.2; // compass opening is LONGER than gray segment
+  const shorter = diff < -2.2; // compass opening is SHORTER than gray segment (gray tail sticks out)
+  const tickHalf = 6.5;
+  const t1x = tx + nx * tickHalf, t1y = ty + ny * tickHalf;
+  const t2x = tx - nx * tickHalf, t2y = ty - ny * tickHalf;
+  const op = emphasize ? 1 : 0.88;
+
   return `
-    <g pointer-events="none">
-      <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"
-        stroke="${emphasize ? 'rgba(200,141,42,0.72)' : 'rgba(200,141,42,0.48)'}"
-        stroke-width="${emphasize ? 2.6 : 2.1}" stroke-dasharray="4 3" stroke-linecap="round"/>
-      <path d="${d}" fill="none" stroke="#C88D2A" stroke-width="${emphasize ? 2.8 : 2.3}" stroke-linecap="round"/>
-      ${exactMatch ? `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="7.5" fill="rgba(200,141,42,0.2)" stroke="#C88D2A" stroke-width="1.4"/>` : ''}
-      <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.6" fill="#C88D2A" stroke="#FFFDF8" stroke-width="1.4"/>
+    <g pointer-events="none" opacity="${op}">
+      ${exceeds ? `
+        <!-- Compass opening matches segment up to endpoint, then SHOOTS PAST in bright glowing coral-red! -->
+        <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+          stroke="#E04638" stroke-opacity="0.42" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="${x2.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"
+          stroke="rgba(224,70,56,0.22)" stroke-width="10" stroke-linecap="round"/>
+        <line x1="${x2.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"
+          stroke="#E04638" stroke-width="3.4" stroke-dasharray="5 3.2" stroke-linecap="round"/>
+        <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="4.2" fill="#64748B" stroke="#FFFDF8" stroke-width="1.4"/>
+      ` : ''}
+      ${exactMatch ? `
+        <!-- Compass opening matches segment EXACTLY: vivid red overlay + concentric target bullseye on endpoint! -->
+        <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"
+          stroke="rgba(224,70,56,0.18)" stroke-width="8" stroke-linecap="round"/>
+        <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"
+          stroke="#E04638" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="9.5" fill="rgba(224,70,56,0.18)" stroke="#E04638" stroke-width="1.8"/>
+      ` : ''}
+      ${shorter ? `
+        <!-- Compass opening STOPS EARLY: red segment ends at crisp stop-bar, dark-slate leftover tail stands out clearly! -->
+        <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"
+          stroke="#E04638" stroke-width="3.0" stroke-linecap="round"/>
+        <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+          stroke="rgba(51,65,85,0.18)" stroke-width="9" stroke-linecap="round"/>
+        <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+          stroke="#334155" stroke-width="3.8" stroke-linecap="round"/>
+        <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="4.4" fill="#334155" stroke="#FFFDF8" stroke-width="1.4"/>
+      ` : ''}
+      <!-- Bold red compass arc + perpendicular stop-tick + sharp red dot at exact compass radius r -->
+      <path d="${arcD}" fill="none" stroke="rgba(224,70,56,0.22)" stroke-width="6" stroke-linecap="round"/>
+      <path d="${arcD}" fill="none" stroke="#E04638" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="${t1x.toFixed(1)}" y1="${t1y.toFixed(1)}" x2="${t2x.toFixed(1)}" y2="${t2y.toFixed(1)}"
+        stroke="#E04638" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="4.0" fill="#E04638" stroke="#FFFDF8" stroke-width="1.5"/>
     </g>
   `;
 }
@@ -301,6 +345,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     s6Pick: '',
 
     // Step 7: 做练习 3/3 校园 Wi-Fi 覆盖（0=取覆盖距离, 1=绕热点A画圆, 2=绕热点B画圆, 3=选重叠地点）
+    s7SchemaVer: 0,
     s7Phase: 0,
     s7CR: createEmptyCRState('compass'),
     s7Pick: ''
@@ -323,13 +368,20 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     onVictory: () => finishLesson()
   });
 
-  // Defensive restore compatibility with older v1.0 drafts
+  // Defensive restore compatibility with older v1.0 / v163 chameleon drafts
   if (!Array.isArray(local.s0Picks)) local.s0Picks = [];
   if (!Array.isArray(local.s3Picks)) local.s3Picks = [];
   if (!Array.isArray(local.s4Picks) || local.s4Picks.length < 3) local.s4Picks = ['', '', ''];
   if (typeof local.s7Pick !== 'string') local.s7Pick = '';
   if (!Array.isArray(local.s2ComparedList)) local.s2ComparedList = [];
   if (!Array.isArray(local.s6ComparedList)) local.s6ComparedList = [];
+  const S7_WIFI_SCHEMA_VER = 3;
+  if (local.s7SchemaVer !== S7_WIFI_SCHEMA_VER) {
+    local.s7SchemaVer = S7_WIFI_SCHEMA_VER;
+    local.s7Phase = 0;
+    local.s7CR = createEmptyCRState('compass');
+    local.s7Pick = '';
+  }
 
   if (previewVictory) {
     local.step = TOTAL_STEPS;
@@ -383,19 +435,30 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
 
-    // Exact unified coordinates: L = 90
-    const REF_X1 = 104, REF_X2 = 194, REF_Y = 48, L = 90;
-    const O = { x: 88, y: 156 };
-    // 1号: d = hypot(96,-50) = 108.2 > 90 (OUTSIDE)
-    // 2号: d = hypot(90, 0)  = 90.0  == 90 (ON ARC)
-    // 3号: d = hypot(60, 28) = 66.2  < 90 (INSIDE)
+    // Exact unified coordinates (viewBox 320x258, L = 80 — full 360° circle stays 100% unclipped on all 4 sides!)
+    const REF_X1 = 108, REF_X2 = 188, REF_Y = 44, L = 80;
+    const O = { x: 108, y: 164 };
+    // Full circle bounds: x ∈ [28, 188], y ∈ [84, 244] (plenty of margin below divider y=68 and above bottom y=258!)
+    // 1号: d = hypot(88,-52) = 102.2 > 80 (OUTSIDE)
+    // 2号: d = hypot(80, 0)  = 80.0  == 80 (ON ARC)
+    // 3号: d = hypot(50, 26) = 56.4  < 80 (INSIDE)
     const MOS = [
-      { id: '1', x: 184, y: 106, label: '1号', dx: 18, dy: 4, ok: false },
-      { id: '2', x: 178, y: 156, label: '2号', dx: 20, dy: 4, ok: true },
-      { id: '3', x: 148, y: 184, label: '3号', dx: -18, dy: 5, ok: true }
+      { id: '1', x: 196, y: 112, label: '1号', dx: 18, dy: 4, ok: false },
+      { id: '2', x: 188, y: 164, label: '2号', dx: 20, dy: 4, ok: true },
+      { id: '3', x: 158, y: 190, label: '3号', dx: -18, dy: 5, ok: true }
     ];
+    // Guard against older v163/v164 drafts with O=(88,156), L=90
+    if (local.s0CR && Array.isArray(local.s0CR.arcs) && local.s0CR.arcs.length > 0) {
+      local.s0CR.arcs = local.s0CR.arcs.filter((a) =>
+        Math.hypot((a.cx ?? -999) - O.x, (a.cy ?? -999) - O.y) <= 2.5 && Math.abs((a.r ?? 0) - L) <= 2.5
+      );
+    }
     const reqAngles = MOS.map((m) => (Math.atan2(m.y - O.y, m.x - O.x) * 180) / Math.PI);
     const arcDone = hasArcCoveringAngles(local.s0CR, O.x, O.y, L, reqAngles, { angleTol: 8 });
+    if (local.s0Phase >= 3 && !arcDone) {
+      local.s0Phase = 0;
+      local.s0CR = createEmptyCRState('compass');
+    }
     if (local.s0Phase === 2 && arcDone) {
       local.s0Phase = 3;
     }
@@ -410,12 +473,12 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
 
     const sceneBefore = `
       <!-- Top reference area: Chameleon with tongue + bracketed 舌头的最大长度 (no A/B) -->
-      ${svgChameleon(REF_X1, 25, { scale: 0.72, tongueLen: L })}
+      ${svgChameleon(REF_X1, 23, { scale: 0.72, tongueLen: L })}
       <line x1="${REF_X1}" y1="${REF_Y}" x2="${REF_X2}" y2="${REF_Y}" stroke="#C88D2A" stroke-width="3" stroke-linecap="round"/>
       <line x1="${REF_X1}" y1="${REF_Y - 5}" x2="${REF_X1}" y2="${REF_Y + 5}" stroke="#C88D2A" stroke-width="2.2" stroke-linecap="round"/>
       <line x1="${REF_X2}" y1="${REF_Y - 5}" x2="${REF_X2}" y2="${REF_Y + 5}" stroke="#C88D2A" stroke-width="2.2" stroke-linecap="round"/>
       <text x="${(REF_X1 + REF_X2) / 2}" y="${REF_Y + 16}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#8C5B12">舌头的最大长度</text>
-      <line x1="16" y1="74" x2="304" y2="74" stroke="#E4D7BE" stroke-width="1.2"/>
+      <line x1="16" y1="68" x2="304" y2="68" stroke="#E4D7BE" stroke-width="1.2"/>
 
       <!-- Bottom play area: Chameleon + 3 Mosquitoes -->
       ${locked ? svgTongueCatchFX(O.x, O.y, [MOS[1], MOS[2]]) : ''}
@@ -449,7 +512,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       host.innerHTML = `
         <div class="cr-shell is-minimal">
           <div class="cr-canvas-plain">
-            <svg class="cr-svg" viewBox="0 0 320 226" role="img" aria-label="变色龙捕食范围画布">
+            <svg class="cr-svg" viewBox="0 0 320 258" role="img" aria-label="变色龙捕食范围画布">
               ${sceneBefore}
               <!-- Realistic 2D compass on reference segment -->
               <g id="s0-compass-layer" pointer-events="none">
@@ -460,7 +523,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                   hidePencilHotzone: true,
                   r: compX - REF_X1,
                   width: 320,
-                  height: 226
+                  height: 258
                 })}
               </g>
               ${local.s0Phase === 0 && !locked ? `
@@ -493,7 +556,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
           layer,
           { cx: REF_X1, cy: REF_Y, r: 36, ang: 0 },
           { cx: REF_X1, cy: REF_Y, r: L, ang: 0 },
-          { width: 320, height: 226, duration: 300 },
+          { width: 320, height: 258, duration: 300 },
           () => {
             local.s0Phase = 1;
             local.feedback = null;
@@ -509,7 +572,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
           layer,
           { cx: REF_X1, cy: REF_Y, r: L, ang: 0 },
           { cx: O.x, cy: O.y, r: L, ang: -46 },
-          { width: 320, height: 226, duration: 420 },
+          { width: 320, height: 258, duration: 420 },
           () => {
             local.s0Phase = 2;
             local.s0CR = createEmptyCRState('compass');
@@ -535,7 +598,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       // Phase 2 & 3: Real interactive compass arc sweep from chameleon mouth O!
       mountCompassRuler(mainEl.querySelector('#cr-host'), {
         width: 320,
-        height: 226,
+        height: 258,
         tools: ['compass'],
         minimalLayout: true,
         hideStepBtns: true,
@@ -807,10 +870,10 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     let stepTxt = '点击金色线段右端红点，用圆规取出它的长度';
     if (local.s2Measured && !activeSeg) {
       stepTag = '第二步';
-      stepTxt = '点击蓝色线段 ① ② ③，圆规将保持开口平移过去并留下比长痕迹';
+      stepTxt = '点击下方灰色线段 ① ② ③，圆规将保持开口平移并画出红色比长线';
     } else if (activeSeg) {
       stepTag = '第三步';
-      stepTxt = `已对准 ${activeSeg.label} 号线段（痕迹已保留）：可继续点击其他线段对比，或选出答案`;
+      stepTxt = `已对比 ${activeSeg.label} 号线段（红线 = 金色线段长度）：可继续点其他线段对比，或选出答案`;
     }
 
     // Persistent golden comparison traces on ALL compared segments so child can compare ① ② ③ side-by-side!
@@ -859,23 +922,22 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                 </g>
               ` : ''}
 
-              <!-- Three Blue Segments ① ② ③ -->
+              <!-- Three Neutral Gray Candidate Segments ① ② ③ (high contrast with vivid red compass trace!) -->
               ${SEGS.map((s) => {
-                const isAct = local.s2ComparedId === s.id;
                 const shouldPulse = local.s2Measured && !local.s2ComparedList.includes(s.id) && !locked;
                 return `
                   <g data-s2-seg="${s.id}" style="cursor:${local.s2Measured && !locked ? 'pointer' : 'default'};">
                     ${shouldPulse ? `<line class="b2-line-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="rgba(224,70,56,0.34)" stroke-width="11" stroke-linecap="round"/>` : ''}
-                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${isAct ? '#1D4ED8' : '#2E6295'}" stroke-width="${isAct ? 3.8 : 3.2}" stroke-linecap="round"/>
+                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#94A3B8" stroke-width="3.4" stroke-linecap="round"/>
                     <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="26" stroke-linecap="round"/>
-                    <circle cx="${s.x1}" cy="${s.y1}" r="4.2" fill="#173257" stroke="#FFFDF8" stroke-width="1.4"/>
-                    <circle cx="${s.x2}" cy="${s.y2}" r="4.2" fill="#173257" stroke="#FFFDF8" stroke-width="1.4"/>
-                    <text x="${s.lx}" y="${s.ly}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#1D3557">${s.label}</text>
+                    <circle cx="${s.x1}" cy="${s.y1}" r="4.0" fill="#64748B" stroke="#FFFDF8" stroke-width="1.4"/>
+                    <circle cx="${s.x2}" cy="${s.y2}" r="4.0" fill="#64748B" stroke="#FFFDF8" stroke-width="1.4"/>
+                    <text x="${s.lx}" y="${s.ly}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#475569">${s.label}</text>
                   </g>
                 `;
               }).join('')}
 
-              <!-- Persistent golden comparison traces on all compared segments -->
+              <!-- Persistent vivid RED comparison traces on all compared segments -->
               ${tracesHtml}
 
               <!-- Gliding Realistic 2D Compass -->
@@ -1224,7 +1286,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       stepTxt = '点击竖线，看圆规保持开口平移过去比一比';
     } else if (local.s5Compared) {
       stepTag = '第三步';
-      stepTxt = '观察金色弧标与竖线顶端（可点横线/竖线反复平移对比），选出结论';
+      stepTxt = '观察红色比长线与竖线顶端（红线 = 横线长度），选出结论';
     }
 
     let compSvg = '';
@@ -1253,28 +1315,29 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         <div class="cr-shell is-minimal">
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 178" role="img" aria-label="横线与竖线长度对比图">
-              <!-- Horizontal line (clickable after measuring to glide back & compare repeatedly!) -->
+              <!-- Neutral Gray Horizontal Line (turns vivid red highlight once measured so child sees red = 横线 length!) -->
               <g data-s5-horiz="1" style="cursor:${local.s5Measured && !locked ? 'pointer' : 'default'};">
-                <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="#C88D2A" stroke-width="3.6" stroke-linecap="round"/>
+                <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="#94A3B8" stroke-width="3.6" stroke-linecap="round"/>
+                ${local.s5Measured ? `<line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="#E04638" stroke-opacity="0.72" stroke-width="2.6" stroke-linecap="round"/>` : ''}
                 <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
-                <text x="160" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="#8C5B12">横线</text>
+                <text x="160" y="166" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">横线</text>
               </g>
 
-              <!-- Vertical line -->
+              <!-- Neutral Gray Vertical Line -->
               <g data-s5-vert="1" style="cursor:${local.s5Measured && !locked ? 'pointer' : 'default'};">
                 ${local.s5Measured && !local.s5Compared && !locked ? `<line class="b2-line-breathe" x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="rgba(224,70,56,0.34)" stroke-width="12" stroke-linecap="round"/>` : ''}
-                <line x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="#2E6295" stroke-width="3.6" stroke-linecap="round"/>
+                <line x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="#94A3B8" stroke-width="3.6" stroke-linecap="round"/>
                 <line x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="transparent" stroke-width="30" stroke-linecap="round"/>
-                <text x="150" y="66" text-anchor="end" font-size="11.5" font-weight="800" fill="#1D4E89">竖线</text>
+                <text x="148" y="66" text-anchor="end" font-size="11.5" font-weight="800" fill="#475569">竖线</text>
               </g>
 
-              <!-- Persistent golden trace on vertical line once compared -->
-              ${local.s5Compared ? svgCompareTrace(V.x1, V.y1, V.x2, V.y2, H.len, { emphasize: true }) : ''}
-
               <!-- Endpoints -->
-              <circle cx="${H.x1}" cy="${H.y1}" r="4" fill="#173257" stroke="#FFFDF8" stroke-width="1.3"/>
-              <circle cx="${H.x2}" cy="${H.y2}" r="4" fill="#173257" stroke="#FFFDF8" stroke-width="1.3"/>
-              <circle cx="${V.x2}" cy="${V.y2}" r="4" fill="#173257" stroke="#FFFDF8" stroke-width="1.3"/>
+              <circle cx="${H.x1}" cy="${H.y1}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.3"/>
+              <circle cx="${H.x2}" cy="${H.y2}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.3"/>
+              <circle cx="${V.x2}" cy="${V.y2}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.3"/>
+
+              <!-- Persistent vivid RED comparison trace on vertical line once compared -->
+              ${local.s5Compared ? svgCompareTrace(V.x1, V.y1, V.x2, V.y2, H.len, { emphasize: true }) : ''}
 
               ${!local.s5Measured && !locked ? `
                 <g data-s5-measure="1" style="cursor:pointer;">
@@ -1401,8 +1464,8 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
           audio.gentleWrong();
           local.feedback = {
             ok: false,
-            head: '再看看圆规笔尖的位置',
-            msg: '金色弧标正好压在竖线最顶端，说明两条线段长度完全相同哦。'
+            head: '再看看红色比长线的位置',
+            msg: '红色圆弧与圆环正好压在竖线最顶端，说明两条线段长度完全相同哦。'
           };
         }
         render();
@@ -1444,13 +1507,13 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       : poseForEdge(compE || baseE, baseE.len);
 
     let stepTag = '第一步';
-    let stepTxt = '点击任意一条线段，用圆规取下它的长度';
+    let stepTxt = '点击任意一条灰色线段，用圆规取下它的长度';
     if (baseE && !compE) {
       stepTag = '第二步';
-      stepTxt = `已取 ${baseE.id} 长度！再点击另一条线段，圆规将保持开口平移对比`;
+      stepTxt = `已取 ${baseE.id} 长度（红线）！再点击另一条灰色线段平移对比`;
     } else if (baseE && compE) {
       stepTag = '第三步';
-      stepTxt = `已将 ${baseE.id} 平移到 ${compE.id}（痕迹已保留）：可继续点击第三条对比，或选出最长线段`;
+      stepTxt = `红线 = ${baseE.id} 长度，已平移到 ${compE.id}：可继续点击第三条对比，或选出最长线段`;
     }
 
     // Persistent golden traces on ALL compared edges for this base edge!
@@ -1488,15 +1551,15 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
             <svg class="cr-svg" viewBox="0 0 320 186" role="img" aria-label="三个观测站线段比较图">
               ${EDGES.map((e) => {
                 const isBase = local.s6BaseId === e.id;
-                const isComp = local.s6CompareId === e.id;
                 const pulse = (!baseE || (baseE && !local.s6ComparedList.includes(e.id) && !isBase)) && !locked;
-                const col = isBase ? '#C88D2A' : (isComp ? '#1D4ED8' : '#2E6295');
+                const col = isBase ? '#E04638' : '#94A3B8';
+                const lblCol = isBase ? '#C93529' : '#475569';
                 return `
                   <g data-s6-edge="${e.id}" style="cursor:${locked ? 'default' : 'pointer'};">
                     ${pulse ? `<line class="b2-line-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="rgba(224,70,56,0.34)" stroke-width="11" stroke-linecap="round"/>` : ''}
-                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${col}" stroke-width="${isBase || isComp ? 3.8 : 3.0}" stroke-linecap="round"/>
+                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${col}" stroke-width="${isBase ? 3.6 : 3.2}" stroke-linecap="round"/>
                     <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
-                    <text x="${e.mx}" y="${e.my}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${col}">${e.id}</text>
+                    <text x="${e.mx}" y="${e.my}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${lblCol}">${e.id}</text>
                   </g>
                 `;
               }).join('')}
@@ -1507,8 +1570,8 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                 { pt: B, lbl: 'B', dx: 13, dy: 5 },
                 { pt: C, lbl: 'C', dx: 0, dy: -12 }
               ].map(({ pt, lbl, dx, dy }) => `
-                <circle cx="${pt.x}" cy="${pt.y}" r="4.5" fill="#173257" stroke="#FFFDF8" stroke-width="1.5" pointer-events="none"/>
-                <text x="${pt.x + dx}" y="${pt.y + dy}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#172B46" pointer-events="none">${lbl}</text>
+                <circle cx="${pt.x}" cy="${pt.y}" r="4.2" fill="#64748B" stroke="#FFFDF8" stroke-width="1.4" pointer-events="none"/>
+                <text x="${pt.x + dx}" y="${pt.y + dy}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#334155" pointer-events="none">${lbl}</text>
               `).join('')}
 
               ${tracesHtml}
@@ -1678,8 +1741,28 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       { id: '4', label: '④ 校门', x: 170, y: 261, ly: 250 }
     ];
 
+    // Guard against any stale/corrupted arcs not belonging to HA(122,160) or HB(218,160) with R=80
+    if (local.s7CR && Array.isArray(local.s7CR.arcs) && local.s7CR.arcs.length > 0) {
+      local.s7CR.arcs = local.s7CR.arcs.filter((a) => {
+        const matchA = Math.hypot((a.cx ?? -999) - HA.x, (a.cy ?? -999) - HA.y) <= 2.5 && Math.abs((a.r ?? 0) - R) <= 2.5;
+        const matchB = Math.hypot((a.cx ?? -999) - HB.x, (a.cy ?? -999) - HB.y) <= 2.5 && Math.abs((a.r ?? 0) - R) <= 2.5;
+        return matchA || matchB;
+      });
+    }
+
     const circleADone = hasFullCircle(local.s7CR, HA.x, HA.y, R, { minCoverageDeg: 346 });
     const circleBDone = hasFullCircle(local.s7CR, HB.x, HB.y, R, { minCoverageDeg: 346 });
+
+    // Invariant guard: never jump to a later phase unless the child has actually drawn the circles
+    if (local.s7Phase >= 2 && !circleADone) {
+      local.s7Phase = 0;
+      local.s7CR = createEmptyCRState('compass');
+      local.s7Pick = '';
+    } else if (local.s7Phase >= 3 && !circleBDone) {
+      local.s7Phase = 2;
+      local.s7CR.centerPt = { id: 'HB', x: HB.x, y: HB.y };
+      local.s7CR.pencilDeg = -18;
+    }
 
     if (local.s7Phase === 1 && circleADone) {
       local.s7Phase = 2;
@@ -1741,20 +1824,20 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       <!-- Post-solve Wi-Fi ripples & overlap glow (ONLY after correct answer!) -->
       ${wifiSolvedFX}
 
-      <!-- Hotspot A badge -->
+      <!-- Hotspot A refined compact Wi-Fi pin -->
       <g pointer-events="none">
-        <circle cx="${HA.x}" cy="${HA.y}" r="16" fill="#F8F5EB" stroke="${local.s7Phase === 1 && !locked ? '#C88D2A' : 'rgba(173,132,56,0.35)'}" stroke-width="${local.s7Phase === 1 && !locked ? 1.8 : 1}"/>
-        <path d="M ${HA.x - 12} ${HA.y - 5} Q ${HA.x} ${HA.y - 16} ${HA.x + 12} ${HA.y - 5} M ${HA.x - 8} ${HA.y - 1} Q ${HA.x} ${HA.y - 8} ${HA.x + 8} ${HA.y - 1} M ${HA.x - 4} ${HA.y + 3} Q ${HA.x} ${HA.y - 1} ${HA.x + 4} ${HA.y + 3}" fill="none" stroke="#AD8438" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="${HA.x}" cy="${HA.y + 7}" r="2.7" fill="#AD8438"/>
-        <text x="${HA.x}" y="${HA.y + 30}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9A6D1F">热点 A</text>
+        <circle cx="${HA.x}" cy="${HA.y}" r="10.5" fill="rgba(255,253,248,0.94)" stroke="${local.s7Phase === 1 && !locked ? '#C88D2A' : 'rgba(173,132,56,0.45)'}" stroke-width="${local.s7Phase === 1 && !locked ? 1.6 : 1}"/>
+        <path d="M ${HA.x - 6.2} ${HA.y - 1.6} Q ${HA.x} ${HA.y - 7.6} ${HA.x + 6.2} ${HA.y - 1.6} M ${HA.x - 3.9} ${HA.y + 0.9} Q ${HA.x} ${HA.y - 3.1} ${HA.x + 3.9} ${HA.y + 0.9}" fill="none" stroke="#B07D26" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="${HA.x}" cy="${HA.y + 3.6}" r="1.75" fill="#B07D26"/>
+        <text x="${HA.x}" y="${HA.y + 21}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9A6D1F">热点 A</text>
       </g>
 
-      <!-- Hotspot B badge -->
+      <!-- Hotspot B refined compact Wi-Fi pin -->
       <g pointer-events="none">
-        <circle cx="${HB.x}" cy="${HB.y}" r="16" fill="#F8F5EB" stroke="${local.s7Phase === 2 && !locked ? '#3B82C4' : 'rgba(75,133,181,0.35)'}" stroke-width="${local.s7Phase === 2 && !locked ? 1.8 : 1}"/>
-        <path d="M ${HB.x - 12} ${HB.y - 5} Q ${HB.x} ${HB.y - 16} ${HB.x + 12} ${HB.y - 5} M ${HB.x - 8} ${HB.y - 1} Q ${HB.x} ${HB.y - 8} ${HB.x + 8} ${HB.y - 1} M ${HB.x - 4} ${HB.y + 3} Q ${HB.x} ${HB.y - 1} ${HB.x + 4} ${HB.y + 3}" fill="none" stroke="#4B85B5" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="${HB.x}" cy="${HB.y + 7}" r="2.7" fill="#4B85B5"/>
-        <text x="${HB.x}" y="${HB.y + 30}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#356C9A">热点 B</text>
+        <circle cx="${HB.x}" cy="${HB.y}" r="10.5" fill="rgba(255,253,248,0.94)" stroke="${local.s7Phase === 2 && !locked ? '#3B82C4' : 'rgba(75,133,181,0.45)'}" stroke-width="${local.s7Phase === 2 && !locked ? 1.6 : 1}"/>
+        <path d="M ${HB.x - 6.2} ${HB.y - 1.6} Q ${HB.x} ${HB.y - 7.6} ${HB.x + 6.2} ${HB.y - 1.6} M ${HB.x - 3.9} ${HB.y + 0.9} Q ${HB.x} ${HB.y - 3.1} ${HB.x + 3.9} ${HB.y + 0.9}" fill="none" stroke="#3B7BB5" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="${HB.x}" cy="${HB.y + 3.6}" r="1.75" fill="#3B7BB5"/>
+        <text x="${HB.x}" y="${HB.y + 21}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#356C9A">热点 B</text>
       </g>
 
       <!-- 4 Campus Locations -->
