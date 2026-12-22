@@ -5,15 +5,15 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=142';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=142';
+import { audio } from './audio.js?v=143';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=143';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=142',
+    godImg: './assets/processed/god_01_zeus.webp?v=143',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -21,7 +21,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=142',
+    godImg: './assets/processed/god_02_athena.webp?v=143',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -29,7 +29,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=142',
+    godImg: './assets/processed/god_03_hermes.webp?v=143',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -37,7 +37,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=142',
+    godImg: './assets/processed/god_04_themis.webp?v=143',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -45,7 +45,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=142',
+    godImg: './assets/processed/god_05_urania.webp?v=143',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -53,7 +53,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=142',
+    godImg: './assets/processed/god_06_demeter.webp?v=143',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -61,7 +61,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=142',
+    godImg: './assets/processed/god_07_artemis.webp?v=143',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '清亮 · 干净 · 年轻灵动'
@@ -69,7 +69,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=142',
+    godImg: './assets/processed/god_08_poseidon.webp?v=143',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -77,7 +77,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=142',
+    godImg: './assets/processed/god_09_apollo.webp?v=143',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -279,6 +279,84 @@ const LESSON_INTROS = {
       '{NAME}！你知道吗？有时候，算式里的两个数都变了，计算结果却可以保持不变！',
       '学校调整表演队列、印刷店改变入场券的排版，这些事情背后，都藏着数字变化的规律。',
       '今天，我们一起来找出让和、差、积、商保持不变的秘密！'
+    ]
+  },
+  't04-l1': {
+    god: 'themis',
+    unitLabel: '综合实践',
+    lessonTitle: '度量衡的故事',
+    propType: 'themis_measure',
+    dur: 17.66,
+    starts: [0.1, 5.95, 11.77],
+    lines: [
+      '{NAME}，买水果要称重，做衣服要量长度，买饮料还要看容量。',
+      '你有没有想过，如果每家商店使用的尺子和秤都不一样，会发生什么？',
+      '今天，我们一起寻找度量衡的故事，看看统一的测量标准为什么重要。'
+    ]
+  },
+  't05-l1': {
+    god: 'urania',
+    unitLabel: '第四单元 · 第 1 课',
+    lessonTitle: '了解尺规作图',
+    propType: 'cr_line_arc',
+    dur: 13.99,
+    starts: [0.1, 7.29, 9.3],
+    lines: [
+      '{NAME}，古时候的数学家只用没有刻度的直尺和圆规，就能画出许多漂亮的几何图形。',
+      '今天我们也来试一试。',
+      '你会发现，不用读出一个长度的数字，也能画出准确的图形。'
+    ]
+  },
+  't05-l2': {
+    god: 'urania',
+    unitLabel: '第四单元 · 第 2 课',
+    lessonTitle: '捕食范围',
+    propType: 'cr_range',
+    dur: 15.08,
+    starts: [0.1, 6.36, 10.4],
+    lines: [
+      '{NAME}，变色龙的舌头能伸得很远，但不是每只飞过的蚊子都能被它捉到。',
+      '机器人寻找物品时，也常常有自己的活动范围。',
+      '如果不能直接读出距离，你能用尺规判断哪些目标够得着吗？'
+    ]
+  },
+  't05-l3': {
+    god: 'urania',
+    unitLabel: '第四单元 · 第 3 课',
+    lessonTitle: '画等长线段',
+    propType: 'cr_copy_seg',
+    dur: 16.05,
+    starts: [0.1, 8.5, 13.49],
+    lines: [
+      '{NAME}，如果设计师手里只有一把没有刻度的尺子，怎样把图纸上的一个长度准确地复制到另一个位置？',
+      '从种树到制作零件，许多事情都要求间隔或长度一致。',
+      '今天我们就用尺规来完成这个任务。'
+    ]
+  },
+  't05-l4': {
+    god: 'urania',
+    unitLabel: '第四单元 · 第 4 课',
+    lessonTitle: '谁走的路程长',
+    propType: 'cr_path_cmp',
+    dur: 15.79,
+    starts: [0.1, 6.27, 12.52],
+    lines: [
+      '{NAME}，两只小蚂蚁分别沿不同形状的花坛走了一圈，谁走得更远呢？',
+      '导航也常常面对类似的问题：两条路线弯弯折折，怎样比较它们的长短？',
+      '今天，我们试着用尺规比较不同路线。'
+    ]
+  },
+  't05-l5': {
+    god: 'urania',
+    unitLabel: '第四单元 · 第 5 课',
+    lessonTitle: '尺规作三角形',
+    propType: 'cr_three_segs',
+    dur: 17.63,
+    starts: [0.1, 5.77, 12.44],
+    lines: [
+      '{NAME}，飞船徽章、建筑窗花和许多设计图案里都有三角形。',
+      '今天给你几条已知长度的线段，不使用刻度，你能把它们准确地拼成三角形吗？',
+      '还有一个有趣的问题：为什么有些长度组合怎么画也画不出三角形？'
     ]
   }
 };
@@ -530,6 +608,87 @@ function renderScenePropSVG(propType) {
         </svg>
       `;
 
+    case 'themis_measure':
+      // Clean non-spoiler 度·量·衡 standard triad symbol
+      return `
+        <svg class="intro-prop-svg" viewBox="0 0 148 124" aria-hidden="true">
+          <g class="intro-prop-bob">
+            <rect x="22" y="20" width="104" height="82" rx="14" fill="rgba(16,32,58,0.72)" stroke="rgba(228,196,136,0.55)" stroke-width="1.4"/>
+            <text x="44" y="58" text-anchor="middle" font-size="18" font-weight="900" fill="#FFE6A3">度</text>
+            <text x="74" y="58" text-anchor="middle" font-size="18" font-weight="900" fill="#9BD4FF">量</text>
+            <text x="104" y="58" text-anchor="middle" font-size="18" font-weight="900" fill="#A6F2CE">衡</text>
+            <line x1="34" y1="72" x2="114" y2="72" stroke="rgba(235,202,134,0.4)" stroke-width="1.2"/>
+            <text x="74" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="rgba(244,234,210,0.86)">长度 · 容量 · 质量</text>
+          </g>
+        </svg>
+      `;
+
+    case 'cr_line_arc':
+      // Spec optional micro-demo: one real straight line + one gentle arc appearing sequentially (no spoiler)
+      return `
+        <svg class="intro-prop-svg" viewBox="0 0 148 124" aria-hidden="true">
+          <rect x="18" y="18" width="112" height="88" rx="14" fill="rgba(16,32,58,0.68)" stroke="rgba(169,200,248,0.45)" stroke-width="1.2"/>
+          <line x1="30" y1="84" x2="118" y2="54" stroke="#8EC5F5" stroke-width="2.2" stroke-linecap="round" class="intro-prop-pulse"/>
+          <path d="M 52 88 A 34 34 0 0 1 106 42" fill="none" stroke="#F5D07E" stroke-width="2.3" stroke-linecap="round" class="intro-prop-bob"/>
+          <circle cx="74" cy="70" r="3.2" fill="#FFF3CA"/>
+          <text x="74" y="100" text-anchor="middle" font-size="10.5" font-weight="700" fill="#CFE4FF">直尺 · 圆规</text>
+        </svg>
+      `;
+
+    case 'cr_range':
+      // Minimalist compass emblem without spoiling any capture circle
+      return `
+        <svg class="intro-prop-svg" viewBox="0 0 148 124" aria-hidden="true">
+          <g class="intro-prop-bob">
+            <line x1="74" y1="22" x2="48" y2="96" stroke="#A9C8F8" stroke-width="3" stroke-linecap="round"/>
+            <line x1="74" y1="22" x2="100" y2="96" stroke="#F5D07E" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="74" cy="22" r="5.5" fill="#F5D07E" stroke="#13243E" stroke-width="1.4"/>
+            <path d="M58 66 Q74 74 90 66" fill="none" stroke="rgba(255,240,196,0.65)" stroke-width="1.6"/>
+          </g>
+        </svg>
+      `;
+
+    case 'cr_copy_seg':
+      // Minimalist equal-length segment echo (non-spoiler)
+      return `
+        <svg class="intro-prop-svg" viewBox="0 0 148 124" aria-hidden="true">
+          <g class="intro-prop-bob">
+            <line x1="34" y1="42" x2="114" y2="42" stroke="#F5D07E" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="34" cy="42" r="3.5" fill="#FFF3CA"/><circle cx="114" cy="42" r="3.5" fill="#FFF3CA"/>
+            <path d="M74 52 V68" stroke="rgba(169,200,248,0.65)" stroke-width="1.6" stroke-dasharray="3 2"/>
+            <line x1="34" y1="82" x2="114" y2="82" stroke="#8EC5F5" stroke-width="3" stroke-linecap="round" class="intro-prop-pulse"/>
+            <circle cx="34" cy="82" r="3.5" fill="#E3F2FF"/><circle cx="114" cy="82" r="3.5" fill="#E3F2FF"/>
+          </g>
+        </svg>
+      `;
+
+    case 'cr_path_cmp':
+      // Two stylized winding routes (non-spoiler)
+      return `
+        <svg class="intro-prop-svg" viewBox="0 0 148 124" aria-hidden="true">
+          <g class="intro-prop-bob">
+            <polyline points="26,84 56,36 92,84 122,44" fill="none" stroke="#8EC5F5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <polyline points="26,94 68,68 122,94" fill="none" stroke="#F5D07E" stroke-width="2.4" stroke-dasharray="5 3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="26" cy="84" r="3.5" fill="#FFF3CA"/><circle cx="122" cy="44" r="3.5" fill="#FFF3CA"/>
+          </g>
+        </svg>
+      `;
+
+    case 'cr_three_segs':
+      // Spec: three drifting segments ONLY, NEVER showing the two-arc intersection solution!
+      return `
+        <svg class="intro-prop-svg" viewBox="0 0 148 124" aria-hidden="true">
+          <g class="intro-prop-bob">
+            <line x1="28" y1="34" x2="120" y2="34" stroke="#F5D07E" stroke-width="3" stroke-linecap="round"/>
+            <line x1="36" y1="62" x2="112" y2="62" stroke="#8EC5F5" stroke-width="3" stroke-linecap="round"/>
+            <line x1="46" y1="90" x2="102" y2="90" stroke="#A6F2CE" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="28" cy="34" r="3" fill="#FFF3CA"/><circle cx="120" cy="34" r="3" fill="#FFF3CA"/>
+            <circle cx="36" cy="62" r="3" fill="#E3F2FF"/><circle cx="112" cy="62" r="3" fill="#E3F2FF"/>
+            <circle cx="46" cy="90" r="3" fill="#DFFCEB"/><circle cx="102" cy="90" r="3" fill="#DFFCEB"/>
+          </g>
+        </svg>
+      `;
+
     default:
       // Glowing Olympus emblem card tailored cleanly for other lessons
       return `
@@ -557,7 +716,7 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
   const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.hermes;
   const timingData = INTRO_CHAR_TIMINGS[lessonId];
   const totalDur = timingData?.dur || cfg.dur;
-  const audioUrl = `./assets/audio/intros/intro_${lessonId}.mp3?v=142`;
+  const audioUrl = `./assets/audio/intros/intro_${lessonId}.mp3?v=143`;
 
   // Build per-character display lines + exact millisecond start times (handles custom studentName seamlessly)
   const escapeChar = (ch) => (ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch);
