@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=155';
-import { createLessonSession } from '../lesson-session.js?v=155';
-import { keypad } from '../keypad.js?v=155';
+import { audio } from '../audio.js?v=156';
+import { createLessonSession } from '../lesson-session.js?v=156';
+import { keypad } from '../keypad.js?v=156';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=155';
+} from '../lesson-kit.js?v=156';
 
 const TOTAL_STEPS = 8;
 
@@ -288,7 +288,7 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
                 </div>
                 <button class="cr-util-btn" id="btn-s1-reset" type="button">重测</button>
               ` : `
-                <button class="cr-cut-btn is-ready" id="btn-s1-add" type="button" style="flex:1;${isLeleTurn ? 'background:linear-gradient(180deg,#2D6DA6 0%,#1E4E8C 100%);color:#FFFDF8;border-color:#1A4378;' : ''}">
+                <button class="cr-cut-btn is-ready b1-breath-btn ${isLeleTurn ? 'is-blue' : ''}" id="btn-s1-add" type="button" style="flex:1;${isLeleTurn ? 'background:linear-gradient(180deg,#2D6DA6 0%,#1E4E8C 100%);color:#FFFDF8;border-color:#1A4378;' : ''}">
                   ${isLeleTurn ? '✋ 用乐乐的手掌尺量一量' : `✋ 用 ${state.studentName} 的手掌尺量一量`}
                 </button>
                 <button class="cr-util-btn" id="btn-s1-undo" type="button" ${!anyMeasured ? 'disabled' : ''}>撤销</button>
