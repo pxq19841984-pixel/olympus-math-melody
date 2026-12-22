@@ -5,15 +5,15 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=148';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=148';
+import { audio } from './audio.js?v=149';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=149';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=148',
+    godImg: './assets/processed/god_01_zeus.webp?v=149',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -21,7 +21,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=148',
+    godImg: './assets/processed/god_02_athena.webp?v=149',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -29,7 +29,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=148',
+    godImg: './assets/processed/god_03_hermes.webp?v=149',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -37,7 +37,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=148',
+    godImg: './assets/processed/god_04_themis.webp?v=149',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -45,7 +45,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=148',
+    godImg: './assets/processed/god_05_urania.webp?v=149',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -53,7 +53,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=148',
+    godImg: './assets/processed/god_06_demeter.webp?v=149',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -61,7 +61,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=148',
+    godImg: './assets/processed/god_07_artemis.webp?v=149',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '清亮 · 干净 · 年轻灵动'
@@ -69,7 +69,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=148',
+    godImg: './assets/processed/god_08_poseidon.webp?v=149',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -77,7 +77,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=148',
+    godImg: './assets/processed/god_09_apollo.webp?v=149',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -704,6 +704,74 @@ function renderScenePropSVG(propType) {
 }
 
 /* ============================================================================
+   ZERO-WAIT BLOB AUDIO CACHE & PRELOADER (Eliminates iOS Safari 206 Range Probe!)
+   - Uses stable per-audio revision tag (?ar=N) so routine code bumps NEVER bust MP3 cache.
+   - Fetches via HTTP 200 fetch() so sw.js permanently caches every MP3 in ASSETS_CACHE.
+   - Plays from RAM blob: ObjectURL (< 20ms start!) while preserving iOS tap gesture.
+   ============================================================================ */
+const AUDIO_REV = {
+  't05-l1': 2,
+  't05-l2': 2,
+  't05-l3': 2,
+  't05-l4': 2,
+  't05-l5': 2
+};
+
+// 44-byte valid silent PCM WAV to unlock iOS Safari Audio element synchronously inside a user tap
+const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+
+const introBlobCache = new Map();
+const introFetchInflight = new Map();
+
+export function getIntroAudioUrl(lessonId) {
+  const rev = AUDIO_REV[lessonId] || 1;
+  return `./assets/audio/intros/intro_${lessonId}.mp3?ar=${rev}`;
+}
+
+export function preloadLessonIntroAudio(lessonId) {
+  if (!LESSON_INTROS[lessonId]) return Promise.resolve(null);
+  if (introBlobCache.has(lessonId)) return Promise.resolve(introBlobCache.get(lessonId));
+  if (introFetchInflight.has(lessonId)) return introFetchInflight.get(lessonId);
+
+  const url = getIntroAudioUrl(lessonId);
+  const p = fetch(url, { credentials: 'same-origin' })
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.blob();
+    })
+    .then((blob) => {
+      const objUrl = URL.createObjectURL(blob);
+      introBlobCache.set(lessonId, objUrl);
+      introFetchInflight.delete(lessonId);
+      return objUrl;
+    })
+    .catch(() => {
+      introFetchInflight.delete(lessonId);
+      return null;
+    });
+
+  introFetchInflight.set(lessonId, p);
+  return p;
+}
+
+export function preloadPriorityIntroAudios(lessonIds = []) {
+  const queue = [...new Set(lessonIds.filter((id) => LESSON_INTROS[id] && !introBlobCache.has(id)))];
+  if (!queue.length) return;
+  let idx = 0;
+  const concurrency = 2;
+  const worker = () => {
+    if (idx >= queue.length) return;
+    const nextId = queue[idx++];
+    preloadLessonIntroAudio(nextId).finally(() => {
+      setTimeout(worker, 120);
+    });
+  };
+  for (let i = 0; i < Math.min(concurrency, queue.length); i += 1) {
+    worker();
+  }
+}
+
+/* ============================================================================
    MOUNT INTERACTIVE THEATRICAL GOD INTRO OVERLAY
    Returns a Promise that resolves when user clicks "开始探索" (or "返回")
    ============================================================================ */
@@ -716,7 +784,8 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
   const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.hermes;
   const timingData = INTRO_CHAR_TIMINGS[lessonId];
   const totalDur = timingData?.dur || cfg.dur;
-  const audioUrl = `./assets/audio/intros/intro_${lessonId}.mp3?v=148`;
+  const audioUrl = getIntroAudioUrl(lessonId);
+  const cachedBlobUrl = introBlobCache.get(lessonId) || null;
 
   // Build per-character display lines + exact millisecond start times (handles custom studentName seamlessly)
   const escapeChar = (ch) => (ch === '&' ? '&amp;' : ch === '<' ? '&lt;' : ch === '>' ? '&gt;' : ch);
@@ -819,6 +888,7 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
 
   const VOICE_ICONS = {
     playing: '<span class="intro-eq-bars"><i></i><i></i><i></i></span>',
+    loading: '<span class="intro-eq-bars" style="opacity:0.55;"><i></i><i></i><i></i></span>',
     paused: '<svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor"><path d="M4.2 2.8a.9.9 0 0 1 1.35-.78l8.1 4.98a.9.9 0 0 1 0 1.54l-8.1 4.98a.9.9 0 0 1-1.35-.78V2.8z"/></svg>',
     blocked: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2H5l3.2-2.7v9L5 9.8H2.5a.8.8 0 0 1-.8-.8V7a.8.8 0 0 1 .8-.8z" fill="currentColor" stroke="none"/><path d="M10.8 5.5a3.5 3.5 0 0 1 0 5"/><path d="M12.8 3.6a6 6 0 0 1 0 8.8"/></svg>',
     ended: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.6 8a5.4 5.4 0 1 0 1.4-3.65L2.5 5.8"/><path d="M2.5 2.6v3.2h3.2"/></svg>'
@@ -829,6 +899,8 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
   let fallbackTimer = null;
   let fallbackStartMs = 0;
   let isPlaying = false;
+  let isLoadingVoice = false;
+  let voiceSourceReady = false;
   let closed = false;
 
   function syncKaraoke(sec) {
@@ -843,11 +915,12 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
   }
 
   function updateVoiceUI(stateMode) {
-    // stateMode: 'playing' | 'paused' | 'blocked' | 'ended'
+    // stateMode: 'playing' | 'loading' | 'paused' | 'blocked' | 'ended'
     voiceBtn.classList.toggle('is-playing', stateMode === 'playing');
     voiceBtn.classList.toggle('is-needs-tap', stateMode === 'blocked');
     if (voiceIco) voiceIco.innerHTML = VOICE_ICONS[stateMode] || VOICE_ICONS.paused;
     if (stateMode === 'playing') voiceLbl.textContent = '正在解说';
+    else if (stateMode === 'loading') voiceLbl.textContent = '加载语音';
     else if (stateMode === 'blocked') voiceLbl.textContent = '点我播语音';
     else if (stateMode === 'ended') voiceLbl.textContent = '重听';
     else voiceLbl.textContent = '暂停';
@@ -866,11 +939,14 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
       try {
         voiceEl.pause();
         voiceEl.currentTime = 0;
-        voiceEl.src = '';
+        voiceEl.removeAttribute('src');
+        voiceEl.load();
       } catch {}
       voiceEl = null;
     }
     isPlaying = false;
+    isLoadingVoice = false;
+    voiceSourceReady = false;
   }
 
   function startTimedFallback() {
@@ -903,22 +979,29 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
     rafId = requestAnimationFrame(tick);
   }
 
-  function playVoice(fromStart = false) {
-    if (closed) return;
-    if (!voiceEl) {
-      voiceEl = new Audio(audioUrl);
-      voiceEl.preload = 'auto';
-      voiceEl.addEventListener('ended', () => {
-        isPlaying = false;
-        syncKaraoke(999);
-        updateVoiceUI('ended');
-      });
-      voiceEl.addEventListener('error', () => {
-        isPlaying = false;
-        updateVoiceUI('paused');
-        startTimedFallback();
-      });
-    }
+  function ensureVoiceElement() {
+    if (voiceEl) return voiceEl;
+    voiceEl = new Audio();
+    voiceEl.preload = 'auto';
+    voiceEl.playsInline = true;
+    voiceEl.addEventListener('ended', () => {
+      if (!voiceSourceReady) return; // ignore silent WAV unlock end
+      isPlaying = false;
+      syncKaraoke(999);
+      updateVoiceUI('ended');
+    });
+    voiceEl.addEventListener('error', () => {
+      if (!voiceSourceReady) return;
+      isPlaying = false;
+      isLoadingVoice = false;
+      updateVoiceUI('paused');
+      startTimedFallback();
+    });
+    return voiceEl;
+  }
+
+  function startLoadedPlay(fromStart) {
+    if (closed || !voiceEl) return;
     if (fromStart) {
       syncKaraoke(-1);
       try { voiceEl.currentTime = 0; } catch {}
@@ -931,6 +1014,7 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
           return;
         }
         isPlaying = true;
+        isLoadingVoice = false;
         if (fallbackTimer) {
           clearInterval(fallbackTimer);
           fallbackTimer = null;
@@ -938,12 +1022,44 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
         updateVoiceUI('playing');
         startAudioSyncLoop();
       }).catch(() => {
-        // Autoplay blocked by browser policy (e.g. direct URL load without prior gesture)
         isPlaying = false;
+        isLoadingVoice = false;
         updateVoiceUI('blocked');
         startTimedFallback();
       });
     }
+  }
+
+  function playVoice(fromStart = false) {
+    if (closed) return;
+    const el = ensureVoiceElement();
+    const readyBlob = introBlobCache.get(lessonId) || cachedBlobUrl;
+
+    // FAST PATH: MP3 is already preloaded in RAM -> synchronous 0ms instant playback!
+    if (readyBlob) {
+      if (!voiceSourceReady || el.src !== readyBlob) {
+        voiceSourceReady = true;
+        el.src = readyBlob;
+      }
+      startLoadedPlay(fromStart);
+      return;
+    }
+
+    // COLD PATH: synchronously unlock Audio element inside the user tap gesture while fetching via HTTP 200!
+    isLoadingVoice = true;
+    updateVoiceUI('loading');
+    try {
+      el.src = SILENT_WAV_URI;
+      const unlockP = el.play();
+      if (unlockP && typeof unlockP.catch === 'function') unlockP.catch(() => {});
+    } catch {}
+
+    preloadLessonIntroAudio(lessonId).then((blobUrl) => {
+      if (closed || !voiceEl) return;
+      voiceSourceReady = true;
+      voiceEl.src = blobUrl || audioUrl;
+      startLoadedPlay(true);
+    });
   }
 
   // Kick off narration immediately if sound is enabled
@@ -955,6 +1071,7 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
   }
 
   voiceBtn.addEventListener('click', () => {
+    if (isLoadingVoice) return;
     if (isPlaying && voiceEl) {
       voiceEl.pause();
       isPlaying = false;
