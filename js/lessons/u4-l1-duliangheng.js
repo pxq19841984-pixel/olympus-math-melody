@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=153';
-import { createLessonSession } from '../lesson-session.js?v=153';
-import { keypad } from '../keypad.js?v=153';
+import { audio } from '../audio.js?v=154';
+import { createLessonSession } from '../lesson-session.js?v=154';
+import { keypad } from '../keypad.js?v=154';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=153';
+} from '../lesson-kit.js?v=154';
 
 const TOTAL_STEPS = 8;
 
@@ -730,7 +730,7 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
       { id: 'A', name: '甲班', rawVal: '8 千克',  kgVal: '8 千克', wrongSlot: 2, rightSlot: 1, wrongRank: 3, rightRank: 2 }
     ];
 
-    const firstEmpty = !local.s7AnsA.trim() ? 's7a' : (!local.s7AnsB.trim() ? 's7b' : (!local.s7AnsC.trim() ? 's7c' : null));
+    const firstEmpty = !local.s7AnsB.trim() ? 's7b' : (!local.s7AnsC.trim() ? 's7c' : null);
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">学校开展废纸回收活动，三个班级分别上传了废纸的质量。由于使用的计量单位不同，统计系统直接按照数字大小排序，把乙班排在了第一名。</h1>
@@ -766,16 +766,8 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
         </div>
 
         <div class="duo-method-card" style="gap:8px;">
-          <div style="font-size:13.5px;font-weight:800;color:#172B46;">（1）请将各班回收的废纸质量统一换算成千克。</div>
+          <div style="font-size:13.5px;font-weight:800;color:#172B46;">（1）甲班已是 8 千克，请把乙班和丙班换算成千克。</div>
           <div class="num-font" style="font-size:12px;color:#6A778C;font-weight:700;margin-top:-2px;">1千克 ＝ 1000克，1斤 ＝ 500克</div>
-
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(215,200,172,0.55);">
-            <span style="font-size:14px;font-weight:700;color:#1D3049;white-space:nowrap;">甲班：<strong class="num-font">8 千克</strong></span>
-            <span style="display:inline-flex;align-items:center;gap:6px;">
-              ${blankBtnHtml('s7a', local.s7AnsA, { activeKey: local.activeBlankKey, locked, checked, isOk: local.s7AnsA.trim() === '8', isNext: firstEmpty === 's7a', minW: 54 })}
-              <span style="font-size:13.5px;font-weight:700;color:#3D4E66;">千克</span>
-            </span>
-          </div>
 
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(215,200,172,0.55);">
             <span style="font-size:14px;font-weight:700;color:#1D3049;white-space:nowrap;">乙班：<strong class="num-font">6000 克</strong></span>
@@ -864,15 +856,14 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
       });
     });
 
-    const isReady = () => Boolean(local.s7AnsA.trim() && local.s7AnsB.trim() && local.s7AnsC.trim() && local.s7Pick);
+    const isReady = () => Boolean(local.s7AnsB.trim() && local.s7AnsC.trim() && local.s7Pick);
     const doCheck = () => {
       if (!isReady()) return;
       keypad.close();
-      const aOk = local.s7AnsA.trim() === '8';
       const bOk = local.s7AnsB.trim() === '6';
       const cOk = local.s7AnsC.trim() === '9';
       const pOk = local.s7Pick === '丙班';
-      const ok = aOk && bOk && cOk && pOk;
+      const ok = bOk && cOk && pOk;
       recordResult(7, ok);
       if (ok) {
         audio.correct();
@@ -888,13 +879,12 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
         local.feedback = {
           ok: false,
           head: '再核对一下换算结果或班级排名',
-          msg: '1千克=1000克，2斤=1000克=1千克。先把三个班都换成“千克”，再比较谁最多。'
+          msg: '1千克=1000克，2斤=1000克=1千克。先把乙班和丙班都换成“千克”，再和甲班 8 千克比较。'
         };
       }
       render();
     };
 
-    bindKeypadBlank(container, mainEl, local, 's7a', () => local.s7AnsA, (v) => { local.s7AnsA = v; }, { locked, maxLen: 3, onUpdate: () => syncCheckButton(container, isReady(), doCheck), onRender: render });
     bindKeypadBlank(container, mainEl, local, 's7b', () => local.s7AnsB, (v) => { local.s7AnsB = v; }, { locked, maxLen: 3, onUpdate: () => syncCheckButton(container, isReady(), doCheck), onRender: render });
     bindKeypadBlank(container, mainEl, local, 's7c', () => local.s7AnsC, (v) => { local.s7AnsC = v; }, { locked, maxLen: 3, onUpdate: () => syncCheckButton(container, isReady(), doCheck), onRender: render });
     bindHint(mainEl, 7);
@@ -902,7 +892,7 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready: isReady(),
-      missingMsg: '请填完三个班的千克数，并选出回收最多的班级',
+      missingMsg: '请填完乙班和丙班的千克数，并选出回收最多的班级',
       onCheck: doCheck,
       onContinue: () => session.advanceNext(),
       onRetry: () => { local.feedback = null; render(); }
