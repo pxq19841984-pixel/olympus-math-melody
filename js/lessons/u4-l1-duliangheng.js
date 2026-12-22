@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=150';
-import { createLessonSession } from '../lesson-session.js?v=150';
-import { keypad } from '../keypad.js?v=150';
+import { audio } from '../audio.js?v=151';
+import { createLessonSession } from '../lesson-session.js?v=151';
+import { keypad } from '../keypad.js?v=151';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=150';
+} from '../lesson-kit.js?v=151';
 
 const TOTAL_STEPS = 8;
 
@@ -243,72 +243,62 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
     };
 
     const bothDone = local.s1MelodySpans === 4 && local.s1LeleSpans === 3;
-    let nextKey = null;
-    if (bothDone && !checked && !locked && !local.activeBlankKey) {
-      if (!local.s1MelodyAns) nextKey = 's1m';
-      else if (!local.s1LeleAns) nextKey = 's1l';
-    }
+    const isLeleTurn = local.s1MelodySpans === 4 && local.s1LeleSpans < 3;
+    const anyMeasured = local.s1MelodySpans > 0 || local.s1LeleSpans > 0;
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">${state.studentName} 和乐乐用各自一拃（一手拇指和小指张开时的距离）测同一条桌边。两人的一拃长度如图。请分别用两把手掌尺从桌边左端连续量到右端，再判断为什么结果不同。</h1>
+      <h1 class="duo-prompt-stem">${state.studentName} 和乐乐用各自一拃（拇指到小指张开的距离）量同一条桌边。动手量一量，为什么两人的结果不同？</h1>
 
       <div class="duo-stage" style="gap:9px;">
         <div class="cr-shell" style="gap:8px;">
-          <div class="b1-tab-row">
-            <button class="b1-tab-btn ${active === 'melody' ? 'is-active' : ''}" data-s1-ruler="melody" type="button" ${locked ? 'disabled' : ''}>
-              🖐️ ${state.studentName}的手掌尺 ${local.s1MelodySpans === 4 ? '✓' : ''}
-            </button>
-            <button class="b1-tab-btn ${active === 'lele' ? 'is-active' : ''}" data-s1-ruler="lele" type="button" ${locked ? 'disabled' : ''}>
-              🖐️ 乐乐的手掌尺 ${local.s1LeleSpans === 3 ? '✓' : ''}
-            </button>
-          </div>
-
           <div class="cr-canvas-frame">
-            <svg class="cr-svg" viewBox="0 0 320 162" role="img" aria-label="手掌尺测量同一条桌边">
+            <svg class="cr-svg" viewBox="0 0 320 148" role="img" aria-label="手掌尺测量同一条桌边">
               <!-- Reference hand-span lengths (same scale, NO numbers!) -->
-              <text x="16" y="21" font-size="10.5" font-weight="800" fill="#8C5918">${state.studentName}一拃</text>
-              <rect x="78" y="9" width="60" height="16" rx="5" fill="#FDEBD0" stroke="#C88D2A" stroke-width="1.5"/>
-              <text x="156" y="21" font-size="10.5" font-weight="800" fill="#1F588A">乐乐一拃</text>
-              <rect x="206" y="9" width="80" height="16" rx="5" fill="#E1F0FB" stroke="#2C6AA0" stroke-width="1.5"/>
+              <text x="14" y="20" font-size="10.5" font-weight="800" fill="#8C5918">${state.studentName}一拃</text>
+              <rect x="76" y="8" width="60" height="15" rx="5" fill="#FDEBD0" stroke="#C88D2A" stroke-width="1.5"/>
+              <text x="152" y="20" font-size="10.5" font-weight="800" fill="#1F588A">乐乐一拃</text>
+              <rect x="202" y="8" width="80" height="15" rx="5" fill="#E1F0FB" stroke="#2C6AA0" stroke-width="1.5"/>
 
               <!-- Desk edge (exact logical width 240: x=36..276) -->
-              <text x="36" y="47" font-size="10.5" font-weight="800" fill="#475569">桌边左端</text>
-              <text x="276" y="47" text-anchor="end" font-size="10.5" font-weight="800" fill="#475569">桌边右端</text>
-              <line x1="${deskX0}" y1="56" x2="${deskX0 + deskW}" y2="56" stroke="#6B4F2B" stroke-width="6" stroke-linecap="round"/>
-              <line x1="${deskX0}" y1="50" x2="${deskX0}" y2="145" stroke="#B8A98E" stroke-width="1.2" stroke-dasharray="3 3"/>
-              <line x1="${deskX0 + deskW}" y1="50" x2="${deskX0 + deskW}" y2="145" stroke="#B8A98E" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <text x="36" y="42" font-size="10.5" font-weight="800" fill="#475569">桌边左端</text>
+              <text x="276" y="42" text-anchor="end" font-size="10.5" font-weight="800" fill="#475569">桌边右端</text>
+              <line x1="${deskX0}" y1="50" x2="${deskX0 + deskW}" y2="50" stroke="#6B4F2B" stroke-width="5.5" stroke-linecap="round"/>
+              <line x1="${deskX0}" y1="45" x2="${deskX0}" y2="136" stroke="#B8A98E" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="${deskX0 + deskW}" y1="45" x2="${deskX0 + deskW}" y2="136" stroke="#B8A98E" stroke-width="1.2" stroke-dasharray="3 3"/>
 
               <!-- Track 1: Melody -->
-              <text x="16" y="88" font-size="10" font-weight="800" fill="#8C5918">M</text>
-              <rect x="${deskX0}" y="72" width="${deskW}" height="24" rx="6" fill="rgba(255,255,255,0.6)" stroke="#E3D6BE" stroke-width="1"/>
-              ${drawSpans(local.s1MelodySpans, 60, 73, '#C88D2A', '#FDEBD0')}
+              <text x="16" y="81" font-size="10.5" font-weight="800" fill="#8C5918">M</text>
+              <rect x="${deskX0}" y="65" width="${deskW}" height="24" rx="6" fill="rgba(255,255,255,0.6)" stroke="${!isLeleTurn && !bothDone ? '#C88D2A' : '#E3D6BE'}" stroke-width="${!isLeleTurn && !bothDone ? '1.5' : '1'}"/>
+              ${drawSpans(local.s1MelodySpans, 60, 66, '#C88D2A', '#FDEBD0')}
+              ${local.s1MelodySpans > 0 ? `<text x="298" y="81" text-anchor="middle" font-size="11.5" font-weight="900" fill="#8C5918">${local.s1MelodySpans}拃</text>` : ''}
 
               <!-- Track 2: Lele -->
-              <text x="16" y="126" font-size="10" font-weight="800" fill="#1F588A">乐</text>
-              <rect x="${deskX0}" y="110" width="${deskW}" height="24" rx="6" fill="rgba(255,255,255,0.6)" stroke="#E3D6BE" stroke-width="1"/>
-              ${drawSpans(local.s1LeleSpans, 80, 111, '#2C6AA0', '#E1F0FB')}
+              <text x="16" y="118" font-size="10.5" font-weight="800" fill="#1F588A">乐</text>
+              <rect x="${deskX0}" y="102" width="${deskW}" height="24" rx="6" fill="rgba(255,255,255,0.6)" stroke="${isLeleTurn ? '#2C6AA0' : '#E3D6BE'}" stroke-width="${isLeleTurn ? '1.5' : '1'}"/>
+              ${drawSpans(local.s1LeleSpans, 80, 103, '#2C6AA0', '#E1F0FB')}
+              ${local.s1LeleSpans > 0 ? `<text x="298" y="118" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1F588A">${local.s1LeleSpans}拃</text>` : ''}
             </svg>
           </div>
 
           ${!locked ? `
-            <div style="display:flex;gap:8px;">
-              <button class="cr-cut-btn ${curSpans < maxSpans ? 'is-ready' : ''}" id="btn-s1-add" type="button" style="flex:1;" ${curSpans >= maxSpans ? 'disabled' : ''}>
-                ${curSpans === 0 ? '从左端放第一拃' : (curSpans < maxSpans ? '再量一拃' : '已量到桌边右端')}
-              </button>
-              <button class="cr-util-btn" id="btn-s1-undo" type="button" ${curSpans === 0 ? 'disabled' : ''}>撤销一拃</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              ${bothDone ? `
+                <div style="flex:1;min-height:40px;border-radius:11px;background:#EDF8F1;border:1.5px solid #8CCFA5;color:#1D6B42;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 10px;">
+                  ✓ 已量完：${state.studentName} 4 拃 · 乐乐 3 拃
+                </div>
+                <button class="cr-util-btn" id="btn-s1-reset" type="button">重测</button>
+              ` : `
+                <button class="cr-cut-btn is-ready" id="btn-s1-add" type="button" style="flex:1;${isLeleTurn ? 'background:linear-gradient(180deg,#2D6DA6 0%,#1E4E8C 100%);color:#FFFDF8;border-color:#1A4378;' : ''}">
+                  ${isLeleTurn ? '✋ 用乐乐的手掌尺量一量' : `✋ 用 ${state.studentName} 的手掌尺量一量`}
+                </button>
+                <button class="cr-util-btn" id="btn-s1-undo" type="button" ${!anyMeasured ? 'disabled' : ''}>撤销</button>
+              `}
             </div>
           ` : ''}
         </div>
 
-        <div class="duo-method-card" style="gap:10px;">
-          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:14px;font-weight:700;color:#172B46;">
-            <span>(1) ${state.studentName} 量了</span>
-            ${blankBtnHtml('s1m', local.s1MelodyAns, { activeKey: local.activeBlankKey, locked, checked, isOk: local.s1MelodyAns.trim() === '4', isNext: nextKey === 's1m', minW: 48 })}
-            <span>拃，乐乐量了</span>
-            ${blankBtnHtml('s1l', local.s1LeleAns, { activeKey: local.activeBlankKey, locked, checked, isOk: local.s1LeleAns.trim() === '3', isNext: nextKey === 's1l', minW: 48 })}
-            <span>拃。</span>
-          </div>
-          <div style="font-size:14px;font-weight:700;color:#172B46;">(2) 哪种解释正确？</div>
+        <div class="duo-method-card" style="gap:8px;">
+          <div style="font-size:14px;font-weight:800;color:#172B46;">哪种解释正确？</div>
           <div style="display:flex;flex-direction:column;gap:7px;">
             ${[
               { id: 'A', text: 'A. 两个人的一拃长度不同。' },
@@ -317,7 +307,12 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
               let cls = '';
               if (checked && local.s1Reason === o.id) cls = o.id === 'A' ? 'is-ok' : 'is-err';
               else if (local.s1Reason === o.id) cls = 'is-sel';
-              return `<button class="b1-check-opt ${cls}" data-s1-reason="${o.id}" type="button" ${locked ? 'disabled' : ''}>${o.text}</button>`;
+              return `
+                <button class="b1-check-opt ${cls}" data-s1-reason="${o.id}" type="button" ${locked ? 'disabled' : ''}>
+                  <span class="b1-radio-dot" aria-hidden="true"></span>
+                  <span>${o.text}</span>
+                </button>
+              `;
             }).join('')}
           </div>
         </div>
@@ -325,24 +320,24 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
       </div>
     `;
 
-    mainEl.querySelectorAll('[data-s1-ruler]').forEach((b) => {
-      b.addEventListener('click', () => {
-        audio.tap();
-        local.s1ActiveRuler = b.dataset.s1Ruler;
-        render();
-      });
-    });
     mainEl.querySelector('#btn-s1-add')?.addEventListener('click', () => {
       audio.tap();
-      if (local.s1ActiveRuler === 'melody' && local.s1MelodySpans < 4) local.s1MelodySpans += 1;
-      else if (local.s1ActiveRuler === 'lele' && local.s1LeleSpans < 3) local.s1LeleSpans += 1;
+      if (local.s1MelodySpans < 4) local.s1MelodySpans += 1;
+      else if (local.s1LeleSpans < 3) local.s1LeleSpans += 1;
       local.feedback = null;
       render();
     });
     mainEl.querySelector('#btn-s1-undo')?.addEventListener('click', () => {
       audio.tap();
-      if (local.s1ActiveRuler === 'melody' && local.s1MelodySpans > 0) local.s1MelodySpans -= 1;
-      else if (local.s1ActiveRuler === 'lele' && local.s1LeleSpans > 0) local.s1LeleSpans -= 1;
+      if (local.s1LeleSpans > 0) local.s1LeleSpans -= 1;
+      else if (local.s1MelodySpans > 0) local.s1MelodySpans -= 1;
+      local.feedback = null;
+      render();
+    });
+    mainEl.querySelector('#btn-s1-reset')?.addEventListener('click', () => {
+      audio.tap();
+      local.s1MelodySpans = 0;
+      local.s1LeleSpans = 0;
       local.feedback = null;
       render();
     });
@@ -356,29 +351,25 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
     });
     bindHint(mainEl, 1);
 
-    const isReady = () => bothDone && Boolean(local.s1MelodyAns.trim() && local.s1LeleAns.trim() && local.s1Reason);
+    const isReady = () => bothDone && Boolean(local.s1Reason);
     const doCheck = () => {
       if (!isReady()) return;
-      keypad.close();
-      const ok = local.s1MelodyAns.trim() === '4' && local.s1LeleAns.trim() === '3' && local.s1Reason === 'A';
+      const ok = local.s1Reason === 'A';
       recordResult(1, ok);
       if (ok) {
         audio.correct();
-        local.feedback = { ok: true, head: '✦ 发现测量差异的原因啦！', msg: '同样的一条桌边，较短的一拃要量更多次。想让测量结果能互相比较，就需要大家使用相同的单位。' };
+        local.feedback = { ok: true, head: '✦ 发现测量差异的原因啦！', msg: '同一条桌边，较短的一拃要量更多次（4 拃 vs 3 拃）。想让测量结果能互相比较，就需要大家使用相同的单位。' };
       } else {
         audio.gentleWrong();
-        local.feedback = { ok: false, head: '再核对一下格数和解释', msg: '从起点开始一拃接一拃，检查有没有重叠或空隙；桌边一直没有变。' };
+        local.feedback = { ok: false, head: '再想想桌边有没有变化', msg: '两人量的是同一条桌边，桌边本身并没有变长或变短，不同的是各自的一拃长度。' };
       }
       render();
     };
 
-    bindKeypadBlank(container, mainEl, local, 's1m', () => local.s1MelodyAns, (v) => { local.s1MelodyAns = v; }, { locked, maxLen: 2, onUpdate: () => syncCheckButton(container, isReady(), doCheck), onRender: render });
-    bindKeypadBlank(container, mainEl, local, 's1l', () => local.s1LeleAns, (v) => { local.s1LeleAns = v; }, { locked, maxLen: 2, onUpdate: () => syncCheckButton(container, isReady(), doCheck), onRender: render });
-
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready: isReady(),
-      missingMsg: !bothDone ? '请先把两把手掌尺都量到桌边右端' : '请填完拃数并选择解释',
+      missingMsg: !bothDone ? '请先点击上方按钮，依次用两把手掌尺量完桌边' : '请选择正确的解释',
       onCheck: doCheck,
       onContinue: () => session.advanceNext(),
       onRetry: () => { local.feedback = null; render(); }
