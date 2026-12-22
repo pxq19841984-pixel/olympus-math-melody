@@ -1,4 +1,4 @@
-const CODE_CACHE = 'olympus-code-v151';
+const CODE_CACHE = 'olympus-code-v152';
 // Permanent static asset cache (images, WebP, audio) — NOT wiped on routine code version bumps!
 const ASSETS_CACHE = 'olympus-static-assets-v1';
 
@@ -59,10 +59,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. HTML / JS / CSS: Network-first with fast 2.8s timeout fallback to cache (instant recovery on slow links)
+  // 2. HTML / JS / CSS: Network-first with 6.5s timeout fallback (prevents stale CSS mismatch on slower mobile links)
   event.respondWith(
     caches.open(CODE_CACHE).then((cache) =>
-      fetchWithTimeout(event.request, 2800)
+      fetchWithTimeout(event.request, 6500)
         .then((res) => {
           if (res && res.status === 200) {
             cache.put(event.request, res.clone());

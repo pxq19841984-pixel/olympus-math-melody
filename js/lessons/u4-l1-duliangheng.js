@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=151';
-import { createLessonSession } from '../lesson-session.js?v=151';
-import { keypad } from '../keypad.js?v=151';
+import { audio } from '../audio.js?v=152';
+import { createLessonSession } from '../lesson-session.js?v=152';
+import { keypad } from '../keypad.js?v=152';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=151';
+} from '../lesson-kit.js?v=152';
 
 const TOTAL_STEPS = 8;
 
@@ -736,30 +736,32 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
       <h1 class="duo-prompt-stem">学校开展废纸回收活动，三个班级分别上传了废纸的质量。由于使用的计量单位不同，统计系统直接按照数字大小排序，把乙班排在了第一名。</h1>
 
       <div class="duo-stage" style="gap:10px;">
-        <div class="b1-rank-board ${showSortedNow ? 'is-sorted' : ''}" id="s7-rank-board">
-          <div class="b1-rank-head">
-            <span class="b1-rank-title">废纸回收统计</span>
-            <span class="b1-rank-badge" id="s7-rank-badge">${showSortedNow ? '✓ 已按千克修正' : '未统一单位'}</span>
+        <div id="s7-rank-board" style="background:${showSortedNow ? '#EEF8F2' : '#F1ECE0'};border:1.5px solid ${showSortedNow ? '#8CCFA5' : '#DFD4BE'};border-radius:14px;padding:13px 15px 12px;transition:background-color 0.45s ease,border-color 0.45s ease;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <span style="font-size:14px;font-weight:800;color:${showSortedNow ? '#1D6B42' : '#6A4C1E'};">废纸回收统计</span>
+            <span id="s7-rank-badge" style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:${showSortedNow ? '#D7F1E2' : '#E7DEC8'};color:${showSortedNow ? '#1D6B42' : '#7A5820'};transition:all 0.45s ease;">
+              ${showSortedNow ? '✓ 已按千克修正' : '当前未统一单位'}
+            </span>
           </div>
-          <div class="b1-rank-stage">
+          <div style="position:relative;height:102px;">
             ${boardItems.map((item) => {
               const slot = showSortedNow ? item.rightSlot : item.wrongSlot;
               const rank = showSortedNow ? item.rightRank : item.wrongRank;
               const valText = showSortedNow ? item.kgVal : item.rawVal;
               const isChamp = showSortedNow && item.id === 'C';
               return `
-                <div class="b1-rank-row ${isChamp ? 'is-champ' : ''}" data-rank-id="${item.id}" style="transform:translateY(${slot * 42}px);">
-                  <div class="b1-rank-left">
-                    <span class="b1-rank-num num-font">${rank}</span>
-                    <span class="b1-rank-name">${item.name}</span>
-                  </div>
-                  <span class="b1-rank-val num-font">${valText}</span>
+                <div data-rank-id="${item.id}" style="position:absolute;left:0;right:0;top:0;height:32px;padding:0 6px;border-radius:8px;display:flex;align-items:center;gap:6px;background:${isChamp ? 'rgba(46,139,87,0.12)' : 'transparent'};transform:translateY(${slot * 35}px);transition:transform 0.72s cubic-bezier(0.22,1,0.36,1),background-color 0.45s ease;">
+                  <span class="b1-rank-left-txt" style="font-size:14.5px;font-weight:800;color:${isChamp ? '#1B663E' : '#5E421B'};white-space:nowrap;flex-shrink:0;">
+                    <span class="b1-rank-num num-font">${rank}</span>、${item.name}
+                  </span>
+                  <span style="flex:1;min-width:16px;height:0;border-bottom:1.6px dotted ${isChamp ? '#5DA87E' : '#BCA47C'};margin-top:2px;"></span>
+                  <span class="b1-rank-val num-font" style="font-size:14.5px;font-weight:900;color:${isChamp ? '#1B663E' : '#5E421B'};white-space:nowrap;flex-shrink:0;">${valText}</span>
                 </div>
               `;
             }).join('')}
           </div>
-          <div class="b1-rank-foot" id="s7-rank-foot">
-            ${showSortedNow ? '已统一换算为千克：丙班升至第 1 名，乙班降至第 3 名！' : '当前排序未统一计量单位'}
+          <div id="s7-rank-foot" style="margin-top:6px;padding-top:6px;border-top:1px dashed ${showSortedNow ? '#A4D8B9' : '#D8CCB2'};font-size:11.5px;font-weight:700;color:${showSortedNow ? '#1D6B42' : '#85642D'};transition:color 0.45s ease;">
+            ${showSortedNow ? '已统一换算为千克：丙班升至第 1 名，乙班降至第 3 名！' : '提示：排行榜目前直接按数字大小排序，尚未统一计量单位'}
           </div>
         </div>
 
@@ -767,27 +769,27 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
           <div style="font-size:13.5px;font-weight:800;color:#172B46;">（1）请将各班回收的废纸质量统一换算成千克。</div>
           <div class="num-font" style="font-size:12px;color:#6A778C;font-weight:700;margin-top:-2px;">1千克 ＝ 1000克，1斤 ＝ 500克</div>
 
-          <div class="b1-conv-row">
-            <span class="b1-conv-label">甲班：<strong class="num-font">8 千克</strong></span>
-            <span class="b1-conv-right">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(215,200,172,0.55);">
+            <span style="font-size:14px;font-weight:700;color:#1D3049;white-space:nowrap;">甲班：<strong class="num-font">8 千克</strong></span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">
               ${blankBtnHtml('s7a', local.s7AnsA, { activeKey: local.activeBlankKey, locked, checked, isOk: local.s7AnsA.trim() === '8', isNext: firstEmpty === 's7a', minW: 54 })}
-              <span class="b1-conv-unit">千克</span>
+              <span style="font-size:13.5px;font-weight:700;color:#3D4E66;">千克</span>
             </span>
           </div>
 
-          <div class="b1-conv-row">
-            <span class="b1-conv-label">乙班：<strong class="num-font">6000 克</strong></span>
-            <span class="b1-conv-right">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed rgba(215,200,172,0.55);">
+            <span style="font-size:14px;font-weight:700;color:#1D3049;white-space:nowrap;">乙班：<strong class="num-font">6000 克</strong></span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">
               ${blankBtnHtml('s7b', local.s7AnsB, { activeKey: local.activeBlankKey, locked, checked, isOk: local.s7AnsB.trim() === '6', isNext: firstEmpty === 's7b', minW: 54 })}
-              <span class="b1-conv-unit">千克</span>
+              <span style="font-size:13.5px;font-weight:700;color:#3D4E66;">千克</span>
             </span>
           </div>
 
-          <div class="b1-conv-row">
-            <span class="b1-conv-label">丙班：<strong class="num-font">18 斤</strong></span>
-            <span class="b1-conv-right">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;">
+            <span style="font-size:14px;font-weight:700;color:#1D3049;white-space:nowrap;">丙班：<strong class="num-font">18 斤</strong></span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">
               ${blankBtnHtml('s7c', local.s7AnsC, { activeKey: local.activeBlankKey, locked, checked, isOk: local.s7AnsC.trim() === '9', isNext: firstEmpty === 's7c', minW: 54 })}
-              <span class="b1-conv-unit">千克</span>
+              <span style="font-size:13.5px;font-weight:700;color:#3D4E66;">千克</span>
             </span>
           </div>
         </div>
@@ -819,20 +821,34 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
       const board = mainEl.querySelector('#s7-rank-board');
       if (board) {
         const t = setTimeout(() => {
-          board.classList.add('is-sorted');
+          board.style.background = '#EEF8F2';
+          board.style.borderColor = '#8CCFA5';
           const badge = board.querySelector('#s7-rank-badge');
           const foot = board.querySelector('#s7-rank-foot');
-          if (badge) badge.textContent = '✓ 已按千克修正';
-          if (foot) foot.textContent = '已统一换算为千克：丙班升至第 1 名，乙班降至第 3 名！';
+          if (badge) {
+            badge.textContent = '✓ 已按千克修正';
+            badge.style.background = '#D7F1E2';
+            badge.style.color = '#1D6B42';
+          }
+          if (foot) {
+            foot.textContent = '已统一换算为千克：丙班升至第 1 名，乙班降至第 3 名！';
+            foot.style.color = '#1D6B42';
+            foot.style.borderTopColor = '#A4D8B9';
+          }
           boardItems.forEach((item) => {
             const row = board.querySelector(`[data-rank-id="${item.id}"]`);
             if (!row) return;
-            row.style.transform = `translateY(${item.rightSlot * 42}px)`;
-            if (item.id === 'C') row.classList.add('is-champ');
+            row.style.transform = `translateY(${item.rightSlot * 35}px)`;
             const numEl = row.querySelector('.b1-rank-num');
             const valEl = row.querySelector('.b1-rank-val');
+            const leftEl = row.querySelector('.b1-rank-left-txt');
             if (numEl) numEl.textContent = String(item.rightRank);
             if (valEl) valEl.textContent = item.kgVal;
+            if (item.id === 'C') {
+              row.style.background = 'rgba(46,139,87,0.12)';
+              if (leftEl) leftEl.style.color = '#1B663E';
+              if (valEl) valEl.style.color = '#1B663E';
+            }
           });
         }, 120);
         animState.timers.push(t);
