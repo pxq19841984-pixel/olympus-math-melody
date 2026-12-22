@@ -177,12 +177,13 @@ export const ICON_DRAFTING_COMPASS_SVG = `<svg class="cr-btn-ico" viewBox="0 0 2
 
 // Build realistic 2D school drafting compass SVG (matching textbook reference:
 // black top handle, dark metal fixed leg with sharp steel needle, cobalt-blue drawing leg with sharpened pencil)
-function buildRealisticCompassInnerSVG(cx, cy, px, py, {
+export function buildRealisticCompassInnerSVG(cx, cy, px, py, {
   showGuideCircle = true,
   showRotateHint = false,
   labelParts = true,
   showRadiusDash = false,
   hidePencilHotzone = false,
+  sidewaysIfVertical = false,
   r = 50,
   width = 320,
   height = 200
@@ -193,14 +194,21 @@ function buildRealisticCompassInnerSVG(cx, cy, px, py, {
   const mx = (cx + px) / 2;
   const my = (cy + py) / 2;
 
-  // Natural upright hinge position above midpoint of needle & pencil
+  // Natural upright hinge position above midpoint of needle & pencil (or clean sideways V for vertical line comparisons)
   const legTarget = Math.max(60, distR * 0.94);
   const rawLift = Math.sqrt(Math.max(1400, legTarget * legTarget - (distR * distR) / 4));
   const lift = Math.max(40, Math.min(68, rawLift));
-  // Slight perspective offset when pencil is directly above/below needle so legs stay visually distinct
-  const sepBias = Math.abs(dx) < 12 ? (dy >= 0 ? 11 : -11) : 0;
-  const hx = Math.max(20, Math.min(width - 20, mx + sepBias));
-  const hy = Math.max(18, Math.min(my - 30, my - lift));
+  let hx;
+  let hy;
+  if (sidewaysIfVertical && Math.abs(dx) < 18) {
+    const sideDir = mx <= width / 2 ? 1 : -1;
+    hx = Math.max(20, Math.min(width - 20, mx + sideDir * Math.min(54, lift)));
+    hy = Math.max(22, Math.min(height - 16, my));
+  } else {
+    const sepBias = Math.abs(dx) < 12 ? (dy >= 0 ? 11 : -11) : 0;
+    hx = Math.max(20, Math.min(width - 20, mx + sepBias));
+    hy = Math.max(18, Math.min(my - 30, my - lift));
+  }
 
   // Helper to construct tapered polygon along segment (x1,y1)->(x2,y2) from t0 to t1 with half-widths w0, w1
   const taperedQuad = (x1, y1, x2, y2, t0, t1, w0, w1) => {

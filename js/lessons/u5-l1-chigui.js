@@ -2,8 +2,8 @@
 // Redesigned per final curriculum plan:
 // 认识真实的尺规 → 亲手画直线、圆弧和圆 → 改变圆规开口观察变化 → 理解尺规作图规律 → 独立创作几何图案
 
-import { audio } from '../audio.js?v=161';
-import { createLessonSession } from '../lesson-session.js?v=161';
+import { audio } from '../audio.js?v=162';
+import { createLessonSession } from '../lesson-session.js?v=162';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -12,7 +12,7 @@ import {
   hasArcCoveringSpan,
   hasLineThrough,
   intervalCoverage
-} from '../compass-ruler.js?v=161';
+} from '../compass-ruler.js?v=162';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -20,7 +20,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=161';
+} from '../lesson-kit.js?v=162';
 
 const TOTAL_STEPS = 8;
 
@@ -384,7 +384,7 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
       (a) => Math.hypot(a.cx - 160, a.cy - 116) <= 3.2 && Math.abs(a.r - 58) <= 2.5
     );
     const cov = intervalCoverage(matchingArcs.flatMap((a) => a.intervals || []));
-    const circleDone = cov >= 350;
+    const circleDone = cov >= 346;
     const arcMilestone = cov >= 50 && !circleDone;
 
     mainEl.innerHTML = `
@@ -422,11 +422,10 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
       onStateChange: () => { local.feedback = null; render(); }
     });
 
-    const hasArc = (local.s2CR.arcs || []).length > 0;
     renderFooterBar(footerEl, {
       feedback: local.feedback,
-      ready: hasArc,
-      missingMsg: '请按住蓝色笔尖，绕固定针画出一个完整的圆',
+      ready: circleDone,
+      missingMsg: '请按住蓝色笔尖，绕固定针画完一整圈',
       onCheck: () => {
         const ok = hasFullCircle(local.s2CR, 160, 116, 58, { minCoverageDeg: 346 });
         recordResult(2, ok);
@@ -865,10 +864,9 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
     });
     bindHint(mainEl, 6);
 
-    const hasArc = (local.s6CR.arcs || []).length > 0;
     renderFooterBar(footerEl, {
       feedback: local.feedback,
-      ready: hasArc,
+      ready: done,
       missingMsg: '请拖动圆规笔尖，补全缺失的上半段圆弧',
       onCheck: () => {
         const ok = hasArcCoveringSpan(local.s6CR, CX, CY, R, 180, 360, 174);
