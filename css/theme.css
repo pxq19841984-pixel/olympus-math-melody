@@ -8344,12 +8344,53 @@ body.keypad-is-open .duo-main {
 }
 
 /* Realistic compass pencil hotzone & target-point breathing cues */
+@keyframes crPencilRadar {
+  0% {
+    stroke-opacity: 0.92;
+    fill-opacity: 0.24;
+    transform: scale(0.82);
+  }
+  70% {
+    stroke-opacity: 0.18;
+    fill-opacity: 0.04;
+    transform: scale(1.48);
+  }
+  100% {
+    stroke-opacity: 0;
+    fill-opacity: 0;
+    transform: scale(1.62);
+  }
+}
+.cr-pencil-radar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crPencilRadar 1.25s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
+}
+
 @keyframes crPencilPulse {
-  0%, 100% { stroke-opacity: 0.92; fill-opacity: 0.14; }
-  50% { stroke-opacity: 0.45; fill-opacity: 0.28; }
+  0%, 100% {
+    stroke-opacity: 1;
+    fill-opacity: 0.22;
+    transform: scale(0.92);
+  }
+  50% {
+    stroke-opacity: 0.65;
+    fill-opacity: 0.38;
+    transform: scale(1.18);
+  }
 }
 .cr-pencil-pulse {
-  animation: crPencilPulse 1.55s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crPencilPulse 1.25s ease-in-out infinite;
+}
+
+@keyframes crRotateHintPulse {
+  0%, 100% { opacity: 0.96; }
+  50% { opacity: 0.42; }
+}
+.cr-rotate-hint {
+  animation: crRotateHintPulse 1.3s ease-in-out infinite;
 }
 
 @keyframes crPtPulse {
@@ -8656,6 +8697,14 @@ body.keypad-is-open .duo-main {
 .b2-step-banner.is-done .b2-step-tag {
   background: #237A4B;
   color: #FFFFFF;
+  animation: none;
+}
+@keyframes b2StepTagPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(200, 141, 42, 0.48); }
+  50% { box-shadow: 0 0 0 5px rgba(200, 141, 42, 0); }
+}
+.b2-step-banner:not(.is-done) .b2-step-tag {
+  animation: b2StepTagPulse 1.5s ease-in-out infinite;
 }
 .b2-step-txt {
   font-size: 13.5px;
@@ -8666,16 +8715,47 @@ body.keypad-is-open .duo-main {
 
 @keyframes b2CardBreathe {
   0%, 100% {
-    border-color: #D5A648;
-    box-shadow: 0 0 0 0 rgba(200, 141, 42, 0.34);
+    border-color: #E04638;
+    box-shadow: 0 0 0 0 rgba(224, 70, 56, 0.38);
   }
   50% {
-    border-color: #E7BC60;
-    box-shadow: 0 0 0 5px rgba(200, 141, 42, 0);
+    border-color: #F07365;
+    box-shadow: 0 0 0 6px rgba(224, 70, 56, 0);
   }
 }
 .b2-card-breathe {
-  animation: b2CardBreathe 1.7s ease-in-out infinite;
+  animation: b2CardBreathe 1.35s ease-in-out infinite;
+}
+
+/* Campus Wi-Fi coverage post-solve soft concentric signal ripples (2.5s cycle, clipped strictly inside r=80!) */
+@keyframes b2WifiRipple {
+  0% {
+    transform: scale(0.18);
+    opacity: 0.72;
+  }
+  75% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.b2-wifi-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: b2WifiRipple 2.5s cubic-bezier(0.2, 0.65, 0.35, 1) infinite;
+}
+.b2-wifi-ripple.delay {
+  animation-delay: 1.25s;
+}
+
+@keyframes b2OverlapGlow {
+  0%, 100% { fill-opacity: 0.24; }
+  50% { fill-opacity: 0.38; }
+}
+.b2-wifi-overlap {
+  animation: b2OverlapGlow 2.5s ease-in-out infinite;
 }
 
 @keyframes b2LineBreathe {

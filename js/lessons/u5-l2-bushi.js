@@ -5,15 +5,15 @@
 // - Unified realistic 2D school drafting compass, single-frame canvas + bottom 撤销/重画 + pan-y smooth scrolling
 // - Real character art (chameleon, mosquitoes, garden sprinkler, flowers) strictly sharing math coordinates
 
-import { audio } from '../audio.js?v=163';
-import { createLessonSession } from '../lesson-session.js?v=163';
+import { audio } from '../audio.js?v=164';
+import { createLessonSession } from '../lesson-session.js?v=164';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasFullCircle,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=163';
+} from '../compass-ruler.js?v=164';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=163';
+} from '../lesson-kit.js?v=164';
 
 const TOTAL_STEPS = 8;
 
@@ -33,7 +33,7 @@ const STEP_KP_BANNERS = [
   '★ 理知识：<span class="kp-text-gold">圆规开口与距离规律</span>',
   '★ 做练习 · 横竖线段比较（<span class="kp-text-gold">破除视觉错觉</span>）',
   '★ 做练习 · 三个观测站（<span class="kp-text-gold">比较三条线段</span>）',
-  '★ 做练习 · 两只变色龙（<span class="kp-text-gold">保持开口比范围</span>）'
+  '★ 做练习 · 校园 Wi-Fi 覆盖（<span class="kp-text-gold">两圆重叠范围</span>）'
 ];
 
 /* ============================================================================
@@ -300,10 +300,10 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     s6ComparedCount: 0,
     s6Pick: '',
 
-    // Step 7: 做练习 3/3 两只变色龙（0=取舌长, 1=画左变色龙弧, 2=画右变色龙弧, 3=选答案）
+    // Step 7: 做练习 3/3 校园 Wi-Fi 覆盖（0=取覆盖距离, 1=绕热点A画圆, 2=绕热点B画圆, 3=选重叠地点）
     s7Phase: 0,
     s7CR: createEmptyCRState('compass'),
-    s7Picks: []
+    s7Pick: ''
   };
 
   const animState = { rafId: null, timers: [] };
@@ -315,7 +315,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     totalSteps: TOTAL_STEPS,
     stepLabels: [
       '变色龙能捉到谁', '哪只蚊子最近', '哪两条线段一样长', '自动旋转喷头',
-      '理知识：长度与范围', '横竖线段比较', '三个观测站', '两只变色龙'
+      '理知识：长度与范围', '横竖线段比较', '三个观测站', '校园 Wi-Fi 覆盖'
     ],
     local,
     onRender: () => render(),
@@ -327,7 +327,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
   if (!Array.isArray(local.s0Picks)) local.s0Picks = [];
   if (!Array.isArray(local.s3Picks)) local.s3Picks = [];
   if (!Array.isArray(local.s4Picks) || local.s4Picks.length < 3) local.s4Picks = ['', '', ''];
-  if (!Array.isArray(local.s7Picks)) local.s7Picks = [];
+  if (typeof local.s7Pick !== 'string') local.s7Pick = '';
   if (!Array.isArray(local.s2ComparedList)) local.s2ComparedList = [];
   if (!Array.isArray(local.s6ComparedList)) local.s6ComparedList = [];
 
@@ -1656,89 +1656,132 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
   }
 
   // =========================================================================
-  // Step 7: 做练习 3/3 · 两只舌头一样长的变色龙，哪些蚊子能够被它们分别捉到？
-  // Exact same intuitive flow as Step 0: take tongue length -> arc from O1 -> arc from O2 -> pick!
+  // Step 7: 做练习 3/3 · 校园 Wi-Fi 覆盖（两圆重叠区域 + 答对后柔和科技光圈动效）
   // =========================================================================
   function renderStep7(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
 
-    // Unified exact coordinates: L = 68
-    const REF_X1 = 126, REF_X2 = 194, REF_Y = 26, L = 68;
-    const O1 = { x: 64, y: 146 };
-    const O2 = { x: 256, y: 146 };
-    // 1号: (98, 96)  -> d(O1)=hypot(34,-50)=60.5 < 68 (LEFT catches!)
-    // 2号: (132,146) -> d(O1)=68.0 == 68 (LEFT boundary, catches!)
-    // 3号: (162,188) -> d(O1)=hypot(98,42)=106.6 > 68, d(O2)=hypot(-94,42)=103.0 > 68 (NEITHER)
-    // 4号: (206,112) -> d(O2)=hypot(-50,-34)=60.5 < 68 (RIGHT catches!)
-    const MOS = [
-      { id: '1', x: 98, y: 96, label: '1号', dx: 16, dy: -6, ok: true },
-      { id: '2', x: 132, y: 146, label: '2号', dx: 18, dy: 4, ok: true },
-      { id: '3', x: 162, y: 188, label: '3号', dx: 18, dy: 4, ok: false },
-      { id: '4', x: 206, y: 112, label: '4号', dx: -18, dy: -6, ok: true }
+    // Unified exact coordinates (340x280, R = 80 — both full circles stay 100% inside map with wide clear overlap!)
+    const REF_X1 = 130, REF_X2 = 210, REF_Y = 17, R = 80;
+    const HA = { x: 122, y: 160 };
+    const HB = { x: 218, y: 160 };
+    // Overlap lens: x ∈ [138, 202] (64px wide), y ∈ [96, 224] (128px tall)
+    // ① 阅读角 (74, 114):  dA=66.5<80 (in A),  dB=151.2>80 (out B)
+    // ② 活动区 (170, 128): dA=57.7<80 (in A),  dB=57.7<80  (in B) => clearly centered inside overlap!
+    // ③ 花坛   (266, 114): dA=151.2>80 (out A), dB=66.5<80  (in B)
+    // ④ 校门   (170, 261): dA=111.8>80, dB=111.8>80 (out BOTH, clean below circle bottom y=240)
+    const SPOTS = [
+      { id: '1', label: '① 阅读角', x: 74, y: 114, ly: 101 },
+      { id: '2', label: '② 活动区', x: 170, y: 128, ly: 115 },
+      { id: '3', label: '③ 花坛', x: 266, y: 114, ly: 101 },
+      { id: '4', label: '④ 校门', x: 170, y: 261, ly: 250 }
     ];
 
-    const leftAngles = [
-      (Math.atan2(MOS[0].y - O1.y, MOS[0].x - O1.x) * 180) / Math.PI,
-      (Math.atan2(MOS[1].y - O1.y, MOS[1].x - O1.x) * 180) / Math.PI
-    ];
-    const rightAngles = [
-      (Math.atan2(MOS[3].y - O2.y, MOS[3].x - O2.x) * 180) / Math.PI,
-      (Math.atan2(MOS[2].y - O2.y, MOS[2].x - O2.x) * 180) / Math.PI
-    ];
-    const leftDone = hasArcCoveringAngles(local.s7CR, O1.x, O1.y, L, leftAngles, { angleTol: 9 });
-    const rightDone = hasArcCoveringAngles(local.s7CR, O2.x, O2.y, L, rightAngles, { angleTol: 9 });
+    const circleADone = hasFullCircle(local.s7CR, HA.x, HA.y, R, { minCoverageDeg: 346 });
+    const circleBDone = hasFullCircle(local.s7CR, HB.x, HB.y, R, { minCoverageDeg: 346 });
 
-    if (local.s7Phase === 1 && leftDone) {
+    if (local.s7Phase === 1 && circleADone) {
       local.s7Phase = 2;
-      local.s7CR.centerPt = { id: 'O2', x: O2.x, y: O2.y };
-      local.s7CR.pencilDeg = 136;
+      local.s7CR.centerPt = { id: 'HB', x: HB.x, y: HB.y };
+      local.s7CR.pencilDeg = -18;
     }
-    if (local.s7Phase === 2 && rightDone) {
+    if (local.s7Phase === 2 && circleBDone) {
       local.s7Phase = 3;
     }
 
     const banners = [
-      ['第一步', '点击上方金色线段右端，取下舌头长度'],
-      ['第二步', '拖动蓝色笔尖，画出左变色龙的捕食圆弧'],
-      ['第三步', '开口不变！拖动蓝色笔尖，画出右变色龙的捕食圆弧'],
-      ['第四步', '选出能被两只变色龙捉到的全部蚊子（多选）']
+      ['第一步', '点击上方金色线段右端红点，用圆规取出最大信号覆盖距离'],
+      ['第二步', '按住蓝色笔尖，绕热点 A 画一圈标出覆盖范围'],
+      ['第三步', '保持圆规开口不变！按住蓝色笔尖，绕热点 B 画一圈'],
+      ['第四步', '观察两个圆的重叠区域，选出两个热点都能覆盖到的地点']
     ];
     const [bTag, bTxt] = banners[Math.min(3, local.s7Phase)];
 
+    // Post-solve ONLY: soft gold/blue expanding Wi-Fi ripples strictly clipped inside each circle + glowing overlap lens!
+    const wifiSolvedFX = locked ? `
+      <defs>
+        <clipPath id="wifi-clip-a"><circle cx="${HA.x}" cy="${HA.y}" r="${R}"/></clipPath>
+        <clipPath id="wifi-clip-b"><circle cx="${HB.x}" cy="${HB.y}" r="${R}"/></clipPath>
+      </defs>
+      <g pointer-events="none">
+        <!-- Soft base tint inside drawn circles -->
+        <circle cx="${HA.x}" cy="${HA.y}" r="${R}" fill="#DBB55A" fill-opacity="0.12"/>
+        <circle cx="${HB.x}" cy="${HB.y}" r="${R}" fill="#6099C9" fill-opacity="0.12"/>
+        <!-- Highlighted mathematical overlap lens (circle B clipped by circle A!) -->
+        <g clip-path="url(#wifi-clip-a)">
+          <circle class="b2-wifi-overlap" cx="${HB.x}" cy="${HB.y}" r="${R}" fill="#48B27A" fill-opacity="0.26"/>
+        </g>
+        <!-- Hotspot A gold expanding ripples (strictly clipped to r=80, 2.5s cycle) -->
+        <g clip-path="url(#wifi-clip-a)">
+          <circle class="b2-wifi-ripple" cx="${HA.x}" cy="${HA.y}" r="${R}" fill="none" stroke="#C8932E" stroke-width="2.4"/>
+          <circle class="b2-wifi-ripple delay" cx="${HA.x}" cy="${HA.y}" r="${R}" fill="none" stroke="#D9A84A" stroke-width="1.8"/>
+        </g>
+        <!-- Hotspot B blue expanding ripples (strictly clipped to r=80, 2.5s cycle) -->
+        <g clip-path="url(#wifi-clip-b)">
+          <circle class="b2-wifi-ripple" cx="${HB.x}" cy="${HB.y}" r="${R}" fill="none" stroke="#3B82C4" stroke-width="2.4"/>
+          <circle class="b2-wifi-ripple delay" cx="${HB.x}" cy="${HB.y}" r="${R}" fill="none" stroke="#60A5FA" stroke-width="1.8"/>
+        </g>
+      </g>
+    ` : '';
+
     const sceneBefore = `
-      <!-- Top reference tongue length -->
-      <line x1="${REF_X1}" y1="${REF_Y}" x2="${REF_X2}" y2="${REF_Y}" stroke="#C88D2A" stroke-width="3" stroke-linecap="round"/>
-      <line x1="${REF_X1}" y1="${REF_Y - 5}" x2="${REF_X1}" y2="${REF_Y + 5}" stroke="#C88D2A" stroke-width="2.2" stroke-linecap="round"/>
-      <line x1="${REF_X2}" y1="${REF_Y - 5}" x2="${REF_X2}" y2="${REF_Y + 5}" stroke="#C88D2A" stroke-width="2.2" stroke-linecap="round"/>
-      <text x="160" y="${REF_Y + 15}" text-anchor="middle" font-size="11" font-weight="800" fill="#8C5B12">两只变色龙的舌头最大长度</text>
-      <line x1="16" y1="50" x2="304" y2="50" stroke="#E4D7BE" stroke-width="1.1"/>
+      <!-- Top reference segment: 最大信号覆盖距离 (length R = 80) -->
+      <line x1="${REF_X1}" y1="${REF_Y}" x2="${REF_X2}" y2="${REF_Y}" stroke="#AD8438" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M ${REF_X1} ${REF_Y - 6} V ${REF_Y + 6} M ${REF_X2} ${REF_Y - 6} V ${REF_Y + 6}" stroke="#AD8438" stroke-width="2.4" stroke-linecap="round"/>
+      <text x="170" y="${REF_Y + 23}" text-anchor="middle" font-size="12" font-weight="800" fill="#8C5B12">最大信号覆盖距离</text>
 
-      <!-- Left & Right Chameleons -->
-      ${locked ? svgTongueCatchFX(O1.x, O1.y, [MOS[0], MOS[1]]) : ''}
-      ${locked ? svgTongueCatchFX(O2.x, O2.y, [MOS[3]]) : ''}
-      ${svgChameleon(O1.x, O1.y, { facing: 'right', scale: 0.78, label: '左变色龙' })}
-      ${svgChameleon(O2.x, O2.y, { facing: 'left', scale: 0.78, label: '右变色龙' })}
-      <circle cx="${O1.x}" cy="${O1.y}" r="3.2" fill="#173257" stroke="#FFFDF8" stroke-width="1.2"/>
-      <circle cx="${O2.x}" cy="${O2.y}" r="3.2" fill="#173257" stroke="#FFFDF8" stroke-width="1.2"/>
+      <!-- Clean top-down campus map -->
+      <rect x="8" y="48" width="324" height="226" rx="12" fill="#EAECDD"/>
+      <path d="M 12 160 H 328 M 170 48 V 274" stroke="#FFFFFF" stroke-width="18"/>
+      <rect x="24" y="72" width="76" height="52" rx="7" fill="#D9D9C7"/>
+      <rect x="240" y="72" width="76" height="52" rx="7" fill="#D9D9C7"/>
+      <rect x="134" y="99" width="72" height="39" rx="7" fill="${locked ? '#C2E5CE' : '#D2DFD0'}" stroke="${locked ? '#3A9A66' : 'none'}" stroke-width="${locked ? 1.5 : 0}"/>
 
-      <!-- 4 Mosquitoes -->
-      ${MOS.map((m) => svgMosquito(m.x, m.y, m.label, { dx: m.dx, dy: m.dy })).join('')}
+      <!-- Post-solve Wi-Fi ripples & overlap glow (ONLY after correct answer!) -->
+      ${wifiSolvedFX}
+
+      <!-- Hotspot A badge -->
+      <g pointer-events="none">
+        <circle cx="${HA.x}" cy="${HA.y}" r="16" fill="#F8F5EB" stroke="${local.s7Phase === 1 && !locked ? '#C88D2A' : 'rgba(173,132,56,0.35)'}" stroke-width="${local.s7Phase === 1 && !locked ? 1.8 : 1}"/>
+        <path d="M ${HA.x - 12} ${HA.y - 5} Q ${HA.x} ${HA.y - 16} ${HA.x + 12} ${HA.y - 5} M ${HA.x - 8} ${HA.y - 1} Q ${HA.x} ${HA.y - 8} ${HA.x + 8} ${HA.y - 1} M ${HA.x - 4} ${HA.y + 3} Q ${HA.x} ${HA.y - 1} ${HA.x + 4} ${HA.y + 3}" fill="none" stroke="#AD8438" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="${HA.x}" cy="${HA.y + 7}" r="2.7" fill="#AD8438"/>
+        <text x="${HA.x}" y="${HA.y + 30}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#9A6D1F">热点 A</text>
+      </g>
+
+      <!-- Hotspot B badge -->
+      <g pointer-events="none">
+        <circle cx="${HB.x}" cy="${HB.y}" r="16" fill="#F8F5EB" stroke="${local.s7Phase === 2 && !locked ? '#3B82C4' : 'rgba(75,133,181,0.35)'}" stroke-width="${local.s7Phase === 2 && !locked ? 1.8 : 1}"/>
+        <path d="M ${HB.x - 12} ${HB.y - 5} Q ${HB.x} ${HB.y - 16} ${HB.x + 12} ${HB.y - 5} M ${HB.x - 8} ${HB.y - 1} Q ${HB.x} ${HB.y - 8} ${HB.x + 8} ${HB.y - 1} M ${HB.x - 4} ${HB.y + 3} Q ${HB.x} ${HB.y - 1} ${HB.x + 4} ${HB.y + 3}" fill="none" stroke="#4B85B5" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="${HB.x}" cy="${HB.y + 7}" r="2.7" fill="#4B85B5"/>
+        <text x="${HB.x}" y="${HB.y + 30}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#356C9A">热点 B</text>
+      </g>
+
+      <!-- 4 Campus Locations -->
+      ${SPOTS.map((sp) => {
+        const isCorrectSpot = locked && sp.id === '2';
+        return `
+          <g pointer-events="none">
+            ${isCorrectSpot ? `<circle class="b2-catch-spark" cx="${sp.x}" cy="${sp.y}" r="11" fill="rgba(58,154,102,0.28)" stroke="#237A4B" stroke-width="1.8"/>` : ''}
+            <circle cx="${sp.x}" cy="${sp.y}" r="4.2" fill="${isCorrectSpot ? '#237A4B' : '#20364B'}" stroke="#FFFDF8" stroke-width="1.4"/>
+            <text x="${sp.x}" y="${sp.ly}" text-anchor="middle" font-size="12" font-weight="800" fill="${isCorrectSpot ? '#1A6B40' : '#20364B'}">${sp.label}</text>
+          </g>
+        `;
+      }).join('')}
     `;
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">两只舌头一样长的变色龙，保持圆规开口不变，分别判断哪些蚊子能被它们捉到（多选）。</h1>
+      <h1 class="duo-prompt-stem">学校安装了两个 Wi-Fi 热点，它们的最大信号覆盖距离相同。用圆规画出覆盖范围，找出两个热点的信号都能覆盖到的地点。</h1>
       <div class="duo-stage" style="gap:8px;">
         ${renderStepBanner(bTag, bTxt, local.s7Phase === 3 && locked)}
         <div id="cr-host"></div>
-        <div class="duo-method-card ${local.s7Phase === 3 && !locked && local.s7Picks.length === 0 ? 'b2-card-breathe' : ''}" style="gap:7px;">
-          <div style="font-size:13px;font-weight:800;color:#172B46;">能被捉到的蚊子（多选）：</div>
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;">
-            ${MOS.map((m) => {
-              const sel = local.s7Picks.includes(m.id);
-              let cls = sel ? 'is-sel' : '';
-              if (checked && sel) cls = m.ok ? 'is-ok' : 'is-err';
-              return `<button class="b1-pill ${cls}" data-s7="${m.id}" type="button" ${locked ? 'disabled' : ''}>${m.label}</button>`;
+        <div class="duo-method-card ${local.s7Phase === 3 && !locked && !local.s7Pick ? 'b2-card-breathe' : ''}" style="gap:7px;">
+          <div style="font-size:13px;font-weight:800;color:#172B46;">两个热点都能覆盖到的地点是：</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+            ${SPOTS.map((sp) => {
+              let cls = local.s7Pick === sp.id ? 'is-sel' : '';
+              if (checked && local.s7Pick === sp.id) cls = sp.id === '2' ? 'is-ok' : 'is-err';
+              return `<button class="b1-pill ${cls}" data-s7="${sp.id}" type="button" ${locked ? 'disabled' : ''}>${sp.label}</button>`;
             }).join('')}
           </div>
         </div>
@@ -1750,17 +1793,17 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       host.innerHTML = `
         <div class="cr-shell is-minimal">
           <div class="cr-canvas-plain">
-            <svg class="cr-svg" viewBox="0 0 320 218" role="img" aria-label="两只变色龙捕食范围画布">
+            <svg class="cr-svg" viewBox="0 0 340 282" role="img" aria-label="校园 Wi-Fi 覆盖平面图">
               ${sceneBefore}
               <g id="s7-compass-layer" pointer-events="none">
-                ${buildRealisticCompassInnerSVG(REF_X1, REF_Y, REF_X1 + 30, REF_Y, {
-                  showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 30, width: 320, height: 218
+                ${buildRealisticCompassInnerSVG(REF_X1, REF_Y, REF_X1 + 32, REF_Y, {
+                  showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 32, width: 340, height: 282
                 })}
               </g>
               ${!locked ? `
                 <g data-s7-measure="1" style="cursor:pointer;">
-                  <rect x="${REF_X1 - 8}" y="${REF_Y - 16}" width="${L + 24}" height="34" fill="transparent"/>
-                  ${svgRedPulseTarget(REF_X2, REF_Y, { hitR: 26, dotR: 5 })}
+                  <rect x="${REF_X1 - 8}" y="${REF_Y - 16}" width="${R + 24}" height="34" fill="transparent"/>
+                  ${svgRedPulseTarget(REF_X2, REF_Y, { hitR: 26, dotR: 5.2 })}
                 </g>
               ` : ''}
             </svg>
@@ -1779,20 +1822,20 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         animateCompassGlide(
           animState,
           layer,
-          { cx: REF_X1, cy: REF_Y, r: 30, ang: 0 },
-          { cx: REF_X1, cy: REF_Y, r: L, ang: 0 },
-          { width: 320, height: 218, duration: 260 },
+          { cx: REF_X1, cy: REF_Y, r: 32, ang: 0 },
+          { cx: REF_X1, cy: REF_Y, r: R, ang: 0 },
+          { width: 340, height: 282, duration: 280 },
           () => {
             animateCompassGlide(
               animState,
               layer,
-              { cx: REF_X1, cy: REF_Y, r: L, ang: 0 },
-              { cx: O1.x, cy: O1.y, r: L, ang: -68 },
-              { width: 320, height: 218, duration: 400 },
+              { cx: REF_X1, cy: REF_Y, r: R, ang: 0 },
+              { cx: HA.x, cy: HA.y, r: R, ang: -18 },
+              { width: 340, height: 282, duration: 420 },
               () => {
                 local.s7Phase = 1;
                 local.s7CR = createEmptyCRState('compass');
-                local.s7CR.pencilDeg = -68;
+                local.s7CR.pencilDeg = -18;
                 local.feedback = null;
                 render();
               }
@@ -1801,11 +1844,11 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         );
       });
     } else {
-      const onRight = local.s7Phase >= 2;
-      const activeO = onRight ? O2 : O1;
+      const onB = local.s7Phase >= 2;
+      const activeH = onB ? HB : HA;
       mountCompassRuler(mainEl.querySelector('#cr-host'), {
-        width: 320,
-        height: 218,
+        width: 340,
+        height: 282,
         tools: ['compass'],
         minimalLayout: true,
         hideStepBtns: true,
@@ -1813,18 +1856,18 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         showIntersectionTargets: false,
         extraSvgBefore: sceneBefore,
         presetCompass: {
-          cx: activeO.x,
-          cy: activeO.y,
-          r: L,
-          startDeg: onRight ? 136 : -68,
-          centerId: onRight ? 'O2' : 'O1',
+          cx: activeH.x,
+          cy: activeH.y,
+          r: R,
+          startDeg: -18,
+          centerId: onB ? 'HB' : 'HA',
           lockCenter: true,
           showGuideCircle: false,
           showRotateHint: local.s7Phase < 3,
           labelParts: false,
           hideOnComplete: true,
-          arcColor: onRight ? '#2D74C4' : '#C88D2A',
-          isCompleted: () => (onRight ? rightDone : leftDone)
+          arcColor: onB ? '#4B85B5' : '#BC923B',
+          isCompleted: () => (onB ? circleBDone : circleADone)
         },
         points: [],
         state: local.s7CR,
@@ -1842,40 +1885,39 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     mainEl.querySelectorAll('[data-s7]').forEach((b) => {
       b.addEventListener('click', () => {
         audio.tap();
-        toggleMulti(local.s7Picks, b.dataset.s7);
+        local.s7Pick = b.dataset.s7;
         local.feedback = null;
         render();
       });
     });
 
-    const bothDone = leftDone && rightDone;
+    const bothDone = circleADone && circleBDone;
     renderFooterBar(footerEl, {
       feedback: local.feedback,
-      ready: bothDone && local.s7Picks.length > 0,
-      missingMsg: !bothDone ? '请按步骤画出两只变色龙的捕食圆弧' : '请选出能被捉到的蚊子（多选）',
+      ready: bothDone && Boolean(local.s7Pick),
+      missingMsg: !bothDone ? '请按步骤先画出热点 A 和热点 B 的覆盖范围圆' : '请选择两个热点都能覆盖到的地点',
       onCheck: () => {
-        const pickOk = local.s7Picks.length === 3 && ['1', '2', '4'].every((x) => local.s7Picks.includes(x));
-        const ok = bothDone && pickOk;
+        const ok = bothDone && local.s7Pick === '2';
         recordResult(7, ok);
         if (ok) {
           audio.correct();
           local.feedback = {
             ok: true,
-            head: '✦ 全部判断正确！',
-            msg: '1 号和 2 号在左变色龙范围内，4 号在右变色龙范围内，3 号两只都捉不到。保持同一开口，可以快速判断多个范围！'
+            head: '✦ 找对了，是 ② 活动区！',
+            msg: '你找到了两个 Wi-Fi 热点共同覆盖的区域！原来，圆规还能帮助我们规划无线网络。'
           };
         } else {
           audio.gentleWrong();
           local.feedback = {
             ok: false,
-            head: '再对照两条圆弧看一看',
-            msg: '落在任意一条圆弧以内或圆弧上的蚊子都能被捉到（别漏掉刚好在边界上的 2 号哦）。'
+            head: '再找找两个圆的重叠区域',
+            msg: '只有同时落在金色圆（热点 A）和蓝色圆（热点 B）里面的地点，才能收到两个热点的信号哦。'
           };
         }
         render();
       },
       onContinue: () => session.advanceNext(),
-      onRetry: () => { local.s7Picks = local.s7Picks.filter((x) => x !== '3'); local.feedback = null; render(); }
+      onRetry: () => { local.feedback = null; render(); }
     });
   }
 

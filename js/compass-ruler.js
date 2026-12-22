@@ -297,11 +297,12 @@ export function buildRealisticCompassInnerSVG(cx, cy, px, py, {
       ${labelParts ? `<text x="${cx.toFixed(1)}" y="${needleLabelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7D5211">固定针</text>` : ''}
     </g>
 
-    <!-- Translucent circular touch hotzone around sharp pencil tip (never obscures needle sharpness) -->
+    <!-- Translucent circular touch hotzone around sharp pencil tip (strong double-ring breathing cue, never obscures needle sharpness) -->
     ${hidePencilHotzone ? '' : `
       <g class="cr-pencil-handle" data-cr-drag="1" style="cursor:grab;">
-        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="26" fill="transparent"/>
-        <circle class="cr-pencil-pulse" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="13.5" fill="rgba(45,116,196,0.13)" stroke="#2D74C4" stroke-width="1.35" stroke-dasharray="3 2.2"/>
+        <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="28" fill="transparent"/>
+        <circle class="cr-pencil-radar" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="15.5" fill="rgba(37,99,235,0.18)" stroke="#2563EB" stroke-width="2"/>
+        <circle class="cr-pencil-pulse" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="12.5" fill="rgba(37,99,235,0.2)" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="3.4 2.2"/>
         ${labelParts ? `<text x="${pencilLabelX.toFixed(1)}" y="${pencilLabelY.toFixed(1)}" text-anchor="${pencilOnRight ? 'start' : 'end'}" font-size="9.5" font-weight="800" fill="#235A9C" pointer-events="none">笔尖</text>` : ''}
       </g>
     `}
