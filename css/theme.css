@@ -8465,6 +8465,117 @@ body.keypad-is-open .duo-main {
   padding: 4px;
 }
 
+/* Single-frame minimalist canvas layout (no nested double border) */
+.cr-shell.is-minimal {
+  background: #FAF6EC;
+  border: 1.5px solid #E2D5BC;
+  border-radius: 16px;
+  padding: 8px 10px 10px;
+  gap: 6px;
+}
+.cr-canvas-plain {
+  position: relative;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cr-toolbar.is-tools-only {
+  justify-content: center;
+  padding-bottom: 2px;
+}
+.cr-tool-group.is-full {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cr-tool-group.is-full .cr-tool-btn {
+  justify-content: center;
+  width: 100%;
+  min-height: 40px;
+  font-size: 13px;
+  box-shadow: 0 2px 5px rgba(23, 50, 87, 0.08);
+}
+@keyframes crToolBreathe {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(200, 141, 42, 0.42), 0 2px 6px rgba(200, 141, 42, 0.16);
+    border-color: #C88D2A;
+    background: #FFF8E6;
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(200, 141, 42, 0), 0 2px 8px rgba(200, 141, 42, 0.24);
+    border-color: #DFAA46;
+    background: #FFFDF5;
+  }
+}
+.cr-tool-btn.is-breathe {
+  animation: crToolBreathe 1.7s ease-in-out infinite;
+  color: #7D4E0B;
+}
+
+/* Bottom centered Undo / Redraw utility bar */
+.cr-bottom-bar {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+.cr-bottom-bar .cr-util-group {
+  gap: 10px;
+}
+.cr-bottom-bar .cr-util-btn {
+  min-width: 74px;
+  min-height: 34px;
+  border-radius: 999px;
+  background: #FFFDF8;
+}
+
+/* Compact top-right floating continuous compass opening stepper (− 开口 +) */
+.cr-corner-stepper {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.92);
+  border: 1px solid #DECFA9;
+  box-shadow: 0 2px 6px rgba(23, 50, 87, 0.08);
+  backdrop-filter: blur(4px);
+}
+.cr-stepper-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #D9C7A3;
+  background: #FFF8E6;
+  color: #1D3557;
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.cr-stepper-btn:active:not(:disabled) {
+  transform: scale(0.92);
+  background: #F4DFA8;
+}
+.cr-stepper-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.cr-stepper-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: #5C4B2C;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
 /* Batch 1 compact match rows, chips, and order slots */
 .b1-match-row {
   display: flex;

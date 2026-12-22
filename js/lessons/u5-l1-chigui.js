@@ -2,8 +2,8 @@
 // Redesigned per final curriculum plan:
 // 认识真实的尺规 → 亲手画直线、圆弧和圆 → 改变圆规开口观察变化 → 理解尺规作图规律 → 独立创作几何图案
 
-import { audio } from '../audio.js?v=159';
-import { createLessonSession } from '../lesson-session.js?v=159';
+import { audio } from '../audio.js?v=160';
+import { createLessonSession } from '../lesson-session.js?v=160';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -12,7 +12,7 @@ import {
   hasArcCoveringSpan,
   hasLineThrough,
   intervalCoverage
-} from '../compass-ruler.js?v=159';
+} from '../compass-ruler.js?v=160';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -20,7 +20,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=159';
+} from '../lesson-kit.js?v=160';
 
 const TOTAL_STEPS = 8;
 
@@ -325,23 +325,21 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
       <h1 class="duo-prompt-stem">用无刻度直尺，画一条经过 A、B 两点的直线。</h1>
       <div class="duo-stage" style="gap:9px;">
         <div id="cr-host"></div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[1], '依次点击 A、B 两点，无刻度直尺会自动对准它们并沿直边画线。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[1], '按住 A 点（或 B 点），用手指拖向另一点，无刻度直尺会自动对准并画出直线。') : ''}
       </div>
     `;
     mountCompassRuler(mainEl.querySelector('#cr-host'), {
       width: 320,
-      height: 165,
+      height: 172,
       tools: ['ruler'],
       rulerMode: 'infinite',
+      minimalLayout: true,
       showStraightedgeBar: true,
       locked,
       showIntersectionTargets: false,
-      statusTextOverride: hasDrawn
-        ? '直线已沿无刻度直尺画好，点击下方「检查」吧！'
-        : (local.s1CR.rulerFirst ? '已选第一点，再点击另一个点沿直尺画直线' : '依次点击 A、B 两点，无刻度直尺会自动对准画线'),
       points: [
-        { id: 'A', x: 74, y: 112, label: 'A', labelDy: -12, pulse: !hasDrawn && !local.s1CR.rulerFirst },
-        { id: 'B', x: 244, y: 50, label: 'B', labelDy: -12, pulse: !hasDrawn && local.s1CR.rulerFirst === 'A' }
+        { id: 'A', x: 74, y: 116, label: 'A', labelDy: -12, pulse: !hasDrawn && !local.s1CR.rulerFirst },
+        { id: 'B', x: 244, y: 52, label: 'B', labelDy: -12, pulse: !hasDrawn && local.s1CR.rulerFirst === 'A' }
       ],
       state: local.s1CR,
       onStateChange: () => { local.feedback = null; render(); }
@@ -351,9 +349,9 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready: hasDrawn,
-      missingMsg: '请先依次点击 A、B 两点，沿无刻度直尺画出直线',
+      missingMsg: '请按住 A 点拖向 B 点，用无刻度直尺画出直线',
       onCheck: () => {
-        const ok = hasLineThrough(local.s1CR, 74, 112, 244, 50, 3.2);
+        const ok = hasLineThrough(local.s1CR, 74, 116, 244, 52, 3.2);
         recordResult(1, ok);
         if (ok) {
           audio.correct();
@@ -401,6 +399,7 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
       width: 320,
       height: 222,
       tools: ['compass'],
+      minimalLayout: true,
       locked,
       showIntersectionTargets: false,
       presetCompass: {
@@ -429,7 +428,7 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
       ready: hasArc,
       missingMsg: '请按住蓝色笔尖，绕固定针画出一个完整的圆',
       onCheck: () => {
-        const ok = hasFullCircle(local.s2CR, 160, 116, 58, { minCoverageDeg: 350 });
+        const ok = hasFullCircle(local.s2CR, 160, 116, 58, { minCoverageDeg: 346 });
         recordResult(2, ok);
         if (ok) {
           audio.correct();
@@ -467,11 +466,6 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
     const circle2Done = hasFullCircle(local.s3CR, CX, CY, R2, { minCoverageDeg: 345 });
     const activeR = local.s3Widened ? R2 : R1;
 
-    let expStatus = '第 1 步：拖动蓝色笔尖，先画第一个圆';
-    if (circle1Done && !local.s3Widened) expStatus = '第一个圆画好啦！点击下方「增大开口」试试看';
-    else if (local.s3Widened && !circle2Done) expStatus = '第 2 步：固定针不动，拖动笔尖再画第二个圆';
-    else if (circle1Done && circle2Done) expStatus = '两个圆都画完啦！对比看看，选择下面的结论吧';
-
     const opts = ['变大', '变小', '不变'];
 
     mainEl.innerHTML = `
@@ -479,17 +473,11 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
       <div class="duo-stage" style="gap:9px;">
         <div id="cr-host"></div>
 
-        ${!locked ? `
-          <div style="display:flex;justify-content:center;gap:8px;">
-            ${!local.s3Widened ? `
-              <button class="cr-exp-btn ${circle1Done ? 'is-ready b1-breath-btn' : ''}" id="btn-s3-widen" type="button" ${circle1Done ? '' : 'disabled'}>
-                ↔ 增大开口
-              </button>
-            ` : `
-              <button class="cr-exp-btn is-reset" id="btn-s3-reset-exp" type="button">
-                ↺ 重新做一次实验
-              </button>
-            `}
+        ${!locked && !local.s3Widened ? `
+          <div style="display:flex;justify-content:center;">
+            <button class="cr-exp-btn ${circle1Done ? 'is-ready b1-breath-btn' : ''}" id="btn-s3-widen" type="button" ${circle1Done ? '' : 'disabled'}>
+              ↔ 增大开口
+            </button>
           </div>
         ` : ''}
 
@@ -509,13 +497,12 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
 
     mountCompassRuler(mainEl.querySelector('#cr-host'), {
       width: 320,
-      height: 208,
+      height: 204,
       tools: ['compass'],
-      hideToolbar: false,
+      minimalLayout: true,
       hideStepBtns: true,
       locked,
       showIntersectionTargets: false,
-      statusTextOverride: expStatus,
       presetCompass: {
         cx: CX,
         cy: CY,
@@ -535,8 +522,14 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
         { id: 'O', x: CX, y: CY, label: 'O', labelDx: -10, labelDy: -7 }
       ],
       state: local.s3CR,
+      onReset: (st) => {
+        local.s3Widened = false;
+        st.compassMode = 'draw';
+        st.radius = R1;
+        st.centerPt = { id: 'O', x: CX, y: CY };
+        st.pencilDeg = 14;
+      },
       onStateChange: () => {
-        // If user tapped 重画 in toolbar, reset experiment cleanly
         if ((local.s3CR.arcs || []).length === 0) {
           local.s3Widened = false;
         }
@@ -550,14 +543,6 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
       local.s3Widened = true;
       local.s3CR.radius = R2;
       local.s3CR.pencilDeg = 14;
-      local.feedback = null;
-      render();
-    });
-
-    mainEl.querySelector('#btn-s3-reset-exp')?.addEventListener('click', () => {
-      audio.tap();
-      local.s3CR = createEmptyCRState('compass');
-      local.s3Widened = false;
       local.feedback = null;
       render();
     });
@@ -689,10 +674,6 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
     const circle2Done = hasFullCircle(local.s5CR, O2.x, O2.y, R, { minCoverageDeg: 345 });
     const opts = ['一样大', '第一个更大', '第二个更大'];
 
-    let statusTxt = '第 1 步：点击「移到 O₂」把固定针换到新位置（开口保持不变）';
-    if (local.s5Moved && !circle2Done) statusTxt = '第 2 步：开口不变，拖动蓝色笔尖绕 O₂ 画第二个圆';
-    else if (circle2Done) statusTxt = '两个圆都画好啦！比较它们的大小并选择答案';
-
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">保持圆规开口不变，改变固定针的位置，再画一个圆，判断两个圆是否一样大。</h1>
       <div class="duo-stage" style="gap:9px;">
@@ -723,12 +704,13 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
     const activeCenter = local.s5Moved ? O2 : O1;
     mountCompassRuler(mainEl.querySelector('#cr-host'), {
       width: 320,
-      height: 196,
+      height: 192,
       tools: ['compass'],
+      minimalLayout: true,
       hideStepBtns: true,
+      disableCompassDrag: !local.s5Moved,
       locked,
       showIntersectionTargets: false,
-      statusTextOverride: statusTxt,
       staticArcs: [
         { cx: O1.x, cy: O1.y, r: R, startDeg: 0, endDeg: 360, color: '#C88D2A', width: 2.3 }
       ],
@@ -756,10 +738,14 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
         { id: 'O2', x: O2.x, y: O2.y, label: 'O₂', labelDx: 12, labelDy: -7, pulse: !local.s5Moved }
       ],
       state: local.s5CR,
+      onReset: (st) => {
+        local.s5Moved = false;
+        st.compassMode = 'draw';
+        st.radius = R;
+        st.centerPt = { id: 'O1', x: O1.x, y: O1.y };
+        st.pencilDeg = 18;
+      },
       onStateChange: () => {
-        if ((local.s5CR.arcs || []).length === 0 && !circle2Done) {
-          // keep moved state unless user explicitly resets
-        }
         local.feedback = null;
         render();
       }
@@ -850,11 +836,9 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
       width: 320,
       height: 208,
       tools: ['compass'],
+      minimalLayout: true,
       locked,
       showIntersectionTargets: false,
-      statusTextOverride: done
-        ? '圆弧已完整接上，圆规自动收起！'
-        : '固定针在圆心 O，拖动蓝色笔尖补画上半部分圆弧',
       staticArcs: [
         { cx: CX, cy: CY, r: R, startDeg: 0, endDeg: 180, color: '#1D3557', width: 2.5 }
       ],
@@ -869,6 +853,7 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
         showRotateHint: false,
         labelParts: true,
         hideOnComplete: true,
+        closeSpan: [180, 360],
         arcColor: '#C88D2A',
         isCompleted: () => done
       },
@@ -923,11 +908,6 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">自己设计一个图案，至少使用圆规画 1 个圆、使用无刻度直尺画 2 条线段。</h1>
       <div class="duo-stage" style="gap:8px;">
-        <div class="cr-goal-bar">
-          <span class="cr-goal-chip ${okCircle ? 'is-done' : ''}">${okCircle ? '✓' : '○'} 圆规画圆：${circleCnt} / 1</span>
-          <span class="cr-goal-chip ${okSeg ? 'is-done' : ''}">${okSeg ? '✓' : '○'} 直尺画线段：${segCnt} / 2</span>
-        </div>
-
         <div id="cr-host"></div>
 
         ${!locked ? `
@@ -943,12 +923,21 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
 
     mountCompassRuler(mainEl.querySelector('#cr-host'), {
       width: 320,
-      height: 215,
+      height: 224,
       tools: ['compass', 'ruler'],
       rulerMode: 'segment',
+      minimalLayout: true,
       freeCanvas: true,
       hideStepBtns: true,
       showStraightedgeBar: true,
+      toolLabels: {
+        ruler: '选择无刻度直尺',
+        compass: '选择圆规'
+      },
+      breatheTools: {
+        ruler: !okSeg,
+        compass: !okCircle
+      },
       locked,
       showIntersectionTargets: false,
       state: local.s7CR,
