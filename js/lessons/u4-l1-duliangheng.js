@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=145';
-import { createLessonSession } from '../lesson-session.js?v=145';
-import { keypad } from '../keypad.js?v=145';
+import { audio } from '../audio.js?v=146';
+import { createLessonSession } from '../lesson-session.js?v=146';
+import { keypad } from '../keypad.js?v=146';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=145';
+} from '../lesson-kit.js?v=146';
 
 const TOTAL_STEPS = 8;
 
@@ -465,7 +465,7 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
     ];
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">公元前221年，秦统一六国后推行统一度量衡。统一度量衡能解决哪些问题？选出所有合理的说法。</h1>
+      <h1 class="duo-prompt-stem">公元前221年，秦统一六国后推行统一度量衡。统一度量衡能解决哪些问题？选出所有合理的说法。<span style="color:#B87814;">（多选）</span></h1>
       <div class="duo-stage" style="gap:8px;">
         ${opts.map((o) => {
           const sel = local.s3Picks.includes(o.id);
@@ -671,7 +671,7 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
     ];
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">学校机器人社团要订一根10厘米长的连接杆。甲店标“10厘米”，乙店标“100毫米”，丙店只标“10”。已知1厘米=10毫米，哪些店的标注能确认连接杆长度符合要求？选出所有符合的店。</h1>
+      <h1 class="duo-prompt-stem">学校机器人社团要订一根10厘米长的连接杆。甲店标“10厘米”，乙店标“100毫米”，丙店只标“10”。已知1厘米=10毫米，哪些店的标注能确认连接杆长度符合要求？选出所有符合的店。<span style="color:#B87814;">（多选）</span></h1>
       <div class="duo-stage" style="gap:8px;">
         ${opts.map((o) => {
           const sel = local.s6Picks.includes(o.id);
@@ -742,7 +742,7 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
 
       <div class="duo-stage" style="gap:10px;">
         <div class="duo-method-card" style="gap:8px;">
-          <div style="font-size:13.5px;font-weight:800;color:#172B46;">（1）下面哪些资料更适合作为调查依据？选出所有合适的资料。</div>
+          <div style="font-size:13.5px;font-weight:800;color:#172B46;">（1）下面哪些资料更适合作为调查依据？选出所有合适的资料。<span style="color:#B87814;">（多选）</span></div>
           ${sources.map((s) => {
             const sel = local.s7Sources.includes(s.id);
             let cls = sel ? 'is-sel' : '';
