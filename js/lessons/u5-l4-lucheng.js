@@ -2,9 +2,9 @@
 // V2.2 Upgrade: 1-tap auto-gliding compass edge transfer (zero 3-mode toolbar friction!), bobbing floating bubbles
 // that auto-dismiss when done, choices above canvas for 1-screen mobile visibility, 60fps alignment proof animations!
 
-import { audio } from '../audio.js?v=173';
-import { createLessonSession } from '../lesson-session.js?v=173';
-import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=173';
+import { audio } from '../audio.js?v=174';
+import { createLessonSession } from '../lesson-session.js?v=174';
+import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=174';
 import {
   svgArc,
   renderFloatTip,
@@ -13,7 +13,7 @@ import {
   animateCompassSweep,
   renderAlignedFrameSVG,
   animateSegmentsAlign
-} from '../u4-ui.js?v=173';
+} from '../u4-ui.js?v=174';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=173';
+} from '../lesson-kit.js?v=174';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -462,16 +462,16 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const BLUE = [
-      { id: 'b1', x1: 36, y1: 80, x2: 84, y2: 16, len: 80 },
-      { id: 'b2', x1: 84, y1: 16, x2: 132, y2: 80, len: 80 },
-      { id: 'b3', x1: 132, y1: 80, x2: 206, y2: 80, len: 74 }
+      { id: 'b1', x1: 58, y1: 80, x2: 106, y2: 16, len: 80 },
+      { id: 'b2', x1: 106, y1: 16, x2: 154, y2: 80, len: 80 },
+      { id: 'b3', x1: 154, y1: 80, x2: 228, y2: 80, len: 74 }
     ]; // sum = 234
     const GOLD = [
-      { id: 'g1', x1: 36, y1: 80, x2: 36, y2: 100, len: 20 },
-      { id: 'g2', x1: 36, y1: 100, x2: 206, y2: 100, len: 170 },
-      { id: 'g3', x1: 206, y1: 100, x2: 206, y2: 80, len: 20 }
+      { id: 'g1', x1: 58, y1: 80, x2: 58, y2: 100, len: 20 },
+      { id: 'g2', x1: 58, y1: 100, x2: 228, y2: 100, len: 170 },
+      { id: 'g3', x1: 228, y1: 100, x2: 228, y2: 80, len: 20 }
     ]; // sum = 210
-    const BASE_X = 28, Y_B = 152, Y_G = 194;
+    const BASE_X = 24, Y_B = 152, Y_G = 194;
     const allDone = local.s2BlueIdx >= 3 && local.s2GoldIdx >= 3;
 
     const buildRoute = (segs, count, y, col) => {
@@ -490,7 +490,7 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     const gEndX = BASE_X + GOLD.slice(0, local.s2GoldIdx).reduce((s, e) => s + e.len, 0);
 
     const topTip = !locked && !allDone
-      ? renderFloatTip('第一步', `按从 S 到 T 顺序点发光路段（已搬 ${local.s2BlueIdx + local.s2GoldIdx}/6 段）`, { noArrow: true })
+      ? renderFloatTip('第一步', `按从 S 到 T 顺序点发光路段（已搬 ${local.s2BlueIdx + local.s2GoldIdx}/6 段）`, { arrowPct: 30 })
       : '';
 
     mainEl.innerHTML = `
@@ -511,6 +511,30 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
           ${topTip}
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 214" role="img" aria-label="校园导航两条折线比较">
+              <!-- Prominent aligned location badges: S 教室 (left) & T 实验室 (right) -->
+              <g pointer-events="none">
+                <!-- S 教室 card + crisp classroom icon -->
+                <rect x="6" y="42" width="44" height="44" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
+                <g transform="translate(28, 56)">
+                  <polygon points="0,-10 -10,-2 10,-2" fill="#D97706" stroke="#92400E" stroke-width="1" stroke-linejoin="round"/>
+                  <rect x="-8" y="-2" width="16" height="11" rx="1" fill="#FFFDF8" stroke="#1E4E8C" stroke-width="1.2"/>
+                  <rect x="-5" y="1" width="10" height="5.5" rx="0.8" fill="#1E5F47"/>
+                  <line x1="-3" y1="3.5" x2="3" y2="3.5" stroke="#FEF3C7" stroke-width="1" stroke-linecap="round"/>
+                </g>
+                <text x="28" y="81" text-anchor="middle" font-size="10.5" font-weight="900" fill="#173257">S 教室</text>
+
+                <!-- T 实验室 card + crisp science flask icon (exact same Y alignment!) -->
+                <rect x="236" y="42" width="54" height="44" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
+                <g transform="translate(263, 56)">
+                  <rect x="-3.2" y="-9.5" width="6.4" height="3.2" rx="0.8" fill="#0F766E"/>
+                  <path d="M -2.6 -6.5 L -2.6 -2 L -8.2 7.5 Q -8.8 9 -7 9 L 7 9 Q 8.8 9 8.2 7.5 L 2.6 -2 L 2.6 -6.5 Z" fill="#E0F2FE" stroke="#0F766E" stroke-width="1.2" stroke-linejoin="round"/>
+                  <path d="M -5.4 3.5 L 5.4 3.5 L 7.6 7.8 Q 8 8.6 6.8 8.6 L -6.8 8.6 Q -8 8.6 -7.6 7.8 Z" fill="#10B981"/>
+                  <circle cx="-1.5" cy="5.8" r="1.1" fill="#ECFDF5"/>
+                  <circle cx="2" cy="1" r="1.2" fill="#34D399"/>
+                </g>
+                <text x="263" y="81" text-anchor="middle" font-size="10.5" font-weight="900" fill="#065F46">T 实验室</text>
+              </g>
+
               <!-- Blue route S->P->Q->T -->
               ${BLUE.map((s, i) => {
                 const done = i < local.s2BlueIdx;
@@ -539,15 +563,15 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
 
               <!-- Map points -->
               ${[
-                { x: 36, y: 80, lbl: 'S教室', dx: -4, dy: -11 },
-                { x: 84, y: 16, lbl: 'P', dx: 11, dy: 4 },
-                { x: 132, y: 80, lbl: 'Q', dx: 0, dy: -10 },
-                { x: 206, y: 80, lbl: 'T实验室', dx: 24, dy: -11 },
-                { x: 36, y: 100, lbl: 'U', dx: -11, dy: 10 },
-                { x: 206, y: 100, lbl: 'V', dx: 11, dy: 10 }
+                { x: 58, y: 80, lbl: '', dx: 0, dy: 0 },
+                { x: 106, y: 16, lbl: 'P', dx: 11, dy: 4 },
+                { x: 154, y: 80, lbl: 'Q', dx: 0, dy: -10 },
+                { x: 228, y: 80, lbl: '', dx: 0, dy: 0 },
+                { x: 58, y: 100, lbl: 'U', dx: -11, dy: 10 },
+                { x: 228, y: 100, lbl: 'V', dx: 11, dy: 10 }
               ].map((p) => `
-                <circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#173257" stroke="#FFFDF8" stroke-width="1.3" pointer-events="none"/>
-                <text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#172B46" pointer-events="none">${p.lbl}</text>
+                <circle cx="${p.x}" cy="${p.y}" r="${p.lbl ? 3.6 : 4.4}" fill="${p.lbl ? '#173257' : '#C93B2B'}" stroke="#FFFDF8" stroke-width="1.4" pointer-events="none"/>
+                ${p.lbl ? `<text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#172B46" pointer-events="none">${p.lbl}</text>` : ''}
               `).join('')}
 
               <line x1="16" y1="118" x2="304" y2="118" stroke="#E4D7BE" stroke-width="1.1"/>
@@ -564,7 +588,8 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
               ${allDone ? `
                 <line x1="${gEndX}" y1="${Y_B - 8}" x2="${gEndX}" y2="${Y_G + 8}" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3.5 2.5"/>
                 <line x1="${gEndX}" y1="${Y_B}" x2="${bEndX}" y2="${Y_B}" stroke="#E04638" stroke-width="4.4" stroke-linecap="round"/>
-                <text x="${bEndX + 6}" y="${Y_B + 4}" font-size="10" font-weight="900" fill="#E04638">更长</text>
+                <text x="${bEndX + 6}" y="${Y_B + 4}" font-size="10" font-weight="900" fill="#E04638">多出一段</text>
+                <text x="${gEndX + 8}" y="${Y_G + 4}" font-size="10" font-weight="900" fill="#237A4B">终点更靠左</text>
               ` : ''}
 
               <path id="s2-live-arc" d="" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-dasharray="3.5 3"/>
@@ -633,10 +658,14 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
         recordResult(2, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 金线路程更短！', msg: '拉直对齐后，金线终点比蓝线近，所以金线总路程更短。' };
+          local.feedback = {
+            ok: true,
+            head: '✦ 金线路程更短！',
+            msg: '因为两条路线展开后从同一条虚线起点对齐出发：蓝线 3 段拼完后终点更靠右（还多出红色这一截），金线 3 段拼完后终点更靠左，所以金线的总路程更短！'
+          };
         } else {
           audio.gentleWrong();
-          local.feedback = { ok: false, head: '再看下方拉直后的两条终点', msg: '蓝线末端比金线多出一段红色，说明金线更短哦。' };
+          local.feedback = { ok: false, head: '再看下方拉直后的两条终点', msg: '蓝线末端比金线多出一段红色，说明金线终点更靠左、总路程更短哦。' };
         }
         render();
       },
@@ -976,7 +1005,7 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 `;
               }).join('')}
               ${[
-                { x: 60, y: 62, lbl: 'A', dx: -11, dy: 4 },
+                { x: 60, y: 62, lbl: 'A', dx: 0, dy: 15 },
                 { x: 110, y: 62, lbl: 'B', dx: 11, dy: 8 },
                 { x: 134, y: 30, lbl: 'C', dx: -10, dy: -6 },
                 { x: 194, y: 30, lbl: 'D', dx: 11, dy: 4 }
@@ -984,6 +1013,19 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 <circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#173257" stroke="#FFFDF8" stroke-width="1.3" pointer-events="none"/>
                 <text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="11" font-weight="800" fill="#334155" pointer-events="none">${p.lbl}</text>
               `).join('')}
+
+              <!-- Crisp red mini car positioned at start point A facing right along A->B -->
+              <g transform="translate(39, 49)" pointer-events="none">
+                <ellipse cx="0" cy="11.5" rx="13" ry="2.2" fill="rgba(23,43,70,0.14)"/>
+                <path d="M -11 5 L -9.5 0.5 Q -8.5 -3 -5 -3 L 3 -3 Q 6.5 -3 8.2 0.8 L 11.5 2.5 Q 13 3.2 13 5.5 L 13 8.5 Q 13 10 11.5 10 L -11 10 Q -12.5 10 -12.5 8.5 L -12.5 6.2 Q -12.5 5 -11 5 Z" fill="#E04638" stroke="#9F241A" stroke-width="1.1" stroke-linejoin="round"/>
+                <path d="M -7 2 L -5.5 -1.4 L 2.5 -1.4 L 5.8 2 Z" fill="#DBEAFE" stroke="#9F241A" stroke-width="0.8" stroke-linejoin="round"/>
+                <line x1="-1.2" y1="-1.4" x2="-1.2" y2="2" stroke="#9F241A" stroke-width="0.8"/>
+                <circle cx="11.5" cy="5.5" r="1.4" fill="#FDE047"/>
+                <circle cx="-6.8" cy="10" r="3.1" fill="#1E293B" stroke="#FFFDF8" stroke-width="0.9"/>
+                <circle cx="-6.8" cy="10" r="1.2" fill="#CBD5E1"/>
+                <circle cx="6.8" cy="10" r="3.1" fill="#1E293B" stroke="#FFFDF8" stroke-width="0.9"/>
+                <circle cx="6.8" cy="10" r="1.2" fill="#CBD5E1"/>
+              </g>
 
               <line x1="16" y1="86" x2="304" y2="86" stroke="#E4D7BE" stroke-width="1.1"/>
 
@@ -1072,7 +1114,7 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
       pickVal: local.s7Pick, onSetPick: (v) => { local.s7Pick = v; },
       correctAns: '一样长',
       successHead: '✦ 两条基线终点刚好重合！',
-      successMsg: '不同形状、不同边数的图形，周长也可以完全相等！',
+      successMsg: '把三角形的 3 条边和正方形的 4 条边，从同一个起点依次首尾相接搬到直线上后，两条直线的终点完全重合，说明它们的总长度（周长）相等——图形形状和边数不同，周长也可以一样长！',
       wrongMsg: '看下方两条直线的绿色虚线，三角形和正方形的终点完全重合，说明一样长哦。',
       triLabel: '三角形围栏', sqLabel: '正方形围栏', equalHighlight: true
     });

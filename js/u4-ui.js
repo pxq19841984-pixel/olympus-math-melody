@@ -1,8 +1,8 @@
 // Shared Unit 4 (《尺规作图》) V2.2 UI, Guidance Bubbles, Breathing Targets & 60fps Rigid-Body Animations
 // Used across u5-l3-dengchang.js, u5-l4-lucheng.js, u5-l5-sanjiao.js to guarantee uniform UX with u5-l1 & u5-l2.
 
-import { buildRealisticCompassInnerSVG } from './compass-ruler.js?v=173';
-import { stopAnimState } from './lesson-kit.js?v=173';
+import { buildRealisticCompassInnerSVG } from './compass-ruler.js?v=174';
+import { stopAnimState } from './lesson-kit.js?v=174';
 
 // SVG arc path helper (angles in degrees, standard SVG y-down clockwise)
 export function svgArc(cx, cy, r, sDeg, eDeg) {
@@ -108,16 +108,23 @@ export function svgCompareTrace(x1, y1, x2, y2, r, {
   `;
 }
 
-// Clean park tree vector icon (for Lesson 3 Step 2 沿街种树)
+// Clean layered conifer/pine tree vector icon (🌲 silhouette; muted gray for existing trees, vibrant green for newly planted)
 export function svgTreeIcon(x, y, { isNew = false } = {}) {
-  const crown = isNew ? '#238B55' : '#4E9A62';
-  const hi = isNew ? '#57C58A' : '#7EC48E';
+  const cBot = isNew ? '#1E7A4C' : '#94A3B8';
+  const cMid = isNew ? '#26915B' : '#A3B1C2';
+  const cTop = isNew ? '#32AB6D' : '#B4C1D0';
+  const trunk = isNew ? '#8A613A' : '#7B8794';
+  const dot = isNew ? '#166534' : '#64748B';
   return `
     <g pointer-events="none">
-      <rect x="${(x - 2.3).toFixed(1)}" y="${(y - 12).toFixed(1)}" width="4.6" height="12" rx="1.4" fill="#8A613A"/>
-      <circle cx="${x.toFixed(1)}" cy="${(y - 18).toFixed(1)}" r="10.5" fill="${crown}" stroke="#FFFDF8" stroke-width="1.2"/>
-      <circle cx="${(x - 3).toFixed(1)}" cy="${(y - 21).toFixed(1)}" r="4" fill="${hi}" opacity="0.65"/>
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${isNew ? '#1A6B40' : '#173257'}" stroke="#FFFDF8" stroke-width="1.3"/>
+      <!-- Trunk -->
+      <rect x="${(x - 2.3).toFixed(1)}" y="${(y - 9).toFixed(1)}" width="4.6" height="9" rx="1.2" fill="${trunk}"/>
+      <!-- 3-tier conifer pine silhouette (🌲) -->
+      <polygon points="${x.toFixed(1)},${(y - 20).toFixed(1)} ${(x - 11.2).toFixed(1)},${(y - 7.5).toFixed(1)} ${(x + 11.2).toFixed(1)},${(y - 7.5).toFixed(1)}" fill="${cBot}" stroke="#FFFDF8" stroke-width="0.9" stroke-linejoin="round"/>
+      <polygon points="${x.toFixed(1)},${(y - 27).toFixed(1)} ${(x - 9.2).toFixed(1)},${(y - 14.5).toFixed(1)} ${(x + 9.2).toFixed(1)},${(y - 14.5).toFixed(1)}" fill="${cMid}" stroke="#FFFDF8" stroke-width="0.9" stroke-linejoin="round"/>
+      <polygon points="${x.toFixed(1)},${(y - 33.5).toFixed(1)} ${(x - 6.8).toFixed(1)},${(y - 21.5).toFixed(1)} ${(x + 6.8).toFixed(1)},${(y - 21.5).toFixed(1)}" fill="${cTop}" stroke="#FFFDF8" stroke-width="0.9" stroke-linejoin="round"/>
+      <!-- Ground marker dot -->
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="${dot}" stroke="#FFFDF8" stroke-width="1.3"/>
     </g>
   `;
 }

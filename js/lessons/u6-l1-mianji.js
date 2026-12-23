@@ -1,9 +1,9 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=173';
-import { createLessonSession } from '../lesson-session.js?v=173';
-import { keypad } from '../keypad.js?v=173';
+import { audio } from '../audio.js?v=174';
+import { createLessonSession } from '../lesson-session.js?v=174';
+import { keypad } from '../keypad.js?v=174';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,8 +14,8 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=173';
-import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=173';
+} from '../lesson-kit.js?v=174';
+import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=174';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -115,9 +115,9 @@ function svgWoodStamp(cx, cy, { type = 'circle', label = '甲', active = false, 
       <line x1="${x0 + 3}" y1="${cy - 3.5}" x2="${x0 + padW - 3}" y2="${cy - 3.5}" stroke="rgba(255,244,218,0.45)" stroke-width="1.4" stroke-linecap="round"/>
       <!-- Colored rubber stamp pad (exact width = 56 for 甲 circle, 76 for 乙 square!) -->
       <rect x="${x0}" y="${cy + 5}" width="${padW}" height="7.5" rx="2" fill="${padColor}" stroke="${padDark}" stroke-width="1.2"/>
-      <!-- Crisp stamp label badge on knob -->
+      <!-- Crisp stamp label badge on knob (mathematically centered on all mobile & desktop fonts!) -->
       <circle cx="${cx}" cy="${cy - 31}" r="8.5" fill="#FFFDF8" stroke="#7A4C22" stroke-width="1.1"/>
-      <text x="${cx}" y="${cy - 27.2}" text-anchor="middle" font-size="10.5" font-weight="900" fill="${padDark}">${label}</text>
+      <text x="${cx}" y="${cy - 31}" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="${padDark}">${label}</text>
     </g>
   `;
 }
@@ -294,12 +294,12 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     const checked = Boolean(local.feedback);
     const bothStamped = local.s0StampedA && local.s0StampedB;
 
-    let topTip = '';
+    let canvasTip = '';
     if (!locked) {
       if (!local.s0StampedA) {
-        topTip = renderFloatTip('第一步', '点击甲印章，盖个印子', { arrowPct: 30 });
+        canvasTip = renderCanvasTip('第一步', '点击甲印章，盖个印子', { xPct: 33, yPct: -4, arrowPct: 45 });
       } else if (!local.s0StampedB) {
-        topTip = renderFloatTip('第二步', '点击乙印章，再盖一个印子', { arrowPct: 70 });
+        canvasTip = renderCanvasTip('第二步', '点击乙印章，再盖一个印子', { xPct: 67, yPct: -4, arrowPct: 55 });
       }
     }
 
@@ -325,7 +325,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
         ${locked ? `
           <div class="mj-concept-card">
             <div class="mj-concept-head">
-              <img src="./assets/processed/god_06_demeter.webp?v=173" alt="德墨忒尔" class="mj-god-mini"/>
+              <img src="./assets/processed/god_06_demeter.webp?v=174" alt="德墨忒尔" class="mj-god-mini"/>
               <div style="flex:1;min-width:0;">
                 <div class="mj-concept-badge">核心概念 · 面积就是面的大小</div>
                 <div class="mj-concept-sub">“看，印章底部的面有大有小，盖出来的图案也有大有小。在数学中，我们把物体表面或封闭平面图形的大小叫作面积。”</div>
@@ -338,35 +338,35 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
         ` : ''}
 
         <div class="cr-shell is-minimal">
-          ${topTip}
           <div class="cr-canvas-plain">
-            <svg class="cr-svg" viewBox="0 0 320 218" role="img" aria-label="美术课盖印章画布">
+            ${canvasTip}
+            <svg class="cr-svg" viewBox="0 0 320 206" role="img" aria-label="美术课盖印章画布">
               <!-- Blank white drawing paper below -->
-              <rect x="20" y="100" width="280" height="106" rx="10" fill="#FFFFFF" stroke="#DDD1B8" stroke-width="1.6"/>
-              <text x="96" y="198" text-anchor="middle" font-size="11.5" font-weight="800" fill="#94A3B8">甲印迹</text>
-              <text x="220" y="198" text-anchor="middle" font-size="11.5" font-weight="800" fill="#94A3B8">乙印迹</text>
+              <rect x="20" y="96" width="280" height="102" rx="10" fill="#FFFFFF" stroke="#DDD1B8" stroke-width="1.6"/>
+              <text x="96" y="190" text-anchor="middle" font-size="11.5" font-weight="800" fill="#94A3B8">甲印迹</text>
+              <text x="220" y="190" text-anchor="middle" font-size="11.5" font-weight="800" fill="#94A3B8">乙印迹</text>
 
               <!-- Exact proportional stamped shapes: 甲 solid circle d=56 (r=28), 乙 solid square 76x76 -->
               ${local.s0StampedA ? `
-                <circle cx="96" cy="148" r="28" fill="#D94B43" class="${locked ? 'mj-hi-a' : ''}"/>
+                <circle cx="96" cy="142" r="28" fill="#D94B43" class="${locked ? 'mj-hi-a' : ''}"/>
               ` : ''}
               ${local.s0StampedB ? `
-                <rect x="182" y="110" width="76" height="76" rx="2" fill="#2E6CB8" class="${locked ? 'mj-hi-b' : ''}"/>
+                <rect x="182" y="104" width="76" height="76" rx="2" fill="#2E6CB8" class="${locked ? 'mj-hi-b' : ''}"/>
               ` : ''}
 
               <!-- Stamp 甲 (clickable when phase 0) -->
               <g id="s0-stamp-a" style="cursor:${!local.s0StampedA && !locked ? 'pointer' : 'default'};">
-                <rect x="52" y="12" width="88" height="78" fill="transparent"/>
+                <rect x="48" y="20" width="96" height="72" fill="transparent"/>
                 <g id="s0-stamp-a-body" class="${locked ? 'mj-hi-a' : ''}">
-                  ${svgWoodStamp(96, 62, { type: 'circle', label: '甲', active: !local.s0StampedA && !locked, stamped: local.s0StampedA })}
+                  ${svgWoodStamp(96, 70, { type: 'circle', label: '甲', active: !local.s0StampedA && !locked, stamped: local.s0StampedA })}
                 </g>
               </g>
 
               <!-- Stamp 乙 (clickable when phase 1) -->
               <g id="s0-stamp-b" style="cursor:${local.s0StampedA && !local.s0StampedB && !locked ? 'pointer' : 'default'};">
-                <rect x="172" y="12" width="96" height="78" fill="transparent"/>
+                <rect x="168" y="20" width="104" height="72" fill="transparent"/>
                 <g id="s0-stamp-b-body" class="${locked ? 'mj-hi-b' : ''}">
-                  ${svgWoodStamp(220, 62, { type: 'square', label: '乙', active: local.s0StampedA && !local.s0StampedB && !locked, stamped: local.s0StampedB })}
+                  ${svgWoodStamp(220, 70, { type: 'square', label: '乙', active: local.s0StampedA && !local.s0StampedB && !locked, stamped: local.s0StampedB })}
                 </g>
               </g>
             </svg>
@@ -383,25 +383,49 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
       </div>
     `;
 
-    // Stamp press-down animation helper
+    // Rock-solid 60fps SVG transform press-down & spring-back animation (immune to iOS CSS transform quirks)
+    let isPressing = false;
     const animateStampPress = (el, dy, done) => {
+      if (isPressing) return;
       if (!el) { done(); return; }
-      el.style.transition = 'transform 170ms cubic-bezier(0.3, 0.9, 0.4, 1)';
-      el.style.transform = `translateY(${dy}px)`;
-      const t1 = setTimeout(() => {
-        audio.pop();
-        el.style.transition = 'transform 190ms ease-out';
-        el.style.transform = 'translateY(0px)';
-        const t2 = setTimeout(done, 195);
-        animState.timers.push(t2);
-      }, 175);
-      animState.timers.push(t1);
+      isPressing = true;
+      stopAnimState(animState);
+      const downMs = 155;
+      const upMs = 175;
+      const t0 = performance.now();
+      let popped = false;
+      const tick = (now) => {
+        const dt = now - t0;
+        if (dt < downMs) {
+          const p = dt / downMs;
+          const ease = 1 - Math.pow(1 - p, 2.5);
+          el.setAttribute('transform', `translate(0,${(dy * ease).toFixed(1)})`);
+          animState.rafId = requestAnimationFrame(tick);
+        } else {
+          if (!popped) {
+            popped = true;
+            try { audio.pop(); } catch {}
+          }
+          const pUp = Math.min(1, (dt - downMs) / upMs);
+          const easeUp = 1 - Math.pow(1 - pUp, 2.2);
+          el.setAttribute('transform', `translate(0,${(dy * (1 - easeUp)).toFixed(1)})`);
+          if (pUp < 1) {
+            animState.rafId = requestAnimationFrame(tick);
+          } else {
+            el.removeAttribute('transform');
+            animState.rafId = null;
+            isPressing = false;
+            done();
+          }
+        }
+      };
+      animState.rafId = requestAnimationFrame(tick);
     };
 
     mainEl.querySelector('#s0-stamp-a')?.addEventListener('click', () => {
       if (locked || local.s0StampedA) return;
       audio.tap();
-      animateStampPress(mainEl.querySelector('#s0-stamp-a-body'), 74, () => {
+      animateStampPress(mainEl.querySelector('#s0-stamp-a-body'), 64, () => {
         local.s0StampedA = true;
         local.feedback = null;
         render();
@@ -411,7 +435,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     mainEl.querySelector('#s0-stamp-b')?.addEventListener('click', () => {
       if (locked || !local.s0StampedA || local.s0StampedB) return;
       audio.tap();
-      animateStampPress(mainEl.querySelector('#s0-stamp-b-body'), 74, () => {
+      animateStampPress(mainEl.querySelector('#s0-stamp-b-body'), 64, () => {
         local.s0StampedB = true;
         local.feedback = null;
         render();
@@ -498,9 +522,9 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     let topTip = '';
     let canvasTip = '';
     if (!locked) {
-      if (p === 0) canvasTip = renderCanvasTip('第一步', '把蓝色彩纸拖到金色彩纸上', { xPct: 68, yPct: 14, arrowPct: 55 });
-      else if (p === 1) canvasTip = renderCanvasTip('第二步', '按住蓝色多出的部分，沿虚线自动剪开', { xPct: 54, yPct: 12, arrowPct: 36 });
-      else if (p === 2) canvasTip = renderCanvasTip('第三步', '拖动剪下的纸条，放到金色未覆盖处', { xPct: 56, yPct: 12, arrowPct: 42 });
+      if (p === 0) canvasTip = renderCanvasTip('第一步', '把蓝色彩纸拖到金色彩纸上', { xPct: 64, yPct: 18, arrowPct: 58 });
+      else if (p === 1) canvasTip = renderCanvasTip('第二步', '按住蓝色多出的部分，沿虚线剪开', { xPct: 52, yPct: 18, arrowPct: 35 });
+      else if (p === 2) canvasTip = renderCanvasTip('第三步', '拖动剪下的纸条，放到金色空处', { xPct: 54, yPct: 18, arrowPct: 44 });
     }
 
     mainEl.innerHTML = `
@@ -1058,7 +1082,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     const allPaired = local.s3Pairs.length >= 2;
 
     const topTip = !locked && !allPaired
-      ? renderFloatTip('第一步', local.s3SelectedHalf ? '再点另一个发光半格，拼成 1 个整格' : '点击两个发光半格，拼成一个整格', { arrowPct: 35 })
+      ? renderFloatTip('第一步', local.s3SelectedHalf ? '再点另一个发光半格，拼成 1 个整格' : '点击两个发光半格，拼成一个整格', { arrowPct: 30 })
       : '';
 
     mainEl.innerHTML = `

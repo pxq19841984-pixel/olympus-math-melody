@@ -351,6 +351,23 @@ class OlympusAudio {
   }
 
   tap() { this._pluck(523.25, 0, 0.14, 0.05); }
+  pop() {
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.exponentialRampToValueAtTime(760, now + 0.065);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.11, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.11);
+  }
   chime() { this._chime(880, 0, 0.65, 0.08); this._pluck(659.25, 0.06, 0.55, 0.075); }
   correct() { this._pluck(523.25, 0, 0.7, 0.11); this._pluck(659.25, 0.09, 0.85, 0.12); this._chime(1046.5, 0.14, 0.8, 0.075); }
   gentleWrong() { this._pluck(261.63, 0, 0.35, 0.075); this._pluck(233.08, 0.1, 0.45, 0.065); }

@@ -2,15 +2,15 @@
 // V2.2 Upgrade: Zero mode-switch toolbars, bobbing target-anchored speech bubbles, auto-dismiss after drawing,
 // strong coral-red / cobalt-blue breathing cues, choices above canvas for 1-screen mobile visibility, 60fps glides!
 
-import { audio } from '../audio.js?v=173';
-import { createLessonSession } from '../lesson-session.js?v=173';
-import { keypad } from '../keypad.js?v=173';
+import { audio } from '../audio.js?v=174';
+import { createLessonSession } from '../lesson-session.js?v=174';
+import { keypad } from '../keypad.js?v=174';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=173';
+} from '../compass-ruler.js?v=174';
 import {
   svgArc,
   renderFloatTip,
@@ -22,7 +22,7 @@ import {
   animateCompassGlide,
   animateCompassSweep,
   animateStraightedgeDraw
-} from '../u4-ui.js?v=173';
+} from '../u4-ui.js?v=174';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -33,7 +33,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=173';
+} from '../lesson-kit.js?v=174';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -552,27 +552,29 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
   function renderStep2(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const Y = 104, GAP = 48, END_X = 282;
+    const Y = 80, GAP = 48, END_X = 282;
     const BASE_X = [26, 74, 122];
     const NEW_X = [170, 218, 266];
     const allPlanted = local.s2Planted >= 3;
     const lastX = local.s2Planted > 0 ? NEW_X[local.s2Planted - 1] : BASE_X[2];
     const nextX = local.s2Planted < 3 ? NEW_X[local.s2Planted] : null;
 
-    let topTip = '';
+    let canvasTip = '';
     if (!locked) {
       if (!local.s2Measured) {
-        topTip = renderFloatTip('第一步', '点红点，量出相邻两棵树的间隔', { arrowPct: 26 });
+        canvasTip = renderCanvasTip('第一步', '点红点，量出相邻两棵树的间隔', { xPct: 40, yPct: -4, arrowPct: 24 });
       } else if (!allPlanted && nextX) {
-        const xp = Math.min(82, Math.max(24, Math.round((nextX / 320) * 100)));
-        topTip = renderFloatTip('第二步', `点红点种下一棵树（已种 ${local.s2Planted}/3 棵）`, { arrowPct: xp });
+        const targetPct = (nextX / 320) * 100;
+        const bx = Math.min(62, Math.max(40, Math.round(targetPct)));
+        const arrowPct = Math.min(88, Math.max(16, Math.round(50 + (targetPct - bx) * 1.45)));
+        canvasTip = renderCanvasTip('第二步', `点红点种下一棵树（已种 ${local.s2Planted}/3 棵）`, { xPct: bx, yPct: -4, arrowPct });
       }
     }
 
     const compSvg = !locked && !allPlanted
       ? (!local.s2Measured
-        ? buildRealisticCompassInnerSVG(BASE_X[0], Y, BASE_X[0] + 22, Y, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 22, width: 320, height: 146 })
-        : buildRealisticCompassInnerSVG(lastX, Y, lastX + GAP, Y, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: GAP, width: 320, height: 146 }))
+        ? buildRealisticCompassInnerSVG(BASE_X[0], Y, BASE_X[0] + 22, Y, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 22, width: 320, height: 112 })
+        : buildRealisticCompassInnerSVG(lastX, Y, lastX + GAP, Y, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: GAP, width: 320, height: 112 }))
       : '';
 
     mainEl.innerHTML = `
@@ -585,14 +587,14 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
         </div>
 
         <div class="cr-shell is-minimal">
-          ${topTip}
           <div class="cr-canvas-plain">
-            <svg class="cr-svg" viewBox="0 0 320 146" role="img" aria-label="公园小路等距种树画布">
+            ${canvasTip}
+            <svg class="cr-svg" viewBox="0 0 320 112" role="img" aria-label="公园小路等距种树画布">
               <!-- Park road & end marker -->
               <rect x="16" y="${Y - 3}" width="${END_X - 16}" height="6" rx="3" fill="#E3DAC6"/>
               <line x1="20" y1="${Y}" x2="${END_X}" y2="${Y}" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round"/>
-              <line x1="${END_X}" y1="${Y - 12}" x2="${END_X}" y2="${Y + 12}" stroke="#C93B2B" stroke-width="2.6" stroke-linecap="round"/>
-              <text x="${END_X}" y="${Y + 26}" text-anchor="middle" font-size="11" font-weight="900" fill="#B94133">路端</text>
+              <line x1="${END_X}" y1="${Y - 11}" x2="${END_X}" y2="${Y + 11}" stroke="#C93B2B" stroke-width="2.6" stroke-linecap="round"/>
+              <text x="${END_X}" y="${Y + 24}" text-anchor="middle" font-size="11" font-weight="900" fill="#B94133">路端</text>
 
               <!-- Measured interval highlight -->
               ${local.s2Measured ? `<line x1="${BASE_X[0]}" y1="${Y}" x2="${BASE_X[1]}" y2="${Y}" stroke="#C88D2A" stroke-width="3.2" stroke-linecap="round"/>` : ''}
@@ -610,16 +612,16 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
               ${allPlanted ? `
                 <path d="${svgArc(NEW_X[2], Y, GAP, -28, 22)}" fill="none" stroke="#E04638" stroke-width="1.8" stroke-dasharray="3.5 3"/>
                 <line x1="${END_X}" y1="${Y}" x2="${NEW_X[2] + GAP}" y2="${Y}" stroke="#E04638" stroke-width="2.4" stroke-dasharray="3 2.5"/>
-                <text x="278" y="${Y - 22}" text-anchor="end" font-size="10.5" font-weight="900" fill="#E04638">再种会超出路端</text>
+                <text x="310" y="24" text-anchor="end" font-size="10.5" font-weight="900" fill="#E04638">再种会超出路端</text>
               ` : ''}
 
               <!-- Live sweep arc -->
               <path id="s2-live-arc" d="" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="3.5 3"/>
 
-              <!-- Existing 3 trees & newly planted trees -->
+              <!-- Existing 3 trees (muted gray) & newly planted trees (emerald conifer) -->
               ${BASE_X.map((x) => svgTreeIcon(x, Y, { isNew: false })).join('')}
               ${NEW_X.slice(0, local.s2Planted).map((x) => svgTreeIcon(x, Y, { isNew: true })).join('')}
-              <text x="${BASE_X[2]}" y="${Y + 18}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569">第3棵</text>
+              <text x="${BASE_X[2]}" y="${Y + 17}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569">第3棵</text>
 
               <g id="s2-compass-layer" pointer-events="none">${compSvg}</g>
 
@@ -653,8 +655,8 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
     mainEl.querySelector('[data-s2-measure]')?.addEventListener('click', () => {
       audio.tap();
       const layer = mainEl.querySelector('#s2-compass-layer');
-      animateCompassGlide(animState, layer, { cx: BASE_X[0], cy: Y, r: 22, ang: 0 }, { cx: BASE_X[0], cy: Y, r: GAP, ang: 0 }, { width: 320, height: 146, duration: 260 }, () => {
-        animateCompassGlide(animState, layer, { cx: BASE_X[0], cy: Y, r: GAP, ang: 0 }, { cx: BASE_X[2], cy: Y, r: GAP, ang: 0 }, { width: 320, height: 146, duration: 380 }, () => {
+      animateCompassGlide(animState, layer, { cx: BASE_X[0], cy: Y, r: 22, ang: 0 }, { cx: BASE_X[0], cy: Y, r: GAP, ang: 0 }, { width: 320, height: 112, duration: 260 }, () => {
+        animateCompassGlide(animState, layer, { cx: BASE_X[0], cy: Y, r: GAP, ang: 0 }, { cx: BASE_X[2], cy: Y, r: GAP, ang: 0 }, { width: 320, height: 112, duration: 380 }, () => {
           local.s2Measured = true;
           local.feedback = null;
           render();
@@ -665,7 +667,7 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
       audio.tap();
       const layer = mainEl.querySelector('#s2-compass-layer');
       const arcEl = mainEl.querySelector('#s2-live-arc');
-      animateCompassSweep(animState, layer, arcEl, lastX, Y, GAP, -34, 14, { width: 320, height: 146, duration: 300 }, () => {
+      animateCompassSweep(animState, layer, arcEl, lastX, Y, GAP, -34, 14, { width: 320, height: 112, duration: 300 }, () => {
         local.s2Planted = Math.min(3, local.s2Planted + 1);
         local.feedback = null;
         render();
@@ -719,20 +721,20 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
   function renderStep3(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const A = { x: 36, y: 128 }, B = { x: 100, y: 96 }, L = Math.hypot(64, 32); // 71.55
-    const C = { x: 144, y: 74 }, D = { x: 164, y: 64 }, E = { x: 190, y: 51 }, F = { x: 256, y: 18 };
+    const A = { x: 48, y: 120 }, B = { x: 112, y: 88 }, L = Math.hypot(64, 32); // 71.55
+    const C = { x: 156, y: 66 }, D = { x: 176, y: 56 }, E = { x: 202, y: 43 }, F = { x: 268, y: 10 };
     const escAng = (Math.atan2(F.y - A.y, F.x - A.x) * 180) / Math.PI; // -26.57°
 
     const arcDone = hasArcCoveringAngles(local.s3CR, B.x, B.y, L, [escAng], { angleTol: 9 });
     if (local.s3Phase === 1 && arcDone) local.s3Phase = 2;
     if (local.s3Phase >= 2 && !arcDone) local.s3Phase = 0;
 
-    let topTip = '';
+    let canvasTip = '';
     if (!locked) {
       if (local.s3Phase === 0) {
-        topTip = renderFloatTip('第一步', '点 B 处红点，量出 AB 长度', { arrowPct: 34 });
+        canvasTip = renderCanvasTip('第一步', '点 B 处红点，量 AB', { xPct: 26, yPct: 14, arrowPct: 68 });
       } else if (local.s3Phase === 1) {
-        topTip = renderFloatTip('第二步', '拖蓝色笔尖画弧，找出终点', { arrowPct: 50 });
+        canvasTip = renderCanvasTip('第二步', '拖蓝笔尖画弧找终点', { xPct: 29, yPct: 2, arrowPct: 76 });
       }
     }
 
@@ -747,7 +749,7 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
       ${[
         { pt: A, lbl: 'A', dy: 18, col: '#9A6212' },
         { pt: B, lbl: 'B', dy: 18, col: '#9A6212' },
-        { pt: C, lbl: 'C', dy: -11, col: '#2C6AA0' },
+        { pt: C, lbl: 'C', dy: 18, col: '#2C6AA0' },
         { pt: D, lbl: 'D', dy: -11, col: locked ? '#237A4B' : '#2C6AA0' },
         { pt: E, lbl: 'E', dy: -11, col: '#2C6AA0' }
       ].map(({ pt, lbl, dy, col }) => `
@@ -778,13 +780,13 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
       const host = mainEl.querySelector('#cr-host');
       host.innerHTML = `
         <div class="cr-shell is-minimal">
-          ${topTip}
           <div class="cr-canvas-plain">
-            <svg class="cr-svg" viewBox="0 0 320 156" role="img" aria-label="扶梯等长复制画布">
+            ${canvasTip}
+            <svg class="cr-svg" viewBox="0 0 320 144" role="img" aria-label="扶梯等长复制画布">
               ${sceneBefore}
               <g id="s3-compass-layer" pointer-events="none">
                 ${buildRealisticCompassInnerSVG(A.x, A.y, A.x + 28 * Math.cos((escAng * Math.PI) / 180), A.y + 28 * Math.sin((escAng * Math.PI) / 180), {
-                  showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 28, width: 320, height: 156
+                  showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 28, width: 320, height: 144
                 })}
               </g>
               ${!locked ? `
@@ -805,8 +807,8 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
       host.querySelector('[data-s3-measure]')?.addEventListener('click', () => {
         audio.tap();
         const layer = host.querySelector('#s3-compass-layer');
-        animateCompassGlide(animState, layer, { cx: A.x, cy: A.y, r: 28, ang: escAng }, { cx: A.x, cy: A.y, r: L, ang: escAng }, { width: 320, height: 156, duration: 280 }, () => {
-          animateCompassGlide(animState, layer, { cx: A.x, cy: A.y, r: L, ang: escAng }, { cx: B.x, cy: B.y, r: L, ang: -64 }, { width: 320, height: 156, duration: 400 }, () => {
+        animateCompassGlide(animState, layer, { cx: A.x, cy: A.y, r: 28, ang: escAng }, { cx: A.x, cy: A.y, r: L, ang: escAng }, { width: 320, height: 144, duration: 280 }, () => {
+          animateCompassGlide(animState, layer, { cx: A.x, cy: A.y, r: L, ang: escAng }, { cx: B.x, cy: B.y, r: L, ang: -64 }, { width: 320, height: 144, duration: 400 }, () => {
             local.s3Phase = 1;
             local.s3CR = createEmptyCRState('compass');
             local.s3CR.pencilDeg = -64;
@@ -818,12 +820,12 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
     } else {
       mountCompassRuler(mainEl.querySelector('#cr-host'), {
         width: 320,
-        height: 156,
+        height: 144,
         tools: ['compass'],
         minimalLayout: true,
         hideStepBtns: true,
         locked,
-        topOverlayHtml: topTip,
+        canvasOverlayHtml: canvasTip,
         showIntersectionTargets: false,
         extraSvgBefore: sceneBefore,
         presetCompass: {
@@ -894,10 +896,10 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
     const orderOk = orderStr === 'C,A,B' || orderStr === 'A,C,B';
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">把三张步骤卡排成合理的尺规作等长线段顺序。</h1>
+      <h1 class="duo-prompt-stem">画一条与已知线段等长的线段，需要经过哪些步骤？按照作图顺序，依次点击下面的三个选项。</h1>
       <div class="duo-stage" style="gap:8px;">
         <div class="duo-method-card" style="gap:6px;">
-          <div style="font-size:12.5px;font-weight:800;color:#64748B;">已排顺序（点击可移回）：</div>
+          <div style="font-size:12.5px;font-weight:800;color:#64748B;">点击下方选项进行排序，点击已选步骤可撤回。</div>
           ${[0, 1, 2].map((slot) => {
             const cid = local.s4Order[slot];
             const card = cards.find((x) => x.id === cid);
