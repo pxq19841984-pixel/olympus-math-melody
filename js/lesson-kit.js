@@ -2,9 +2,9 @@
 // Keeps topbar, phase strip, keypad blank auto-advance, collapsible hints, notes modal,
 // and unflattened 3D victory medal celebration 100% consistent across all lessons.
 
-import { audio } from './audio.js?v=181';
-import { keypad } from './keypad.js?v=181';
-import { renderOrnateVictoryMedalSVG } from './olympus-svgs.js?v=181';
+import { audio } from './audio.js?v=182';
+import { keypad } from './keypad.js?v=182';
+import { renderOrnateVictoryMedalSVG } from './olympus-svgs.js?v=182';
 
 export function startVictoryConfetti(canvas, animState) {
   if (!canvas) return;
@@ -112,25 +112,34 @@ export function openNotesDialog(title, sectionsHtml) {
   };
 }
 
-export function renderPhaseTabsHtml(step, totalSteps = 8) {
-  const p1State = step > 3 ? 'is-done' : 'is-active';
-  const p2State = step > 4 ? 'is-done' : (step === 4 ? 'is-active' : '');
-  const p3State = step >= 5 ? 'is-active' : '';
-  const p1Cnt = step < 4 ? `<span class="duo-phase-cnt">${step + 1}/4</span>` : '';
-  const p3Total = totalSteps - 5;
-  const p3Cnt = step >= 5 && step < totalSteps ? `<span class="duo-phase-cnt">${step - 4}/${p3Total}</span>` : '';
+export function renderPhaseTabsHtml(step, totalSteps = 8, phaseCounts = null) {
+  const [p1Total, p2Total, p3Total] = Array.isArray(phaseCounts) && phaseCounts.length === 3
+    ? phaseCounts
+    : [4, 1, Math.max(1, totalSteps - 5)];
+  const p2Start = p1Total;
+  const p3Start = p1Total + p2Total;
+  const p1State = step >= p2Start ? 'is-done' : 'is-active';
+  const p2State = step >= p3Start ? 'is-done' : (step >= p2Start ? 'is-active' : '');
+  const p3State = step >= p3Start ? 'is-active' : '';
+  const p1Cnt = step < p2Start ? `<span class="duo-phase-cnt">${step + 1}/${p1Total}</span>` : '';
+  const p2Cnt = p2Total > 1 && step >= p2Start && step < p3Start
+    ? `<span class="duo-phase-cnt">${step - p2Start + 1}/${p2Total}</span>`
+    : '';
+  const p3Cnt = step >= p3Start && step < totalSteps
+    ? `<span class="duo-phase-cnt">${step - p3Start + 1}/${p3Total}</span>`
+    : '';
   return `
     <nav class="duo-phase-strip" aria-label="三步预习阶段">
       <div class="duo-phase-tabs">
         <div class="duo-phase-tab ${p1State}">① 学例题${p1Cnt}</div>
-        <div class="duo-phase-tab ${p2State}">② 理知识</div>
+        <div class="duo-phase-tab ${p2State}">② 理知识${p2Cnt}</div>
         <div class="duo-phase-tab ${p3State}">③ 做练习${p3Cnt}</div>
       </div>
     </nav>
   `;
 }
 
-export function renderLessonShell(container, { unitHeader, lessonSub, kpBanner, step, totalSteps = 8, session, onBack, onNotes }) {
+export function renderLessonShell(container, { unitHeader, lessonSub, kpBanner, step, totalSteps = 8, phaseCounts = null, session, onBack, onNotes }) {
   container.innerHTML = `
     <div class="duo-shell">
       <header class="duo-topbar has-kp-banner">
@@ -148,7 +157,7 @@ export function renderLessonShell(container, { unitHeader, lessonSub, kpBanner, 
         </div>
         <div class="duo-kp-banner">${kpBanner}</div>
       </header>
-      ${renderPhaseTabsHtml(step, totalSteps)}
+      ${renderPhaseTabsHtml(step, totalSteps, phaseCounts)}
       <main class="duo-main" id="duo-main"></main>
       <footer class="duo-footer" id="duo-footer"></footer>
     </div>
@@ -269,7 +278,7 @@ export function renderVictoryScreen(container, {
   onNotes
 }) {
   container.innerHTML = `
-    <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=181');background-size:cover;background-position:center;overflow:hidden;">
+    <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=182');background-size:cover;background-position:center;overflow:hidden;">
       <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
       <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

@@ -5,15 +5,15 @@
 // - Directional curved arrow hints + preserved real drawn arcs + no stray straightedge overlay
 // - 5-stage 60fps rigid-body post-check proof animation (edge light-trails -> unfolded true-length horizontal comparison!)
 
-import { audio } from '../audio.js?v=181';
-import { createLessonSession } from '../lesson-session.js?v=181';
+import { audio } from '../audio.js?v=182';
+import { createLessonSession } from '../lesson-session.js?v=182';
 import {
   createEmptyCRState,
   mountCompassRuler,
   hasArcCoveringAngles,
   hasArcCoveringSpan,
   buildRealisticCompassInnerSVG
-} from '../compass-ruler.js?v=181';
+} from '../compass-ruler.js?v=182';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=181';
+} from '../lesson-kit.js?v=182';
 import {
   svgArc,
   renderFloatTip,
@@ -31,18 +31,21 @@ import {
   animateStraightedgeDraw,
   renderTriangleProofFrameSVG,
   animateTriangleProof
-} from '../u4-ui.js?v=181';
+} from '../u4-ui.js?v=182';
 
-const TOTAL_STEPS = 8;
-const SCHEMA_VER = 3;
+const TOTAL_STEPS = 11;
+const SCHEMA_VER = 4;
 const SQRT3 = Math.sqrt(3);
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">用尺规作等边三角形（两弧交点）</span>',
   '★ 知识点 2：<span class="kp-text-gold">理解第三个顶点为何在双弧交点</span>',
-  '★ 知识点 3：<span class="kp-text-gold">探索等腰三角形能否围成（两弧相交）</span>',
+  '★ 知识点 3：<span class="kp-text-gold">探索哪种拼法能围成三角形</span>',
   '★ 知识点 4：<span class="kp-text-gold">两边之和等于第三边能否围成三角形</span>',
-  '★ 理知识：<span class="kp-text-gold">尺规作三角形与三边关系</span>',
+  '★ 理知识 1/4：<span class="kp-text-gold">第三个顶点在哪里？</span>',
+  '★ 理知识 2/4：<span class="kp-text-gold">圆规开口需要改变吗？</span>',
+  '★ 理知识 3/4：<span class="kp-text-gold">碰到了，就能围成三角形吗？</span>',
+  '★ 理知识 4/4：<span class="kp-text-gold">寻找符合条件的三角形</span>',
   '★ 做练习 · 设计等腰窗花（<span class="kp-text-gold">作等腰三角形</span>）',
   '★ 做练习 · 机器人三角支架（<span class="kp-text-gold">三边不等作图</span>）',
   '★ 做练习 · 奥林匹斯三角徽章（<span class="kp-text-gold">嵌套等边三角形</span>）'
@@ -66,36 +69,49 @@ function makeInitialLocal() {
     // Step 1: 第三个顶点在哪里
     s1Pick: '',
 
-    // Step 2: 两种等腰三角形 (dual tab)
-    s2Tab: 'long',
-    s2LongPhase: 0, // 0=取长边作腰 -> 1=A画弧 -> 2=B画弧 -> 3=点交点C -> 4=完成
-    s2LongCR: createEmptyCRState('compass'),
-    s2LongAns: '',
-    s2ShortPhase: 0, // 0=取短边作腰 -> 1=A画半圆弧 -> 2=B画半圆弧 -> 3=完成(发现空隙)
-    s2ShortCR: createEmptyCRState('compass'),
-    s2ShortAns: '',
+    // Step 2: 哪种拼法能围成三角形（0=待试甲 -> 1=甲完成待试乙 -> 2=甲乙均完成可作答）
+    s2Phase: 0,
+    s2Pick: '',
+    s2AnimMode: '', // '' | 'jia' | 'yi' | 'proof'
 
     // Step 3: 4, 4, 8 共线相切
     s3Phase: 0, // 0=点Q取4cm -> 1=A画半圆弧 -> 2=B画半圆弧 -> 3=完成(只在底边接触)
     s3CR: createEmptyCRState('compass'),
     s3Pick: '',
 
-    // Step 4: 理知识
-    s4Picks: ['', '', ''],
-    s4Multi: [],
+    // Step 4: 理知识 1/4 第三个顶点在哪里
+    k1Played: false,
+    k1Pick: '',
+    k1Anim: '',
 
-    // Step 5: 做练习 1/3 设计等腰窗花 (0=量短底 -> 1=点A画底AB -> 2=量长斜边 -> 3=点A放圆规 -> 4=A画弧 -> 5=点B移圆规 -> 6=B画弧 -> 7=点C连边 -> 8=完成)
+    // Step 5: 理知识 2/4 圆规开口需要改变吗
+    k2Played: false,
+    k2Pick: '',
+    k2Anim: '',
+
+    // Step 6: 理知识 3/4 碰到了就能围成三角形吗（三根杆合拢）
+    k3Played: false,
+    k3Pick: '',
+    k3Anim: '',
+
+    // Step 7: 理知识 4/4 周长7cm寻找符合条件的三角形（多选+保留对比+旋转成三角形）
+    k4Tested: [],
+    k4Selected: [],
+    k4Anim: '',
+    k4LatestOpt: '',
+
+    // Step 8: 做练习 1/3 设计等腰窗花
     s5Phase: 0,
     s5CR: createEmptyCRState('compass'),
     s5ProofAnim: '',
 
-    // Step 6: 做练习 2/3 机器人三角支架 (0=量长底 -> 1=点A画底AB -> 2=任选中/短 -> 3=点A放圆规 -> 4=A画弧 -> 5=量另一斜边 -> 6=点B移圆规 -> 7=B画弧 -> 8=点C连边 -> 9=完成)
+    // Step 9: 做练习 2/3 机器人三角支架
     s6Phase: 0,
     s6FirstSide: '', // 'mid' | 'short'
     s6CR: createEmptyCRState('compass'),
     s6ProofAnim: '',
 
-    // Step 7: 做练习 3/3 奥林匹斯三角徽章 (0=点E量DE -> 1=D画弧 -> 2=点E移圆规 -> 3=E画弧 -> 4=点F连边 -> 5=完成)
+    // Step 10: 做练习 3/3 奥林匹斯三角徽章
     s7Phase: 0,
     s7CR: createEmptyCRState('compass'),
     s7ProofAnim: ''
@@ -123,8 +139,9 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     lessonTitle: '尺规作三角形',
     totalSteps: TOTAL_STEPS,
     stepLabels: [
-      '科技节等边三角形徽章', '第三个顶点在哪里', '两种等腰三角形', '只有接触点算吗',
-      '理知识：尺规作三角形', '设计等腰窗花', '机器人三角支架', '奥林匹斯三角徽章'
+      '科技节等边三角形徽章', '第三个顶点在哪里', '哪种拼法能围成三角形', '只有接触点算吗',
+      '理知识1：第三个顶点', '理知识2：圆规开口', '理知识3：合拢三根杆', '理知识4：周长7厘米',
+      '设计等腰窗花', '机器人三角支架', '奥林匹斯三角徽章'
     ],
     local,
     onRender: () => render(),
@@ -557,375 +574,420 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
   }
 
   /* ==========================================================================
-     Step 2: 两种等腰三角形都能画吗 (320×194，双标签 + 选项上移 + 零工具栏)
+     Step 2: 学例题第 3 题｜哪种拼法能围成三角形？(320×228 -> 320×330 on proof)
+     长线段=78(金色), 短线段=32(蓝色), 2×32=64 < 78 (14px清晰空隙)
+     无切换页签、无工具栏、无重复提问；点击参考线段直接触发系统自动作图并同时保留甲、乙！
      ========================================================================== */
   function renderStep2(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const isLong = local.s2Tab === 'long';
-    const cLongY = 172 - Math.sqrt(90 * 90 - 20 * 20); // 84.25
-    const longDone = local.s2LongPhase >= 4;
-    const shortDone = local.s2ShortPhase >= 3;
-    const curDone = isLong ? longDone : shortDone;
-    const curAns = isLong ? local.s2LongAns : local.s2ShortAns;
-    const needChoicePulse = curDone && !curAns && !locked;
+    const p = local.s2Phase; // 0=待试甲, 1=甲完成待试乙, 2=甲乙均完成
+    const L_LONG = 78;
+    const L_SHORT = 32;
+    const svgH = locked ? 330 : 228;
+
+    // Reference bars (same scale everywhere!)
+    const refLong = { x1: 28, y: 30, x2: 28 + L_LONG };
+    const refShort = { x1: 28, y: 52, x2: 28 + L_SHORT };
+
+    // Experiment 甲: base = short(32), legs = long(78) -> C(160, 75.66)
+    const jA = { x: 144, y: 152 };
+    const jB = { x: 176, y: 152 };
+    const jC = { x: 160, y: 152 - Math.sqrt(L_LONG * L_LONG - 16 * 16) }; // 75.66
+    const jAngA = (Math.atan2(jC.y - jA.y, jC.x - jA.x) * 180) / Math.PI; // -78.16
+    const jAngB = (Math.atan2(jC.y - jB.y, jC.x - jB.x) * 180) / Math.PI; // -101.84
+
+    // Experiment 乙: base = long(78), arcs = short(32) -> 14px gap!
+    const yA = { x: 121, y: 210 };
+    const yB = { x: 199, y: 210 };
+
+    const needChoicePulse = p >= 2 && !local.s2Pick && !locked;
+
+    // Floating bubble positioned cleanly above the reference bars (zero text overlap!)
+    let topTip = '';
+    if (!locked) {
+      if (p === 0) topTip = renderFloatTip('第一步', '点击金色长线段，试一试', { arrowPct: 24 });
+      else if (p === 1) topTip = renderFloatTip('第二步', '点击蓝色短线段，再试一次', { arrowPct: 18 });
+    }
+
+    const renderJiaStatic = () => `
+      <line x1="${jA.x}" y1="${jA.y}" x2="${jB.x}" y2="${jB.y}" stroke="#2C6AA0" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="${svgArc(jA.x, jA.y, L_LONG, jAngA - 14, jAngA + 16)}" fill="none" stroke="#C88D2A" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round"/>
+      <path d="${svgArc(jB.x, jB.y, L_LONG, jAngB - 16, jAngB + 14)}" fill="none" stroke="#C88D2A" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round"/>
+      <polygon points="${jA.x},${jA.y} ${jB.x},${jB.y} ${jC.x},${jC.y.toFixed(1)}" fill="rgba(200,141,42,0.11)" stroke="none"/>
+      <line x1="${jA.x}" y1="${jA.y}" x2="${jC.x}" y2="${jC.y.toFixed(1)}" stroke="#C88D2A" stroke-width="2.8" stroke-linecap="round"/>
+      <line x1="${jB.x}" y1="${jB.y}" x2="${jC.x}" y2="${jC.y.toFixed(1)}" stroke="#C88D2A" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="${jA.x}" cy="${jA.y}" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
+      <circle cx="${jB.x}" cy="${jB.y}" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
+      <circle cx="${jC.x}" cy="${jC.y.toFixed(1)}" r="3.8" fill="#C88D2A" stroke="#FFF" stroke-width="1.4"/>
+    `;
+
+    const renderYiStatic = () => `
+      <line x1="${yA.x}" y1="${yA.y}" x2="${yB.x}" y2="${yB.y}" stroke="#C88D2A" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="${svgArc(yA.x, yA.y, L_SHORT, -58, 12)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+      <path d="${svgArc(yB.x, yB.y, L_SHORT, 168, 238)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+      <circle cx="${yA.x}" cy="${yA.y}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+      <circle cx="${yB.x}" cy="${yB.y}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+    `;
+
+    const renderProofFrame = (prog) => {
+      const t = Math.max(0, Math.min(1, prog));
+      const e = 1 - Math.pow(1 - t, 3);
+      const ax = 66;
+      const g2x = ax + L_LONG * (0.2 + 0.8 * e);
+      const b2x = ax + L_SHORT * (0.2 + 0.8 * e);
+      const fade = Math.max(0, Math.min(1, (t - 0.6) / 0.4));
+      return `
+        <line x1="16" y1="224" x2="304" y2="224" stroke="#E5D9BE" stroke-width="1.2"/>
+        <line x1="${ax}" y1="234" x2="${ax}" y2="320" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="3 3"/>
+        <text x="${ax}" y="233" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748B">起点对齐</text>
+
+        <!-- 甲：两根长线段首尾相接 vs 一根短线段 -->
+        <text x="58" y="254" text-anchor="end" font-size="11" font-weight="900" fill="#172B46">甲</text>
+        <line x1="${ax}" y1="246" x2="${ax + L_LONG}" y2="246" stroke="#C88D2A" stroke-width="3.4" stroke-linecap="round"/>
+        <line x1="${g2x.toFixed(1)}" y1="246" x2="${(g2x + L_LONG).toFixed(1)}" y2="246" stroke="#D97706" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="${ax}" cy="246" r="2.8" fill="#C88D2A" stroke="#FFF" stroke-width="1"/>
+        <circle cx="${(ax + L_LONG).toFixed(1)}" cy="246" r="2.8" fill="#FFF" stroke="#C88D2A" stroke-width="1.4"/>
+        <circle cx="${(g2x + L_LONG).toFixed(1)}" cy="246" r="2.8" fill="#D97706" stroke="#FFF" stroke-width="1"/>
+        <line x1="${ax}" y1="259" x2="${ax + L_SHORT}" y2="259" stroke="#2C6AA0" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="${ax}" cy="259" r="2.8" fill="#2C6AA0" stroke="#FFF" stroke-width="1"/>
+        <circle cx="${ax + L_SHORT}" cy="259" r="2.8" fill="#2C6AA0" stroke="#FFF" stroke-width="1"/>
+        <text x="${(ax + L_LONG * 2 + 8).toFixed(1)}" y="256" font-size="10.5" font-weight="900" fill="#237A4B" opacity="${fade.toFixed(2)}">两长 &gt; 一短</text>
+
+        <!-- 乙：两根短线段首尾相接 vs 一根长线段 -->
+        <text x="58" y="302" text-anchor="end" font-size="11" font-weight="900" fill="#172B46">乙</text>
+        <line x1="${ax}" y1="294" x2="${ax + L_SHORT}" y2="294" stroke="#2C6AA0" stroke-width="3.4" stroke-linecap="round"/>
+        <line x1="${b2x.toFixed(1)}" y1="294" x2="${(b2x + L_SHORT).toFixed(1)}" y2="294" stroke="#3B82F6" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="${ax}" cy="294" r="2.8" fill="#2C6AA0" stroke="#FFF" stroke-width="1"/>
+        <circle cx="${(ax + L_SHORT).toFixed(1)}" cy="294" r="2.8" fill="#FFF" stroke="#2C6AA0" stroke-width="1.4"/>
+        <circle cx="${(b2x + L_SHORT).toFixed(1)}" cy="294" r="2.8" fill="#3B82F6" stroke="#FFF" stroke-width="1"/>
+        <line x1="${ax}" y1="307" x2="${ax + L_LONG}" y2="307" stroke="#C88D2A" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="${ax}" cy="307" r="2.8" fill="#C88D2A" stroke="#FFF" stroke-width="1"/>
+        <circle cx="${ax + L_LONG}" cy="307" r="2.8" fill="#C88D2A" stroke="#FFF" stroke-width="1"/>
+        <g opacity="${fade.toFixed(2)}">
+          <line x1="${ax + L_SHORT * 2}" y1="289" x2="${ax + L_SHORT * 2}" y2="313" stroke="#E04638" stroke-width="1.4" stroke-dasharray="3 2"/>
+          <line x1="${ax + L_SHORT * 2 + 2}" y1="294" x2="${ax + L_LONG}" y2="294" stroke="#E04638" stroke-width="2.4" stroke-dasharray="3 2"/>
+          <text x="${ax + L_LONG + 8}" y="304" font-size="10.5" font-weight="900" fill="#C93B2B">两短 &lt; 一长（够不着）</text>
+        </g>
+      `;
+    };
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">用长、短两条线段分别尝试：①长边作腰、②短边作腰。画弧验证能否围成三角形。</h1>
-      <div class="duo-stage" style="gap:7px;">
-        <div class="b1-tab-row">
-          <button class="b1-tab-btn ${isLong ? 'is-active' : ''} ${!isLong && (!longDone || !local.s2LongAns) && shortDone && local.s2ShortAns ? 'b2-card-breathe' : ''}" data-s2tab="long" type="button">
-            ① 长边作腰 ${local.s2LongAns ? `(${local.s2LongAns})` : ''}
-          </button>
-          <button class="b1-tab-btn ${!isLong ? 'is-active' : ''} ${isLong && (!shortDone || !local.s2ShortAns) && longDone && local.s2LongAns ? 'b2-card-breathe' : ''}" data-s2tab="short" type="button">
-            ② 短边作腰 ${local.s2ShortAns ? `(${local.s2ShortAns})` : ''}
-          </button>
+      <h1 class="duo-prompt-stem">用两根长线段和一根短线段，或两根短线段和一根长线段，哪种拼法能围成三角形？试一试。</h1>
+      <div class="duo-stage" style="gap:8px;">
+        <div class="cr-shell is-minimal">
+          ${topTip}
+          <div class="cr-canvas-plain">
+            <svg class="cr-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="甲乙两种拼法对比实验画布">
+              <!-- Top Reference Segments -->
+              <g id="s2-tap-long" style="${p === 0 && !locked ? 'cursor:pointer;' : ''}">
+                ${p === 0 && !locked ? `<line x1="${refLong.x1}" y1="${refLong.y}" x2="${refLong.x2}" y2="${refLong.y}" stroke="rgba(224,70,56,0.22)" stroke-width="14" stroke-linecap="round" class="cr-pt-pulse"/>` : ''}
+                <line x1="${refLong.x1}" y1="${refLong.y}" x2="${refLong.x2}" y2="${refLong.y}" stroke="#C88D2A" stroke-width="3.6" stroke-linecap="round"/>
+                <circle cx="${refLong.x1}" cy="${refLong.y}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+                <circle cx="${refLong.x2}" cy="${refLong.y}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+                <text x="${refLong.x2 + 12}" y="${refLong.y + 4}" font-size="11" font-weight="800" fill="#9A6B19">长线段</text>
+                ${p === 0 && !locked ? svgRedPulseTarget((refLong.x1 + refLong.x2) / 2, refLong.y, { hitR: 26 }) : ''}
+                ${p === 0 && !locked ? `<rect x="${refLong.x1 - 8}" y="${refLong.y - 14}" width="${L_LONG + 56}" height="26" fill="transparent"/>` : ''}
+              </g>
+
+              <g id="s2-tap-short" style="${p === 1 && !locked ? 'cursor:pointer;' : ''}">
+                ${p === 1 && !locked ? `<line x1="${refShort.x1}" y1="${refShort.y}" x2="${refShort.x2}" y2="${refShort.y}" stroke="rgba(224,70,56,0.22)" stroke-width="14" stroke-linecap="round" class="cr-pt-pulse"/>` : ''}
+                <line x1="${refShort.x1}" y1="${refShort.y}" x2="${refShort.x2}" y2="${refShort.y}" stroke="#2C6AA0" stroke-width="3.6" stroke-linecap="round"/>
+                <circle cx="${refShort.x1}" cy="${refShort.y}" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
+                <circle cx="${refShort.x2}" cy="${refShort.y}" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
+                <text x="${refShort.x2 + 12}" y="${refShort.y + 4}" font-size="11" font-weight="800" fill="#2C6AA0">短线段</text>
+                ${p === 1 && !locked ? svgRedPulseTarget((refShort.x1 + refShort.x2) / 2, refShort.y, { hitR: 24 }) : ''}
+                ${p === 1 && !locked ? `<rect x="${refShort.x1 - 8}" y="${refShort.y - 12}" width="${L_SHORT + 56}" height="24" fill="transparent"/>` : ''}
+              </g>
+
+              <line x1="16" y1="64" x2="304" y2="64" stroke="#E8DEC6" stroke-width="1.2"/>
+
+              <!-- Static Area Labels: 甲 (top) & 乙 (bottom), NOT switcher buttons -->
+              <rect x="16" y="72" width="26" height="20" rx="6" fill="#F4EFE2" stroke="#DECFA8" stroke-width="1.1"/>
+              <text x="29" y="86" text-anchor="middle" font-size="11.5" font-weight="900" fill="#172B46">甲</text>
+              ${p === 0 ? `<text x="160" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#94A3B8">两根长线段 + 一根短线段</text>` : ''}
+
+              <line x1="16" y1="164" x2="304" y2="164" stroke="#EFE6D2" stroke-width="1.1" stroke-dasharray="4 3"/>
+
+              <rect x="16" y="172" width="26" height="20" rx="6" fill="#F4EFE2" stroke="#DECFA8" stroke-width="1.1"/>
+              <text x="29" y="186" text-anchor="middle" font-size="11.5" font-weight="900" fill="#172B46">乙</text>
+              ${p < 2 ? `<text x="160" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#94A3B8">两根短线段 + 一根长线段</text>` : ''}
+
+              <!-- Preserved Experiment Layers -->
+              <g id="s2-jia-layer">${p >= 1 ? renderJiaStatic() : ''}</g>
+              <g id="s2-yi-layer">${p >= 2 ? renderYiStatic() : ''}</g>
+              <g id="s2-anim-layer" pointer-events="none"></g>
+              ${locked ? `<g id="s2-proof-layer">${local.s2AnimMode === 'proof' ? renderProofFrame(0) : renderProofFrame(1)}</g>` : ''}
+            </svg>
+          </div>
+          ${!locked && p > 0 ? `
+            <div class="cr-bottom-bar">
+              <div class="cr-util-group">
+                <button class="cr-util-btn" id="s2-reset" type="button">重置实验</button>
+              </div>
+            </div>
+          ` : ''}
         </div>
 
-        <div class="duo-method-card ${needChoicePulse ? 'b2-card-breathe' : ''}" style="gap:6px;padding:8px 11px;">
+        <div class="duo-method-card ${needChoicePulse ? 'b2-card-breathe' : ''}" style="gap:7px;padding:9px 11px;">
           <div style="font-size:13px;font-weight:800;color:#172B46;">
-            「${isLong ? '长边作腰、短边作底' : '短边作腰、长边作底'}」能否围成三角形？
+            ${p >= 2 ? '<span style="display:inline-block;background:#173257;color:#F8E1A6;font-size:10.5px;font-weight:900;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:1px;">第三步</span>观察两组图形，选出能围成三角形的一组：' : '完成甲、乙两组实验后，选择能围成三角形的一组：'}
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            ${['能', '不能'].map((v) => {
-              const expected = isLong ? '能' : '不能';
-              let cls = curAns === v ? 'is-sel' : '';
-              if (checked && curAns === v) cls = v === expected ? 'is-ok' : 'is-err';
-              return `<button class="b1-pill ${cls}" data-s2ans="${v}" type="button" style="min-height:38px;" ${locked ? 'disabled' : ''}>${v}</button>`;
+          <div style="display:grid;grid-template-columns:1fr;gap:7px;">
+            ${[
+              { id: '甲', label: '甲　两根长线段，一根短线段' },
+              { id: '乙', label: '乙　两根短线段，一根长线段' }
+            ].map((opt) => {
+              let cls = local.s2Pick === opt.id ? 'is-sel' : '';
+              if (checked && local.s2Pick === opt.id) cls = opt.id === '甲' ? 'is-ok' : 'is-err';
+              return `<button class="b1-check-opt ${cls}" data-s2pick="${opt.id}" type="button" style="padding:9px 12px;font-size:13.5px;font-weight:800;" ${locked || p < 2 ? 'disabled' : ''}>${opt.label}</button>`;
             }).join('')}
           </div>
         </div>
-
-        <div id="cr-host"></div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[2], '先看哪条边是底、哪条边作腰。只有当两条腰画出的圆弧能相交在底边外，才能围成三角形。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[2], '观察甲、乙两组中两段圆弧有没有相交，不相交时两弧之间有没有空隙。') : ''}
       </div>
     `;
 
-    const refBarsSvg = `
-      <line x1="22" y1="36" x2="112" y2="36" stroke="#C88D2A" stroke-width="3.2" stroke-linecap="round"/>
-      <circle cx="22" cy="36" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
-      <circle cx="112" cy="36" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
-      <text x="122" y="40" font-size="11" font-weight="800" fill="#9A6B19">长线段</text>
+    const jiaLayer = mainEl.querySelector('#s2-jia-layer');
+    const yiLayer = mainEl.querySelector('#s2-yi-layer');
+    const animLayer = mainEl.querySelector('#s2-anim-layer');
+    let playing = false;
 
-      <line x1="22" y1="58" x2="62" y2="58" stroke="#2C6AA0" stroke-width="3.2" stroke-linecap="round"/>
-      <circle cx="22" cy="58" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
-      <circle cx="62" cy="58" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
-      <text x="72" y="62" font-size="11" font-weight="800" fill="#2C6AA0">短线段</text>
-      <line x1="16" y1="70" x2="304" y2="70" stroke="#E8DEC6" stroke-width="1.2"/>
-    `;
+    const runTimeline = (durationMs, onFrame, onDone) => {
+      stopAnimState(animState);
+      const t0 = performance.now();
+      const tick = (now) => {
+        const elapsed = now - t0;
+        onFrame(Math.min(elapsed, durationMs));
+        if (elapsed < durationMs) animState.rafId = requestAnimationFrame(tick);
+        else { animState.rafId = null; if (onDone) onDone(); }
+      };
+      animState.rafId = requestAnimationFrame(tick);
+    };
 
-    const host = mainEl.querySelector('#cr-host');
+    const ease = (u) => {
+      const c = Math.max(0, Math.min(1, u));
+      return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2;
+    };
 
-    if (isLong) {
-      const p = local.s2LongPhase;
-      const baseSvg = `
-        <line x1="140" y1="172" x2="180" y2="172" stroke="#2C6AA0" stroke-width="3.2" stroke-linecap="round"/>
-        <circle cx="140" cy="172" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
-        <text x="131" y="187" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">A</text>
-        <circle cx="180" cy="172" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
-        <text x="189" y="187" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">B</text>
-        <text x="160" y="188" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2C6AA0">底(短)</text>
-      `;
-      const savedArcs = `
-        ${p >= 2 ? `<path d="${svgArc(140, 172, 90, -94, -56)}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
-        ${p >= 3 ? `<path d="${svgArc(180, 172, 90, -124, -86)}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
-      `;
-      const doneTri = p >= 4 ? `
-        <polygon points="140,172 180,172 160,${cLongY.toFixed(1)}" fill="rgba(35,122,75,0.13)" stroke="#237A4B" stroke-width="2.8" stroke-linejoin="round"/>
-        <circle cx="160" cy="${cLongY.toFixed(1)}" r="4.2" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
-        <text x="160" y="${(cLongY - 8).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="900" fill="#237A4B">C</text>
-      ` : '';
+    // Auto-play Experiment 甲 (~2.75s) when tapping gold segment
+    mainEl.querySelector('#s2-tap-long')?.addEventListener('click', () => {
+      if (locked || local.s2Phase !== 0 || playing) return;
+      playing = true;
+      audio.tap();
+      // Hide bubble & pulse immediately while playing
+      const tipEl = mainEl.querySelector('.cr-float-tip, .cr-canvas-tip');
+      if (tipEl) tipEl.style.display = 'none';
+      runTimeline(2750, (ms) => {
+        let jHtml = '';
+        let aHtml = '';
+        if (ms < 450) {
+          // 1. Copy blue short bar gliding to 甲 base
+          const e = ease(ms / 450);
+          const x1 = refShort.x1 + (jA.x - refShort.x1) * e;
+          const y1 = refShort.y + (jA.y - refShort.y) * e;
+          aHtml = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x1 + L_SHORT).toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#2C6AA0" stroke-width="3.4" stroke-linecap="round"/>`;
+        } else {
+          jHtml += `<line x1="${jA.x}" y1="${jA.y}" x2="${jB.x}" y2="${jB.y}" stroke="#2C6AA0" stroke-width="3.2" stroke-linecap="round"/>`;
+          jHtml += `<circle cx="${jA.x}" cy="${jA.y}" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/><circle cx="${jB.x}" cy="${jB.y}" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>`;
+        }
 
-      let topTip = '';
-      let canvasTip = '';
-      if (p === 0) topTip = renderFloatTip('第一步', '点长线段红点，用圆规取长线段作腰', { arrowPct: 35 });
-      else if (p === 1) canvasTip = renderCanvasTip('第二步', '拖蓝色笔尖，从 A 向上画弧', { xPct: 58, yPct: 32, arrowPct: 52 });
-      else if (p === 2) canvasTip = renderCanvasTip('第三步', '从 B 向上画弧，看两弧是否相交', { xPct: 48, yPct: 32, arrowPct: 48 });
-      else if (p === 3) canvasTip = renderCanvasTip('第四步', '点红点交点 C，连成等腰三角形', { xPct: 52, yPct: 26, arrowPct: 50 });
+        if (ms >= 450 && ms < 850) {
+          // 2. Compass measures gold long segment
+          const e = ease((ms - 450) / 400);
+          const r = 24 + (L_LONG - 24) * e;
+          aHtml = buildRealisticCompassInnerSVG(refLong.x1, refLong.y, refLong.x1 + r, refLong.y, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r, width: 320, height: svgH });
+        } else if (ms >= 850 && ms < 1150) {
+          // 3a. Glide compass needle to jA
+          const e = ease((ms - 850) / 300);
+          const cx = refLong.x1 + (jA.x - refLong.x1) * e;
+          const cy = refLong.y + (jA.y - refLong.y) * e;
+          const ang = (jAngA + 16) * e;
+          const rad = (ang * Math.PI) / 180;
+          aHtml = buildRealisticCompassInnerSVG(cx, cy, cx + L_LONG * Math.cos(rad), cy + L_LONG * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_LONG, width: 320, height: svgH });
+        } else if (ms >= 1150 && ms < 1600) {
+          // 3b. Sweep Arc 1 from jA
+          const e = ease((ms - 1150) / 450);
+          const curAng = (jAngA + 16) + ((jAngA - 14) - (jAngA + 16)) * e;
+          const rad = (curAng * Math.PI) / 180;
+          jHtml += `<path d="${svgArc(jA.x, jA.y, L_LONG, curAng, jAngA + 16)}" fill="none" stroke="#C88D2A" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+          aHtml = buildRealisticCompassInnerSVG(jA.x, jA.y, jA.x + L_LONG * Math.cos(rad), jA.y + L_LONG * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_LONG, width: 320, height: svgH });
+        } else if (ms >= 1600) {
+          jHtml += `<path d="${svgArc(jA.x, jA.y, L_LONG, jAngA - 14, jAngA + 16)}" fill="none" stroke="#C88D2A" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+        }
 
-      if (p === 1 || p === 2) {
-        const isA = p === 1;
-        const cx = isA ? 140 : 180;
-        const targetAng = isA ? -77 : -103;
-        mountCompassRuler(host, {
-          width: 320,
-          height: 194,
-          tools: ['compass'],
-          minimalLayout: true,
-          hideStepBtns: true,
-          showIntersectionTargets: false,
-          locked,
-          topOverlayHtml: topTip,
-          canvasOverlayHtml: canvasTip,
-          extraSvgBefore: refBarsSvg + baseSvg + savedArcs,
-          presetCompass: {
-            cx,
-            cy: 172,
-            r: 90,
-            centerId: isA ? 'A' : 'B',
-            startDeg: isA ? -54 : -126,
-            arcColor: '#C88D2A',
-            showGuideCircle: false,
-            showRotateHint: true,
-            rotateHintDir: isA ? 'ccw' : 'cw',
-            labelParts: false,
-            hideOnComplete: true,
-            isCompleted: (st) => hasArcCoveringAngles(st, cx, 172, 90, [targetAng], { angleTol: 9 })
-          },
-          state: local.s2LongCR,
-          onUndo: () => {
-            audio.tap();
-            local.s2LongCR = createEmptyCRState('compass');
-            local.s2LongPhase = Math.max(0, local.s2LongPhase - 1);
-            render();
-          },
-          onReset: () => {
-            local.s2LongPhase = 0;
-            local.s2LongCR = createEmptyCRState('compass');
-            local.feedback = null;
-            render();
-          },
-          onStateChange: () => {
-            if (hasArcCoveringAngles(local.s2LongCR, cx, 172, 90, [targetAng], { angleTol: 9 })) {
-              audio.pop();
-              local.s2LongCR = createEmptyCRState('compass');
-              local.s2LongPhase = isA ? 2 : 3;
-            }
-            local.feedback = null;
-            render();
+        if (ms >= 1600 && ms < 1850) {
+          // 4a. Glide compass needle to jB keeping opening rigidly fixed
+          const e = ease((ms - 1600) / 250);
+          const cx = jA.x + (jB.x - jA.x) * e;
+          const cy = jA.y;
+          const ang = (jAngA - 14) + ((jAngB - 16) - (jAngA - 14)) * e;
+          const rad = (ang * Math.PI) / 180;
+          aHtml = buildRealisticCompassInnerSVG(cx, cy, cx + L_LONG * Math.cos(rad), cy + L_LONG * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_LONG, width: 320, height: svgH });
+        } else if (ms >= 1850 && ms < 2300) {
+          // 4b. Sweep Arc 2 from jB -> intersection appears!
+          const e = ease((ms - 1850) / 450);
+          const curAng = (jAngB - 16) + ((jAngB + 14) - (jAngB - 16)) * e;
+          const rad = (curAng * Math.PI) / 180;
+          jHtml += `<path d="${svgArc(jB.x, jB.y, L_LONG, jAngB - 16, curAng)}" fill="none" stroke="#C88D2A" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+          if (e > 0.55) jHtml += `<circle cx="${jC.x}" cy="${jC.y.toFixed(1)}" r="3.8" fill="#C88D2A" stroke="#FFF" stroke-width="1.4"/>`;
+          aHtml = buildRealisticCompassInnerSVG(jB.x, jB.y, jB.x + L_LONG * Math.cos(rad), jB.y + L_LONG * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_LONG, width: 320, height: svgH });
+        } else if (ms >= 2300) {
+          // 5. Connect golden legs & fade compass out
+          const e = ease((ms - 2300) / 450);
+          jHtml += `<path d="${svgArc(jB.x, jB.y, L_LONG, jAngB - 16, jAngB + 14)}" fill="none" stroke="#C88D2A" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+          jHtml += `<polygon points="${jA.x},${jA.y} ${jB.x},${jB.y} ${jC.x},${jC.y.toFixed(1)}" fill="rgba(200,141,42,${(0.11 * e).toFixed(3)})" stroke="none"/>`;
+          const l1x = jA.x + (jC.x - jA.x) * e;
+          const l1y = jA.y + (jC.y - jA.y) * e;
+          const l2x = jB.x + (jC.x - jB.x) * e;
+          const l2y = jB.y + (jC.y - jB.y) * e;
+          jHtml += `<line x1="${jA.x}" y1="${jA.y}" x2="${l1x.toFixed(1)}" y2="${l1y.toFixed(1)}" stroke="#C88D2A" stroke-width="2.8" stroke-linecap="round"/>`;
+          jHtml += `<line x1="${jB.x}" y1="${jB.y}" x2="${l2x.toFixed(1)}" y2="${l2y.toFixed(1)}" stroke="#C88D2A" stroke-width="2.8" stroke-linecap="round"/>`;
+          jHtml += `<circle cx="${jC.x}" cy="${jC.y.toFixed(1)}" r="3.8" fill="#C88D2A" stroke="#FFF" stroke-width="1.4"/>`;
+          const op = Math.max(0, 1 - e * 1.8);
+          if (op > 0.02) {
+            const rad = ((jAngB + 14) * Math.PI) / 180;
+            aHtml = `<g opacity="${op.toFixed(2)}">${buildRealisticCompassInnerSVG(jB.x, jB.y, jB.x + L_LONG * Math.cos(rad), jB.y + L_LONG * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_LONG, width: 320, height: svgH })}</g>`;
           }
-        });
-      } else {
-        host.innerHTML = `
-          <div class="cr-shell is-minimal">
-            ${topTip}
-            <div class="cr-canvas-plain">
-              ${canvasTip}
-              <svg class="cr-svg" viewBox="0 0 320 194" role="img" aria-label="长边作腰等腰三角形作图">
-                ${refBarsSvg}
-                ${baseSvg}
-                ${savedArcs}
-                ${doneTri}
-                <g id="s2l-anim">
-                  ${p === 0 ? buildRealisticCompassInnerSVG(22, 36, 54, 36, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 32, width: 320, height: 194 }) : ''}
-                </g>
-                ${p === 0 && !locked ? `<g id="s2l-tap-len" style="cursor:pointer;">${svgRedPulseTarget(112, 36)}</g>` : ''}
-                ${p === 3 && !locked ? `<g id="s2l-tap-c" style="cursor:pointer;">${svgRedPulseTarget(160, cLongY)}</g>` : ''}
-              </svg>
-            </div>
-            <div class="cr-bottom-bar">
-              <div class="cr-util-group">
-                <button class="cr-util-btn" id="s2l-undo" type="button" ${p === 0 || locked ? 'disabled' : ''}>撤销</button>
-                <button class="cr-util-btn" id="s2l-reset" type="button" ${p === 0 || locked ? 'disabled' : ''}>重画</button>
-              </div>
-            </div>
-          </div>
-        `;
-        host.querySelector('#s2l-tap-len')?.addEventListener('click', () => {
-          if (locked || local.s2LongPhase !== 0) return;
-          audio.tap();
-          const layer = host.querySelector('#s2l-anim');
-          animateCompassGlide(animState, layer, { cx: 22, cy: 36, r: 32, ang: 0 }, { cx: 22, cy: 36, r: 90, ang: 0 }, { width: 320, height: 194, duration: 260 }, () => {
-            animateCompassGlide(animState, layer, { cx: 22, cy: 36, r: 90, ang: 0 }, { cx: 140, cy: 172, r: 90, ang: -54 }, { width: 320, height: 194, duration: 380 }, () => {
-              audio.pop();
-              local.s2LongCR = createEmptyCRState('compass');
-              local.s2LongPhase = 1;
-              render();
-            });
-          });
-        });
-        host.querySelector('#s2l-tap-c')?.addEventListener('click', () => {
-          if (locked || local.s2LongPhase !== 3) return;
-          audio.pop();
-          local.s2LongPhase = 4;
-          render();
-        });
-        host.querySelector('#s2l-undo')?.addEventListener('click', () => {
-          if (locked || local.s2LongPhase === 0) return;
-          audio.tap();
-          local.s2LongCR = createEmptyCRState('compass');
-          local.s2LongPhase = Math.max(0, local.s2LongPhase - 1);
-          render();
-        });
-        host.querySelector('#s2l-reset')?.addEventListener('click', () => {
-          if (locked) return;
-          audio.tap();
-          local.s2LongCR = createEmptyCRState('compass');
-          local.s2LongPhase = 0;
-          render();
-        });
-      }
-    } else {
-      // Tab 2: 短边作腰 (base=90 at A(115,146)->B(205,146), legs=40)
-      const p = local.s2ShortPhase;
-      const baseSvg = `
-        <line x1="115" y1="146" x2="205" y2="146" stroke="#C88D2A" stroke-width="3.2" stroke-linecap="round"/>
-        <circle cx="115" cy="146" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
-        <text x="103" y="150" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">A</text>
-        <circle cx="205" cy="146" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
-        <text x="217" y="150" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">B</text>
-        <text x="160" y="196" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9A6B19">底 = 长线段</text>
-      `;
-      const savedArcs = `
-        ${p >= 2 ? `<path d="${svgArc(115, 146, 40, -90, 90)}" fill="none" stroke="#2C6AA0" stroke-width="2.3" stroke-linecap="round"/>` : ''}
-        ${p >= 3 ? `<path d="${svgArc(205, 146, 40, 90, 270)}" fill="none" stroke="#2C6AA0" stroke-width="2.3" stroke-linecap="round"/>` : ''}
-      `;
-      const gapProof = p >= 3 ? `
-        <line x1="155" y1="146" x2="165" y2="146" stroke="rgba(224,70,56,0.28)" stroke-width="11" stroke-linecap="round"/>
-        <line x1="155" y1="146" x2="165" y2="146" stroke="#E04638" stroke-width="4" stroke-linecap="round"/>
-        <rect x="106" y="76" width="108" height="22" rx="11" fill="#FEF2F2" stroke="#F4A89E" stroke-width="1.2"/>
-        <text x="160" y="91" text-anchor="middle" font-size="11" font-weight="900" fill="#C93B2B">有空隙，不相交！</text>
-      ` : '';
+        }
+        if (jiaLayer) jiaLayer.innerHTML = jHtml;
+        if (animLayer) animLayer.innerHTML = aHtml;
+      }, () => {
+        audio.pop();
+        local.s2Phase = 1;
+        render();
+      });
+    });
 
-      let topTip = '';
-      let canvasTip = '';
-      if (p === 0) topTip = renderFloatTip('第一步', '点短线段红点，取短线段作腰', { arrowPct: 24 });
-      else if (p === 1) canvasTip = renderCanvasTip('第二步', '拖蓝色笔尖，绕 A 向右画半圆弧', { xPct: 50, yPct: 30, arrowPct: 42 });
-      else if (p === 2) canvasTip = renderCanvasTip('第三步', '绕 B 向左画半圆弧，看两弧能否相交', { xPct: 52, yPct: 30, arrowPct: 58 });
+    // Auto-play Experiment 乙 (~2.5s) when tapping blue segment (甲 stays 100% intact!)
+    mainEl.querySelector('#s2-tap-short')?.addEventListener('click', () => {
+      if (locked || local.s2Phase !== 1 || playing) return;
+      playing = true;
+      audio.tap();
+      const tipEl = mainEl.querySelector('.cr-float-tip, .cr-canvas-tip');
+      if (tipEl) tipEl.style.display = 'none';
+      runTimeline(2500, (ms) => {
+        let yHtml = '';
+        let aHtml = '';
+        if (ms < 450) {
+          // 1. Copy gold long bar gliding to 乙 base
+          const e = ease(ms / 450);
+          const x1 = refLong.x1 + (yA.x - refLong.x1) * e;
+          const y1 = refLong.y + (yA.y - refLong.y) * e;
+          aHtml = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x1 + L_LONG).toFixed(1)}" y2="${y1.toFixed(1)}" stroke="#C88D2A" stroke-width="3.4" stroke-linecap="round"/>`;
+        } else {
+          yHtml += `<line x1="${yA.x}" y1="${yA.y}" x2="${yB.x}" y2="${yB.y}" stroke="#C88D2A" stroke-width="3.2" stroke-linecap="round"/>`;
+          yHtml += `<circle cx="${yA.x}" cy="${yA.y}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/><circle cx="${yB.x}" cy="${yB.y}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>`;
+        }
 
-      if (p === 1 || p === 2) {
-        const isA = p === 1;
-        const cx = isA ? 115 : 205;
-        const isDone = (st) => isA
-          ? hasArcCoveringSpan(st, 115, 146, 40, -60, 60, 95)
-          : hasArcCoveringSpan(st, 205, 146, 40, 120, 240, 95);
-        mountCompassRuler(host, {
-          width: 320,
-          height: 204,
-          tools: ['compass'],
-          minimalLayout: true,
-          hideStepBtns: true,
-          showIntersectionTargets: false,
-          locked,
-          topOverlayHtml: topTip,
-          canvasOverlayHtml: canvasTip,
-          extraSvgBefore: refBarsSvg + baseSvg + savedArcs,
-          presetCompass: {
-            cx,
-            cy: 146,
-            r: 40,
-            centerId: isA ? 'A' : 'B',
-            startDeg: isA ? -75 : 105,
-            arcColor: '#2C6AA0',
-            showGuideCircle: false,
-            showRotateHint: true,
-            rotateHintDir: 'cw',
-            labelParts: false,
-            hideOnComplete: true,
-            isCompleted: isDone
-          },
-          state: local.s2ShortCR,
-          onUndo: () => {
-            audio.tap();
-            local.s2ShortCR = createEmptyCRState('compass');
-            local.s2ShortPhase = Math.max(0, local.s2ShortPhase - 1);
-            render();
-          },
-          onReset: () => {
-            local.s2ShortPhase = 0;
-            local.s2ShortCR = createEmptyCRState('compass');
-            local.feedback = null;
-            render();
-          },
-          onStateChange: () => {
-            if (isDone(local.s2ShortCR)) {
-              audio.pop();
-              local.s2ShortCR = createEmptyCRState('compass');
-              local.s2ShortPhase = isA ? 2 : 3;
-            }
-            local.feedback = null;
-            render();
+        if (ms >= 450 && ms < 800) {
+          // 2. Compass measures blue short segment
+          const e = ease((ms - 450) / 350);
+          const r = 16 + (L_SHORT - 16) * e;
+          aHtml = buildRealisticCompassInnerSVG(refShort.x1, refShort.y, refShort.x1 + r, refShort.y, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r, width: 320, height: svgH });
+        } else if (ms >= 800 && ms < 1100) {
+          // 3a. Glide compass needle to yA
+          const e = ease((ms - 800) / 300);
+          const cx = refShort.x1 + (yA.x - refShort.x1) * e;
+          const cy = refShort.y + (yA.y - refShort.y) * e;
+          const ang = -58 * e;
+          const rad = (ang * Math.PI) / 180;
+          aHtml = buildRealisticCompassInnerSVG(cx, cy, cx + L_SHORT * Math.cos(rad), cy + L_SHORT * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_SHORT, width: 320, height: svgH });
+        } else if (ms >= 1100 && ms < 1550) {
+          // 3b. Sweep Arc 1 from yA
+          const e = ease((ms - 1100) / 450);
+          const curAng = -58 + (12 - (-58)) * e;
+          const rad = (curAng * Math.PI) / 180;
+          yHtml += `<path d="${svgArc(yA.x, yA.y, L_SHORT, -58, curAng)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+          aHtml = buildRealisticCompassInnerSVG(yA.x, yA.y, yA.x + L_SHORT * Math.cos(rad), yA.y + L_SHORT * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_SHORT, width: 320, height: svgH });
+        } else if (ms >= 1550) {
+          yHtml += `<path d="${svgArc(yA.x, yA.y, L_SHORT, -58, 12)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+        }
+
+        if (ms >= 1550 && ms < 1820) {
+          // 4a. Glide compass to yB
+          const e = ease((ms - 1550) / 270);
+          const cx = yA.x + (yB.x - yA.x) * e;
+          const cy = yA.y;
+          const ang = 12 + (238 - 12) * e;
+          const rad = (ang * Math.PI) / 180;
+          aHtml = buildRealisticCompassInnerSVG(cx, cy, cx + L_SHORT * Math.cos(rad), cy + L_SHORT * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_SHORT, width: 320, height: svgH });
+        } else if (ms >= 1820 && ms < 2280) {
+          // 4b. Sweep Arc 2 from yB (clear gap remains!)
+          const e = ease((ms - 1820) / 460);
+          const curAng = 238 + (168 - 238) * e;
+          const rad = (curAng * Math.PI) / 180;
+          yHtml += `<path d="${svgArc(yB.x, yB.y, L_SHORT, curAng, 238)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+          aHtml = buildRealisticCompassInnerSVG(yB.x, yB.y, yB.x + L_SHORT * Math.cos(rad), yB.y + L_SHORT * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_SHORT, width: 320, height: svgH });
+        } else if (ms >= 2280) {
+          const e = ease((ms - 2280) / 220);
+          yHtml += `<path d="${svgArc(yB.x, yB.y, L_SHORT, 168, 238)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+          const op = Math.max(0, 1 - e);
+          if (op > 0.02) {
+            const rad = (168 * Math.PI) / 180;
+            aHtml = `<g opacity="${op.toFixed(2)}">${buildRealisticCompassInnerSVG(yB.x, yB.y, yB.x + L_SHORT * Math.cos(rad), yB.y + L_SHORT * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_SHORT, width: 320, height: svgH })}</g>`;
           }
-        });
-      } else {
-        host.innerHTML = `
-          <div class="cr-shell is-minimal">
-            ${topTip}
-            <div class="cr-canvas-plain">
-              ${canvasTip}
-              <svg class="cr-svg" viewBox="0 0 320 204" role="img" aria-label="短边作腰无法相交验证">
-                ${refBarsSvg}
-                ${baseSvg}
-                ${savedArcs}
-                ${gapProof}
-                <g id="s2s-anim">
-                  ${p === 0 ? buildRealisticCompassInnerSVG(22, 58, 46, 58, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 24, width: 320, height: 204 }) : ''}
-                </g>
-                ${p === 0 && !locked ? `<g id="s2s-tap-len" style="cursor:pointer;">${svgRedPulseTarget(62, 58)}</g>` : ''}
-              </svg>
-            </div>
-            <div class="cr-bottom-bar">
-              <div class="cr-util-group">
-                <button class="cr-util-btn" id="s2s-undo" type="button" ${p === 0 || locked ? 'disabled' : ''}>撤销</button>
-                <button class="cr-util-btn" id="s2s-reset" type="button" ${p === 0 || locked ? 'disabled' : ''}>重画</button>
-              </div>
-            </div>
-          </div>
-        `;
-        host.querySelector('#s2s-tap-len')?.addEventListener('click', () => {
-          if (locked || local.s2ShortPhase !== 0) return;
-          audio.tap();
-          const layer = host.querySelector('#s2s-anim');
-          animateCompassGlide(animState, layer, { cx: 22, cy: 58, r: 24, ang: 0 }, { cx: 22, cy: 58, r: 40, ang: 0 }, { width: 320, height: 204, duration: 240 }, () => {
-            animateCompassGlide(animState, layer, { cx: 22, cy: 58, r: 40, ang: 0 }, { cx: 115, cy: 146, r: 40, ang: -75 }, { width: 320, height: 204, duration: 360 }, () => {
-              audio.pop();
-              local.s2ShortCR = createEmptyCRState('compass');
-              local.s2ShortPhase = 1;
-              render();
-            });
-          });
-        });
-        host.querySelector('#s2s-undo')?.addEventListener('click', () => {
-          if (locked || local.s2ShortPhase === 0) return;
-          audio.tap();
-          local.s2ShortCR = createEmptyCRState('compass');
-          local.s2ShortPhase = Math.max(0, local.s2ShortPhase - 1);
-          render();
-        });
-        host.querySelector('#s2s-reset')?.addEventListener('click', () => {
-          if (locked) return;
-          audio.tap();
-          local.s2ShortCR = createEmptyCRState('compass');
-          local.s2ShortPhase = 0;
-          render();
-        });
-      }
+        }
+        if (yiLayer) yiLayer.innerHTML = yHtml;
+        if (animLayer) animLayer.innerHTML = aHtml;
+      }, () => {
+        audio.pop();
+        local.s2Phase = 2;
+        render();
+      });
+    });
+
+    if (locked && local.s2AnimMode === 'proof') {
+      local.s2AnimMode = 'done';
+      const proofLayer = mainEl.querySelector('#s2-proof-layer');
+      runTimeline(1100, (ms) => {
+        if (proofLayer) proofLayer.innerHTML = renderProofFrame(ms / 1100);
+      });
     }
 
-    mainEl.querySelectorAll('[data-s2tab]').forEach((b) => {
-      b.addEventListener('click', () => { audio.tap(); local.s2Tab = b.dataset.s2tab; render(); });
+    mainEl.querySelector('#s2-reset')?.addEventListener('click', () => {
+      if (locked) return;
+      audio.tap();
+      stopAnimState(animState);
+      local.s2Phase = 0;
+      local.s2Pick = '';
+      local.feedback = null;
+      render();
     });
-    mainEl.querySelectorAll('[data-s2ans]').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (locked) return;
+
+    mainEl.querySelectorAll('[data-s2pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (locked || local.s2Phase < 2) return;
         audio.tap();
-        if (isLong) local.s2LongAns = b.dataset.s2ans;
-        else local.s2ShortAns = b.dataset.s2ans;
+        local.s2Pick = btn.dataset.s2pick;
         local.feedback = null;
         render();
       });
     });
     bindHint(mainEl, 2);
 
-    const ready = longDone && shortDone && Boolean(local.s2LongAns && local.s2ShortAns);
+    const ready = local.s2Phase >= 2 && Boolean(local.s2Pick);
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready,
-      missingMsg: !longDone || !local.s2LongAns
-        ? '请先完成「① 长边作腰」的画弧与选择'
-        : '请切换到「② 短边作腰」完成画弧与选择',
+      missingMsg: local.s2Phase < 2 ? '请先点击上方长线段和短线段，完成甲、乙两组实验' : '请选择能围成三角形的一组（甲或乙）',
       onCheck: () => {
-        const ok = local.s2LongAns === '能' && local.s2ShortAns === '不能';
+        const ok = local.s2Pick === '甲';
         recordResult(2, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 两种情况全部验证清楚！', msg: '以长线段作腰能围成三角形；两条短线段的长度和小于长线段时，两圆弧不能相交，所以不能围成。' };
+          local.s2AnimMode = 'proof';
+          local.feedback = {
+            ok: true,
+            head: '✦ 找对啦，甲能围成三角形！',
+            msg: '你发现了吗？两根短线段加起来还没有长线段长，怎么也碰不到一起，所以不能围成三角形。'
+          };
         } else {
           audio.gentleWrong();
           local.feedback = {
             ok: false,
-            head: local.s2LongAns !== '能' ? '再看看「① 长边作腰」能不能围成' : '再看看「② 短边作腰」两弧之间有没有空隙',
-            msg: '两圆弧相交在底边外才能围成三角形；两圆弧不相交（有空隙）就不能围成。'
+            head: '再仔细看看乙的两段圆弧',
+            msg: '乙组中两段圆弧之间有明显的空隙，碰不到一起；甲组两段圆弧相交出顶点，能围成三角形。'
           };
         }
         render();
@@ -1138,65 +1200,686 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
   }
 
   /* ==========================================================================
-     Step 4: 理知识｜用尺规作三角形 (A, A, B, 多选 A&B)
+     Step 4: 理知识 1/4｜第三个顶点在哪里？(320×176, 动画在上、提问与选项在下)
+     点击圆规自动连续画两段弧 -> 显示交点 P 与底边点 Q -> 答对后连接三角形
      ========================================================================== */
-  function renderStep4(mainEl, footerEl) {
+  function renderStep4K1(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const singleQs = [
-      {
-        stem: '(1) 作好一条与底边等长的线段后，怎样找第三个顶点？',
-        ans: 'A',
-        opts: [
-          { id: 'A', text: 'A. 以底边两端点为针尖，分别按另外两条边的长度画弧，找交点。' },
-          { id: 'B', text: 'B. 在底边上随意选一个点。' }
-        ]
-      },
-      {
-        stem: '(2) 作等腰三角形时，圆规画两条用于寻找顶点的弧，开口应当怎样？',
-        ans: 'A',
-        opts: [
-          { id: 'A', text: 'A. 根据两条腰的长度，保持相同开口。' },
-          { id: 'B', text: 'B. 两次开口必须不同。' }
-        ]
-      },
-      {
-        stem: '(3) 三条线段的长度分别为3厘米、4厘米和7厘米，能围成三角形吗？',
-        ans: 'B',
-        opts: [{ id: 'A', text: 'A. 能' }, { id: 'B', text: 'B. 不能' }]
-      }
-    ];
-    const q4Opts = [
-      { id: 'A', text: 'A. 1厘米和3厘米', ok: true },
-      { id: 'B', text: 'B. 2厘米和2厘米', ok: true },
-      { id: 'C', text: 'C. 1厘米和2厘米', ok: false },
-      { id: 'D', text: 'D. 2厘米和3厘米', ok: false }
-    ];
+    const played = local.k1Played;
+    const A = { x: 96, y: 146 }, B = { x: 224, y: 146 };
+    const rA = 92, rB = 84;
+    // Exact intersection P: dx = (92^2 - 84^2 + 128^2)/(2*128) = 69.5, dy = 60.28
+    const P = { x: 165.5, y: 85.7 };
+    const Q = { x: 160, y: 146 };
+    const angA = (Math.atan2(P.y - A.y, P.x - A.x) * 180) / Math.PI; // -40.94
+    const angB = (Math.atan2(P.y - B.y, P.x - B.x) * 180) / Math.PI; // -134.12
+
+    const canvasTip = !played && !locked
+      ? renderCanvasTip('点一点', '点击圆规，看看两段圆弧画在哪里', { xPct: 50, yPct: 4, arrowPct: 36 })
+      : '';
+
+    const staticArcs = played ? `
+      <path d="${svgArc(A.x, A.y, rA, angA - 18, angA + 18)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+      <path d="${svgArc(B.x, B.y, rB, angB - 18, angB + 18)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+      ${locked ? `
+        <polygon points="${A.x},${A.y} ${B.x},${B.y} ${P.x},${P.y}" fill="rgba(35,122,75,0.13)" stroke="none"/>
+        <line id="k1-side-pa" x1="${P.x}" y1="${P.y}" x2="${local.k1Anim === 'connect' ? P.x : A.x}" y2="${local.k1Anim === 'connect' ? P.y : A.y}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
+        <line id="k1-side-pb" x1="${P.x}" y1="${P.y}" x2="${local.k1Anim === 'connect' ? P.x : B.x}" y2="${local.k1Anim === 'connect' ? P.y : B.y}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
+      ` : ''}
+      <circle cx="${P.x}" cy="${P.y}" r="4.6" fill="${locked ? '#237A4B' : '#C88D2A'}" stroke="#FFF" stroke-width="1.5"/>
+      <text x="${P.x}" y="${P.y - 11}" text-anchor="middle" font-size="13" font-weight="900" fill="${locked ? '#237A4B' : '#9A6B19'}">P</text>
+      <circle cx="${Q.x}" cy="${Q.y}" r="4.4" fill="#64748B" stroke="#FFF" stroke-width="1.5"/>
+      <text x="${Q.x}" y="${Q.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#475569">Q</text>
+    ` : '';
+
+    const restingCompass = !played
+      ? buildRealisticCompassInnerSVG(A.x, A.y, A.x + rA * Math.cos((-22 * Math.PI) / 180), A.y + rA * Math.sin((-22 * Math.PI) / 180), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: rA, width: 320, height: 176 })
+      : '';
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">选择正确的说法。</h1>
-      <div class="duo-stage" style="gap:8px;">
-        ${singleQs.map((q, i) => `
-          <div class="duo-method-card" style="gap:7px;">
-            <div style="font-size:13.5px;font-weight:800;color:#172B46;">${q.stem}</div>
-            ${q.opts.map((o) => {
-              const cur = local.s4Picks[i];
-              let cls = cur === o.id ? 'is-sel' : '';
-              if (checked && cur === o.id) cls = o.id === q.ans ? 'is-ok' : 'is-err';
-              return `<button class="b1-check-opt ${cls}" data-s4="${i}:${o.id}" type="button" ${locked ? 'disabled' : ''}>${o.text}</button>`;
+      <div class="duo-stage" style="gap:9px;margin-top:2px;">
+        <div class="cr-shell is-minimal">
+          <div class="cr-canvas-plain">
+            ${canvasTip}
+            ${played && !locked ? `<button id="k1-replay" type="button" style="position:absolute;top:8px;right:8px;z-index:4;background:rgba(255,253,248,0.92);border:1px solid #DECFA8;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#6D5420;cursor:pointer;">↺ 重播</button>` : ''}
+            <svg class="cr-svg" viewBox="0 0 320 176" role="img" aria-label="画两段弧找第三个顶点动画">
+              <!-- Base AB -->
+              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#173257" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="${A.x}" cy="${A.y}" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
+              <text x="${A.x - 10}" y="${A.y + 16}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">A</text>
+              <circle cx="${B.x}" cy="${B.y}" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
+              <text x="${B.x + 10}" y="${B.y + 16}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">B</text>
+              <g id="k1-arc-layer">${staticArcs}</g>
+              <g id="k1-play" style="${!played && !locked ? 'cursor:pointer;' : ''}">
+                ${restingCompass}
+                ${!played && !locked ? svgRedPulseTarget(A.x + 36, A.y - 42, { hitR: 38 }) : ''}
+              </g>
+              <g id="k1-anim-layer" pointer-events="none"></g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="duo-method-card ${played && !local.k1Pick && !locked ? 'b2-card-breathe' : ''}" style="gap:8px;padding:10px 12px;">
+          <div style="font-size:14.5px;font-weight:900;color:#172B46;">三角形的第三个顶点在哪里？</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+            ${['P 点', 'Q 点'].map((v) => {
+              let cls = local.k1Pick === v ? 'selected' : '';
+              if (checked && local.k1Pick === v) cls = v === 'P 点' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-k1="${v}" type="button" style="min-height:42px;font-size:15px;" ${locked || !played ? 'disabled' : ''}>${v}</button>`;
             }).join('')}
           </div>
-        `).join('')}
+        </div>
+      </div>
+    `;
 
-        <div class="duo-method-card" style="gap:7px;">
-          <div style="font-size:13.5px;font-weight:800;color:#172B46;">(4) 一个三角形周长是7厘米，其中一条边长3厘米，另外两条边是整厘米数。选出所有可能的另外两条边（多选）。</div>
+    const playAnim = () => {
+      if (locked) return;
+      audio.tap();
+      stopAnimState(animState);
+      const tipEl = mainEl.querySelector('.cr-float-tip, .cr-canvas-tip');
+      if (tipEl) tipEl.style.display = 'none';
+      const playGroup = mainEl.querySelector('#k1-play');
+      if (playGroup) playGroup.innerHTML = '';
+      const arcLayer = mainEl.querySelector('#k1-arc-layer');
+      const animLayer = mainEl.querySelector('#k1-anim-layer');
+      const ease = (u) => { const c = Math.max(0, Math.min(1, u)); return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2; };
+      const t0 = performance.now();
+      const tick = (now) => {
+        const ms = now - t0;
+        let ar = '';
+        let cp = '';
+        if (ms < 750) {
+          const e = ease(ms / 750);
+          const cur = (angA + 18) + ((angA - 18) - (angA + 18)) * e;
+          const rad = (cur * Math.PI) / 180;
+          ar = `<path d="${svgArc(A.x, A.y, rA, cur, angA + 18)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+          cp = buildRealisticCompassInnerSVG(A.x, A.y, A.x + rA * Math.cos(rad), A.y + rA * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: rA, width: 320, height: 176 });
+        } else if (ms < 1150) {
+          const e = ease((ms - 750) / 400);
+          const cx = A.x + (B.x - A.x) * e;
+          const r = rA + (rB - rA) * e;
+          const ang = (angA - 18) + ((angB - 18) - (angA - 18)) * e;
+          const rad = (ang * Math.PI) / 180;
+          ar = `<path d="${svgArc(A.x, A.y, rA, angA - 18, angA + 18)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+          cp = buildRealisticCompassInnerSVG(cx, A.y, cx + r * Math.cos(rad), A.y + r * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r, width: 320, height: 176 });
+        } else if (ms < 1900) {
+          const e = ease((ms - 1150) / 750);
+          const cur = (angB - 18) + ((angB + 18) - (angB - 18)) * e;
+          const rad = (cur * Math.PI) / 180;
+          ar = `
+            <path d="${svgArc(A.x, A.y, rA, angA - 18, angA + 18)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+            <path d="${svgArc(B.x, B.y, rB, angB - 18, cur)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+          `;
+          cp = buildRealisticCompassInnerSVG(B.x, B.y, B.x + rB * Math.cos(rad), B.y + rB * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: rB, width: 320, height: 176 });
+        } else {
+          const e = ease((ms - 1900) / 280);
+          const op = Math.max(0, 1 - e);
+          const rad = ((angB + 18) * Math.PI) / 180;
+          ar = `
+            <path d="${svgArc(A.x, A.y, rA, angA - 18, angA + 18)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+            <path d="${svgArc(B.x, B.y, rB, angB - 18, angB + 18)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+            <g opacity="${e.toFixed(2)}">
+              <circle cx="${P.x}" cy="${P.y}" r="4.6" fill="#C88D2A" stroke="#FFF" stroke-width="1.5"/>
+              <text x="${P.x}" y="${P.y - 11}" text-anchor="middle" font-size="13" font-weight="900" fill="#9A6B19">P</text>
+              <circle cx="${Q.x}" cy="${Q.y}" r="4.4" fill="#64748B" stroke="#FFF" stroke-width="1.5"/>
+              <text x="${Q.x}" y="${Q.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#475569">Q</text>
+            </g>
+          `;
+          if (op > 0.02) {
+            cp = `<g opacity="${op.toFixed(2)}">${buildRealisticCompassInnerSVG(B.x, B.y, B.x + rB * Math.cos(rad), B.y + rB * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: rB, width: 320, height: 176 })}</g>`;
+          }
+        }
+        if (arcLayer) arcLayer.innerHTML = ar;
+        if (animLayer) animLayer.innerHTML = cp;
+        if (ms < 2180) animState.rafId = requestAnimationFrame(tick);
+        else { animState.rafId = null; audio.pop(); local.k1Played = true; render(); }
+      };
+      animState.rafId = requestAnimationFrame(tick);
+    };
+
+    mainEl.querySelector('#k1-play')?.addEventListener('click', () => { if (!played) playAnim(); });
+    mainEl.querySelector('#k1-replay')?.addEventListener('click', () => playAnim());
+
+    if (locked && local.k1Anim === 'connect') {
+      local.k1Anim = 'done';
+      animateTwoSidesConnect(animState, mainEl.querySelector('#k1-side-pa'), mainEl.querySelector('#k1-side-pb'), P, A, B);
+    }
+
+    mainEl.querySelectorAll('[data-k1]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked || !played) return;
+        audio.tap();
+        local.k1Pick = b.dataset.k1;
+        local.feedback = null;
+        render();
+      });
+    });
+
+    renderFooterBar(footerEl, {
+      feedback: local.feedback,
+      ready: played && Boolean(local.k1Pick),
+      missingMsg: !played ? '请先点击圆规，观察两段圆弧画在哪里' : '请选择第三个顶点的位置',
+      onCheck: () => {
+        const ok = local.k1Pick === 'P 点';
+        recordResult(4, ok);
+        if (ok) {
+          audio.correct();
+          local.k1Anim = 'connect';
+          local.feedback = {
+            ok: true,
+            head: '✦ 判断准确！',
+            msg: '分别按照另外两条边的长度画弧，两段圆弧的交点就是第三个顶点。'
+          };
+        } else {
+          audio.gentleWrong();
+          local.feedback = {
+            ok: false,
+            head: '再看看 Q 点落在了哪里',
+            msg: 'Q 点落在底边 AB 上，三点在同一直线上围不成三角形；只有两段圆弧的交点 P 才是第三个顶点。'
+          };
+        }
+        render();
+      },
+      onContinue: () => session.advanceNext(),
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     Step 5: 理知识 2/4｜圆规开口需要改变吗？(320×188, 动画在上、提问与选项在下)
+     点击圆规 -> 量取 5cm -> A画弧 -> 保持开口不变平移到 B -> B画弧
+     ========================================================================== */
+  function renderStep5K2(mainEl, footerEl) {
+    const locked = Boolean(local.feedback?.ok);
+    const checked = Boolean(local.feedback);
+    const played = local.k2Played;
+    const L_WAIST = 82; // 5厘米
+    const A = { x: 124, y: 168 }, B = { x: 196, y: 168 };
+    const C = { x: 160, y: 168 - Math.sqrt(L_WAIST * L_WAIST - 36 * 36) }; // 94.32
+    const angA = (Math.atan2(C.y - A.y, C.x - A.x) * 180) / Math.PI; // -63.95
+    const angB = (Math.atan2(C.y - B.y, C.x - B.x) * 180) / Math.PI; // -116.05
+    const refX1 = 28, refY = 38;
+
+    const topTip = !played && !locked
+      ? renderFloatTip('点一点', '点击圆规，观察画两条腰时的开口变化', { arrowPct: 22 })
+      : '';
+
+    const staticArcs = played ? `
+      <path d="${svgArc(A.x, A.y, L_WAIST, angA - 14, angA + 18)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+      <path d="${svgArc(B.x, B.y, L_WAIST, angB - 18, angB + 14)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+      <circle cx="${C.x}" cy="${C.y.toFixed(1)}" r="4" fill="#C88D2A" stroke="#FFF" stroke-width="1.4"/>
+      ${locked ? `
+        <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y.toFixed(1)}" fill="rgba(200,141,42,0.12)" stroke="none"/>
+        <line x1="${C.x}" y1="${C.y.toFixed(1)}" x2="${A.x}" y2="${A.y}" stroke="#C88D2A" stroke-width="3" stroke-linecap="round"/>
+        <line x1="${C.x}" y1="${C.y.toFixed(1)}" x2="${B.x}" y2="${B.y}" stroke="#C88D2A" stroke-width="3" stroke-linecap="round"/>
+        <text x="132" y="132" text-anchor="end" font-size="11" font-weight="900" fill="#9A6B19">5厘米</text>
+        <text x="188" y="132" text-anchor="start" font-size="11" font-weight="900" fill="#9A6B19">5厘米</text>
+      ` : ''}
+    ` : '';
+
+    const restingCompass = !played
+      ? buildRealisticCompassInnerSVG(refX1, refY, refX1 + 36, refY, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 36, width: 320, height: 188 })
+      : '';
+
+    mainEl.innerHTML = `
+      <div class="duo-stage" style="gap:9px;margin-top:2px;">
+        <div class="cr-shell is-minimal">
+          ${topTip}
+          <div class="cr-canvas-plain">
+            ${played && !locked ? `<button id="k2-replay" type="button" style="position:absolute;top:8px;right:8px;z-index:4;background:rgba(255,253,248,0.92);border:1px solid #DECFA8;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#6D5420;cursor:pointer;">↺ 重播</button>` : ''}
+            <svg class="cr-svg" viewBox="0 0 320 188" role="img" aria-label="等腰三角形画双弧圆规开口观察动画">
+              <!-- Top 5cm waist reference -->
+              <line x1="${refX1}" y1="${refY}" x2="${refX1 + L_WAIST}" y2="${refY}" stroke="#C88D2A" stroke-width="3.4" stroke-linecap="round"/>
+              <circle cx="${refX1}" cy="${refY}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+              <circle cx="${refX1 + L_WAIST}" cy="${refY}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+              <text x="${refX1 + L_WAIST + 10}" y="${refY + 4}" font-size="11" font-weight="800" fill="#9A6B19">腰长 5厘米</text>
+              <line x1="16" y1="54" x2="304" y2="54" stroke="#E8DEC6" stroke-width="1.2"/>
+
+              <!-- Base AB -->
+              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#2C6AA0" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="${A.x}" cy="${A.y}" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
+              <text x="${A.x - 10}" y="${A.y + 15}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">A</text>
+              <circle cx="${B.x}" cy="${B.y}" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
+              <text x="${B.x + 10}" y="${B.y + 15}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">B</text>
+
+              <g id="k2-arc-layer">${staticArcs}</g>
+              <g id="k2-play" style="${!played && !locked ? 'cursor:pointer;' : ''}">
+                ${restingCompass}
+                ${!played && !locked ? svgRedPulseTarget(refX1 + 26, refY - 8, { hitR: 36 }) : ''}
+              </g>
+              <g id="k2-anim-layer" pointer-events="none"></g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="duo-method-card ${played && !local.k2Pick && !locked ? 'b2-card-breathe' : ''}" style="gap:8px;padding:10px 12px;">
+          <div style="font-size:14px;font-weight:900;color:#172B46;">画这个等腰三角形时，圆规画完第一段圆弧，开口需要改变吗？</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+            ${['保持不变', '改变开口'].map((v) => {
+              let cls = local.k2Pick === v ? 'selected' : '';
+              if (checked && local.k2Pick === v) cls = v === '保持不变' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-k2="${v}" type="button" style="min-height:42px;font-size:14.5px;" ${locked || !played ? 'disabled' : ''}>${v}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    const playAnim = () => {
+      if (locked) return;
+      audio.tap();
+      stopAnimState(animState);
+      const tipEl = mainEl.querySelector('.cr-float-tip, .cr-canvas-tip');
+      if (tipEl) tipEl.style.display = 'none';
+      const playGroup = mainEl.querySelector('#k2-play');
+      if (playGroup) playGroup.innerHTML = '';
+      const arcLayer = mainEl.querySelector('#k2-arc-layer');
+      const animLayer = mainEl.querySelector('#k2-anim-layer');
+      const ease = (u) => { const c = Math.max(0, Math.min(1, u)); return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2; };
+      const t0 = performance.now();
+      const spanBadge = (x1, y1, x2, y2) => {
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        return `
+          <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#C88D2A" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <rect x="${(mx - 22).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="44" height="17" rx="8.5" fill="#FFFBEB" stroke="#E8C266" stroke-width="1"/>
+          <text x="${mx.toFixed(1)}" y="${(my + 3).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#9A6B19">5厘米</text>
+        `;
+      };
+      const tick = (now) => {
+        const ms = now - t0;
+        let ar = '';
+        let cp = '';
+        if (ms < 500) {
+          // 1. Open compass to 5cm
+          const e = ease(ms / 500);
+          const r = 36 + (L_WAIST - 36) * e;
+          cp = buildRealisticCompassInnerSVG(refX1, refY, refX1 + r, refY, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r, width: 320, height: 188 });
+        } else if (ms < 900) {
+          // 2. Glide to A
+          const e = ease((ms - 500) / 400);
+          const cx = refX1 + (A.x - refX1) * e;
+          const cy = refY + (A.y - refY) * e;
+          const ang = (angA + 18) * e;
+          const rad = (ang * Math.PI) / 180;
+          cp = buildRealisticCompassInnerSVG(cx, cy, cx + L_WAIST * Math.cos(rad), cy + L_WAIST * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_WAIST, width: 320, height: 188 });
+        } else if (ms < 1450) {
+          // 3. Sweep Arc 1 from A
+          const e = ease((ms - 900) / 550);
+          const cur = (angA + 18) + ((angA - 14) - (angA + 18)) * e;
+          const rad = (cur * Math.PI) / 180;
+          ar = `<path d="${svgArc(A.x, A.y, L_WAIST, cur, angA + 18)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+          cp = buildRealisticCompassInnerSVG(A.x, A.y, A.x + L_WAIST * Math.cos(rad), A.y + L_WAIST * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_WAIST, width: 320, height: 188 });
+        } else if (ms < 2050) {
+          // 4. Highlight rigid transfer from A to B with visible 5cm span badge!
+          const e = ease((ms - 1450) / 600);
+          const cx = A.x + (B.x - A.x) * e;
+          const cy = A.y - Math.sin(Math.PI * e) * 14;
+          const ang = (angA - 14) + ((angB - 18) - (angA - 14)) * e;
+          const rad = (ang * Math.PI) / 180;
+          const px = cx + L_WAIST * Math.cos(rad);
+          const py = cy + L_WAIST * Math.sin(rad);
+          ar = `<path d="${svgArc(A.x, A.y, L_WAIST, angA - 14, angA + 18)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+          cp = spanBadge(cx, cy, px, py) + buildRealisticCompassInnerSVG(cx, cy, px, py, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_WAIST, width: 320, height: 188 });
+        } else if (ms < 2600) {
+          // 5. Sweep Arc 2 from B
+          const e = ease((ms - 2050) / 550);
+          const cur = (angB - 18) + ((angB + 14) - (angB - 18)) * e;
+          const rad = (cur * Math.PI) / 180;
+          ar = `
+            <path d="${svgArc(A.x, A.y, L_WAIST, angA - 14, angA + 18)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+            <path d="${svgArc(B.x, B.y, L_WAIST, angB - 18, cur)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+            ${e > 0.5 ? `<circle cx="${C.x}" cy="${C.y.toFixed(1)}" r="4" fill="#C88D2A" stroke="#FFF" stroke-width="1.4"/>` : ''}
+          `;
+          cp = buildRealisticCompassInnerSVG(B.x, B.y, B.x + L_WAIST * Math.cos(rad), B.y + L_WAIST * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_WAIST, width: 320, height: 188 });
+        } else {
+          const e = ease((ms - 2600) / 260);
+          const op = Math.max(0, 1 - e);
+          const rad = ((angB + 14) * Math.PI) / 180;
+          ar = `
+            <path d="${svgArc(A.x, A.y, L_WAIST, angA - 14, angA + 18)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+            <path d="${svgArc(B.x, B.y, L_WAIST, angB - 18, angB + 14)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+            <circle cx="${C.x}" cy="${C.y.toFixed(1)}" r="4" fill="#C88D2A" stroke="#FFF" stroke-width="1.4"/>
+          `;
+          if (op > 0.02) {
+            cp = `<g opacity="${op.toFixed(2)}">${buildRealisticCompassInnerSVG(B.x, B.y, B.x + L_WAIST * Math.cos(rad), B.y + L_WAIST * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_WAIST, width: 320, height: 188 })}</g>`;
+          }
+        }
+        if (arcLayer) arcLayer.innerHTML = ar;
+        if (animLayer) animLayer.innerHTML = cp;
+        if (ms < 2860) animState.rafId = requestAnimationFrame(tick);
+        else { animState.rafId = null; audio.pop(); local.k2Played = true; render(); }
+      };
+      animState.rafId = requestAnimationFrame(tick);
+    };
+
+    mainEl.querySelector('#k2-play')?.addEventListener('click', () => { if (!played) playAnim(); });
+    mainEl.querySelector('#k2-replay')?.addEventListener('click', () => playAnim());
+
+    mainEl.querySelectorAll('[data-k2]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked || !played) return;
+        audio.tap();
+        local.k2Pick = b.dataset.k2;
+        local.feedback = null;
+        render();
+      });
+    });
+
+    renderFooterBar(footerEl, {
+      feedback: local.feedback,
+      ready: played && Boolean(local.k2Pick),
+      missingMsg: !played ? '请先点击圆规，观察画两条腰的过程' : '请选择圆规开口是否需要改变',
+      onCheck: () => {
+        const ok = local.k2Pick === '保持不变';
+        recordResult(5, ok);
+        if (ok) {
+          audio.correct();
+          local.feedback = {
+            ok: true,
+            head: '✦ 完全正确！',
+            msg: '等腰三角形的两条腰一样长，所以画两段圆弧时，可以保持圆规开口不变。'
+          };
+        } else {
+          audio.gentleWrong();
+          local.feedback = {
+            ok: false,
+            head: '再回想刚才圆规平移的过程',
+            msg: '等腰三角形的两条腰都是 5厘米，长度完全一样，画第二段弧时圆规开口不需要改变。'
+          };
+        }
+        render();
+      },
+      onContinue: () => session.advanceNext(),
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     Step 6: 理知识 3/4｜碰到了，就能围成三角形吗？(320×166, 三根可转动杆，不用圆规！)
+     7cm蓝色固定底边 + 3cm金色左杆 + 4cm绿色右杆；点击闪动的杆 -> 向内合拢平放碰在一起
+     ========================================================================== */
+  function renderStep6K3(mainEl, footerEl) {
+    const locked = Boolean(local.feedback?.ok);
+    const checked = Boolean(local.feedback);
+    const played = local.k3Played;
+    const SCALE = 28; // 7cm = 196px, 3cm = 84px, 4cm = 112px
+    const A = { x: 62, y: 132 };
+    const B = { x: 62 + 7 * SCALE, y: 132 }; // 258
+    const L3 = 3 * SCALE; // 84
+    const L4 = 4 * SCALE; // 112
+    const M = { x: A.x + L3, y: A.y }; // 146
+
+    const renderRods = (prog) => {
+      const e = Math.max(0, Math.min(1, prog));
+      const angL = -62 * (1 - e); // -62° -> 0°
+      const angR = -122 + (-180 - (-122)) * e; // -122° -> -180°
+      const radL = (angL * Math.PI) / 180;
+      const radR = (angR * Math.PI) / 180;
+      const lx = A.x + L3 * Math.cos(radL);
+      const ly = A.y + L3 * Math.sin(radL) - (e > 0.92 ? 4 * (e - 0.92) / 0.08 : 0);
+      const rx = B.x + L4 * Math.cos(radR);
+      const ry = B.y + L4 * Math.sin(radR) - (e > 0.92 ? 4 * (e - 0.92) / 0.08 : 0);
+      const yOff = e > 0.92 ? -4 * (e - 0.92) / 0.08 : 0;
+      const lmx = (A.x + lx) / 2, lmy = (A.y + yOff + ly) / 2;
+      const rmx = (B.x + rx) / 2, rmy = (B.y + yOff + ry) / 2;
+      return `
+        <!-- Left 3cm golden rod -->
+        ${!played && e === 0 ? `<line x1="${A.x}" y1="${A.y}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="rgba(224,70,56,0.22)" stroke-width="15" stroke-linecap="round" class="cr-pt-pulse"/>` : ''}
+        <line x1="${A.x}" y1="${(A.y + yOff).toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#C88D2A" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+        <text x="${(lmx - (1 - e) * 14).toFixed(1)}" y="${(lmy - 10).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#9A6B19">3厘米</text>
+
+        <!-- Right 4cm emerald rod -->
+        ${!played && e === 0 ? `<line x1="${B.x}" y1="${B.y}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="rgba(224,70,56,0.22)" stroke-width="15" stroke-linecap="round" class="cr-pt-pulse"/>` : ''}
+        <line x1="${B.x}" y1="${(B.y + yOff).toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#1F9D63" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="3.4" fill="#1F9D63" stroke="#FFF" stroke-width="1.2"/>
+        <text x="${(rmx + (1 - e) * 16).toFixed(1)}" y="${(rmy - 10).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#18794B">4厘米</text>
+
+        ${e >= 0.99 ? `
+          <circle cx="${M.x}" cy="${(M.y - 4).toFixed(1)}" r="5" fill="#E04638" stroke="#FFF" stroke-width="1.5"/>
+          <circle cx="${M.x}" cy="${(M.y - 4).toFixed(1)}" r="10" fill="none" stroke="#E04638" stroke-width="1.4" opacity="0.55"/>
+        ` : ''}
+      `;
+    };
+
+    const topTip = !played && !locked
+      ? renderFloatTip('试一试', '点击闪动的杆，试着合拢三根杆', { arrowPct: 50 })
+      : '';
+
+    mainEl.innerHTML = `
+      <div class="duo-stage" style="gap:9px;margin-top:2px;">
+        <div class="cr-shell is-minimal">
+          ${topTip}
+          <div class="cr-canvas-plain">
+            ${played && !locked ? `<button id="k3-replay" type="button" style="position:absolute;top:8px;right:8px;z-index:4;background:rgba(255,253,248,0.92);border:1px solid #DECFA8;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#6D5420;cursor:pointer;">↺ 重播</button>` : ''}
+            <svg class="cr-svg" viewBox="0 0 320 166" role="img" aria-label="3厘米、4厘米、7厘米三根杆合拢动画">
+              <!-- Fixed 7cm blue base rod -->
+              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#2C6AA0" stroke-width="5.5" stroke-linecap="round"/>
+              <text x="${(A.x + B.x) / 2}" y="${A.y + 20}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#2C6AA0">7厘米</text>
+
+              <g id="k3-rods" style="${!played && !locked ? 'cursor:pointer;' : ''}">
+                ${renderRods(played ? 1 : 0)}
+                ${!played && !locked ? `<rect x="44" y="34" width="232" height="106" fill="transparent"/>` : ''}
+              </g>
+
+              <!-- Pivot joints A & B -->
+              <circle cx="${A.x}" cy="${A.y}" r="4.5" fill="#173257" stroke="#FFF" stroke-width="1.5"/>
+              <circle cx="${B.x}" cy="${B.y}" r="4.5" fill="#173257" stroke="#FFF" stroke-width="1.5"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="duo-method-card ${played && !local.k3Pick && !locked ? 'b2-card-breathe' : ''}" style="gap:8px;padding:10px 12px;">
+          <div style="font-size:14.5px;font-weight:900;color:#172B46;">3厘米、4厘米、7厘米的三根杆，能围成三角形吗？</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+            ${['能', '不能'].map((v) => {
+              let cls = local.k3Pick === v ? 'selected' : '';
+              if (checked && local.k3Pick === v) cls = v === '不能' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-k3="${v}" type="button" style="min-height:42px;font-size:15px;" ${locked || !played ? 'disabled' : ''}>${v}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    const playAnim = () => {
+      if (locked) return;
+      audio.tap();
+      stopAnimState(animState);
+      const tipEl = mainEl.querySelector('.cr-float-tip, .cr-canvas-tip');
+      if (tipEl) tipEl.style.display = 'none';
+      const rodsEl = mainEl.querySelector('#k3-rods');
+      const ease = (u) => { const c = Math.max(0, Math.min(1, u)); return c < 0.5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2; };
+      const t0 = performance.now();
+      const tick = (now) => {
+        const ms = now - t0;
+        const e = ease(ms / 1350);
+        if (rodsEl) rodsEl.innerHTML = renderRods(e);
+        if (ms < 1350) animState.rafId = requestAnimationFrame(tick);
+        else { animState.rafId = null; audio.pop(); local.k3Played = true; render(); }
+      };
+      animState.rafId = requestAnimationFrame(tick);
+    };
+
+    mainEl.querySelector('#k3-rods')?.addEventListener('click', () => { if (!played) playAnim(); });
+    mainEl.querySelector('#k3-replay')?.addEventListener('click', () => playAnim());
+
+    mainEl.querySelectorAll('[data-k3]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked || !played) return;
+        audio.tap();
+        local.k3Pick = b.dataset.k3;
+        local.feedback = null;
+        render();
+      });
+    });
+
+    renderFooterBar(footerEl, {
+      feedback: local.feedback,
+      ready: played && Boolean(local.k3Pick),
+      missingMsg: !played ? '请先点击闪动的杆，看看合拢后会怎样' : '请选择「能」或「不能」',
+      onCheck: () => {
+        const ok = local.k3Pick === '不能';
+        recordResult(6, ok);
+        if (ok) {
+          audio.correct();
+          local.feedback = {
+            ok: true,
+            head: '✦ 观察得很透彻！',
+            msg: '两条较短的边加起来恰好等于最长边，只能拼成一条直线，不能围成三角形。'
+          };
+        } else {
+          audio.gentleWrong();
+          local.feedback = {
+            ok: false,
+            head: '再看两根杆碰到一起时的样子',
+            msg: '3 + 4 = 7，两根杆只有完全压平到底边上才能碰到，变成一条直线，围不成三角形。'
+          };
+        }
+        render();
+      },
+      onContinue: () => session.advanceNext(),
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     Step 7: 理知识 4/4｜寻找符合条件的三角形 (320×194 -> 320×278 旋转拼成三角形!)
+     上方 7厘米参照线(蓝色3厘米已知)；点击选项后两条线段移动到蓝色后方且永久保留对比；
+     绝不自动勾选正确选项；答对 A、B 后旋转动画将 A(3,3,1) 与 B(3,2,2) 拼成完整三角形！
+     ========================================================================== */
+  function renderStep7K4(mainEl, footerEl) {
+    const locked = Boolean(local.feedback?.ok);
+    const checked = Boolean(local.feedback);
+    const CM = 24; // 1cm = 24px -> 7cm = 168px (x=54..222), 8cm = 192px (x=54..246)
+    const leftX = 54;
+    const x3 = leftX + 3 * CM; // 126
+    const x7 = leftX + 7 * CM; // 222
+    const svgH = locked ? 278 : 192;
+
+    const OPTS = [
+      { id: 'A', text: 'A. 1厘米和3厘米', s1: 1, s2: 3, c1: '#D97706', c2: '#C88D2A', ok: true, y: 66 },
+      { id: 'B', text: 'B. 2厘米和2厘米', s1: 2, s2: 2, c1: '#0D9488', c2: '#1F9D63', ok: true, y: 98 },
+      { id: 'C', text: 'C. 1厘米和2厘米', s1: 1, s2: 2, c1: '#7C3AED', c2: '#9333EA', ok: false, y: 130 },
+      { id: 'D', text: 'D. 2厘米和3厘米', s1: 2, s2: 3, c1: '#DC2626', c2: '#E04638', ok: false, y: 162 }
+    ];
+
+    const renderBarRow = (o, slideProg = 1) => {
+      const tested = local.k4Tested.includes(o.id);
+      const sel = local.k4Selected.includes(o.id);
+      if (!tested) {
+        return `
+          <text x="${leftX - 10}" y="${o.y + 4}" text-anchor="end" font-size="11.5" font-weight="800" fill="#94A3B8">${o.id}</text>
+          <line x1="${leftX}" y1="${o.y}" x2="${x7}" y2="${o.y}" stroke="#E5DFD0" stroke-width="2" stroke-dasharray="4 4"/>
+        `;
+      }
+      const e = Math.max(0, Math.min(1, slideProg));
+      const shift = (1 - e) * 44;
+      const w1 = o.s1 * CM;
+      const w2 = o.s2 * CM;
+      const total = 3 + o.s1 + o.s2;
+      const endX = x3 + w1 + w2;
+      const totCol = total === 7 ? '#237A4B' : '#94A3B8';
+      return `
+        <text x="${leftX - 10}" y="${o.y + 4}" text-anchor="end" font-size="12" font-weight="900" fill="${sel ? '#173257' : '#64748B'}">${o.id}</text>
+        <!-- Known 3cm blue bar -->
+        <line x1="${leftX}" y1="${o.y}" x2="${x3}" y2="${o.y}" stroke="#2C6AA0" stroke-width="5" stroke-linecap="round"/>
+        <text x="${(leftX + x3) / 2}" y="${o.y - 7}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#2C6AA0">3</text>
+        <!-- Sliding pair of segments behind blue 3cm -->
+        <g transform="translate(${shift.toFixed(1)}, 0)" opacity="${(0.35 + 0.65 * e).toFixed(2)}">
+          <line x1="${x3 + 2}" y1="${o.y}" x2="${x3 + w1}" y2="${o.y}" stroke="${o.c1}" stroke-width="5" stroke-linecap="round"/>
+          <text x="${x3 + w1 / 2 + 1}" y="${o.y - 7}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${o.c1}">${o.s1}</text>
+          <line x1="${x3 + w1 + 2}" y1="${o.y}" x2="${endX}" y2="${o.y}" stroke="${o.c2}" stroke-width="5" stroke-linecap="round"/>
+          <text x="${x3 + w1 + w2 / 2 + 1}" y="${o.y - 7}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${o.c2}">${o.s2}</text>
+          <circle cx="${x3}" cy="${o.y}" r="2.2" fill="#FFF"/>
+          <circle cx="${x3 + w1}" cy="${o.y}" r="2.2" fill="#FFF"/>
+          <rect x="${endX + 5}" y="${o.y - 8}" width="34" height="15" rx="4" fill="#FFFDF8"/>
+          <text x="${endX + 8}" y="${o.y + 4}" font-size="10.5" font-weight="900" fill="${totCol}">${total}厘米</text>
+        </g>
+      `;
+    };
+
+    // Post-check triangle-folding animation proving A(3,3,1) & B(3,2,2) form real closed triangles!
+    const renderTrianglesFold = (prog) => {
+      const e = Math.max(0, Math.min(1, prog));
+      const sc = 17; // 3cm=51, 2cm=34, 1cm=17
+      // Left: A (base 1cm=17, two legs 3cm=51) -> closed angle = acos(8.5/51) = 80.4°
+      const aBaseY = 258, aL = { x: 82, y: aBaseY }, aR = { x: 82 + sc, y: aBaseY };
+      const aTarget = Math.acos(0.5 / 3); // 1.4033 rad (80.4°)
+      const aCurL = Math.PI - (Math.PI - aTarget) * e;
+      const aCurR = aTarget * e;
+      const aTipL = { x: aL.x + 3 * sc * Math.cos(aCurL), y: aL.y - 3 * sc * Math.sin(aCurL) };
+      const aTipR = { x: aR.x + 3 * sc * Math.cos(Math.PI - aCurR), y: aR.y - 3 * sc * Math.sin(Math.PI - aCurR) };
+
+      // Right: B (base 3cm=51, two legs 2cm=34) -> closed angle = acos(25.5/34) = 41.4°
+      const bBaseY = 258, bL = { x: 196, y: bBaseY }, bR = { x: 196 + 3 * sc, y: bBaseY };
+      const bTarget = Math.acos(1.5 / 2); // 0.7227 rad (41.4°)
+      const bCurL = Math.PI - (Math.PI - bTarget) * e;
+      const bCurR = bTarget * e;
+      const bTipL = { x: bL.x + 2 * sc * Math.cos(bCurL), y: bL.y - 2 * sc * Math.sin(bCurL) };
+      const bTipR = { x: bR.x + 2 * sc * Math.cos(Math.PI - bCurR), y: bR.y - 2 * sc * Math.sin(Math.PI - bCurR) };
+
+      const closed = e > 0.96;
+      return `
+        <line x1="16" y1="184" x2="304" y2="184" stroke="#E5D9BE" stroke-width="1.2"/>
+        <text x="160" y="198" text-anchor="middle" font-size="10.5" font-weight="900" fill="#237A4B">✦ A、B 都能拼成周长 7厘米 的三角形</text>
+
+        <!-- Triangle A (1, 3, 3) -->
+        ${closed ? `<polygon points="${aL.x},${aL.y} ${aR.x},${aR.y} ${aTipL.x.toFixed(1)},${aTipL.y.toFixed(1)}" fill="rgba(200,141,42,0.14)"/>` : ''}
+        <line x1="${aL.x}" y1="${aL.y}" x2="${aR.x}" y2="${aR.y}" stroke="#D97706" stroke-width="3.6" stroke-linecap="round"/>
+        <line x1="${aL.x}" y1="${aL.y}" x2="${aTipL.x.toFixed(1)}" y2="${aTipL.y.toFixed(1)}" stroke="#2C6AA0" stroke-width="3.4" stroke-linecap="round"/>
+        <line x1="${aR.x}" y1="${aR.y}" x2="${aTipR.x.toFixed(1)}" y2="${aTipR.y.toFixed(1)}" stroke="#C88D2A" stroke-width="3.4" stroke-linecap="round"/>
+        <text x="${(aL.x + aR.x) / 2}" y="272" text-anchor="middle" font-size="10.5" font-weight="900" fill="#9A6B19">A：3、1、3</text>
+
+        <!-- Triangle B (3, 2, 2) -->
+        ${closed ? `<polygon points="${bL.x},${bL.y} ${bR.x},${bR.y} ${bTipL.x.toFixed(1)},${bTipL.y.toFixed(1)}" fill="rgba(31,157,99,0.14)"/>` : ''}
+        <line x1="${bL.x}" y1="${bL.y}" x2="${bR.x}" y2="${bR.y}" stroke="#2C6AA0" stroke-width="3.6" stroke-linecap="round"/>
+        <line x1="${bL.x}" y1="${bL.y}" x2="${bTipL.x.toFixed(1)}" y2="${bTipL.y.toFixed(1)}" stroke="#0D9488" stroke-width="3.4" stroke-linecap="round"/>
+        <line x1="${bR.x}" y1="${bR.y}" x2="${bTipR.x.toFixed(1)}" y2="${bTipR.y.toFixed(1)}" stroke="#1F9D63" stroke-width="3.4" stroke-linecap="round"/>
+        <text x="${(bL.x + bR.x) / 2}" y="272" text-anchor="middle" font-size="10.5" font-weight="900" fill="#18794B">B：3、2、2</text>
+      `;
+    };
+
+    const optTip = local.k4Tested.length === 0 && !locked
+      ? renderFloatTip('比一比', '点击下方任意选项，把线段拼到蓝线后面', { arrowPct: 50 })
+      : '';
+
+    mainEl.innerHTML = `
+      <div class="duo-stage" style="gap:9px;margin-top:2px;">
+        <div class="cr-shell is-minimal">
+          <div class="cr-canvas-plain">
+            <svg class="cr-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="周长7厘米多组线段长度对比图">
+              <!-- Top 7cm reference bar (blue 3cm known) -->
+              <text x="${leftX - 10}" y="30" text-anchor="end" font-size="10.5" font-weight="800" fill="#475569">参照</text>
+              <line x1="${leftX}" y1="26" x2="${x7}" y2="26" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
+              <line x1="${leftX}" y1="26" x2="${x3}" y2="26" stroke="#2C6AA0" stroke-width="5" stroke-linecap="round"/>
+              <text x="${(leftX + x3) / 2}" y="17" text-anchor="middle" font-size="10" font-weight="900" fill="#2C6AA0">已知 3厘米</text>
+              <text x="${x7}" y="17" text-anchor="middle" font-size="10" font-weight="900" fill="#237A4B">周长 7厘米</text>
+
+              <!-- Vertical alignment guides (0cm start & 7cm target!) -->
+              <line x1="${leftX}" y1="34" x2="${leftX}" y2="176" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="${x7}" y1="32" x2="${x7}" y2="176" stroke="#237A4B" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <line x1="16" y1="42" x2="304" y2="42" stroke="#EDE3CE" stroke-width="1.1"/>
+
+              <!-- Persistent comparison rows A / B / C / D -->
+              ${OPTS.map((o) => `<g id="k4-row-${o.id}">${renderBarRow(o, local.k4LatestOpt === o.id ? 0 : 1)}</g>`).join('')}
+
+              ${locked ? `<g id="k4-fold-layer">${local.k4Anim === 'fold' ? renderTrianglesFold(0) : renderTrianglesFold(1)}</g>` : ''}
+            </svg>
+          </div>
+        </div>
+
+        ${optTip}
+        <div class="duo-method-card" style="gap:8px;padding:10px 12px;">
+          <div style="font-size:13.8px;font-weight:900;color:#172B46;">周长是7厘米，已知一条边长3厘米，另外两条边可能是多少厘米？（多选）</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-            ${q4Opts.map((o) => {
-              const sel = local.s4Multi.includes(o.id);
+            ${OPTS.map((o) => {
+              const sel = local.k4Selected.includes(o.id);
               let cls = sel ? 'is-sel' : '';
               if (checked && sel) cls = o.ok ? 'is-ok' : 'is-err';
               return `
-                <button class="b1-check-opt ${cls}" data-s4m="${o.id}" type="button" style="padding:8px 9px;font-size:12.5px;" ${locked ? 'disabled' : ''}>
+                <button class="b1-check-opt ${cls}" data-k4m="${o.id}" type="button" style="padding:8px 9px;font-size:12.5px;" ${locked ? 'disabled' : ''}>
                   <span class="b1-check-box">${sel ? '✓' : ''}</span>
                   <span>${o.text}</span>
                 </button>
@@ -1204,52 +1887,92 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
             }).join('')}
           </div>
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[4], '第三个顶点到两个底边端点的距离分别等于另外两条边。任意两边之和要大于第三边；第 4 问还要保证三边总长是 7 厘米。') : ''}
       </div>
     `;
-    mainEl.querySelectorAll('[data-s4]').forEach((b) => {
+
+    // Animate newly clicked option sliding behind the blue 3cm bar!
+    if (local.k4LatestOpt) {
+      const optObj = OPTS.find((x) => x.id === local.k4LatestOpt);
+      local.k4LatestOpt = '';
+      const rowEl = optObj ? mainEl.querySelector(`#k4-row-${optObj.id}`) : null;
+      if (optObj && rowEl) {
+        const t0 = performance.now();
+        const tick = (now) => {
+          const ms = now - t0;
+          const e = 1 - Math.pow(1 - Math.min(1, ms / 360), 3);
+          rowEl.innerHTML = renderBarRow(optObj, e);
+          if (ms < 360) animState.rafId = requestAnimationFrame(tick);
+          else animState.rafId = null;
+        };
+        animState.rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    // Post-check triangle fold animation!
+    if (locked && local.k4Anim === 'fold') {
+      local.k4Anim = 'done';
+      const foldEl = mainEl.querySelector('#k4-fold-layer');
+      const t0 = performance.now();
+      const tick = (now) => {
+        const ms = now - t0;
+        const u = Math.min(1, ms / 900);
+        const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        if (foldEl) foldEl.innerHTML = renderTrianglesFold(e);
+        if (ms < 900) animState.rafId = requestAnimationFrame(tick);
+        else animState.rafId = null;
+      };
+      animState.rafId = requestAnimationFrame(tick);
+    }
+
+    mainEl.querySelectorAll('[data-k4m]').forEach((b) => {
       b.addEventListener('click', () => {
+        if (locked) return;
         audio.tap();
-        const [i, v] = b.dataset.s4.split(':');
-        local.s4Picks[Number(i)] = v;
+        const id = b.dataset.k4m;
+        const firstTime = !local.k4Tested.includes(id);
+        if (firstTime) {
+          local.k4Tested.push(id);
+          local.k4LatestOpt = id;
+        }
+        const idx = local.k4Selected.indexOf(id);
+        if (idx >= 0) local.k4Selected.splice(idx, 1);
+        else local.k4Selected.push(id);
         local.feedback = null;
         render();
       });
     });
-    mainEl.querySelectorAll('[data-s4m]').forEach((b) => {
-      b.addEventListener('click', () => {
-        audio.tap();
-        const id = b.dataset.s4m;
-        const idx = local.s4Multi.indexOf(id);
-        if (idx >= 0) local.s4Multi.splice(idx, 1);
-        else local.s4Multi.push(id);
-        local.feedback = null;
-        render();
-      });
-    });
-    bindHint(mainEl, 4);
 
     renderFooterBar(footerEl, {
       feedback: local.feedback,
-      ready: local.s4Picks.every(Boolean) && local.s4Multi.length > 0,
-      missingMsg: '请完成全部 4 道小题',
+      ready: local.k4Selected.length > 0,
+      missingMsg: '请点击选项比一比，并选出所有符合条件的组合',
       onCheck: () => {
-        const sOk = singleQs.every((q, i) => local.s4Picks[i] === q.ans);
-        const mOk = local.s4Multi.length === 2 && local.s4Multi.includes('A') && local.s4Multi.includes('B');
-        const ok = sOk && mOk;
-        recordResult(4, ok);
+        const ok = local.k4Selected.length === 2 && local.k4Selected.includes('A') && local.k4Selected.includes('B');
+        recordResult(7, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 规律与应用全对！', msg: '先作底边，再按另外两边长度画弧找交点并连边。任意两边之和必须大于第三边；周长 7 厘米且有一边 3 厘米时，可以是 3、3、1 或 3、2、2。' };
+          // Reveal A & B bars if needed and trigger triangle-folding proof!
+          if (!local.k4Tested.includes('A')) local.k4Tested.push('A');
+          if (!local.k4Tested.includes('B')) local.k4Tested.push('B');
+          local.k4Anim = 'fold';
+          local.feedback = {
+            ok: true,
+            head: '✦ 全部找对啦！',
+            msg: 'A（3、1、3）和 B（3、2、2）的总长都是 7 厘米，而且任意两边之和都大于第三边，都能围成三角形！'
+          };
         } else {
           audio.gentleWrong();
-          local.feedback = { ok: false, head: '再检查标红的小题', msg: '检查任意两条较短边之和是否大于最长边；第 4 问还要同时满足总和等于 7 厘米。' };
+          local.feedback = {
+            ok: false,
+            head: '对照 7厘米 绿虚线再查一查',
+            msg: '总长既要正好对齐 7厘米 虚线，又要满足任意两条短边之和大于最长边（选出全部符合的选项）。'
+          };
         }
         render();
       },
       onContinue: () => session.advanceNext(),
       onRetry: () => {
-        local.s4Multi = local.s4Multi.filter((x) => x === 'A' || x === 'B');
+        local.k4Selected = local.k4Selected.filter((x) => x === 'A' || x === 'B');
         local.feedback = null;
         render();
       }
@@ -1336,7 +2059,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       <h1 class="duo-prompt-stem">用长线段作两条斜边，短线段作底边，画一个等腰三角形。</h1>
       <div class="duo-stage" style="gap:8px;">
         <div id="cr-host"></div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[5], '先用短线段画出底边 AB，再量出长线段的长度，分别以 A、B 为针尖画两段相交的圆弧找交点 C。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[8], '先用短线段画出底边 AB，再量出长线段的长度，分别以 A、B 为针尖画两段相交的圆弧找交点 C。') : ''}
       </div>
     `;
 
@@ -1495,14 +2218,14 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       });
     }
 
-    bindHint(mainEl, 5);
+    bindHint(mainEl, 8);
     const ready = local.s5Phase >= 8;
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready,
       missingMsg: '请按提示量出底边与斜边、画两段圆弧，并点交点 C 完成等腰三角形',
       onCheck: () => {
-        recordResult(5, true);
+        recordResult(8, true);
         audio.correct();
         local.s5ProofAnim = 'play';
         local.feedback = {
@@ -1616,7 +2339,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       <h1 class="duo-prompt-stem">机器人需要一个三角形支架。用下面三条线段作它的三条边，最长的一条作底边。</h1>
       <div class="duo-stage" style="gap:8px;">
         <div id="cr-host"></div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[6], '先用最长线段画底边 AB，再分别量出中线段和短线段的长度画弧找交点 C，左右两种顺序都可以。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[9], '先用最长线段画底边 AB，再分别量出中线段和短线段的长度画弧找交点 C，左右两种顺序都可以。') : ''}
       </div>
     `;
 
@@ -1799,14 +2522,14 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       });
     }
 
-    bindHint(mainEl, 6);
+    bindHint(mainEl, 9);
     const ready = local.s6Phase >= 9;
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready,
       missingMsg: '请按提示用三条线段完成底边、双弧与三角形连接',
       onCheck: () => {
-        recordResult(6, true);
+        recordResult(9, true);
         audio.correct();
         local.s6ProofAnim = 'play';
         local.feedback = {
@@ -1889,7 +2612,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       <h1 class="duo-prompt-stem">大三角形里面藏着一个小三角形。请用尺规，以 DE 为底边，在大三角形内部画一个小等边三角形。</h1>
       <div class="duo-stage" style="gap:8px;">
         <div id="cr-host"></div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[7], '把 DE 的长度作为圆规开口，分别以 D、E 为针尖向大三角形内部画两段相交的圆弧，交点 F 就是小三角形的顶点。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[10], '把 DE 的长度作为圆规开口，分别以 D、E 为针尖向大三角形内部画两段相交的圆弧，交点 F 就是小三角形的顶点。') : ''}
       </div>
     `;
 
@@ -2019,14 +2742,14 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       });
     }
 
-    bindHint(mainEl, 7);
+    bindHint(mainEl, 10);
     const ready = local.s7Phase >= 5;
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready,
       missingMsg: '请按提示量出 DE 长度、画两段内部圆弧并点交点 F 连接小三角形',
       onCheck: () => {
-        recordResult(7, true);
+        recordResult(10, true);
         audio.correct();
         local.s7ProofAnim = 'play';
         local.feedback = {
@@ -2042,13 +2765,14 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
   }
 
   function render() {
+    stopAnimState(animState);
     session.persist();
     if (local.step >= TOTAL_STEPS) {
       renderVictoryScreen(container, {
         badgeKey: 'triangle',
         kickerText: '第四单元第 05 课通关 · 《尺规作三角形》勋章已点亮',
         studentName: state.studentName,
-        subText: '《尺规作三角形》学例题 · 理知识 · 做练习 8 关全通！',
+        subText: '《尺规作三角形》学例题 · 理知识 · 做练习 11 关全通！',
         correctCount: local.correctCount,
         totalSteps: TOTAL_STEPS,
         earnedStars: 3,
@@ -2066,11 +2790,16 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       kpBanner: STEP_KP_BANNERS[local.step] || STEP_KP_BANNERS[0],
       step: local.step,
       totalSteps: TOTAL_STEPS,
+      phaseCounts: [4, 4, 3],
       session,
       onBack: () => session.leave(),
       onNotes: openNotes
     });
-    [renderStep0, renderStep1, renderStep2, renderStep3, renderStep4, renderStep5, renderStep6, renderStep7][local.step](mainEl, footerEl);
+    [
+      renderStep0, renderStep1, renderStep2, renderStep3,
+      renderStep4K1, renderStep5K2, renderStep6K3, renderStep7K4,
+      renderStep5, renderStep6, renderStep7
+    ][local.step](mainEl, footerEl);
   }
 
   render();
