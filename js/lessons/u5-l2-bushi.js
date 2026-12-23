@@ -5,15 +5,15 @@
 // - Unified realistic 2D school drafting compass, single-frame canvas + bottom 撤销/重画 + pan-y smooth scrolling
 // - Real character art (chameleon, mosquitoes, garden sprinkler, flowers) strictly sharing math coordinates
 
-import { audio } from '../audio.js?v=167';
-import { createLessonSession } from '../lesson-session.js?v=167';
+import { audio } from '../audio.js?v=168';
+import { createLessonSession } from '../lesson-session.js?v=168';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasFullCircle,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=167';
+} from '../compass-ruler.js?v=168';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=167';
+} from '../lesson-kit.js?v=168';
 
 const TOTAL_STEPS = 8;
 
@@ -194,7 +194,12 @@ function svgRedPulseTarget(x, y, { hitR = 26, dotR = 5 } = {}) {
 // - Compass LONGER than gray segment (r > segLen + 2): gray segment stays gray; ONLY the empty overhang past endpoint is RED dashed + red arc!
 // - Compass EQUAL to gray segment (|r - segLen| <= 2): ZERO red! Clean warm-gold arc + gold alignment ring locked on endpoint!
 // - Gray segment LONGER than compass (r < segLen - 2): gray stays neutral up to gold stop-arc at r; ONLY the extra tail sticking out past r is VIVID RED!
-function svgCompareTrace(x1, y1, x2, y2, r, { emphasize = false } = {}) {
+function svgCompareTrace(x1, y1, x2, y2, r, {
+  emphasize = false,
+  accentColor = '#E04638',
+  accentGlow = 'rgba(224,70,56,0.22)',
+  grayDashedArc = false
+} = {}) {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const segLen = Math.hypot(dx, dy) || 1;
@@ -214,40 +219,108 @@ function svgCompareTrace(x1, y1, x2, y2, r, { emphasize = false } = {}) {
   const t1x = tx + nx * tickHalf, t1y = ty + ny * tickHalf;
   const t2x = tx - nx * tickHalf, t2y = ty - ny * tickHalf;
   const op = emphasize ? 1 : 0.92;
+  const arcStroke = grayDashedArc ? '#94A3B8' : (exceeds ? accentColor : '#C88D2A');
+  const arcDash = grayDashedArc ? ' stroke-dasharray="4 3"' : '';
+  const arcWidth = grayDashedArc ? 1.8 : 2.3;
 
   return `
     <g pointer-events="none" opacity="${op}">
       ${exceeds ? `
-        <!-- Compass goes PAST gray endpoint: ONLY the overhanging gap beyond gray endpoint is vivid RED! -->
+        <!-- Compass goes PAST gray endpoint: ONLY the overhanging gap beyond gray endpoint is highlighted in accentColor! -->
         <line x1="${x2.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"
-          stroke="rgba(224,70,56,0.22)" stroke-width="9" stroke-linecap="round"/>
+          stroke="${accentGlow}" stroke-width="9" stroke-linecap="round"/>
         <line x1="${x2.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"
-          stroke="#E04638" stroke-width="3.2" stroke-dasharray="4.5 3" stroke-linecap="round"/>
-        <path d="${arcD}" fill="none" stroke="rgba(224,70,56,0.2)" stroke-width="5.5" stroke-linecap="round"/>
-        <path d="${arcD}" fill="none" stroke="#E04638" stroke-width="2.3" stroke-linecap="round"/>
-        <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.6" fill="#E04638" stroke="#FFFDF8" stroke-width="1.4"/>
+          stroke="${accentColor}" stroke-width="3.2" stroke-dasharray="4.5 3" stroke-linecap="round"/>
+        ${grayDashedArc ? '' : `<path d="${arcD}" fill="none" stroke="${accentGlow}" stroke-width="5.5" stroke-linecap="round"/>`}
+        <path d="${arcD}" fill="none" stroke="${arcStroke}" stroke-width="${arcWidth}"${arcDash} stroke-linecap="round"/>
+        <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.6" fill="${accentColor}" stroke="#FFFDF8" stroke-width="1.4"/>
       ` : ''}
       ${exactMatch ? `
-        <!-- Exact match: ZERO red! Crisp warm-gold alignment arc + ring locked right on endpoint -->
-        <path d="${arcD}" fill="none" stroke="rgba(200,141,42,0.22)" stroke-width="5.5" stroke-linecap="round"/>
-        <path d="${arcD}" fill="none" stroke="#C88D2A" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Exact match: ZERO red! Crisp alignment arc + subtle ring locked right on endpoint -->
+        ${grayDashedArc ? '' : `<path d="${arcD}" fill="none" stroke="rgba(200,141,42,0.22)" stroke-width="5.5" stroke-linecap="round"/>`}
+        <path d="${arcD}" fill="none" stroke="${arcStroke}" stroke-width="${arcWidth}"${arcDash} stroke-linecap="round"/>
         <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="8.2" fill="rgba(200,141,42,0.16)" stroke="#C88D2A" stroke-width="1.6"/>
         <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.6" fill="#C88D2A" stroke="#FFFDF8" stroke-width="1.4"/>
       ` : ''}
       ${shorter ? `
-        <!-- Gray segment is LONGER than compass: gold stop-arc at r, ONLY the extra tail sticking past r is VIVID RED! -->
+        <!-- Gray segment is LONGER than compass: stop-arc at r, ONLY the extra tail sticking past r is highlighted in accentColor! -->
         <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
-          stroke="rgba(224,70,56,0.24)" stroke-width="10" stroke-linecap="round"/>
+          stroke="${accentGlow}" stroke-width="10" stroke-linecap="round"/>
         <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
-          stroke="#E04638" stroke-width="4.0" stroke-linecap="round"/>
-        <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="4.2" fill="#E04638" stroke="#FFFDF8" stroke-width="1.4"/>
-        <path d="${arcD}" fill="none" stroke="#C88D2A" stroke-width="2.3" stroke-linecap="round"/>
+          stroke="${accentColor}" stroke-width="4.0" stroke-linecap="round"/>
+        <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="4.2" fill="${accentColor}" stroke="#FFFDF8" stroke-width="1.4"/>
+        <path d="${arcD}" fill="none" stroke="${arcStroke}" stroke-width="${arcWidth}"${arcDash} stroke-linecap="round"/>
         <line x1="${t1x.toFixed(1)}" y1="${t1y.toFixed(1)}" x2="${t2x.toFixed(1)}" y2="${t2y.toFixed(1)}"
-          stroke="#C88D2A" stroke-width="2.2" stroke-linecap="round"/>
-        <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.5" fill="#C88D2A" stroke="#FFFDF8" stroke-width="1.3"/>
+          stroke="${grayDashedArc ? '#64748B' : '#C88D2A'}" stroke-width="2.1" stroke-linecap="round"/>
+        <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.5" fill="${grayDashedArc ? '#64748B' : '#C88D2A'}" stroke="#FFFDF8" stroke-width="1.3"/>
       ` : ''}
     </g>
   `;
+}
+
+// Rigid-body SVG renderer & 60fps alignment animation: smoothly rotates & slides segments into left-aligned parallel rows (preserving exact length!)
+function renderAlignedFrameSVG(items, progress, { alignX = 96, rightGuideX = null, topY = 34, botY = 148 } = {}) {
+  const e = 1 - Math.pow(1 - Math.max(0, Math.min(1, progress)), 3);
+  const guideOp = Math.max(0, Math.min(1, (progress - 0.72) / 0.28));
+
+  const barsHtml = items.map((it) => {
+    const L = Math.hypot(it.from.x2 - it.from.x1, it.from.y2 - it.from.y1);
+    const mx0 = (it.from.x1 + it.from.x2) / 2;
+    const my0 = (it.from.y1 + it.from.y2) / 2;
+    const mx1 = (it.to.x1 + it.to.x2) / 2;
+    const my1 = (it.to.y1 + it.to.y2) / 2;
+    let a0 = Math.atan2(it.from.y2 - it.from.y1, it.from.x2 - it.from.x1);
+    // Shortest angular rotation to horizontal (0 rad)
+    while (a0 > Math.PI) a0 -= Math.PI * 2;
+    while (a0 < -Math.PI) a0 += Math.PI * 2;
+    const a = a0 * (1 - e);
+    const mx = mx0 + (mx1 - mx0) * e;
+    const my = my0 + (my1 - my0) * e;
+    const x1 = mx - (L / 2) * Math.cos(a);
+    const y1 = my - (L / 2) * Math.sin(a);
+    const x2 = mx + (L / 2) * Math.cos(a);
+    const y2 = my + (L / 2) * Math.sin(a);
+    return `
+      <g>
+        ${it.glow && guideOp > 0 ? `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${it.glow}" stroke-width="11" stroke-linecap="round" opacity="${(guideOp * 0.9).toFixed(2)}"/>` : ''}
+        <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${it.color}" stroke-width="4.2" stroke-linecap="round"/>
+        <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="4.2" fill="${it.color}" stroke="#FFFDF8" stroke-width="1.5"/>
+        <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="4.2" fill="${it.color}" stroke="#FFFDF8" stroke-width="1.5"/>
+        <text x="${(it.to.x1 - 12).toFixed(1)}" y="${(it.to.y1 + 4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="900" fill="${it.color}" opacity="${guideOp.toFixed(2)}">${it.label}</text>
+        ${it.endBadge ? `<text x="${(it.to.x2 + 10).toFixed(1)}" y="${(it.to.y2 + 4).toFixed(1)}" text-anchor="start" font-size="11" font-weight="900" fill="${it.color}" opacity="${guideOp.toFixed(2)}">${it.endBadge}</text>` : ''}
+      </g>
+    `;
+  }).join('');
+
+  return `
+    <g pointer-events="none">
+      <line x1="${alignX}" y1="${topY}" x2="${alignX}" y2="${botY}" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 3" opacity="${guideOp.toFixed(2)}"/>
+      <text x="${alignX}" y="${topY - 6}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#64748B" opacity="${guideOp.toFixed(2)}">起点对齐</text>
+      ${rightGuideX ? `
+        <line x1="${rightGuideX}" y1="${topY}" x2="${rightGuideX}" y2="${botY}" stroke="#237A4B" stroke-width="1.6" stroke-dasharray="4 3" opacity="${guideOp.toFixed(2)}"/>
+        <text x="${rightGuideX}" y="${topY - 6}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#237A4B" opacity="${guideOp.toFixed(2)}">终点重合</text>
+      ` : ''}
+      ${barsHtml}
+    </g>
+  `;
+}
+
+function animateSegmentsAlign(animState, layerEl, items, opts, onDone = () => {}) {
+  stopAnimState(animState);
+  if (!layerEl) { onDone(); return; }
+  const dur = opts.duration || 760;
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = Math.min(1, (now - t0) / dur);
+    layerEl.innerHTML = renderAlignedFrameSVG(items, p, opts);
+    if (p < 1) {
+      animState.rafId = requestAnimationFrame(tick);
+    } else {
+      animState.rafId = null;
+      onDone();
+    }
+  };
+  animState.rafId = requestAnimationFrame(tick);
 }
 
 // Celebration chameleon tongue-catch visual shown after solving Step 0 & Step 7
@@ -1339,56 +1412,68 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       });
     }
 
+    const showAlignedS5 = checked || Boolean(local.s5AlignAnim);
+    const s5AlignItems = [
+      { label: '竖线', color: '#1F9D63', from: { x1: V.x1, y1: V.y1, x2: V.x2, y2: V.y2 }, to: { x1: 112, y1: 68, x2: 208, y2: 68 } },
+      { label: '横线', color: '#C88D2A', from: { x1: H.x1, y1: H.y1, x2: H.x2, y2: H.y2 }, to: { x1: 112, y1: 108, x2: 208, y2: 108 } }
+    ];
+    const s5AlignOpts = { alignX: 112, rightGuideX: 208, topY: 42, botY: 132, duration: 760 };
+
     const opts = ['横线更长', '竖线更长', '一样长'];
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">横放和竖放的两条线段，哪条更长？先观察，再用圆规验证。</h1>
       <div class="duo-stage" style="gap:7px;">
         <div class="cr-shell is-minimal">
-          ${s5TopTip}
+          ${showAlignedS5 ? '' : s5TopTip}
           <div class="cr-canvas-plain">
-            ${s5CanvasTip}
+            ${showAlignedS5 ? '' : s5CanvasTip}
             <svg class="cr-svg" viewBox="0 0 320 160" role="img" aria-label="横线与竖线长度对比图">
-              <!-- Neutral Gray Horizontal Line (turns warm gold once measured — NEVER red!) -->
-              <g data-s5-horiz="1" style="cursor:${local.s5Measured && !locked ? 'pointer' : 'default'};">
-                <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="${local.s5Measured ? '#C88D2A' : '#94A3B8'}" stroke-width="3.6" stroke-linecap="round"/>
-                <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
-                <text x="160" y="151" text-anchor="middle" font-size="11.5" font-weight="800" fill="${local.s5Measured ? '#8C5B12' : '#475569'}">横线</text>
-              </g>
-
-              <!-- Neutral Gray Vertical Line (vivid cobalt-blue breathing glow when ready to tap!) -->
-              <g data-s5-vert="1" style="cursor:${local.s5Measured && !locked ? 'pointer' : 'default'};">
-                ${local.s5Measured && !local.s5Compared && !locked ? `<line class="b2-blue-breathe" x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="#2563EB" stroke-width="14" stroke-linecap="round"/>` : ''}
-                <line x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="#94A3B8" stroke-width="3.6" stroke-linecap="round"/>
-                <line x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="transparent" stroke-width="32" stroke-linecap="round"/>
-                ${local.s5Measured && !local.s5Compared && !locked ? `
-                  <g class="b2-pill-breathe">
-                    <rect x="115" y="45" width="36" height="20" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
-                    <text x="133" y="59" text-anchor="middle" font-size="11" font-weight="900" fill="#1D4ED8">竖线</text>
-                  </g>
-                ` : `
-                  <text x="148" y="59" text-anchor="end" font-size="11.5" font-weight="800" fill="#475569">竖线</text>
-                `}
-              </g>
-
-              <!-- Endpoints -->
-              <circle cx="${H.x1}" cy="${H.y1}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.3"/>
-              <circle cx="${H.x2}" cy="${H.y2}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.3"/>
-              <circle cx="${V.x2}" cy="${V.y2}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.3"/>
-
-              <!-- Persistent excess-only-red (gold exact match!) comparison trace on vertical line -->
-              ${local.s5Compared ? svgCompareTrace(V.x1, V.y1, V.x2, V.y2, H.len, { emphasize: true }) : ''}
-
-              ${!local.s5Measured && !locked ? `
-                <g data-s5-measure="1" style="cursor:pointer;">
-                  <rect x="${H.x1 - 8}" y="${H.y1 - 18}" width="${H.len + 24}" height="36" fill="transparent"/>
-                  ${svgRedPulseTarget(H.x2, H.y2, { hitR: 26, dotR: 5 })}
+              ${showAlignedS5 ? `
+                <!-- Post-answer side-by-side parallel alignment proof animation! -->
+                <g id="s5-align-layer">${local.s5AlignAnim === 'play' ? renderAlignedFrameSVG(s5AlignItems, 0, s5AlignOpts) : renderAlignedFrameSVG(s5AlignItems, 1, s5AlignOpts)}</g>
+              ` : `
+                <!-- Neutral Gray Horizontal Line (turns warm gold once measured) -->
+                <g data-s5-horiz="1" style="cursor:${local.s5Measured && !locked ? 'pointer' : 'default'};">
+                  <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="${local.s5Measured ? '#C88D2A' : '#94A3B8'}" stroke-width="3.6" stroke-linecap="round"/>
+                  <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
+                  <text x="160" y="151" text-anchor="middle" font-size="11.5" font-weight="800" fill="${local.s5Measured ? '#8C5B12' : '#475569'}">横线</text>
                 </g>
-              ` : ''}
 
-              <g id="s5-compass-layer" pointer-events="none">${compSvg}</g>
+                <!-- Neutral Gray Vertical Line (turns emerald green once compared, vivid blue glow when ready to tap!) -->
+                <g data-s5-vert="1" style="cursor:${local.s5Measured && !locked ? 'pointer' : 'default'};">
+                  ${local.s5Measured && !local.s5Compared && !locked ? `<line class="b2-blue-breathe" x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="#2563EB" stroke-width="14" stroke-linecap="round"/>` : ''}
+                  <line x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="${local.s5Compared ? '#1F9D63' : '#94A3B8'}" stroke-width="3.6" stroke-linecap="round"/>
+                  <line x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="transparent" stroke-width="32" stroke-linecap="round"/>
+                  ${local.s5Measured && !local.s5Compared && !locked ? `
+                    <g class="b2-pill-breathe">
+                      <rect x="115" y="45" width="36" height="20" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
+                      <text x="133" y="59" text-anchor="middle" font-size="11" font-weight="900" fill="#1D4ED8">竖线</text>
+                    </g>
+                  ` : `
+                    <text x="148" y="59" text-anchor="end" font-size="11.5" font-weight="800" fill="${local.s5Compared ? '#1F9D63' : '#475569'}">竖线</text>
+                  `}
+                </g>
+
+                <!-- Endpoints -->
+                <circle cx="${H.x1}" cy="${H.y1}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.3"/>
+                <circle cx="${H.x2}" cy="${H.y2}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.3"/>
+                <circle cx="${V.x2}" cy="${V.y2}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.3"/>
+
+                <!-- Subtle gray dashed compass arc on vertical line once compared -->
+                ${local.s5Compared ? svgCompareTrace(V.x1, V.y1, V.x2, V.y2, H.len, { emphasize: true, grayDashedArc: true }) : ''}
+
+                ${!local.s5Measured && !locked ? `
+                  <g data-s5-measure="1" style="cursor:pointer;">
+                    <rect x="${H.x1 - 8}" y="${H.y1 - 18}" width="${H.len + 24}" height="36" fill="transparent"/>
+                    ${svgRedPulseTarget(H.x2, H.y2, { hitR: 26, dotR: 5 })}
+                  </g>
+                ` : ''}
+
+                <g id="s5-compass-layer" pointer-events="none">${compSvg}</g>
+              `}
             </svg>
           </div>
-          ${!locked ? `
+          ${!locked && !showAlignedS5 ? `
             <div class="cr-bottom-bar">
               <div class="cr-util-group">
                 <button class="cr-util-btn" id="s5-undo" type="button" ${!local.s5Measured ? 'disabled' : ''}>撤销</button>
@@ -1410,6 +1495,11 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         </div>
       </div>
     `;
+
+    if (local.s5AlignAnim === 'play') {
+      local.s5AlignAnim = 'done';
+      animateSegmentsAlign(animState, mainEl.querySelector('#s5-align-layer'), s5AlignItems, s5AlignOpts);
+    }
 
     mainEl.querySelector('[data-s5-measure]')?.addEventListener('click', () => {
       audio.tap();
@@ -1507,10 +1597,11 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
             msg: '金色弧标正好压在竖线最顶端，既没有超出也没有差一截，说明一样长哦。'
           };
         }
+        local.s5AlignAnim = 'play';
         render();
       },
       onContinue: () => session.advanceNext(),
-      onRetry: () => { local.feedback = null; render(); }
+      onRetry: () => { local.s5AlignAnim = false; local.feedback = null; render(); }
     });
   }
 
@@ -1555,16 +1646,38 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       }
     }
 
-    // Persistent excess-only-red traces on ALL compared edges for this base edge!
+    // Distinct edge colors so AC (coral-red) and BC (emerald-green) NEVER visually collide near C + subtle gray dashed arcs!
+    const EDGE_PALETTE = {
+      AC: { accentColor: '#E04638', accentGlow: 'rgba(224,70,56,0.22)' },
+      BC: { accentColor: '#1F9D63', accentGlow: 'rgba(31,157,99,0.22)' },
+      AB: { accentColor: '#E04638', accentGlow: 'rgba(224,70,56,0.22)' }
+    };
     const tracesHtml = baseE
       ? local.s6ComparedList.map((cid) => {
           const e = EDGES.find((x) => x.id === cid);
-          return e ? svgCompareTrace(e.x1, e.y1, e.x2, e.y2, baseE.len, { emphasize: cid === local.s6CompareId }) : '';
+          const pal = EDGE_PALETTE[cid] || EDGE_PALETTE.AC;
+          return e
+            ? svgCompareTrace(e.x1, e.y1, e.x2, e.y2, baseE.len, {
+                emphasize: cid === local.s6CompareId,
+                accentColor: pal.accentColor,
+                accentGlow: pal.accentGlow,
+                grayDashedArc: true
+              })
+            : '';
         }).join('')
       : '';
 
+    const showAlignedS6 = checked || Boolean(local.s6AlignAnim);
+    const s6AlignX = 88;
+    const s6AlignItems = [
+      { label: 'AC', color: '#E04638', from: { x1: A.x, y1: A.y, x2: C.x, y2: C.y }, to: { x1: s6AlignX, y1: 52, x2: s6AlignX + EDGES[0].len, y2: 52 } },
+      { label: 'BC', color: '#1F9D63', from: { x1: B.x, y1: B.y, x2: C.x, y2: C.y }, to: { x1: s6AlignX, y1: 94, x2: s6AlignX + EDGES[1].len, y2: 94 } },
+      { label: 'AB', color: '#C88D2A', glow: 'rgba(200,141,42,0.26)', endBadge: '最长', from: { x1: A.x, y1: A.y, x2: B.x, y2: B.y }, to: { x1: s6AlignX, y1: 136, x2: s6AlignX + EDGES[2].len, y2: 136 } }
+    ];
+    const s6AlignOpts = { alignX: s6AlignX, topY: 32, botY: 154, duration: 800 };
+
     let compSvg = '';
-    if (!locked) {
+    if (!locked && !showAlignedS6) {
       const rad = (currentPose.ang * Math.PI) / 180;
       const px = currentPose.cx + currentPose.r * Math.cos(rad);
       const py = currentPose.cy + currentPose.r * Math.sin(rad);
@@ -1584,57 +1697,63 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       <h1 class="duo-prompt-stem">A、B、C 是三个观测站，哪两个之间直线距离最长？用圆规比一比。</h1>
       <div class="duo-stage" style="gap:7px;">
         <div class="cr-shell is-minimal">
-          ${s6TopTip}
+          ${showAlignedS6 ? '' : s6TopTip}
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 176" role="img" aria-label="三个观测站线段比较图">
-              <!-- Layer 1: Segment strokes (base edge = warm gold, candidate edges = neutral gray; strong cobalt-blue pulse when clickable!) -->
-              ${EDGES.map((e) => {
-                const isBase = local.s6BaseId === e.id;
-                const pulse = (!baseE || (baseE && !local.s6ComparedList.includes(e.id) && !isBase)) && !locked;
-                const col = isBase ? '#C88D2A' : '#94A3B8';
-                return `
-                  <g data-s6-edge="${e.id}" style="cursor:${locked ? 'default' : 'pointer'};">
-                    ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#2563EB" stroke-width="13" stroke-linecap="round"/>` : ''}
-                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${col}" stroke-width="${isBase ? 3.8 : 3.2}" stroke-linecap="round"/>
-                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="transparent" stroke-width="26" stroke-linecap="round"/>
-                  </g>
-                `;
-              }).join('')}
-
-              <!-- Station nodes A, B, C -->
-              ${[
-                { pt: A, lbl: 'A', dx: -13, dy: 5 },
-                { pt: B, lbl: 'B', dx: 13, dy: 5 },
-                { pt: C, lbl: 'C', dx: 0, dy: -11 }
-              ].map(({ pt, lbl, dx, dy }) => `
-                <circle cx="${pt.x}" cy="${pt.y}" r="4.2" fill="#64748B" stroke="#FFFDF8" stroke-width="1.4" pointer-events="none"/>
-                <text x="${pt.x + dx}" y="${pt.y + dy}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#334155" pointer-events="none">${lbl}</text>
-              `).join('')}
-
-              ${tracesHtml}
-              <g id="s6-compass-layer" pointer-events="none">${compSvg}</g>
-
-              <!-- Layer 2 (TOPMOST!): Giant unmistakable clickable pill buttons for AC, BC, AB so AB is 100% effortless to tap! -->
-              ${EDGES.map((e) => {
-                const isBase = local.s6BaseId === e.id;
-                const isCompared = local.s6ComparedList.includes(e.id);
-                const pulse = (!baseE || (baseE && !isCompared && !isBase)) && !locked;
-                const fill = isBase ? '#FFF5DB' : (pulse ? '#EFF6FF' : '#FFFDF8');
-                const stroke = isBase ? '#C88D2A' : (pulse ? '#2563EB' : '#CBD5E1');
-                const txtCol = isBase ? '#9A6212' : (pulse ? '#1D4ED8' : '#475569');
-                return `
-                  <g data-s6-edge="${e.id}" style="cursor:${locked ? 'default' : 'pointer'};">
-                    <rect x="${e.mx - 26}" y="${e.my - 15}" width="52" height="30" rx="15" fill="transparent"/>
-                    <g class="${pulse ? 'b2-pill-breathe' : ''}">
-                      <rect x="${e.mx - 20}" y="${e.my - 11}" width="40" height="22" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="${pulse || isBase ? 1.8 : 1.2}"/>
-                      <text x="${e.mx}" y="${e.my + 4}" text-anchor="middle" font-size="11.5" font-weight="900" fill="${txtCol}">${e.id}</text>
+              ${showAlignedS6 ? `
+                <!-- Post-answer side-by-side 3-bar alignment animation! -->
+                <g id="s6-align-layer">${local.s6AlignAnim === 'play' ? renderAlignedFrameSVG(s6AlignItems, 0, s6AlignOpts) : renderAlignedFrameSVG(s6AlignItems, 1, s6AlignOpts)}</g>
+              ` : `
+                <!-- Layer 1: Segment strokes (base edge = warm gold, candidate edges = neutral gray; strong cobalt-blue pulse when clickable!) -->
+                ${EDGES.map((e) => {
+                  const isBase = local.s6BaseId === e.id;
+                  const pulse = (!baseE || (baseE && !local.s6ComparedList.includes(e.id) && !isBase)) && !locked;
+                  const col = isBase ? '#C88D2A' : '#94A3B8';
+                  return `
+                    <g data-s6-edge="${e.id}" style="cursor:${locked ? 'default' : 'pointer'};">
+                      ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#2563EB" stroke-width="13" stroke-linecap="round"/>` : ''}
+                      <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${col}" stroke-width="${isBase ? 3.8 : 3.2}" stroke-linecap="round"/>
+                      <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="transparent" stroke-width="26" stroke-linecap="round"/>
                     </g>
-                  </g>
-                `;
-              }).join('')}
+                  `;
+                }).join('')}
+
+                <!-- Station nodes A, B, C -->
+                ${[
+                  { pt: A, lbl: 'A', dx: -13, dy: 5 },
+                  { pt: B, lbl: 'B', dx: 13, dy: 5 },
+                  { pt: C, lbl: 'C', dx: 0, dy: -11 }
+                ].map(({ pt, lbl, dx, dy }) => `
+                  <circle cx="${pt.x}" cy="${pt.y}" r="4.2" fill="#64748B" stroke="#FFFDF8" stroke-width="1.4" pointer-events="none"/>
+                  <text x="${pt.x + dx}" y="${pt.y + dy}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#334155" pointer-events="none">${lbl}</text>
+                `).join('')}
+
+                ${tracesHtml}
+                <g id="s6-compass-layer" pointer-events="none">${compSvg}</g>
+
+                <!-- Layer 2 (TOPMOST!): Giant unmistakable clickable pill buttons for AC, BC, AB -->
+                ${EDGES.map((e) => {
+                  const isBase = local.s6BaseId === e.id;
+                  const isCompared = local.s6ComparedList.includes(e.id);
+                  const pulse = (!baseE || (baseE && !isCompared && !isBase)) && !locked;
+                  const pal = EDGE_PALETTE[e.id];
+                  const fill = isBase ? '#FFF5DB' : (pulse ? '#EFF6FF' : '#FFFDF8');
+                  const stroke = isBase ? '#C88D2A' : (pulse ? '#2563EB' : (isCompared ? pal.accentColor : '#CBD5E1'));
+                  const txtCol = isBase ? '#9A6212' : (pulse ? '#1D4ED8' : (isCompared ? pal.accentColor : '#475569'));
+                  return `
+                    <g data-s6-edge="${e.id}" style="cursor:${locked ? 'default' : 'pointer'};">
+                      <rect x="${e.mx - 26}" y="${e.my - 15}" width="52" height="30" rx="15" fill="transparent"/>
+                      <g class="${pulse ? 'b2-pill-breathe' : ''}">
+                        <rect x="${e.mx - 20}" y="${e.my - 11}" width="40" height="22" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="${pulse || isBase || isCompared ? 1.8 : 1.2}"/>
+                        <text x="${e.mx}" y="${e.my + 4}" text-anchor="middle" font-size="11.5" font-weight="900" fill="${txtCol}">${e.id}</text>
+                      </g>
+                    </g>
+                  `;
+                }).join('')}
+              `}
             </svg>
           </div>
-          ${!locked ? `
+          ${!locked && !showAlignedS6 ? `
             <div class="cr-bottom-bar">
               <div class="cr-util-group">
                 <button class="cr-util-btn" id="s6-undo" type="button" ${!local.s6BaseId ? 'disabled' : ''}>撤销</button>
@@ -1656,6 +1775,11 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         </div>
       </div>
     `;
+
+    if (local.s6AlignAnim === 'play') {
+      local.s6AlignAnim = 'done';
+      animateSegmentsAlign(animState, mainEl.querySelector('#s6-align-layer'), s6AlignItems, s6AlignOpts);
+    }
 
     mainEl.querySelectorAll('[data-s6-edge]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -1767,10 +1891,11 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
             msg: '可以点「重画」换取一条基准边，看看哪条线段比另外两条都长。'
           };
         }
+        local.s6AlignAnim = 'play';
         render();
       },
       onContinue: () => session.advanceNext(),
-      onRetry: () => { local.feedback = null; render(); }
+      onRetry: () => { local.s6AlignAnim = false; local.feedback = null; render(); }
     });
   }
 
