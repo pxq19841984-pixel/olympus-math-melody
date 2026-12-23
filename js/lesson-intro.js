@@ -5,15 +5,15 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=172';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=172';
+import { audio } from './audio.js?v=173';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=173';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=172',
+    godImg: './assets/processed/god_01_zeus.webp?v=173',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -21,7 +21,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=172',
+    godImg: './assets/processed/god_02_athena.webp?v=173',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -29,7 +29,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=172',
+    godImg: './assets/processed/god_03_hermes.webp?v=173',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -37,7 +37,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=172',
+    godImg: './assets/processed/god_04_themis.webp?v=173',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -45,7 +45,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=172',
+    godImg: './assets/processed/god_05_urania.webp?v=173',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -53,7 +53,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=172',
+    godImg: './assets/processed/god_06_demeter.webp?v=173',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -61,7 +61,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=172',
+    godImg: './assets/processed/god_07_artemis.webp?v=173',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '清亮 · 干净 · 年轻灵动'
@@ -69,7 +69,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=172',
+    godImg: './assets/processed/god_08_poseidon.webp?v=173',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -77,7 +77,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=172',
+    godImg: './assets/processed/god_09_apollo.webp?v=173',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -357,6 +357,19 @@ const LESSON_INTROS = {
       '{NAME}，飞船徽章、建筑窗花和许多设计图案里都有三角形。',
       '今天给你几条已知长度的线段，不使用刻度，你能把它们准确地拼成三角形吗？',
       '还有一个有趣的问题：为什么有些长度组合怎么画也画不出三角形？'
+    ]
+  },
+  't06-l1': {
+    god: 'demeter',
+    unitLabel: '第五单元 · 第 1 课',
+    lessonTitle: '什么是面积',
+    propType: 'demeter_area_grid',
+    dur: 18.62,
+    starts: [0.1, 9.43, 14.13],
+    lines: [
+      '{NAME}，你知道吗？给房间铺地板、制作美术印章，甚至在屋顶安装太阳能板，都需要知道一个面有多大。',
+      '如果两个图形的形状不同，我们又该怎样比较它们的大小呢？',
+      '今天，就让我们动手拼一拼、数一数，认识面积。'
     ]
   }
 };
@@ -735,11 +748,14 @@ function renderScenePropSVG(propType) {
             <line x1="68" y1="59" x2="111" y2="59" stroke="#F3CD74" stroke-width="2" stroke-linecap="round"/>
             <line x1="111" y1="55.8" x2="111" y2="62.2" stroke="#F3CD74" stroke-width="1.8" stroke-linecap="round"/>
             <text x="90" y="53.5" text-anchor="middle" font-size="7.6" font-weight="800" fill="#F3CD74" paint-order="stroke" stroke="#0F203A" stroke-width="2.2" stroke-linejoin="round">最远距离</text>
-            <!-- Inside dot: 够得着 (tightly paired with green dot!) -->
+            <!-- Inside dot: 够得着 (same crisp 7.6 font size as 最远距离) -->
             <circle class="cr-range-in-ping" cx="79" cy="39" r="4.6" fill="none" stroke="#7BE8B0" stroke-width="1.7"/>
-            <circle cx="79" cy="39" r="3.8" fill="#7BE8B0"/>
-            <text x="85" y="38.5" text-anchor="start" font-size="8.8" font-weight="800" fill="#7BE8B0" paint-order="stroke" stroke="#0F203A" stroke-width="2.4" stroke-linejoin="round">够得着</text>
-            <!-- Cute compact chameleon icon sitting ON TOP of the center point & line -->
+            <circle cx="79" cy="39" r="3.6" fill="#7BE8B0"/>
+            <text x="85" y="39.5" text-anchor="start" font-size="7.6" font-weight="800" fill="#7BE8B0" paint-order="stroke" stroke="#0F203A" stroke-width="2.2" stroke-linejoin="round">够得着</text>
+            <!-- Center golden anchor dot (underneath chameleon) -->
+            <circle class="cr-range-center-halo" cx="68" cy="59" r="6" fill="rgba(243,205,116,0.24)"/>
+            <circle cx="68" cy="59" r="3.4" fill="#F3CD74" stroke="#0F203A" stroke-width="0.9"/>
+            <!-- Cute compact chameleon icon sitting ON TOP of the golden center dot & line -->
             <g transform="translate(68,59) scale(0.45)">
               <path d="M -42 2 C -54 0 -58 14 -49 17 C -43 19 -39 14 -43 10" fill="none" stroke="#75B56F" stroke-width="5.4" stroke-linecap="round"/>
               <ellipse cx="-26" cy="2" rx="19" ry="12.5" fill="#7FC278"/>
@@ -750,13 +766,10 @@ function renderScenePropSVG(propType) {
               <circle cx="-8.5" cy="-3.2" r="3.5" fill="#F4F9DF"/>
               <circle cx="-7.5" cy="-3.2" r="1.7" fill="#172B46"/>
             </g>
-            <!-- Center golden mouth anchor dot -->
-            <circle class="cr-range-center-halo" cx="68" cy="59" r="6" fill="rgba(243,205,116,0.24)"/>
-            <circle cx="68" cy="59" r="3.2" fill="#F3CD74" stroke="#0F203A" stroke-width="0.9"/>
-            <!-- Outside dot: 够不着 (coral red gentle pulse) -->
+            <!-- Outside dot: 够不着 (same crisp 7.6 font size as 最远距离) -->
             <circle class="cr-range-out-halo" cx="139" cy="78" r="7.2" fill="rgba(241,120,117,0.24)"/>
-            <circle cx="139" cy="78" r="4.2" fill="#F17875"/>
-            <text x="139" y="93" text-anchor="middle" font-size="9" font-weight="800" fill="#F17875">够不着</text>
+            <circle cx="139" cy="78" r="4" fill="#F17875"/>
+            <text x="139" y="91.5" text-anchor="middle" font-size="7.6" font-weight="800" fill="#F17875">够不着</text>
           </svg>
         </div>
       `;
@@ -836,6 +849,35 @@ function renderScenePropSVG(propType) {
             <line x1="34" y1="98" x2="81" y2="57" stroke="#8EC5F5" stroke-width="2.4" stroke-linecap="round" class="im-line-grow im-on-s2"/>
             <line x1="114" y1="98" x2="81" y2="57" stroke="#7EE4B2" stroke-width="2.4" stroke-linecap="round" class="im-line-grow im-on-s2"/>
             <circle cx="81" cy="57" r="4.2" fill="#FFE69A" class="im-fade-s2"/>
+          </svg>
+        </div>
+      `;
+
+    case 'demeter_area_grid':
+      // 第五单元第1课 什么是面积: 一个完整正方形 -> 浮现等大方格线 -> 小方格依次点亮
+      return `
+        <div class="intro-micro-svg-card" aria-hidden="true">
+          <svg viewBox="0 0 148 118">
+            <!-- Base full square (x=34..114, y=19..99 -> 80x80 = 4x4 of 20px cells) -->
+            <rect x="34" y="19" width="80" height="80" rx="4" fill="rgba(243,205,116,0.12)" stroke="#E9C77B" stroke-width="2"/>
+            <!-- 16 equal cells lighting up in gentle diagonal wave -->
+            ${Array.from({ length: 4 }, (_, r) =>
+              Array.from({ length: 4 }, (_, c) => {
+                const delay = ((r * 4 + c) * 0.14).toFixed(2);
+                return `<rect class="dem-cell-lit" style="animation-delay:${delay}s;" x="${34 + c * 20 + 1.2}" y="${19 + r * 20 + 1.2}" width="17.6" height="17.6" rx="2" fill="rgba(123,232,176,0.34)" stroke="rgba(123,232,176,0.55)" stroke-width="0.8"/>`;
+              }).join('')
+            ).join('')}
+            <!-- Equal grid lines emerging cleanly -->
+            <g class="dem-grid-lines" stroke="rgba(243,205,116,0.72)" stroke-width="1.2">
+              <line x1="54" y1="19" x2="54" y2="99"/>
+              <line x1="74" y1="19" x2="74" y2="99"/>
+              <line x1="94" y1="19" x2="94" y2="99"/>
+              <line x1="34" y1="39" x2="114" y2="39"/>
+              <line x1="34" y1="59" x2="114" y2="59"/>
+              <line x1="34" y1="79" x2="114" y2="79"/>
+            </g>
+            <!-- Outer crisp golden frame -->
+            <rect x="34" y="19" width="80" height="80" rx="4" fill="none" stroke="#F3CD74" stroke-width="2"/>
           </svg>
         </div>
       `;

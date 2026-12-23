@@ -7989,6 +7989,231 @@ body.keypad-is-open .duo-main {
   transform-origin: center;
   animation: crRangeSoftPulse 2.4s ease-in-out 1.1s infinite;
 }
+
+/* Demeter 《什么是面积》 intro visual: full square -> grid lines emerge -> cells light up in wave */
+@keyframes demGridAppear {
+  0%, 14% { opacity: 0; }
+  28%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes demCellWave {
+  0%, 22% { opacity: 0; transform: scale(0.86); }
+  38%, 84% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.86); }
+}
+.dem-grid-lines {
+  animation: demGridAppear 6.4s ease-in-out infinite;
+}
+.dem-cell-lit {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: demCellWave 6.4s ease-in-out infinite;
+}
+
+/* Unit 5 Lesson 1 《什么是面积》 scoped interactive styles */
+.mj-concept-card {
+  background: linear-gradient(145deg, #FFFBF0 0%, #FFF6DF 100%);
+  border: 1.5px solid #D9B568;
+  border-radius: 14px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mj-concept-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.mj-god-mini {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 1.5px solid #C89B42;
+  background: #142845;
+  flex-shrink: 0;
+}
+.mj-concept-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #152A47;
+  color: #F6D98B;
+  font-size: 11.5px;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+.mj-concept-sub {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2A3A52;
+  line-height: 1.5;
+}
+.mj-voice-btn {
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #C89B42;
+  background: #FFFDF8;
+  color: #8C5B12;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+@keyframes mjHiPulse {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(245, 158, 11, 0)); }
+  50% { filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.78)); }
+}
+.mj-hi-a {
+  animation: mjHiPulse 1.5s ease-in-out 0s 2;
+}
+.mj-hi-b {
+  animation: mjHiPulse 1.5s ease-in-out 1.4s 2;
+}
+@keyframes mjBlueGlow {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(37, 99, 235, 0.25)); }
+  50% { filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.72)); }
+}
+.mj-breathe-blue {
+  animation: mjBlueGlow 1.55s ease-in-out infinite;
+}
+.mj-breathe-half {
+  animation: mjBlueGlow 1.4s ease-in-out infinite;
+}
+@keyframes mjPopIn {
+  0% { opacity: 0; transform: scale(0.76); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.mj-pop-in {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mjPopIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Solar roof gentle 3D transition after correct check */
+.mj-roof-stage {
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center 55%;
+}
+.mj-roof-stage.is-3d {
+  transform: perspective(640px) rotateX(26deg) rotateZ(-5deg) scale(0.95);
+}
+@keyframes mjSolarGlint {
+  0%, 100% { opacity: 0.1; }
+  50% { opacity: 0.52; }
+}
+.mj-solar-glint {
+  animation: mjSolarGlint 1.8s ease-in-out infinite;
+}
+@keyframes mjWinGlow {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(250, 204, 21, 0.45)); }
+  50% { filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.95)); }
+}
+.mj-win-glow {
+  animation: mjWinGlow 1.6s ease-in-out infinite;
+}
+
+/* Puppy joyful run inside 3x3 yard after correct check */
+@keyframes mjPuppyRun {
+  0% { transform: translate(0px, 0px); }
+  25% { transform: translate(-48px, -6px); }
+  50% { transform: translate(-46px, -48px); }
+  75% { transform: translate(-2px, -44px); }
+  100% { transform: translate(0px, 0px); }
+}
+.mj-puppy-run {
+  animation: mjPuppyRun 3.2s ease-in-out infinite;
+}
+@keyframes dlhTailWag {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(12deg); }
+}
+.dlh-puppy-tail {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: dlhTailWag 0.55s ease-in-out infinite;
+}
+
+/* 10×10 Pixel Designer Grid */
+.mj-pixel-grid {
+  width: min(250px, 100%);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  grid-template-rows: repeat(10, 1fr);
+  background: #CBD5E1;
+  gap: 1px;
+  padding: 1px;
+  border-radius: 10px;
+  border: 1.5px solid #C8BDA6;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 0.55s ease, border-color 0.55s ease;
+}
+.mj-px-cell {
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: background-color 0.14s ease, opacity 0.55s ease, transform 0.12s ease;
+}
+.mj-px-cell.is-on {
+  background: #2C6AA0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+.mj-pixel-grid.is-artwork {
+  background: #FFFDF8;
+  border-color: #D9B568;
+  gap: 0px;
+  padding: 6px;
+  box-shadow: 0 4px 16px rgba(200, 141, 42, 0.18);
+}
+.mj-pixel-grid.is-artwork .mj-px-cell:not(.is-on) {
+  background: transparent;
+  opacity: 0;
+}
+.mj-pixel-grid.is-artwork .mj-px-cell.is-on {
+  background: #237A4B;
+  box-shadow: none;
+  border-radius: 2px;
+}
+
+/* Non-clickable flat geometric inspiration bar (Step 7) */
+.mj-insp-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: #FFFDF8;
+  border: 1px solid #E4D7BE;
+  pointer-events: none;
+  user-select: none;
+}
+.mj-insp-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #8C5B12;
+  white-space: nowrap;
+  padding-right: 6px;
+  border-right: 1px solid #E8DEC8;
+}
+.mj-insp-row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.mj-insp-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748B;
+}
 .intro-prop-wrap[data-stage="1"] .im-fade-s1,
 .intro-prop-wrap[data-stage="2"] .im-fade-s1,
 .intro-prop-wrap[data-stage="3"] .im-fade-s1,
