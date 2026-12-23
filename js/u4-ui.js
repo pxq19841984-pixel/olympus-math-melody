@@ -1,8 +1,8 @@
 // Shared Unit 4 (《尺规作图》) V2.2 UI, Guidance Bubbles, Breathing Targets & 60fps Rigid-Body Animations
 // Used across u5-l3-dengchang.js, u5-l4-lucheng.js, u5-l5-sanjiao.js to guarantee uniform UX with u5-l1 & u5-l2.
 
-import { buildRealisticCompassInnerSVG } from './compass-ruler.js?v=182';
-import { stopAnimState } from './lesson-kit.js?v=182';
+import { buildRealisticCompassInnerSVG } from './compass-ruler.js?v=183';
+import { stopAnimState } from './lesson-kit.js?v=183';
 
 // SVG arc path helper (angles in degrees, standard SVG y-down clockwise)
 export function svgArc(cx, cy, r, sDeg, eDeg) {
@@ -320,8 +320,10 @@ export function renderTriangleProofFrameSVG(edges, elapsedMs, {
   rowStartY = 232,
   rowGap = 24,
   dividerY = 210,
-  equalEndCount = 3,   // 3 for equilateral (all 3 match), 2 for isosceles (first 2 match), 0 for scalene ref-pair mode
-  refCompare = false,  // true for Step 6: draw gray reference bar directly above each colored unfolded edge!
+  equalEndCount = 3,      // 3 for equilateral (all 3 match), 2 for isosceles (first 2 match), 0 for scalene
+  refCompare = false,     // optional gray reference bar directly above each colored unfolded edge
+  hideAlignCaption = false, // true to omit "左端对齐" text (pure visual alignment)
+  vertexColors = null,    // optional { A: '#EA580C', B: '#1F9D63', C: '#7C3AED' } for multi-color edge labels
   caption = ''
 } = {}) {
   // Stage timings (total ~2700ms):
@@ -384,12 +386,16 @@ export function renderTriangleProofFrameSVG(edges, elapsedMs, {
         </g>
       ` : '';
 
+      const labelInner = vertexColors
+        ? Array.from(String(e.label || '')).map((ch) => `<tspan fill="${vertexColors[ch] || e.color}">${ch}</tspan>`).join('')
+        : e.label;
+
       return `
         ${refBarHtml}
         <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${e.color}" stroke-width="4" stroke-linecap="round"/>
         <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.2" fill="${e.color}" stroke="#FFFDF8" stroke-width="1.2"/>
         <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.2" fill="${e.color}" stroke="#FFFDF8" stroke-width="1.2"/>
-        ${guideOp > 0 ? `<text x="${alignX - 8}" y="${(targetY + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="900" fill="${e.color}" opacity="${guideOp.toFixed(2)}">${e.label}</text>` : ''}
+        ${guideOp > 0 ? `<text x="${alignX - 8}" y="${(targetY + 3.5).toFixed(1)}" text-anchor="end" font-size="11" font-weight="900" fill="${e.color}" opacity="${guideOp.toFixed(2)}">${labelInner}</text>` : ''}
       `;
     }).join('');
 
@@ -397,8 +403,10 @@ export function renderTriangleProofFrameSVG(edges, elapsedMs, {
     unfoldHtml = `
       <line x1="18" y1="${dividerY}" x2="302" y2="${dividerY}" stroke="#E5D9C0" stroke-width="1.2" opacity="${clamp(unfoldP * 1.6).toFixed(2)}"/>
       ${guideOp > 0 ? `
-        <line x1="${alignX}" y1="${rowStartY - 12}" x2="${alignX}" y2="${botY}" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3.5 3" opacity="${guideOp.toFixed(2)}"/>
-        <text x="${alignX}" y="${rowStartY - 16}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748B" opacity="${guideOp.toFixed(2)}">左端对齐</text>
+        ${!hideAlignCaption ? `
+          <line x1="${alignX}" y1="${rowStartY - 12}" x2="${alignX}" y2="${botY}" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3.5 3" opacity="${guideOp.toFixed(2)}"/>
+          <text x="${alignX}" y="${rowStartY - 16}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748B" opacity="${guideOp.toFixed(2)}">左端对齐</text>
+        ` : ''}
         ${equalEndCount > 0 ? `
           <line x1="${rightGuideX.toFixed(1)}" y1="${rowStartY - 12}" x2="${rightGuideX.toFixed(1)}" y2="${equalGuideBot}" stroke="#237A4B" stroke-width="1.6" stroke-dasharray="3.5 2.5" opacity="${guideOp.toFixed(2)}"/>
           <text x="${(rightGuideX + 8).toFixed(1)}" y="${(rowStartY + (equalEndCount - 1) * rowGap / 2 + 4).toFixed(1)}" font-size="11" font-weight="900" fill="#237A4B" opacity="${guideOp.toFixed(2)}">${caption || '右端重合 · 一样长'}</text>

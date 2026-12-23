@@ -230,32 +230,35 @@ export function buildRealisticCompassInnerSVG(cx, cy, px, py, {
     ].join(' ');
   };
 
-  // Curved rotational hint arrow along guide circle starting slightly past pencil angle
+  // Curved rotational hint arrow slightly outside the pencil circle so it is NEVER buried behind compass legs/hinge
   let rotateHintHtml = '';
   if (showRotateHint) {
     const curDeg = normDeg((Math.atan2(dy, dx) * 180) / Math.PI);
     const isCCW = rotateHintDir === 'ccw';
-    const a1 = isCCW ? curDeg - 18 : curDeg + 18;
-    const a2 = isCCW ? curDeg - 64 : curDeg + 64;
+    const hintR = distR + 10;
+    const a1 = isCCW ? curDeg - 16 : curDeg + 16;
+    const a2 = isCCW ? curDeg - 62 : curDeg + 62;
     const arrowPath = isCCW
-      ? svgArcPath(cx, cy, distR, a2, a1)
-      : svgArcPath(cx, cy, distR, a1, a2);
+      ? svgArcPath(cx, cy, hintR, a2, a1)
+      : svgArcPath(cx, cy, hintR, a1, a2);
     const endRad = (a2 * Math.PI) / 180;
-    const ex = cx + distR * Math.cos(endRad);
-    const ey = cy + distR * Math.sin(endRad);
+    const ex = cx + hintR * Math.cos(endRad);
+    const ey = cy + hintR * Math.sin(endRad);
     // Tangent direction: cw in SVG y-down is (-sin, cos); ccw is (sin, -cos)
     const tx = isCCW ? Math.sin(endRad) : -Math.sin(endRad);
     const ty = isCCW ? -Math.cos(endRad) : Math.cos(endRad);
     const rx = Math.cos(endRad);
     const ry = Math.sin(endRad);
-    const ah1x = ex - tx * 6.5 + rx * 3.8;
-    const ah1y = ey - ty * 6.5 + ry * 3.8;
-    const ah2x = ex - tx * 6.5 - rx * 3.8;
-    const ah2y = ey - ty * 6.5 - ry * 3.8;
+    const ah1x = ex - tx * 7 + rx * 4.2;
+    const ah1y = ey - ty * 7 + ry * 4.2;
+    const ah2x = ex - tx * 7 - rx * 4.2;
+    const ah2y = ey - ty * 7 - ry * 4.2;
     rotateHintHtml = `
       <g class="cr-rotate-hint" pointer-events="none">
-        <path d="${arrowPath}" fill="none" stroke="#2D74C4" stroke-width="2" stroke-linecap="round" opacity="0.86"/>
-        <polyline points="${ah1x.toFixed(1)},${ah1y.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${ah2x.toFixed(1)},${ah2y.toFixed(1)}" fill="none" stroke="#2D74C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+        <path d="${arrowPath}" fill="none" stroke="rgba(255,253,248,0.88)" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="${arrowPath}" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round"/>
+        <polyline points="${ah1x.toFixed(1)},${ah1y.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${ah2x.toFixed(1)},${ah2y.toFixed(1)}" fill="none" stroke="rgba(255,253,248,0.88)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="${ah1x.toFixed(1)},${ah1y.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${ah2x.toFixed(1)},${ah2y.toFixed(1)}" fill="none" stroke="#2563EB" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
     `;
   }
@@ -275,7 +278,6 @@ export function buildRealisticCompassInnerSVG(cx, cy, px, py, {
   return `
     ${showGuideCircle ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${distR.toFixed(1)}" fill="none" stroke="rgba(100,116,139,0.34)" stroke-width="1.15" stroke-dasharray="3.5 3.5" pointer-events="none"/>` : ''}
     ${showRadiusDash ? `<line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="rgba(100,116,139,0.45)" stroke-width="1.3" stroke-dasharray="3 3" pointer-events="none"/>` : ''}
-    ${rotateHintHtml}
     <g class="cr-compass-body" pointer-events="none">
       <!-- Fixed steel leg (固定针脚): dark metallic shaft + gleaming sharp needle tip -->
       <polygon points="${taperedQuad(hx, hy, cx, cy, 0.04, 0.78, 3.3, 1.85)}" fill="#3E4B5E" stroke="#1E293B" stroke-width="0.6" stroke-linejoin="round"/>
@@ -300,6 +302,7 @@ export function buildRealisticCompassInnerSVG(cx, cy, px, py, {
 
       ${labelParts ? `<text x="${cx.toFixed(1)}" y="${needleLabelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#7D5211">固定针</text>` : ''}
     </g>
+    ${rotateHintHtml}
 
     <!-- Translucent circular touch hotzone around sharp pencil tip (strong double-ring breathing cue, never obscures needle sharpness) -->
     ${hidePencilHotzone ? '' : `
@@ -822,7 +825,11 @@ export function mountCompassRuler(hostEl, config) {
     const showGuide = presetCompass
       ? (presetCompass.showGuideCircle !== false)
       : (!freeCanvas);
-    const showHint = Boolean(!disableCompassDrag && presetCompass?.showRotateHint && !alreadyDrawnSome);
+    const showHint = Boolean(
+      !disableCompassDrag
+      && !alreadyDrawnSome
+      && (presetCompass ? presetCompass.showRotateHint !== false : true)
+    );
     const showRadiusDash = Boolean(presetCompass?.showRadiusDash);
     const labelParts = presetCompass ? (presetCompass.labelParts !== false) : !freeCanvas;
 

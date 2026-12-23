@@ -5,15 +5,15 @@
 // - Directional curved arrow hints + preserved real drawn arcs + no stray straightedge overlay
 // - 5-stage 60fps rigid-body post-check proof animation (edge light-trails -> unfolded true-length horizontal comparison!)
 
-import { audio } from '../audio.js?v=182';
-import { createLessonSession } from '../lesson-session.js?v=182';
+import { audio } from '../audio.js?v=183';
+import { createLessonSession } from '../lesson-session.js?v=183';
 import {
   createEmptyCRState,
   mountCompassRuler,
   hasArcCoveringAngles,
   hasArcCoveringSpan,
   buildRealisticCompassInnerSVG
-} from '../compass-ruler.js?v=182';
+} from '../compass-ruler.js?v=183';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=182';
+} from '../lesson-kit.js?v=183';
 import {
   svgArc,
   renderFloatTip,
@@ -31,7 +31,7 @@ import {
   animateStraightedgeDraw,
   renderTriangleProofFrameSVG,
   animateTriangleProof
-} from '../u4-ui.js?v=182';
+} from '../u4-ui.js?v=183';
 
 const TOTAL_STEPS = 11;
 const SCHEMA_VER = 4;
@@ -1989,18 +1989,19 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     const p = local.s5Phase;
     const L_LEG = 74, L_BASE = 56;
     const Y_LONG = 44, Y_SHORT = 68;
-    const A = { x: 132, y: 186 }, B = { x: 188, y: 186 };
-    const C = { x: 160, y: 186 - Math.sqrt(L_LEG * L_LEG - 28 * 28) }; // 117.5
+    const A = { x: 132, y: 182 }, B = { x: 188, y: 182 };
+    const C = { x: 160, y: 182 - Math.sqrt(L_LEG * L_LEG - 28 * 28) }; // 113.5
     const angA = (Math.atan2(C.y - A.y, C.x - A.x) * 180) / Math.PI; // -67.77°
     const angB = (Math.atan2(C.y - B.y, C.x - B.x) * 180) / Math.PI; // -112.23°
-    const svgH = locked ? 316 : 218;
+    const svgH = locked ? 314 : 218;
+    const vCol = { A: '#EA580C', B: '#1F9D63', C: '#7C3AED' };
 
     const proofEdges = [
       { label: 'CA', color: '#C88D2A', x1: C.x, y1: C.y, x2: A.x, y2: A.y },
-      { label: 'CB', color: '#D97706', x1: C.x, y1: C.y, x2: B.x, y2: B.y },
+      { label: 'CB', color: '#C88D2A', x1: C.x, y1: C.y, x2: B.x, y2: B.y },
       { label: 'AB', color: '#2C6AA0', x1: A.x, y1: A.y, x2: B.x, y2: B.y }
     ];
-    const proofOpts = { alignX: 88, dividerY: 216, rowStartY: 242, rowGap: 24, equalEndCount: 2, caption: '两条腰一样长' };
+    const proofOpts = { alignX: 88, dividerY: 214, rowStartY: 242, rowGap: 24, equalEndCount: 2, vertexColors: vCol, caption: '两条腰一样长' };
 
     const staticSvg = `
       <!-- Top reference segments (always preserved!) -->
@@ -2017,14 +2018,14 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
 
       <!-- Baseline ray from A (B hidden until p >= 2!) -->
       <line x1="${A.x}" y1="${A.y}" x2="286" y2="${A.y}" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="5 3"/>
-      <line id="s5-base-live" x1="${A.x}" y1="${A.y}" x2="${p >= 2 ? B.x : A.x}" y2="${A.y}" stroke="${p >= 8 ? '#237A4B' : '#2C6AA0'}" stroke-width="3.2" stroke-linecap="round"/>
+      <line id="s5-base-live" x1="${A.x}" y1="${A.y}" x2="${p >= 2 ? B.x : A.x}" y2="${A.y}" stroke="${p >= 8 ? '#2C6AA0' : '#2C6AA0'}" stroke-width="3.2" stroke-linecap="round"/>
       ${p >= 2 ? `
         <path d="${svgArc(A.x, A.y, L_BASE, -14, 14)}" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="3.5 3" stroke-linecap="round"/>
-        <circle cx="${B.x}" cy="${B.y}" r="4.1" fill="${p === 6 ? '#C88D2A' : (p >= 8 ? '#237A4B' : '#173257')}" stroke="#FFF" stroke-width="1.4"/>
-        <text x="${B.x}" y="${B.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="${p >= 8 ? '#237A4B' : '#172B46'}">B</text>
+        <circle cx="${B.x}" cy="${B.y}" r="4.1" fill="${vCol.B}" stroke="#FFF" stroke-width="1.4"/>
+        <text x="${B.x}" y="${B.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.B}">B</text>
       ` : ''}
-      <circle cx="${A.x}" cy="${A.y}" r="4.1" fill="${p === 4 ? '#C88D2A' : '#173257'}" stroke="#FFF" stroke-width="1.4"/>
-      <text x="${A.x}" y="${A.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">A</text>
+      <circle cx="${A.x}" cy="${A.y}" r="4.1" fill="${vCol.A}" stroke="#FFF" stroke-width="1.4"/>
+      <text x="${A.x}" y="${A.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.A}">A</text>
     `;
 
     const savedArcs = `
@@ -2033,13 +2034,13 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     `;
 
     const doneTri = p >= 8 ? `
-      <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y.toFixed(1)}" fill="rgba(35,122,75,0.12)" stroke="${locked ? '#94A3B8' : '#237A4B'}" stroke-width="${locked ? 2.2 : 3}" stroke-linejoin="round"/>
-      <circle cx="${C.x}" cy="${C.y.toFixed(1)}" r="4.3" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
-      <text x="${C.x}" y="${(C.y - 10).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#237A4B">C</text>
+      <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y.toFixed(1)}" fill="rgba(200,141,42,0.10)" stroke="${locked ? '#94A3B8' : '#C88D2A'}" stroke-width="${locked ? 2.0 : 3}" stroke-linejoin="round"/>
+      <circle cx="${C.x}" cy="${C.y.toFixed(1)}" r="4.3" fill="${vCol.C}" stroke="#FFF" stroke-width="1.5"/>
+      <text x="${C.x}" y="${(C.y - 10).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.C}">C</text>
     ` : (p === 7 ? `
-      <line id="s5-side-ca" x1="${C.x}" y1="${C.y.toFixed(1)}" x2="${C.x}" y2="${C.y.toFixed(1)}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
-      <line id="s5-side-cb" x1="${C.x}" y1="${C.y.toFixed(1)}" x2="${C.x}" y2="${C.y.toFixed(1)}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
-      <text x="${C.x}" y="${(C.y - 16).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#C93B2B">C</text>
+      <line id="s5-side-ca" x1="${C.x}" y1="${C.y.toFixed(1)}" x2="${C.x}" y2="${C.y.toFixed(1)}" stroke="#C88D2A" stroke-width="3" stroke-linecap="round"/>
+      <line id="s5-side-cb" x1="${C.x}" y1="${C.y.toFixed(1)}" x2="${C.x}" y2="${C.y.toFixed(1)}" stroke="#C88D2A" stroke-width="3" stroke-linecap="round"/>
+      <text x="${C.x}" y="${(C.y - 16).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.C}">C</text>
     ` : '');
 
     let topTip = '';
@@ -2251,29 +2252,29 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     const p = local.s6Phase;
     const isMidFirst = local.s6FirstSide !== 'short';
     const Y_LONG = 44, Y_MID = 66, Y_SHORT = 88;
-    const A = { x: 110, y: 196 }, B = { x: 210, y: 196 };
+    const A = { x: 110, y: 190 }, B = { x: 210, y: 190 };
     const rA = isMidFirst ? 80 : 60;
     const rB = isMidFirst ? 60 : 80;
-    const C = { x: isMidFirst ? 174 : 146, y: 148 };
+    const C = { x: isMidFirst ? 174 : 146, y: 142 };
     const angA = isMidFirst ? -36.87 : -53.13;
     const angB = isMidFirst ? -126.87 : -143.13;
     const firstBarY = isMidFirst ? Y_MID : Y_SHORT;
     const secondBarY = isMidFirst ? Y_SHORT : Y_MID;
     const firstCol = isMidFirst ? '#2C6AA0' : '#C88D2A';
     const secondCol = isMidFirst ? '#C88D2A' : '#2C6AA0';
-    const svgH = locked ? 340 : 222;
+    const svgH = locked ? 290 : 222;
 
-    // Proof edges dynamically match whichever mirror orientation the child drew!
+    // Proof edges dynamically match whichever mirror orientation the child drew (NO duplicated gray bars!)
     const proofEdges = [
-      { label: 'AB', refLabel: '长', color: '#173257', x1: A.x, y1: A.y, x2: B.x, y2: B.y },
+      { label: 'AB', color: '#173257', x1: A.x, y1: A.y, x2: B.x, y2: B.y },
       isMidFirst
-        ? { label: 'CA', refLabel: '中', color: '#2C6AA0', x1: C.x, y1: C.y, x2: A.x, y2: A.y }
-        : { label: 'CB', refLabel: '中', color: '#2C6AA0', x1: C.x, y1: C.y, x2: B.x, y2: B.y },
+        ? { label: 'CA', color: '#2C6AA0', x1: C.x, y1: C.y, x2: A.x, y2: A.y }
+        : { label: 'CB', color: '#2C6AA0', x1: C.x, y1: C.y, x2: B.x, y2: B.y },
       isMidFirst
-        ? { label: 'CB', refLabel: '短', color: '#C88D2A', x1: C.x, y1: C.y, x2: B.x, y2: B.y }
-        : { label: 'CA', refLabel: '短', color: '#C88D2A', x1: C.x, y1: C.y, x2: A.x, y2: A.y }
+        ? { label: 'CB', color: '#C88D2A', x1: C.x, y1: C.y, x2: B.x, y2: B.y }
+        : { label: 'CA', color: '#C88D2A', x1: C.x, y1: C.y, x2: A.x, y2: A.y }
     ];
-    const proofOpts = { alignX: 84, dividerY: 218, rowStartY: 246, rowGap: 32, equalEndCount: 0, refCompare: true };
+    const proofOpts = { alignX: 88, dividerY: 218, rowStartY: 234, rowGap: 20, equalEndCount: 0, refCompare: false, hideAlignCaption: true };
 
     const staticSvg = `
       <!-- 3 left-aligned reference bars at identical scale (NO redundant text buttons!) -->
