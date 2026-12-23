@@ -1,9 +1,9 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=190';
-import { createLessonSession } from '../lesson-session.js?v=190';
-import { keypad } from '../keypad.js?v=190';
+import { audio } from '../audio.js?v=191';
+import { createLessonSession } from '../lesson-session.js?v=191';
+import { keypad } from '../keypad.js?v=191';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,8 +14,8 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=190';
-import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=190';
+} from '../lesson-kit.js?v=191';
+import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=191';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -117,7 +117,7 @@ function svgWoodStamp(cx, cy, { type = 'circle', label = '甲', active = false, 
       <rect x="${x0}" y="${cy + 5}" width="${padW}" height="7.5" rx="2" fill="${padColor}" stroke="${padDark}" stroke-width="1.2"/>
       <!-- Crisp stamp label badge on knob (uniform dark ink for 甲 and 乙!) -->
       <circle cx="${cx}" cy="${cy - 31}" r="8.5" fill="#FFFDF8" stroke="#7A4C22" stroke-width="1.1"/>
-      <text x="${cx}" y="${cy - 31}" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#172B46">${label}</text>
+      <text x="${cx}" y="${cy - 31}" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-weight="800" fill="#172B46">${label}</text>
     </g>
   `;
 }
@@ -305,7 +305,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
     const demeterBubbleHtml = locked ? `
       <div class="mj-demeter-bubble" role="status">
-        <img src="./assets/processed/god_06_demeter.webp?v=190" alt="德墨忒尔" class="mj-god-mini"/>
+        <img src="./assets/processed/god_06_demeter.webp?v=191" alt="德墨忒尔" class="mj-god-mini"/>
         <div class="mj-demeter-bubble-text">
           <strong style="color:#8C5B12;">德墨忒尔：</strong>物体表面或封闭平面图形的大小，就是它的<strong>面积</strong>！
         </div>
@@ -341,8 +341,8 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
             <svg class="cr-svg" viewBox="0 0 320 206" role="img" aria-label="美术课盖印章画布">
               <!-- Blank white drawing paper below -->
               <rect x="20" y="96" width="280" height="102" rx="10" fill="#FFFFFF" stroke="#DDD1B8" stroke-width="1.6"/>
-              <text x="96" y="190" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">甲印迹</text>
-              <text x="220" y="190" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">乙印迹</text>
+              <text x="96" y="191.5" text-anchor="middle" font-size="9" font-weight="700" fill="#172B46">甲印迹</text>
+              <text x="220" y="191.5" text-anchor="middle" font-size="9" font-weight="700" fill="#172B46">乙印迹</text>
 
               <!-- Exact proportional stamped shapes: 甲 solid circle d=56 (r=28), 乙 solid square 76x76 -->
               ${local.s0StampedA ? `
