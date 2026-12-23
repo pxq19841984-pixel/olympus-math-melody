@@ -5,15 +5,15 @@
 // - Directional curved arrow hints + preserved real drawn arcs + no stray straightedge overlay
 // - 5-stage 60fps rigid-body post-check proof animation (edge light-trails -> unfolded true-length horizontal comparison!)
 
-import { audio } from '../audio.js?v=184';
-import { createLessonSession } from '../lesson-session.js?v=184';
+import { audio } from '../audio.js?v=185';
+import { createLessonSession } from '../lesson-session.js?v=185';
 import {
   createEmptyCRState,
   mountCompassRuler,
   hasArcCoveringAngles,
   hasArcCoveringSpan,
   buildRealisticCompassInnerSVG
-} from '../compass-ruler.js?v=184';
+} from '../compass-ruler.js?v=185';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=184';
+} from '../lesson-kit.js?v=185';
 import {
   svgArc,
   renderFloatTip,
@@ -31,7 +31,7 @@ import {
   animateStraightedgeDraw,
   renderTriangleProofFrameSVG,
   animateTriangleProof
-} from '../u4-ui.js?v=184';
+} from '../u4-ui.js?v=185';
 
 const TOTAL_STEPS = 11;
 const SCHEMA_VER = 4;
@@ -1011,13 +1011,21 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     `;
 
     const savedArcs = `
-      ${p >= 2 ? `<path d="${svgArc(120, 122, 40, -90, 90)}" fill="none" stroke="#C88D2A" stroke-width="2.3" stroke-linecap="round"/>` : ''}
-      ${p >= 3 ? `<path d="${svgArc(200, 122, 40, 90, 270)}" fill="none" stroke="#2C6AA0" stroke-width="2.3" stroke-linecap="round"/>` : ''}
+      ${p >= 2 ? `
+        <path d="${svgArc(120, 122, 40, -90, 90)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+        <line x1="120" y1="117" x2="158" y2="117" stroke="#C88D2A" stroke-width="4.4" stroke-linecap="round"/>
+        <text x="137" y="108" text-anchor="middle" font-size="10.5" font-weight="900" fill="#9A6B19">4厘米</text>
+      ` : ''}
+      ${p >= 3 ? `
+        <path d="${svgArc(200, 122, 40, 90, 270)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
+        <line x1="162" y1="117" x2="200" y2="117" stroke="#2C6AA0" stroke-width="4.4" stroke-linecap="round"/>
+        <text x="183" y="108" text-anchor="middle" font-size="10.5" font-weight="900" fill="#2C6AA0">4厘米</text>
+      ` : ''}
     `;
 
     const tangentProof = p >= 3 ? `
-      <circle class="cr-pt-pulse" cx="160" cy="122" r="10" fill="rgba(224,70,56,0.2)" stroke="#E04638" stroke-width="1.8"/>
-      <circle cx="160" cy="122" r="4.2" fill="#E04638" stroke="#FFF" stroke-width="1.4"/>
+      <circle class="cr-pt-pulse" cx="160" cy="117" r="9.5" fill="rgba(224,70,56,0.2)" stroke="#E04638" stroke-width="1.8"/>
+      <circle cx="160" cy="117" r="4.2" fill="#E04638" stroke="#FFF" stroke-width="1.4"/>
       <rect x="96" y="54" width="128" height="22" rx="11" fill="#FEF2F2" stroke="#F4A89E" stroke-width="1.2"/>
       <text x="160" y="69" text-anchor="middle" font-size="11" font-weight="900" fill="#C93B2B">只在底边接触，围不成！</text>
     ` : '';
@@ -1806,7 +1814,13 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       const w2 = o.s2 * CM;
       const total = 3 + o.s1 + o.s2;
       const endX = x3 + w1 + w2;
-      const totCol = total === 7 ? '#237A4B' : '#94A3B8';
+      const totCol = total === 7 ? '#237A4B' : (total > 7 ? '#C93B2B' : '#94A3B8');
+      const s2BarSvg = endX > x7
+        ? `
+          <line x1="${x3 + w1 + 2}" y1="${o.y}" x2="${x7}" y2="${o.y}" stroke="${o.c2}" stroke-width="4.6" stroke-linecap="round"/>
+          <line x1="${x7 + 3}" y1="${o.y}" x2="${endX}" y2="${o.y}" stroke="${o.c2}" stroke-width="4.2" stroke-dasharray="4 3" stroke-linecap="butt"/>
+        `
+        : `<line x1="${x3 + w1 + 2}" y1="${o.y}" x2="${endX}" y2="${o.y}" stroke="${o.c2}" stroke-width="4.6" stroke-linecap="round"/>`;
       return `
         <text x="${leftX - 10}" y="${o.y + 4}" text-anchor="end" font-size="12" font-weight="900" fill="${sel ? '#173257' : '#64748B'}">${o.id}</text>
         <!-- Known 3cm blue bar -->
@@ -1816,7 +1830,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         <g transform="translate(${shift.toFixed(1)}, 0)" opacity="${(0.35 + 0.65 * e).toFixed(2)}">
           <line x1="${x3 + 2}" y1="${o.y}" x2="${x3 + w1}" y2="${o.y}" stroke="${o.c1}" stroke-width="4.6" stroke-linecap="round"/>
           <text x="${x3 + w1 / 2 + 1}" y="${o.y - 7}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${o.c1}">${o.s1}</text>
-          <line x1="${x3 + w1 + 2}" y1="${o.y}" x2="${endX}" y2="${o.y}" stroke="${o.c2}" stroke-width="4.6" stroke-linecap="round"/>
+          ${s2BarSvg}
           <text x="${x3 + w1 + w2 / 2 + 1}" y="${o.y - 7}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${o.c2}">${o.s2}</text>
           <circle cx="${x3}" cy="${o.y}" r="2" fill="#FFF"/>
           <circle cx="${x3 + w1}" cy="${o.y}" r="2" fill="#FFF"/>
