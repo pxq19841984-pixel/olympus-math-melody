@@ -1,9 +1,9 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=189';
-import { createLessonSession } from '../lesson-session.js?v=189';
-import { keypad } from '../keypad.js?v=189';
+import { audio } from '../audio.js?v=190';
+import { createLessonSession } from '../lesson-session.js?v=190';
+import { keypad } from '../keypad.js?v=190';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,8 +14,8 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=189';
-import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=189';
+} from '../lesson-kit.js?v=190';
+import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=190';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -115,9 +115,9 @@ function svgWoodStamp(cx, cy, { type = 'circle', label = '甲', active = false, 
       <line x1="${x0 + 3}" y1="${cy - 3.5}" x2="${x0 + padW - 3}" y2="${cy - 3.5}" stroke="rgba(255,244,218,0.45)" stroke-width="1.4" stroke-linecap="round"/>
       <!-- Colored rubber stamp pad (exact width = 56 for 甲 circle, 76 for 乙 square!) -->
       <rect x="${x0}" y="${cy + 5}" width="${padW}" height="7.5" rx="2" fill="${padColor}" stroke="${padDark}" stroke-width="1.2"/>
-      <!-- Crisp stamp label badge on knob (mathematically centered on all mobile & desktop fonts!) -->
+      <!-- Crisp stamp label badge on knob (uniform dark ink for 甲 and 乙!) -->
       <circle cx="${cx}" cy="${cy - 31}" r="8.5" fill="#FFFDF8" stroke="#7A4C22" stroke-width="1.1"/>
-      <text x="${cx}" y="${cy - 31}" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="${padDark}">${label}</text>
+      <text x="${cx}" y="${cy - 31}" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#172B46">${label}</text>
     </g>
   `;
 }
@@ -269,19 +269,19 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     el.addEventListener('playing', () => {
       local.s0VoiceState = 'playing';
       const btn = container.querySelector('#s0-voice-btn');
-      if (btn) btn.textContent = '🔊 正在解说（点我重听）';
+      if (btn) btn.textContent = '🔊 解说中';
     });
     el.addEventListener('ended', () => {
       local.s0VoiceState = 'ended';
       const btn = container.querySelector('#s0-voice-btn');
-      if (btn) btn.textContent = '↻ 重听德墨忒尔解说';
+      if (btn) btn.textContent = '↻ 重听';
     });
     const p = el.play();
     if (p && typeof p.catch === 'function') {
       p.catch(() => {
         local.s0VoiceState = 'blocked';
         const btn = container.querySelector('#s0-voice-btn');
-        if (btn) btn.textContent = '▶ 点击听德墨忒尔解说';
+        if (btn) btn.textContent = '▶ 听解说';
       });
     }
   }
@@ -303,10 +303,22 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
       }
     }
 
+    const demeterBubbleHtml = locked ? `
+      <div class="mj-demeter-bubble" role="status">
+        <img src="./assets/processed/god_06_demeter.webp?v=190" alt="德墨忒尔" class="mj-god-mini"/>
+        <div class="mj-demeter-bubble-text">
+          <strong style="color:#8C5B12;">德墨忒尔：</strong>物体表面或封闭平面图形的大小，就是它的<strong>面积</strong>！
+        </div>
+        <button type="button" class="mj-demeter-bubble-btn" id="s0-voice-btn">
+          ${local.s0VoiceState === 'playing' ? '🔊 解说中' : (local.s0VoiceState === 'blocked' ? '▶ 听解说' : '↻ 重听')}
+        </button>
+      </div>
+    ` : '';
+
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">美术课上有两枚印章。盖一盖，看看哪枚印章印出的图案占据的纸面更大。</h1>
       <div class="duo-stage" style="gap:8px;">
-        ${bothStamped ? `
+        ${bothStamped && !locked ? `
           <div class="duo-method-card ${!local.s0Pick && !locked ? 'b2-card-breathe' : ''}" style="gap:6px;padding:9px 11px;">
             <div style="font-size:13.5px;font-weight:800;color:#172B46;display:flex;align-items:center;gap:6px;">
               <span class="b2-float-tag">第三步</span>
@@ -322,29 +334,15 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
           </div>
         ` : ''}
 
-        ${locked ? `
-          <div class="mj-concept-card">
-            <div class="mj-concept-head">
-              <img src="./assets/processed/god_06_demeter.webp?v=189" alt="德墨忒尔" class="mj-god-mini"/>
-              <div style="flex:1;min-width:0;">
-                <div class="mj-concept-badge">核心概念 · 面积就是面的大小</div>
-                <div class="mj-concept-sub">“看，印章底部的面有大有小，盖出来的图案也有大有小。在数学中，我们把物体表面或封闭平面图形的大小叫作面积。”</div>
-              </div>
-            </div>
-            <button type="button" class="mj-voice-btn" id="s0-voice-btn">
-              ${local.s0VoiceState === 'playing' ? '🔊 正在解说（点我重听）' : (local.s0VoiceState === 'blocked' ? '▶ 点击听德墨忒尔解说' : '↻ 重听德墨忒尔解说')}
-            </button>
-          </div>
-        ` : ''}
-
         <div class="cr-shell is-minimal">
+          ${demeterBubbleHtml}
           <div class="cr-canvas-plain">
             ${canvasTip}
             <svg class="cr-svg" viewBox="0 0 320 206" role="img" aria-label="美术课盖印章画布">
               <!-- Blank white drawing paper below -->
               <rect x="20" y="96" width="280" height="102" rx="10" fill="#FFFFFF" stroke="#DDD1B8" stroke-width="1.6"/>
-              <text x="96" y="190" text-anchor="middle" font-size="11.5" font-weight="800" fill="#94A3B8">甲印迹</text>
-              <text x="220" y="190" text-anchor="middle" font-size="11.5" font-weight="800" fill="#94A3B8">乙印迹</text>
+              <text x="96" y="190" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">甲印迹</text>
+              <text x="220" y="190" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">乙印迹</text>
 
               <!-- Exact proportional stamped shapes: 甲 solid circle d=56 (r=28), 乙 solid square 76x76 -->
               ${local.s0StampedA ? `
@@ -849,14 +847,12 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
       const cells = [];
       rows.forEach((cnt, r) => {
         for (let c = 0; c < cnt; c++) {
-          const key = `${r},${c}`;
-          const hasPanel = locked || installed.includes(key);
           const cx = ox + c * U;
           const cy = oy + r * U;
           cells.push(`
-            <g data-s2-cell="${side}:${key}" style="cursor:${locked ? 'default' : 'pointer'};">
-              <rect x="${cx}" y="${cy}" width="${U}" height="${U}" fill="#F1ECE0" stroke="#A69982" stroke-width="1.2"/>
-              ${hasPanel ? svgSolarPanelCell(cx, cy, U, { glint: show3D }) : ''}
+            <g>
+              <rect x="${cx}" y="${cy}" width="${U}" height="${U}" fill="#F8F4EA" stroke="#9A8D76" stroke-width="1.25"/>
+              ${locked ? svgSolarPanelCell(cx, cy, U, { glint: show3D }) : ''}
             </g>
           `);
         }
@@ -888,7 +884,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
         <div class="duo-method-card" style="gap:7px;padding:9px 11px;">
           <div style="font-size:13px;font-weight:800;color:#172B46;display:flex;align-items:center;gap:6px;">
             <span class="b2-float-tag">第一步</span>
-            <span>数一数各能安装多少块（可点方格铺板标记）</span>
+            <span>数一数两块屋顶各能安装多少块太阳能板</span>
           </div>
           <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;">
             <div style="display:inline-flex;align-items:center;gap:5px;">
@@ -936,15 +932,8 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
               </svg>
             </div>
           </div>
-          ${!locked ? `
-            <div class="cr-bottom-bar">
-              <div class="cr-util-group">
-                <button class="cr-util-btn" id="s2-reset" type="button" ${local.s2SolarA.length + local.s2SolarB.length === 0 ? 'disabled' : ''}>清空标记</button>
-              </div>
-            </div>
-          ` : ''}
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[2], '每一块板占的面积一样大，比较两块屋顶各需要多少块。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[2], '每一块板占的面积一样大，按行数一数两块屋顶各有几个小方格。') : ''}
       </div>
     `;
 
@@ -983,7 +972,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
         local.feedback = {
           ok: false,
           head: '再数一数两块屋顶的方格数量',
-          msg: '再数一数两个屋顶的可安装格子，已经数过的可以点击铺板标记。'
+          msg: '可以一行一行地数一数甲屋顶和乙屋顶各有几个小方格，再比较大小。'
         };
         render();
       }
@@ -991,47 +980,6 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     bindKeypadBlank(container, mainEl, local, 's2a', () => local.s2AnsA, (v) => { local.s2AnsA = v; local.feedback = null; }, { locked, maxLen: 2, onUpdate: s2OnUpdate, onRender: render });
     bindKeypadBlank(container, mainEl, local, 's2b', () => local.s2AnsB, (v) => { local.s2AnsB = v; local.feedback = null; }, { locked, maxLen: 2, onUpdate: s2OnUpdate, onRender: render });
 
-    // Click or swipe across roof grid cells to install/remove solar panels
-    if (!locked) {
-      let painting = false;
-      let paintAdd = true;
-      const visited = new Set();
-      const applyCell = (el) => {
-        const spec = el?.dataset?.s2Cell;
-        if (!spec || visited.has(spec)) return;
-        visited.add(spec);
-        const [side, key] = spec.split(':');
-        const arr = side === 'A' ? local.s2SolarA : local.s2SolarB;
-        const idx = arr.indexOf(key);
-        if (paintAdd && idx < 0) { arr.push(key); audio.tap(); render(); }
-        else if (!paintAdd && idx >= 0) { arr.splice(idx, 1); audio.tap(); render(); }
-      };
-      mainEl.querySelectorAll('[data-s2-cell]').forEach((cell) => {
-        cell.addEventListener('pointerdown', (e) => {
-          const [side, key] = cell.dataset.s2Cell.split(':');
-          const arr = side === 'A' ? local.s2SolarA : local.s2SolarB;
-          painting = true;
-          paintAdd = !arr.includes(key);
-          visited.clear();
-          applyCell(cell);
-        });
-      });
-      const svg = mainEl.querySelector('#s2-svg');
-      svg?.addEventListener('pointermove', (e) => {
-        if (!painting) return;
-        const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-s2-cell]');
-        if (hit) applyCell(hit);
-      });
-      window.addEventListener('pointerup', () => { painting = false; }, { once: true });
-    }
-
-    mainEl.querySelector('#s2-reset')?.addEventListener('click', () => {
-      if (locked) return;
-      audio.tap();
-      local.s2SolarA = [];
-      local.s2SolarB = [];
-      render();
-    });
     mainEl.querySelectorAll('[data-s2pick]').forEach((b) => {
       b.addEventListener('click', () => {
         if (locked) return;
@@ -1081,8 +1029,14 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     const pairedIds = new Set(local.s3Pairs.flat());
     const allPaired = local.s3Pairs.length >= 2;
 
+    const remHalves = HALVES.filter((h) => !pairedIds.has(h.id)).map((h) => h.id);
+    const remLoc = (remHalves.includes('h2') && remHalves.includes('h3')) ? '底部两个'
+      : ((remHalves.includes('h0') && remHalves.includes('h1')) ? '顶部两个' : '剩下两个');
+    const s3StepText = local.s3Pairs.length === 0
+      ? (local.s3SelectedHalf ? '再点另一个发光半格，拼成第 1 个整格' : '点击两个发光半格，拼成第 1 个整格（共 2 组）')
+      : (local.s3SelectedHalf ? '再点最后一个发光半格，完成拼格！' : `已拼 1/2 组！再点击${remLoc}发光半格`);
     const topTip = !locked && !allPaired
-      ? renderFloatTip('第一步', local.s3SelectedHalf ? '再点另一个发光半格，拼成 1 个整格' : '点击两个发光半格，拼成一个整格', { arrowPct: 30 })
+      ? renderFloatTip('第一步', s3StepText, { arrowPct: 30 })
       : '';
 
     mainEl.innerHTML = `
@@ -1130,20 +1084,23 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
                 <rect data-s3-full="1" x="${gx(c)}" y="${gy(r)}" width="${U}" height="${U}" fill="#3B82F6" stroke="#1E40AF" stroke-width="1.2" style="cursor:${!allPaired && !locked ? 'pointer' : 'default'};"/>
               `).join('')}
 
-              <!-- 4 Exact half-cells -->
+              <!-- 4 Exact half-cells (unpaired halves pulse clearly in golden-amber with ½ tag so child immediately spots all 4!) -->
               ${HALVES.map((h) => {
                 const isPaired = pairedIds.has(h.id);
                 const isSel = local.s3SelectedHalf === h.id;
                 const canTap = !isPaired && !locked;
                 return `
                   <g data-s3-half="${h.id}" style="cursor:${canTap ? 'pointer' : 'default'};">
-                    <rect x="${gx(h.c)}" y="${gy(h.r)}" width="${U}" height="${U}" fill="transparent"/>
+                    <rect x="${gx(h.c) - 4}" y="${gy(h.r) - 4}" width="${U + 8}" height="${U + 8}" fill="transparent"/>
                     <polygon points="${h.pts}"
                       class="${canTap && !isSel ? 'mj-breathe-half' : ''}"
                       fill="${isSel ? '#F59E0B' : (isPaired ? '#60A5FA' : '#2563EB')}"
-                      stroke="${isSel ? '#B45309' : (isPaired ? '#1D4ED8' : '#1E3A8A')}"
-                      stroke-width="${isSel ? 2.4 : 1.4}"/>
-                    ${isPaired ? `<text x="${h.cx.toFixed(1)}" y="${(h.cy + 3.5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF" pointer-events="none">✓</text>` : ''}
+                      stroke="${isSel ? '#FFFBEB' : (canTap ? '#FBBF24' : '#1D4ED8')}"
+                      stroke-width="${isSel ? 2.6 : (canTap ? 2.3 : 1.4)}"
+                      ${canTap && !isSel ? 'stroke-dasharray="4 2.5"' : ''}/>
+                    ${isPaired
+                      ? `<text x="${h.cx.toFixed(1)}" y="${(h.cy + 3.5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF" pointer-events="none">✓</text>`
+                      : (canTap ? `<text x="${h.cx.toFixed(1)}" y="${(h.cy + 3.5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FEF08A" pointer-events="none">${isSel ? '★' : '半'}</text>` : '')}
                   </g>
                 `;
               }).join('')}
