@@ -2,9 +2,9 @@
 // V2.2 Upgrade: 1-tap auto-gliding compass edge transfer (zero 3-mode toolbar friction!), bobbing floating bubbles
 // that auto-dismiss when done, choices above canvas for 1-screen mobile visibility, 60fps alignment proof animations!
 
-import { audio } from '../audio.js?v=176';
-import { createLessonSession } from '../lesson-session.js?v=176';
-import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=176';
+import { audio } from '../audio.js?v=177';
+import { createLessonSession } from '../lesson-session.js?v=177';
+import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=177';
 import {
   svgArc,
   renderFloatTip,
@@ -13,7 +13,7 @@ import {
   animateCompassSweep,
   renderAlignedFrameSVG,
   animateSegmentsAlign
-} from '../u4-ui.js?v=176';
+} from '../u4-ui.js?v=177';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=176';
+} from '../lesson-kit.js?v=177';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -511,11 +511,10 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
           ${topTip}
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 214" role="img" aria-label="校园导航两条折线比较">
-              <!-- Prominent aligned location badges: S 教室 (left) & T 实验室 (right) -->
+              <!-- Prominent aligned location icons & labels: S 教室 (left) & T 实验室 (right) -->
               <g pointer-events="none">
-                <!-- S 教室 card + crisp classroom icon -->
-                <rect x="6" y="42" width="44" height="44" rx="8" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1.2"/>
-                <g transform="translate(28, 56)">
+                <!-- S 教室 crisp classroom icon -->
+                <g transform="translate(28, 57)">
                   <polygon points="0,-10 -10,-2 10,-2" fill="#D97706" stroke="#92400E" stroke-width="1" stroke-linejoin="round"/>
                   <rect x="-8" y="-2" width="16" height="11" rx="1" fill="#FFFDF8" stroke="#1E4E8C" stroke-width="1.2"/>
                   <rect x="-5" y="1" width="10" height="5.5" rx="0.8" fill="#1E5F47"/>
@@ -523,9 +522,8 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 </g>
                 <text x="28" y="81" text-anchor="middle" font-size="10.5" font-weight="900" fill="#173257">S 教室</text>
 
-                <!-- T 实验室 card + crisp science flask icon (exact same Y alignment!) -->
-                <rect x="236" y="42" width="54" height="44" rx="8" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.2"/>
-                <g transform="translate(263, 56)">
+                <!-- T 实验室 crisp science flask icon (exact same Y alignment!) -->
+                <g transform="translate(263, 57)">
                   <rect x="-3.2" y="-9.5" width="6.4" height="3.2" rx="0.8" fill="#0F766E"/>
                   <path d="M -2.6 -6.5 L -2.6 -2 L -8.2 7.5 Q -8.8 9 -7 9 L 7 9 Q 8.8 9 8.2 7.5 L 2.6 -2 L 2.6 -6.5 Z" fill="#E0F2FE" stroke="#0F766E" stroke-width="1.2" stroke-linejoin="round"/>
                   <path d="M -5.4 3.5 L 5.4 3.5 L 7.6 7.8 Q 8 8.6 6.8 8.6 L -6.8 8.6 Q -8 8.6 -7.6 7.8 Z" fill="#10B981"/>
