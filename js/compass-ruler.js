@@ -502,6 +502,7 @@ export function mountCompassRuler(hostEl, config) {
     baselines = [],
     extraSvgBefore = '',
     extraSvgAfter = '',
+    topOverlayHtml = '',    // Optional floating step bubble rendered cleanly at the top inside .cr-shell
     showIntersectionTargets = true,
     showStraightedgeBar = true,
     hideStepBtns = false,
@@ -1068,6 +1069,7 @@ export function mountCompassRuler(hostEl, config) {
         ` : ''}
 
         ${showStatusBar ? `<div class="cr-status ${st.notice ? 'is-warn' : ''}">${getStatusInstruction()}</div>` : ''}
+        ${topOverlayHtml}
 
         <div class="${minimalLayout ? `cr-canvas-plain ${freeCanvas && st.tool === 'ruler' ? 'has-scroll-rails' : ''}` : 'cr-canvas-frame'}">
           ${showFreeCornerStepper ? `
