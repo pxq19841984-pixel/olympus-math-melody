@@ -5,15 +5,15 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=170';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=170';
+import { audio } from './audio.js?v=171';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=171';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=170',
+    godImg: './assets/processed/god_01_zeus.webp?v=171',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -21,7 +21,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=170',
+    godImg: './assets/processed/god_02_athena.webp?v=171',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -29,7 +29,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=170',
+    godImg: './assets/processed/god_03_hermes.webp?v=171',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -37,7 +37,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=170',
+    godImg: './assets/processed/god_04_themis.webp?v=171',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -45,7 +45,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=170',
+    godImg: './assets/processed/god_05_urania.webp?v=171',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -53,7 +53,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=170',
+    godImg: './assets/processed/god_06_demeter.webp?v=171',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -61,7 +61,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=170',
+    godImg: './assets/processed/god_07_artemis.webp?v=171',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '清亮 · 干净 · 年轻灵动'
@@ -69,7 +69,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=170',
+    godImg: './assets/processed/god_08_poseidon.webp?v=171',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -77,7 +77,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=170',
+    godImg: './assets/processed/god_09_apollo.webp?v=171',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -713,24 +713,38 @@ function renderScenePropSVG(propType) {
       `;
 
     case 'cr_range':
-      // 第2课 捕食范围: 虚线范围圆 + 变色龙中心点 + 最远距离半径 + 够得着(圆内绿点) + 够不着(圆外红点)
+      // 第2课 捕食范围: 动态扫描雷达 + 流动虚线圆 + 变色龙中心点 + 最远距离半径 + 够得着(圆内绿点脉冲) + 够不着(圆外红点脉冲)
       return `
         <div class="intro-micro-svg-card" aria-hidden="true">
           <svg viewBox="0 0 168 118">
-            <!-- Outer dashed golden range circle -->
-            <circle cx="58" cy="59" r="44" fill="rgba(243,205,116,0.04)" stroke="#E9C77B" stroke-width="1.9" stroke-dasharray="5 3.8" stroke-linecap="round"/>
-            <!-- Horizontal radius bar + end cap tick -->
+            <defs>
+              <linearGradient id="crRangeSweepGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(243,205,116,0.02)"/>
+                <stop offset="100%" stop-color="rgba(243,205,116,0.28)"/>
+              </linearGradient>
+            </defs>
+            <!-- Soft rotating radar sweep cone + scanning arm around (58,59) -->
+            <g class="cr-range-radar" style="transform-origin:58px 59px;">
+              <path d="M 58 59 L 102 59 A 44 44 0 0 0 88.5 27.3 Z" fill="url(#crRangeSweepGrad)"/>
+              <line x1="58" y1="59" x2="102" y2="59" stroke="rgba(255,235,168,0.85)" stroke-width="1.6" stroke-linecap="round"/>
+              <circle cx="102" cy="59" r="2.5" fill="#FFF3CA"/>
+            </g>
+            <!-- Outer marching dashed golden range circle -->
+            <circle class="cr-range-ring" cx="58" cy="59" r="44" fill="rgba(243,205,116,0.04)" stroke="#E9C77B" stroke-width="1.9" stroke-dasharray="5 3.8" stroke-linecap="round"/>
+            <!-- Static horizontal radius bar + end cap tick: 最远距离 -->
             <line x1="58" y1="59" x2="102" y2="59" stroke="#F3CD74" stroke-width="2.1" stroke-linecap="round"/>
             <line x1="102" y1="55.5" x2="102" y2="62.5" stroke="#F3CD74" stroke-width="1.9" stroke-linecap="round"/>
-            <text x="80" y="52.5" text-anchor="middle" font-size="9.2" font-weight="800" fill="#F3CD74">最远距离</text>
-            <!-- Center dot: 变色龙 -->
+            <text x="80" y="52.5" text-anchor="middle" font-size="9.2" font-weight="800" fill="#F3CD74" paint-order="stroke" stroke="#0F203A" stroke-width="2.4" stroke-linejoin="round">最远距离</text>
+            <!-- Center dot: 变色龙 (soft golden breathe) -->
+            <circle class="cr-range-center-halo" cx="58" cy="59" r="7.5" fill="rgba(243,205,116,0.24)"/>
             <circle cx="58" cy="59" r="4.4" fill="#F3CD74"/>
             <text x="58" y="75" text-anchor="middle" font-size="9.5" font-weight="800" fill="#F3CD74">变色龙</text>
-            <!-- Inside dot: 够得着 (mint green, subtle pulse) -->
-            <circle cx="72" cy="38" r="8" fill="rgba(123,232,176,0.18)" class="im-fade-s2"/>
+            <!-- Inside dot: 够得着 (mint green radar ping!) -->
+            <circle class="cr-range-in-ping" cx="72" cy="38" r="5" fill="none" stroke="#7BE8B0" stroke-width="1.8"/>
             <circle cx="72" cy="38" r="4.2" fill="#7BE8B0"/>
             <text x="79" y="31" text-anchor="start" font-size="9.5" font-weight="800" fill="#7BE8B0" paint-order="stroke" stroke="#0F203A" stroke-width="2.6" stroke-linejoin="round">够得着</text>
-            <!-- Outside dot: 够不着 (coral red) -->
+            <!-- Outside dot: 够不着 (coral red gentle pulse) -->
+            <circle class="cr-range-out-halo" cx="134" cy="78" r="7.5" fill="rgba(241,120,117,0.24)"/>
             <circle cx="134" cy="78" r="4.4" fill="#F17875"/>
             <text x="134" y="94" text-anchor="middle" font-size="9.5" font-weight="800" fill="#F17875">够不着</text>
           </svg>

@@ -5,15 +5,15 @@
 // - Unified realistic 2D school drafting compass, single-frame canvas + bottom 撤销/重画 + pan-y smooth scrolling
 // - Real character art (chameleon, mosquitoes, garden sprinkler, flowers) strictly sharing math coordinates
 
-import { audio } from '../audio.js?v=170';
-import { createLessonSession } from '../lesson-session.js?v=170';
+import { audio } from '../audio.js?v=171';
+import { createLessonSession } from '../lesson-session.js?v=171';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasFullCircle,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=170';
+} from '../compass-ruler.js?v=171';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=170';
+} from '../lesson-kit.js?v=171';
 
 const TOTAL_STEPS = 8;
 
@@ -945,11 +945,11 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
 
-    const REF = { x1: 118, y1: 38, x2: 202, y2: 38, len: 84 };
+    const REF = { x1: 118, y1: 18, x2: 202, y2: 18, len: 84 };
     const SEGS = [
-      { id: '1', label: '①', x1: 42, y1: 108, x2: 88, y2: 152.5, len: Math.hypot(46, 44.5), lx: 38, ly: 96, note: '笔尖超过了终点（① 更短）' },
-      { id: '2', label: '②', x1: 160, y1: 96, x2: 160, y2: 180, len: 84, lx: 160, ly: 84, note: '笔尖恰好与终点重合（一样长！）' },
-      { id: '3', label: '③', x1: 214, y1: 174, x2: 274, y2: 89, len: Math.hypot(60, -85), lx: 278, ly: 78, note: '笔尖还没到达终点（③ 更长）' }
+      { id: '1', label: '①', x1: 42, y1: 88, x2: 88, y2: 132.5, len: Math.hypot(46, 44.5), lx: 38, ly: 76, note: '笔尖超过了终点（① 更短）' },
+      { id: '2', label: '②', x1: 160, y1: 76, x2: 160, y2: 160, len: 84, lx: 160, ly: 64, note: '笔尖恰好与终点重合（一样长！）' },
+      { id: '3', label: '③', x1: 214, y1: 154, x2: 274, y2: 69, len: Math.hypot(60, -85), lx: 278, ly: 58, note: '笔尖还没到达终点（③ 更长）' }
     ];
     const activeSeg = SEGS.find((s) => s.id === local.s2ComparedId) || null;
     const poseForSeg = (seg) => ({
@@ -969,7 +969,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       if (!local.s2Measured) {
         s2TopTip = renderFloatTip('第一步', '点红点，用圆规取出金色线段长度', { arrowPct: 68 });
       } else if (!activeSeg) {
-        s2CanvasTip = renderCanvasTip('第二步', '点蓝色发光的 ① ② ③ 比长短', { xPct: 50, yPct: 26, arrowPct: 50 });
+        s2CanvasTip = renderCanvasTip('第二步', '点蓝色发光的 ① ② ③ 比长短', { xPct: 50, yPct: 16, arrowPct: 50 });
       }
     }
 
@@ -992,7 +992,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         sidewaysIfVertical: true,
         r: currentPose.r,
         width: 320,
-        height: 194
+        height: 174
       });
     }
 
@@ -1003,13 +1003,13 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
           ${s2TopTip}
           <div class="cr-canvas-plain">
             ${s2CanvasTip}
-            <svg class="cr-svg" viewBox="0 0 320 194" role="img" aria-label="圆规比较三条灰色线段与金色线段">
+            <svg class="cr-svg" viewBox="0 0 320 174" role="img" aria-label="圆规比较三条灰色线段与金色线段">
               <!-- Reference Golden Segment -->
               <line x1="${REF.x1}" y1="${REF.y1}" x2="${REF.x2}" y2="${REF.y2}" stroke="#C88D2A" stroke-width="3.4" stroke-linecap="round"/>
               <circle cx="${REF.x1}" cy="${REF.y1}" r="4.2" fill="#9A6212" stroke="#FFFDF8" stroke-width="1.4"/>
               <circle cx="${REF.x2}" cy="${REF.y2}" r="4.2" fill="#9A6212" stroke="#FFFDF8" stroke-width="1.4"/>
-              <text x="160" y="55" text-anchor="middle" font-size="11" font-weight="800" fill="#8C5B12">金色线段</text>
-              <line x1="16" y1="65" x2="304" y2="65" stroke="#E4D7BE" stroke-width="1.1"/>
+              <text x="160" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#8C5B12">金色线段</text>
+              <line x1="16" y1="45" x2="304" y2="45" stroke="#E4D7BE" stroke-width="1.1"/>
 
               <!-- Clickable Measure Hitbox on Golden Segment -->
               ${!local.s2Measured && !locked ? `
@@ -1080,7 +1080,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         layer,
         { cx: REF.x1, cy: REF.y1, r: 32, ang: 0 },
         { cx: REF.x1, cy: REF.y1, r: REF.len, ang: 0 },
-        { width: 320, height: 194, duration: 280 },
+        { width: 320, height: 174, duration: 280 },
         () => {
           local.s2Measured = true;
           local.feedback = null;
@@ -1103,7 +1103,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
           layer,
           currentPose,
           toPose,
-          { width: 320, height: 194, duration: 420 },
+          { width: 320, height: 174, duration: 420 },
           () => {
             local.s2ComparedId = sid;
             if (!local.s2ComparedList.includes(sid)) local.s2ComparedList.push(sid);
@@ -1636,13 +1636,28 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       ? { cx: A.x, cy: A.y, r: 42, ang: 0 }
       : poseForEdge(compE || baseE, baseE.len);
 
-    // Bobbing bubble disappears cleanly once comparison is done!
-    let s6TopTip = '';
-    if (!locked) {
+    // Sequential targeted bobbing bubble: AC -> AB -> BC (each arrow points right at that button!), then disappears!
+    const touchedSet = new Set([local.s6BaseId, ...(local.s6ComparedList || [])].filter(Boolean));
+    const nextGuideId = !baseE
+      ? 'AC'
+      : (['AB', 'BC', 'AC'].find((id) => !touchedSet.has(id)) || '');
+
+    let s6CanvasTip = '';
+    if (!locked && nextGuideId) {
       if (!baseE) {
-        s6TopTip = renderFloatTip('第一步', '点蓝色标签 AC、BC 或 AB，取出长度', { arrowPct: 50 });
-      } else if (!compE) {
-        s6TopTip = renderFloatTip('第二步', `已取 ${baseE.id}：再点另一条蓝色标签比长短`, { arrowPct: 50 });
+        // Point directly down at AC pill (mx=80, my=88 -> 25%, 50%), cleanly above C!
+        s6CanvasTip = renderCanvasTip('第一步', '点蓝色按钮 AC，取出长度', { xPct: 33, yPct: 3, arrowPct: 28 });
+      } else if (nextGuideId === 'AB') {
+        // Point directly down at AB pill (mx=142, my=158 -> 44%, 90%)
+        const stepTag = touchedSet.size === 1 ? '第二步' : '第三步';
+        s6CanvasTip = renderCanvasTip(stepTag, '再点蓝色按钮 AB，比一比', { xPct: 48, yPct: 54, arrowPct: 44 });
+      } else if (nextGuideId === 'BC') {
+        // Point directly down at BC pill (mx=194, my=88 -> 61%, 50%), cleanly above C!
+        const stepTag = touchedSet.size === 1 ? '第二步' : '第三步';
+        s6CanvasTip = renderCanvasTip(stepTag, '再点蓝色按钮 BC，比一比', { xPct: 62, yPct: 3, arrowPct: 62 });
+      } else {
+        const stepTag = touchedSet.size === 1 ? '第二步' : '第三步';
+        s6CanvasTip = renderCanvasTip(stepTag, '再点蓝色按钮 AC，比一比', { xPct: 33, yPct: 3, arrowPct: 28 });
       }
     }
 
@@ -1696,18 +1711,29 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">A、B、C 是三个观测站，哪两个之间直线距离最长？用圆规比一比。</h1>
       <div class="duo-stage" style="gap:7px;">
+        <div class="duo-method-card ${!nextGuideId && !local.s6Pick && !locked ? 'b2-card-breathe' : ''}" style="gap:6px;padding:8px 11px;">
+          <div style="font-size:13px;font-weight:800;color:#172B46;">直线距离最长的是：</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            ${['AB', 'AC', 'BC'].map((v) => {
+              let cls = local.s6Pick === v ? 'selected' : '';
+              if (checked && local.s6Pick === v) cls = v === 'AB' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-s6-pick="${v}" type="button" style="min-height:40px;font-size:15px;" ${locked ? 'disabled' : ''}>${v}</button>`;
+            }).join('')}
+          </div>
+        </div>
+
         <div class="cr-shell is-minimal">
-          ${showAlignedS6 ? '' : s6TopTip}
           <div class="cr-canvas-plain">
+            ${showAlignedS6 ? '' : s6CanvasTip}
             <svg class="cr-svg" viewBox="0 0 320 176" role="img" aria-label="三个观测站线段比较图">
               ${showAlignedS6 ? `
                 <!-- Post-answer side-by-side 3-bar alignment animation! -->
                 <g id="s6-align-layer">${local.s6AlignAnim === 'play' ? renderAlignedFrameSVG(s6AlignItems, 0, s6AlignOpts) : renderAlignedFrameSVG(s6AlignItems, 1, s6AlignOpts)}</g>
               ` : `
-                <!-- Layer 1: Segment strokes (base edge = warm gold, candidate edges = neutral gray; strong cobalt-blue pulse when clickable!) -->
+                <!-- Layer 1: Segment strokes (base edge = warm gold, candidate edges = neutral gray; spotlight pulse on next guided edge!) -->
                 ${EDGES.map((e) => {
                   const isBase = local.s6BaseId === e.id;
-                  const pulse = (!baseE || (baseE && !local.s6ComparedList.includes(e.id) && !isBase)) && !locked;
+                  const pulse = e.id === nextGuideId && !locked;
                   const col = isBase ? '#C88D2A' : '#94A3B8';
                   return `
                     <g data-s6-edge="${e.id}" style="cursor:${locked ? 'default' : 'pointer'};">
@@ -1735,16 +1761,17 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                 ${EDGES.map((e) => {
                   const isBase = local.s6BaseId === e.id;
                   const isCompared = local.s6ComparedList.includes(e.id);
-                  const pulse = (!baseE || (baseE && !isCompared && !isBase)) && !locked;
+                  const isNext = e.id === nextGuideId && !locked;
+                  const canTap = (!baseE || (!isCompared && !isBase)) && !locked;
                   const pal = EDGE_PALETTE[e.id];
-                  const fill = isBase ? '#FFF5DB' : (pulse ? '#EFF6FF' : '#FFFDF8');
-                  const stroke = isBase ? '#C88D2A' : (pulse ? '#2563EB' : (isCompared ? pal.accentColor : '#CBD5E1'));
-                  const txtCol = isBase ? '#9A6212' : (pulse ? '#1D4ED8' : (isCompared ? pal.accentColor : '#475569'));
+                  const fill = isBase ? '#FFF5DB' : (isNext ? '#DBEAFE' : (canTap ? '#EFF6FF' : '#FFFDF8'));
+                  const stroke = isBase ? '#C88D2A' : (isNext ? '#2563EB' : (isCompared ? pal.accentColor : '#93C5FD'));
+                  const txtCol = isBase ? '#9A6212' : (isNext ? '#1D4ED8' : (isCompared ? pal.accentColor : '#2563EB'));
                   return `
                     <g data-s6-edge="${e.id}" style="cursor:${locked ? 'default' : 'pointer'};">
                       <rect x="${e.mx - 26}" y="${e.my - 15}" width="52" height="30" rx="15" fill="transparent"/>
-                      <g class="${pulse ? 'b2-pill-breathe' : ''}">
-                        <rect x="${e.mx - 20}" y="${e.my - 11}" width="40" height="22" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="${pulse || isBase || isCompared ? 1.8 : 1.2}"/>
+                      <g class="${isNext ? 'b2-pill-breathe' : ''}">
+                        <rect x="${e.mx - 20}" y="${e.my - 11}" width="40" height="22" rx="11" fill="${fill}" stroke="${stroke}" stroke-width="${isNext ? 2.1 : (isBase || isCompared ? 1.8 : 1.4)}"/>
                         <text x="${e.mx}" y="${e.my + 4}" text-anchor="middle" font-size="11.5" font-weight="900" fill="${txtCol}">${e.id}</text>
                       </g>
                     </g>
@@ -1761,17 +1788,6 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
               </div>
             </div>
           ` : ''}
-        </div>
-
-        <div class="duo-method-card ${local.s6ComparedCount >= 1 && !local.s6Pick && !locked ? 'b2-card-breathe' : ''}" style="gap:7px;">
-          <div style="font-size:13px;font-weight:800;color:#172B46;">直线距离最长的是：</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-            ${['AB', 'AC', 'BC'].map((v) => {
-              let cls = local.s6Pick === v ? 'selected' : '';
-              if (checked && local.s6Pick === v) cls = v === 'AB' ? 'correct' : 'wrong';
-              return `<button class="duo-seg-btn ${cls}" data-s6-pick="${v}" type="button" style="min-height:44px;font-size:15px;" ${locked ? 'disabled' : ''}>${v}</button>`;
-            }).join('')}
-          </div>
         </div>
       </div>
     `;

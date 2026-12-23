@@ -7948,6 +7948,47 @@ body.keypad-is-open .duo-main {
   opacity: 0;
   transition: opacity 0.45s ease;
 }
+
+/* Continuous lively radar scan animation for 《捕食范围》 intro visual */
+@keyframes crRangeRadarSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes crRangeDashFlow {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -35.2; }
+}
+@keyframes crRangeInPing {
+  0%, 15% { transform: scale(0.95); opacity: 0.92; }
+  70% { transform: scale(2.35); opacity: 0; }
+  100% { transform: scale(2.35); opacity: 0; }
+}
+@keyframes crRangeSoftPulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.25; }
+  50% { transform: scale(1.32); opacity: 0.65; }
+}
+.cr-range-radar {
+  transform-box: view-box;
+  animation: crRangeRadarSpin 4.4s linear infinite;
+}
+.cr-range-ring {
+  animation: crRangeDashFlow 5.5s linear infinite;
+}
+.cr-range-in-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crRangeInPing 2.2s ease-out infinite;
+}
+.cr-range-center-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crRangeSoftPulse 2.4s ease-in-out infinite;
+}
+.cr-range-out-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: crRangeSoftPulse 2.4s ease-in-out 1.1s infinite;
+}
 .intro-prop-wrap[data-stage="1"] .im-fade-s1,
 .intro-prop-wrap[data-stage="2"] .im-fade-s1,
 .intro-prop-wrap[data-stage="3"] .im-fade-s1,
