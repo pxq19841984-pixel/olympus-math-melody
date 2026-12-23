@@ -1,9 +1,9 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=191';
-import { createLessonSession } from '../lesson-session.js?v=191';
-import { keypad } from '../keypad.js?v=191';
+import { audio } from '../audio.js?v=192';
+import { createLessonSession } from '../lesson-session.js?v=192';
+import { keypad } from '../keypad.js?v=192';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,8 +14,8 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=191';
-import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=191';
+} from '../lesson-kit.js?v=192';
+import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=192';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -305,7 +305,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
     const demeterBubbleHtml = locked ? `
       <div class="mj-demeter-bubble" role="status">
-        <img src="./assets/processed/god_06_demeter.webp?v=191" alt="德墨忒尔" class="mj-god-mini"/>
+        <img src="./assets/processed/god_06_demeter.webp?v=192" alt="德墨忒尔" class="mj-god-mini"/>
         <div class="mj-demeter-bubble-text">
           <strong style="color:#8C5B12;">德墨忒尔：</strong>物体表面或封闭平面图形的大小，就是它的<strong>面积</strong>！
         </div>
@@ -819,8 +819,8 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
   /* ==========================================================================
      Step 2: 学例题 3/4 · 屋顶安装太阳能板
-     甲: rows [4, 4, 2] = 10 cells; 乙: rows [3, 3, 3, 2] = 11 cells (same cell u=28!)
-     Top-down during answering -> smooth 3D perspective + glowing windows after correct check!
+     甲: rows [4, 4, 2] = 10 cells; 乙: rows [3, 3, 3, 2] = 11 cells (same cell u=27!)
+     Clean flat top-down view; all solar panels auto-install upon correct check.
      ========================================================================== */
   function renderStep2(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
@@ -837,9 +837,8 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     ROOF_B_ROWS.forEach((cnt, r) => { for (let c = 0; c < cnt; c++) allCellsB.push(`${r},${c}`); });
 
     const bothTyped = Boolean(local.s2AnsA.trim() && local.s2AnsB.trim());
-    const show3D = locked && local.s2View3D;
 
-    const renderRoofSvg = (side, ox, oy, rows, installed) => {
+    const renderRoofSvg = (side, ox, oy, rows) => {
       const colsMax = Math.max(...rows);
       const rowsCnt = rows.length;
       const rw = colsMax * U + 16;
@@ -852,28 +851,20 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
           cells.push(`
             <g>
               <rect x="${cx}" y="${cy}" width="${U}" height="${U}" fill="#F8F4EA" stroke="#9A8D76" stroke-width="1.25"/>
-              ${locked ? svgSolarPanelCell(cx, cy, U, { glint: show3D }) : ''}
+              ${locked ? svgSolarPanelCell(cx, cy, U) : ''}
             </g>
           `);
         }
       });
 
-      // Architectural flat-roof house shell (top-down parapet wall; when 3D tilted, front wall + glowing windows appear cleanly below!)
+      // Architectural flat-roof house shell (clean top-down view)
       return `
         <g>
           <!-- Outer parapet / flat roof border -->
           <rect x="${ox - 8}" y="${oy - 8}" width="${rw}" height="${rh}" rx="6" fill="#D5CCB8" stroke="#8A7E6B" stroke-width="1.8"/>
           <rect x="${ox - 4}" y="${oy - 4}" width="${rw - 8}" height="${rh - 8}" rx="3" fill="#E6DFCF" stroke="#B6AB95" stroke-width="1"/>
           ${cells.join('')}
-          <!-- House front facade & glowing windows shown when transitioned to 3D after correct check -->
-          ${show3D ? `
-            <rect x="${ox - 8}" y="${oy + rh - 10}" width="${rw}" height="24" rx="2" fill="#C4B69E" stroke="#7E725E" stroke-width="1.5"/>
-            ${[0, 1, 2].slice(0, colsMax === 4 ? 3 : 2).map((wi) => {
-              const wx = ox + 6 + wi * 32;
-              return `<rect class="mj-win-glow" x="${wx}" y="${oy + rh - 4}" width="18" height="12" rx="2" fill="#FDE047" stroke="#9A6B19" stroke-width="1.1"/>`;
-            }).join('')}
-          ` : ''}
-          <text x="${ox + (colsMax * U) / 2}" y="${oy + rh + (show3D ? 27 : 12)}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">${side === 'A' ? '甲屋顶' : '乙屋顶'}${locked ? `（${side === 'A' ? '10' : '11'}块）` : ''}</text>
+          <text x="${ox + (colsMax * U) / 2}" y="${oy + rh + 12}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">${side === 'A' ? '甲屋顶' : '乙屋顶'}${locked ? `（${side === 'A' ? '10' : '11'}块）` : ''}</text>
         </g>
       `;
     };
@@ -918,17 +909,10 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
         <div class="cr-shell is-minimal">
           <div class="cr-canvas-plain" style="overflow:hidden;">
-            <div class="mj-roof-stage ${show3D ? 'is-3d' : ''}">
+            <div class="mj-roof-stage">
               <svg class="cr-svg" id="s2-svg" viewBox="0 0 320 176" role="img" aria-label="两栋房屋平顶太阳能板安装区域俯视图">
-                ${show3D ? `
-                  <!-- Soft warm sunlight rays after correct check -->
-                  <g pointer-events="none" opacity="0.45">
-                    <polygon points="0,0 130,0 185,176 45,176" fill="rgba(253,224,71,0.22)"/>
-                    <polygon points="155,0 260,0 320,176 215,176" fill="rgba(253,224,71,0.18)"/>
-                  </g>
-                ` : ''}
-                ${renderRoofSvg('A', AX, AY, ROOF_A_ROWS, local.s2SolarA)}
-                ${renderRoofSvg('B', BX, BY, ROOF_B_ROWS, local.s2SolarB)}
+                ${renderRoofSvg('A', AX, AY, ROOF_A_ROWS)}
+                ${renderRoofSvg('B', BX, BY, ROOF_B_ROWS)}
               </svg>
             </div>
           </div>
@@ -962,11 +946,6 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
           msg: '每块太阳能板占的面积一样大。乙屋顶需要 11 块，比甲屋顶的 10 块更多，所以乙屋顶的可安装区域面积更大。太阳能板可以把太阳光能转化为电能。'
         };
         render();
-        const t = setTimeout(() => {
-          local.s2View3D = true;
-          render();
-        }, 550);
-        animState.timers.push(t);
       } else {
         audio.gentleWrong();
         local.feedback = {
