@@ -2,15 +2,15 @@
 // V2.2 Upgrade: Zero mode-switch toolbars, bobbing target-anchored speech bubbles, auto-dismiss after drawing,
 // strong coral-red / cobalt-blue breathing cues, choices above canvas for 1-screen mobile visibility, 60fps glides!
 
-import { audio } from '../audio.js?v=174';
-import { createLessonSession } from '../lesson-session.js?v=174';
-import { keypad } from '../keypad.js?v=174';
+import { audio } from '../audio.js?v=175';
+import { createLessonSession } from '../lesson-session.js?v=175';
+import { keypad } from '../keypad.js?v=175';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=174';
+} from '../compass-ruler.js?v=175';
 import {
   svgArc,
   renderFloatTip,
@@ -22,7 +22,7 @@ import {
   animateCompassGlide,
   animateCompassSweep,
   animateStraightedgeDraw
-} from '../u4-ui.js?v=174';
+} from '../u4-ui.js?v=175';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -33,7 +33,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=174';
+} from '../lesson-kit.js?v=175';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -903,12 +903,14 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
           ${[0, 1, 2].map((slot) => {
             const cid = local.s4Order[slot];
             const card = cards.find((x) => x.id === cid);
-            let cls = cid ? 'is-sel' : '';
+            let cls = cid ? 'is-sel' : 'is-empty-slot';
             if (checked && cid) cls = orderOk ? 'is-ok' : 'is-err';
             return `
-              <button class="b1-check-opt ${cls}" data-s4-slot="${slot}" type="button" style="min-height:40px;padding:7px 10px;" ${locked || !cid ? 'disabled' : ''}>
-                <strong style="color:#8D5F16;flex-shrink:0;">第 ${slot + 1} 步：</strong>
-                <span>${card ? card.text : '点击下方步骤卡放入'}</span>
+              <button class="b1-check-opt ${cls}" data-s4-slot="${slot}" type="button" style="min-height:42px;padding:8px 12px;align-items:center;" ${locked || !cid ? 'disabled' : ''}>
+                ${card
+                  ? `<strong style="color:#8D5F16;flex-shrink:0;">第${slot + 1}步：</strong><span>${card.text}</span>`
+                  : `<span style="flex-shrink:0;">第${slot + 1}步：</span><span>点击下方步骤卡放入</span>`
+                }
               </button>
             `;
           }).join('')}

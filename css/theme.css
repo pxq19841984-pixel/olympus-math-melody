@@ -9418,6 +9418,15 @@ body.keypad-is-open .duo-main {
   background: #FFF2F0;
 }
 
+.b1-check-opt.is-empty-slot {
+  border: 1.5px dashed #CEC7B8;
+  border-radius: 10px;
+  background: rgba(255, 253, 248, 0.55);
+  color: #967746;
+  font-weight: 500;
+  cursor: default;
+}
+
 .b1-check-box {
   width: 19px;
   height: 19px;
