@@ -1,15 +1,15 @@
 // 第四单元 第5课：尺规作三角形（星象几何殿 · 乌拉尼亚守护，t05-l5）
 // V2.2: 零工具栏引导式自动推进 + 漂浮气泡指引 + 强呼吸目标 + 手机一屏优先 + 保留作图痕迹
 
-import { audio } from '../audio.js?v=169';
-import { createLessonSession } from '../lesson-session.js?v=169';
+import { audio } from '../audio.js?v=170';
+import { createLessonSession } from '../lesson-session.js?v=170';
 import {
   createEmptyCRState,
   mountCompassRuler,
   hasArcCoveringAngles,
   hasArcCoveringSpan,
   buildRealisticCompassInnerSVG
-} from '../compass-ruler.js?v=169';
+} from '../compass-ruler.js?v=170';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -17,7 +17,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=169';
+} from '../lesson-kit.js?v=170';
 import {
   svgArc,
   renderFloatTip,
@@ -25,7 +25,7 @@ import {
   svgRedPulseTarget,
   svgStraightedgeBar,
   animateCompassGlide
-} from '../u4-ui.js?v=169';
+} from '../u4-ui.js?v=170';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;

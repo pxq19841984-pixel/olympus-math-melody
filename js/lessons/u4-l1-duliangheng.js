@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=169';
-import { createLessonSession } from '../lesson-session.js?v=169';
-import { keypad } from '../keypad.js?v=169';
+import { audio } from '../audio.js?v=170';
+import { createLessonSession } from '../lesson-session.js?v=170';
+import { keypad } from '../keypad.js?v=170';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=169';
+} from '../lesson-kit.js?v=170';
 
 const TOTAL_STEPS = 8;
 
@@ -151,39 +151,95 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
     });
   }
 
+  function openArtifactZoom(item) {
+    document.querySelector('.dlh-zoom-backdrop')?.remove();
+    const wrap = document.createElement('div');
+    wrap.className = 'dlh-zoom-backdrop';
+    wrap.innerHTML = `
+      <div class="dlh-zoom-dialog" role="dialog" aria-label="${item.title}">
+        <img class="dlh-zoom-img" src="${item.img}" alt="${item.title}"/>
+        <div style="margin-top:10px;font-size:16px;font-weight:900;color:#142845;">${item.title}</div>
+        <div style="margin-top:4px;font-size:13px;color:#475569;line-height:1.55;">${item.detail}</div>
+        <button type="button" class="btn-gold" id="dlh-zoom-close" style="margin-top:12px;padding:8px 24px;font-size:13.5px;">知道了</button>
+      </div>
+    `;
+    const close = () => wrap.remove();
+    wrap.addEventListener('click', (e) => {
+      if (e.target === wrap) close();
+    });
+    wrap.querySelector('#dlh-zoom-close')?.addEventListener('click', () => {
+      audio.tap();
+      close();
+    });
+    document.body.appendChild(wrap);
+  }
+
   function renderStep0(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const items = [
-      { text: '1. 工人测量桌面的长度。', ans: '度' },
-      { text: '2. 店员测量一壶水的容量。', ans: '量' },
-      { text: '3. 快递员称出包裹的质量。', ans: '衡' }
+      {
+        title: '古代量尺',
+        desc: '测量物体的长度',
+        detail: '古人用木、骨或青铜制成有刻度的量尺，用来量布匹、木料和房梁的长短。',
+        img: './assets/artifacts/ancient_ruler.webp?v=170',
+        ans: '度'
+      },
+      {
+        title: '古代量斗',
+        desc: '测量粮食的容量',
+        detail: '古代的方形木斗用榫卯拼合、铁片包角，装满谷物刮平斗口，就能准确量出粮食的容量。',
+        img: './assets/artifacts/ancient_dou.webp?v=170',
+        ans: '量'
+      },
+      {
+        title: '古代杆秤',
+        desc: '测量物体的质量',
+        detail: '杆秤由带铜星刻度的秤杆、铜秤盘、秤钩和可滑动的秤砣组成，平衡时就能读出物体的质量。',
+        img: './assets/artifacts/ancient_steelyard.webp?v=170',
+        ans: '衡'
+      }
     ];
     const choices = ['度', '量', '衡'];
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">古人把长度、容量和质量的测量称为“度、量、衡”。把下面三件事与相应的测量类别配对。</h1>
+      <h1 class="duo-prompt-stem">博物馆正在整理古代度量衡器具的电子档案，但有三件展品的分类信息丢失了。请帮工作人员完成分类。</h1>
       <div class="duo-stage" style="gap:9px;">
         ${items.map((it, i) => {
           const cur = local.s0Picks[i];
           const rowCls = checked ? (cur === it.ans ? 'is-ok' : 'is-err') : '';
           return `
-            <div class="b1-match-row ${rowCls}">
-              <div class="b1-match-text">${it.text}</div>
-              <div class="b1-pill-group">
-                ${choices.map((c) => {
-                  let pCls = '';
-                  if (checked && cur === c) pCls = c === it.ans ? 'is-ok' : 'is-err';
-                  else if (cur === c) pCls = 'is-sel';
-                  return `<button class="b1-pill ${pCls}" data-s0="${i}:${c}" type="button" ${locked ? 'disabled' : ''}>${c}</button>`;
-                }).join('')}
+            <div class="dlh-exhibit-card ${rowCls}">
+              <button class="dlh-exhibit-thumb-btn" data-s0-zoom="${i}" type="button" aria-label="放大查看${it.title}">
+                <img class="dlh-exhibit-thumb" src="${it.img}" alt="${it.title}" width="78" height="78"/>
+                <span class="dlh-exhibit-zoom-badge" aria-hidden="true">i</span>
+              </button>
+              <div class="dlh-exhibit-body">
+                <div class="dlh-exhibit-title">${it.title}</div>
+                <div class="dlh-exhibit-desc">${it.desc}</div>
+                <div class="dlh-exhibit-pills">
+                  ${choices.map((c) => {
+                    let pCls = '';
+                    if (checked && cur === c) pCls = c === it.ans ? 'is-ok' : 'is-err';
+                    else if (cur === c) pCls = 'is-sel';
+                    return `<button class="b1-pill ${pCls}" data-s0="${i}:${c}" type="button" ${locked ? 'disabled' : ''}>${c}</button>`;
+                  }).join('')}
+                </div>
               </div>
             </div>
           `;
         }).join('')}
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[0], '度对应长短，量对应能容纳多少，衡对应物体有多少质量。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[0], '度对应长短，量对应能容纳多少，衡对应物体有多少质量。点文物图片还可以放大仔细看！') : ''}
       </div>
     `;
+
+    mainEl.querySelectorAll('[data-s0-zoom]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.tap();
+        const it = items[Number(btn.dataset.s0Zoom)];
+        if (it) openArtifactZoom(it);
+      });
+    });
 
     mainEl.querySelectorAll('[data-s0]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -200,16 +256,20 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready,
-      missingMsg: '请为三件事分别选择一个测量类别',
+      missingMsg: '请为三件古代展品分别选择对应的“度、量、衡”类别',
       onCheck: () => {
         const ok = items.every((it, i) => local.s0Picks[i] === it.ans);
         recordResult(0, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 全部配对正确！', msg: '度测长度，量测容量，衡测质量。今天，我们仍在使用这三类测量。' };
+          local.feedback = {
+            ok: true,
+            head: '✦ 展品档案修复成功！',
+            msg: '从古代的量尺、量斗和杆秤，到今天的测量仪器，度量衡始终服务于人们的生产和生活。'
+          };
         } else {
           audio.gentleWrong();
-          local.feedback = { ok: false, head: '再检查一下标红的那件事', msg: '看看标红的那件事，它测的是长短、容量，还是质量？' };
+          local.feedback = { ok: false, head: '再检查一下标红的那件展品', msg: '看看标红的那件器具，它是用来测长度、容量，还是质量的？' };
         }
         render();
       },

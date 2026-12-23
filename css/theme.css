@@ -8925,6 +8925,156 @@ body.keypad-is-open .duo-main {
   background: #FFF2F0;
 }
 
+/* Ancient measure museum artifact exhibit cards (度量衡的故事 第1题) */
+.dlh-exhibit-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #FFFDF8;
+  border: 1.5px solid #E2D5BC;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dlh-exhibit-card.is-ok {
+  border-color: #2E8B57;
+  background: #EFFAF3;
+}
+
+.dlh-exhibit-card.is-err {
+  border-color: #C93B2B;
+  background: #FFF2F0;
+}
+
+.dlh-exhibit-thumb-btn {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #FAF6EE;
+  border: 1.5px solid #E6DAC2;
+  cursor: pointer;
+  display: block;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.dlh-exhibit-thumb-btn:active {
+  transform: scale(0.96);
+}
+
+.dlh-exhibit-thumb-btn:hover {
+  border-color: #C88D2A;
+}
+
+.dlh-exhibit-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dlh-exhibit-zoom-badge {
+  position: absolute;
+  left: 4px;
+  bottom: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(20, 38, 66, 0.72);
+  color: #FFFDF8;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.dlh-exhibit-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dlh-exhibit-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: #162944;
+  line-height: 1.25;
+}
+
+.dlh-exhibit-desc {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748B;
+  line-height: 1.3;
+}
+
+.dlh-exhibit-pills {
+  display: flex;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.dlh-exhibit-pills .b1-pill {
+  flex: 1;
+  max-width: 68px;
+  min-width: 46px;
+  min-height: 34px;
+  font-size: 14px;
+}
+
+.dlh-zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(11, 22, 40, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.dlh-zoom-dialog {
+  width: min(330px, 100%);
+  background: #FFFDF8;
+  border: 1.5px solid #DFCFAF;
+  border-radius: 18px;
+  padding: 14px 14px 16px;
+  box-shadow: 0 18px 42px rgba(9, 18, 34, 0.38);
+  text-align: center;
+}
+
+.dlh-zoom-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid #E6DAC2;
+  background: #FAF6EE;
+  display: block;
+}
+
+@media (max-width: 350px) {
+  .dlh-exhibit-thumb-btn {
+    width: 66px;
+    height: 66px;
+  }
+  .dlh-exhibit-card {
+    gap: 9px;
+    padding: 9px 10px;
+  }
+}
+
 .b1-match-text {
   font-size: 13.5px;
   font-weight: 700;
