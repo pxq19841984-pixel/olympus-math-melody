@@ -2,9 +2,9 @@
 // V2.2 Upgrade: 1-tap auto-gliding compass edge transfer (zero 3-mode toolbar friction!), bobbing floating bubbles
 // that auto-dismiss when done, choices above canvas for 1-screen mobile visibility, 60fps alignment proof animations!
 
-import { audio } from '../audio.js?v=178';
-import { createLessonSession } from '../lesson-session.js?v=178';
-import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=178';
+import { audio } from '../audio.js?v=179';
+import { createLessonSession } from '../lesson-session.js?v=179';
+import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=179';
 import {
   svgArc,
   renderFloatTip,
@@ -13,7 +13,7 @@ import {
   animateCompassSweep,
   renderAlignedFrameSVG,
   animateSegmentsAlign
-} from '../u4-ui.js?v=178';
+} from '../u4-ui.js?v=179';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=178';
+} from '../lesson-kit.js?v=179';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -74,10 +74,9 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     // Step 5: 电子围栏边条 (s5Done: ['AB', ...])
     s5Done: [],
 
-    // Step 6: 运输路径记录 (optional 1-tap segment compare + post-check alignment anim!)
-    s6CheckSeg: '',
+    // Step 6: 运输路径记录 (tap AB/BC/CD -> show true-length colored comparison bars under 甲/乙/丙!)
+    s6CheckedSegs: [],
     s6Pick: '',
-    s6AlignAnim: false,
 
     // Step 7: 不同形状一样围栏吗 (s7TriDone, s7SqDone)
     s7TriDone: [],
@@ -110,13 +109,14 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     local.s3Pick = '';
     local.s4Picks = ['', '', '', ''];
     local.s5Done = [];
-    local.s6CheckSeg = ''; local.s6Pick = ''; local.s6AlignAnim = false;
+    local.s6CheckedSegs = []; local.s6Pick = '';
     local.s7TriDone = []; local.s7SqDone = []; local.s7Pick = '';
   }
   if (!Array.isArray(local.s0TriDone)) local.s0TriDone = [];
   if (!Array.isArray(local.s0SqDone)) local.s0SqDone = [];
   if (!Array.isArray(local.s4Picks) || local.s4Picks.length < 4) local.s4Picks = ['', '', '', ''];
   if (!Array.isArray(local.s5Done)) local.s5Done = [];
+  if (!Array.isArray(local.s6CheckedSegs)) local.s6CheckedSegs = [];
   if (!Array.isArray(local.s7TriDone)) local.s7TriDone = [];
   if (!Array.isArray(local.s7SqDone)) local.s7SqDone = [];
 
@@ -944,37 +944,38 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     });
   }
 
-  // Step 6: 做练习 2/3 运输路径记录 (Choices ABOVE canvas + 1-tap compare + post-check 60fps alignment proof!)
+  // Step 6: 做练习 2/3 运输路径记录 (Tap AB / BC / CD -> true-length colored bars under 甲/乙/丙!)
   function renderStep6(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const ROUTE = [
-      { id: 'AB', x1: 60, y1: 62, x2: 110, y2: 62, len: 50, col: '#2C6AA0', mx: 85, my: 76 },
-      { id: 'BC', x1: 110, y1: 62, x2: 134, y2: 30, len: 40, col: '#C88D2A', mx: 110, my: 40 },
-      { id: 'CD', x1: 134, y1: 30, x2: 194, y2: 30, len: 60, col: '#1F9D63', mx: 164, my: 18 }
+      { id: 'AB', idx: 0, x1: 66, y1: 60, x2: 116, y2: 60, len: 50, col: '#2C6AA0', bg: '#EFF6FF', mx: 91, my: 74 },
+      { id: 'BC', idx: 1, x1: 116, y1: 60, x2: 140, y2: 28, len: 40, col: '#C88D2A', bg: '#FFFBEB', mx: 113, my: 38 },
+      { id: 'CD', idx: 2, x1: 140, y1: 28, x2: 200, y2: 28, len: 60, col: '#1F9D63', bg: '#ECFDF5', mx: 170, my: 16 }
     ];
     const CANDS = [
-      { id: '甲', y: 110, ticks: [68, 118, 178, 218] }, // 50, 60, 40
-      { id: '乙', y: 146, ticks: [68, 118, 158, 218] }, // 50, 40, 60 (CORRECT!)
-      { id: '丙', y: 182, ticks: [68, 108, 158, 218] }  // 40, 50, 60
+      { id: '甲', y: 112, ticks: [66, 116, 176, 216] }, // 50, 60, 40
+      { id: '乙', y: 156, ticks: [66, 116, 156, 216] }, // 50, 40, 60 (EXACT MATCH!)
+      { id: '丙', y: 200, ticks: [66, 106, 156, 216] }  // 40, 50, 60
     ];
-    const showAlign = checked || Boolean(local.s6AlignAnim);
-    const alignItems = [
-      { label: '', color: '#2C6AA0', from: { x1: 60, y1: 62, x2: 110, y2: 62 }, to: { x1: 68, y1: 146, x2: 118, y2: 146 } },
-      { label: '', color: '#C88D2A', from: { x1: 110, y1: 62, x2: 134, y2: 30 }, to: { x1: 118, y1: 146, x2: 158, y2: 146 } },
-      { label: '', color: '#1F9D63', from: { x1: 134, y1: 30, x2: 194, y2: 30 }, to: { x1: 158, y1: 146, x2: 218, y2: 146 } }
-    ];
-    const alignOpts = { alignX: 68, topY: 96, botY: 194, duration: 760 };
-    const chkSeg = ROUTE.find((s) => s.id === local.s6CheckSeg) || null;
+    const shown = new Set(local.s6CheckedSegs || []);
+    const allShown = shown.has('AB') && shown.has('BC') && shown.has('CD');
 
-    const topTip = !locked && !showAlign && !local.s6CheckSeg
-      ? renderFloatTip('小提示', '点 AB、BC 或 CD，用圆规核对下方顺序', { noArrow: true })
-      : '';
+    let topTip = '';
+    if (!locked && !allShown) {
+      if (!shown.has('AB')) {
+        topTip = renderFloatTip('第一步', '点蓝色 AB，放到下方比一比', { arrowPct: 30 });
+      } else if (!shown.has('BC')) {
+        topTip = renderFloatTip('第二步', '再点金色 BC，比一比第二段', { arrowPct: 40 });
+      } else {
+        topTip = renderFloatTip('第三步', '再点绿色 CD，比一比第三段', { arrowPct: 54 });
+      }
+    }
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">小车沿 A→B→C→D 行驶，哪条直线按先后顺序拼出了这三段？</h1>
       <div class="duo-stage" style="gap:7px;">
-        <div class="duo-method-card ${!local.s6Pick && !locked ? 'b2-card-breathe' : ''}" style="gap:6px;">
+        <div class="duo-method-card ${allShown && !local.s6Pick && !locked ? 'b2-card-breathe' : ''}" style="gap:6px;">
           <div style="font-size:13px;font-weight:800;color:#172B46;">顺序完全一致的是：</div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
             ${CANDS.map((c) => {
@@ -988,32 +989,39 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
         <div class="cr-shell is-minimal">
           ${topTip}
           <div class="cr-canvas-plain">
-            <svg class="cr-svg" viewBox="0 0 320 202" role="img" aria-label="运输路径顺序核对">
-              <!-- Original polyline A->B->C->D -->
+            <svg class="cr-svg" viewBox="0 0 320 226" role="img" aria-label="运输路径顺序直观对照">
+              <!-- Original polyline A->B->C->D (clickable AB / BC / CD) -->
               ${ROUTE.map((s) => {
-                const isAct = local.s6CheckSeg === s.id;
-                const pulse = !local.s6CheckSeg && !showAlign && !locked;
+                const isOn = shown.has(s.id);
+                const isNext = !locked && (
+                  (s.id === 'AB' && !shown.has('AB')) ||
+                  (s.id === 'BC' && shown.has('AB') && !shown.has('BC')) ||
+                  (s.id === 'CD' && shown.has('AB') && shown.has('BC') && !shown.has('CD'))
+                );
                 return `
-                  <g data-s6-seg="${s.id}" style="cursor:${!showAlign && !locked ? 'pointer' : 'default'};">
-                    ${pulse ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${s.col}" stroke-width="10" stroke-linecap="round"/>` : ''}
-                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${s.col}" stroke-width="${isAct ? 4.4 : 3.2}" stroke-linecap="round"/>
-                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="22" stroke-linecap="round"/>
-                    <text x="${s.mx}" y="${s.my}" text-anchor="middle" font-size="10.5" font-weight="900" fill="${s.col}">${s.id}</text>
+                  <g data-s6-seg="${s.id}" style="cursor:${locked ? 'default' : 'pointer'};">
+                    ${isNext ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${s.col}" stroke-width="11" stroke-linecap="round"/>` : ''}
+                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${s.col}" stroke-width="${isOn ? 4.4 : 3.4}" stroke-linecap="round"/>
+                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="26" stroke-linecap="round"/>
+                    <g class="${isNext ? 'b2-pill-breathe' : ''}">
+                      <rect x="${s.mx - 14}" y="${s.my - 9.5}" width="28" height="17" rx="8.5" fill="${isOn ? s.col : s.bg}" stroke="${s.col}" stroke-width="1.2"/>
+                      <text x="${s.mx}" y="${s.my - 0.8}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="${isOn ? '#FFFFFF' : s.col}">${s.id}</text>
+                    </g>
                   </g>
                 `;
               }).join('')}
               ${[
-                { x: 60, y: 62, lbl: 'A', dx: 0, dy: 15 },
-                { x: 110, y: 62, lbl: 'B', dx: 11, dy: 8 },
-                { x: 134, y: 30, lbl: 'C', dx: -10, dy: -6 },
-                { x: 194, y: 30, lbl: 'D', dx: 11, dy: 4 }
+                { x: 66, y: 60, lbl: 'A', dx: 0, dy: 15 },
+                { x: 116, y: 60, lbl: 'B', dx: 11, dy: 8 },
+                { x: 140, y: 28, lbl: 'C', dx: -10, dy: -6 },
+                { x: 200, y: 28, lbl: 'D', dx: 11, dy: 4 }
               ].map((p) => `
                 <circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#173257" stroke="#FFFDF8" stroke-width="1.3" pointer-events="none"/>
                 <text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="11" font-weight="800" fill="#334155" pointer-events="none">${p.lbl}</text>
               `).join('')}
 
               <!-- Crisp red mini car positioned at start point A facing right along A->B -->
-              <g transform="translate(39, 49)" pointer-events="none">
+              <g transform="translate(45, 47)" pointer-events="none">
                 <ellipse cx="0" cy="11.5" rx="13" ry="2.2" fill="rgba(23,43,70,0.14)"/>
                 <path d="M -11 5 L -9.5 0.5 Q -8.5 -3 -5 -3 L 3 -3 Q 6.5 -3 8.2 0.8 L 11.5 2.5 Q 13 3.2 13 5.5 L 13 8.5 Q 13 10 11.5 10 L -11 10 Q -12.5 10 -12.5 8.5 L -12.5 6.2 Q -12.5 5 -11 5 Z" fill="#E04638" stroke="#9F241A" stroke-width="1.1" stroke-linejoin="round"/>
                 <path d="M -7 2 L -5.5 -1.4 L 2.5 -1.4 L 5.8 2 Z" fill="#DBEAFE" stroke="#9F241A" stroke-width="0.8" stroke-linejoin="round"/>
@@ -1027,64 +1035,112 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
 
               <line x1="16" y1="86" x2="304" y2="86" stroke="#E4D7BE" stroke-width="1.1"/>
 
-              <!-- Three candidate lines 甲/乙/丙 -->
+              <!-- Three candidate lines 甲/乙/丙 with vertical dashed tick guides & true-length colored comparison bars underneath -->
               ${CANDS.map((c) => {
                 const hi = local.s6Pick === c.id;
-                const col = hi ? '#1E4E8C' : '#94A3B8';
+                const isWinnerLocked = locked && c.id === '乙';
+                const grayCol = isWinnerLocked ? '#237A4B' : (hi ? '#475569' : '#94A3B8');
+                const tickLabels = ['A', 'B', 'C', 'D'];
+                // Prevent visual collision on 丙 where blue AB (len 50) extends 10px past B(106) into gold BC (106..146)
+                const abOverflowsB = shown.has('AB') && (c.ticks[0] + 50 > c.ticks[1] + 1);
+                const bcBarY = (abOverflowsB && shown.has('BC')) ? c.y + 14.5 : c.y + 9;
+                const guideBot = (abOverflowsB && shown.has('BC')) ? c.y + 18 : c.y + 15;
+
                 return `
-                  <text x="44" y="${c.y + 4}" text-anchor="end" font-size="12" font-weight="900" fill="${hi ? '#1E4E8C' : '#475569'}">${c.id}</text>
-                  <line x1="${c.ticks[0]}" y1="${c.y}" x2="${c.ticks[3]}" y2="${c.y}" stroke="${col}" stroke-width="${hi ? 3.2 : 2.6}" stroke-linecap="round"/>
-                  ${c.ticks.map((tx) => `<circle cx="${tx}" cy="${c.y}" r="3.4" fill="${col}" stroke="#FFFDF8" stroke-width="1.2"/>`).join('')}
-                  ${chkSeg && !showAlign ? svgCompareTrace(c.ticks[chkSeg.id === 'AB' ? 0 : (chkSeg.id === 'BC' ? 1 : 2)], c.y, c.ticks[chkSeg.id === 'AB' ? 1 : (chkSeg.id === 'BC' ? 2 : 3)], c.y, chkSeg.len, { grayDashedArc: true, accentColor: '#E04638' }) : ''}
+                  <g pointer-events="none">
+                    <!-- Subtle highlight pill behind winning row after check -->
+                    ${isWinnerLocked ? `<rect x="20" y="${c.y - 16}" width="286" height="34" rx="8" fill="rgba(35,122,75,0.08)" stroke="#237A4B" stroke-width="1" stroke-dasharray="3 2.5"/>` : ''}
+                    <!-- Row label 甲/乙/丙 -->
+                    <text x="44" y="${c.y + 4}" text-anchor="end" font-size="12.5" font-weight="900" fill="${isWinnerLocked ? '#237A4B' : (hi ? '#1E4E8C' : '#475569')}">${c.id}</text>
+                    <!-- Vertical dashed drop-lines at each dot A/B/C/D for instant alignment check -->
+                    ${c.ticks.map((tx, ti) => `
+                      <line x1="${tx}" y1="${c.y - 2}" x2="${tx}" y2="${guideBot}" stroke="#CBD5E1" stroke-width="1.1" stroke-dasharray="2.5 2.5"/>
+                      <text x="${tx}" y="${c.y - 8}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748B">${tickLabels[ti]}</text>
+                    `).join('')}
+                    <!-- Candidate gray segmented line -->
+                    <line x1="${c.ticks[0]}" y1="${c.y}" x2="${c.ticks[3]}" y2="${c.y}" stroke="${grayCol}" stroke-width="3" stroke-linecap="round"/>
+                    ${c.ticks.map((tx) => `<circle cx="${tx}" cy="${c.y}" r="3.4" fill="${grayCol}" stroke="#FFFDF8" stroke-width="1.2"/>`).join('')}
+
+                    <!-- True-length colored comparison bars underneath: AB=50 (blue), BC=40 (gold), CD=60 (green) -->
+                    ${shown.has('AB') ? `
+                      <line x1="${c.ticks[0]}" y1="${c.y + 9}" x2="${c.ticks[0] + 50}" y2="${c.y + 9}" stroke="#2C6AA0" stroke-width="3.6" stroke-linecap="butt"/>
+                      <circle cx="${c.ticks[0] + 50}" cy="${c.y + 9}" r="2.2" fill="#2C6AA0"/>
+                    ` : ''}
+                    ${shown.has('BC') ? `
+                      <line x1="${c.ticks[1]}" y1="${bcBarY}" x2="${c.ticks[1] + 40}" y2="${bcBarY}" stroke="#C88D2A" stroke-width="3.6" stroke-linecap="butt"/>
+                      <circle cx="${c.ticks[1] + 40}" cy="${bcBarY}" r="2.2" fill="#C88D2A"/>
+                    ` : ''}
+                    ${shown.has('CD') ? `
+                      <line x1="${c.ticks[2]}" y1="${c.y + 9}" x2="${c.ticks[2] + 60}" y2="${c.y + 9}" stroke="#1F9D63" stroke-width="3.6" stroke-linecap="butt"/>
+                      <circle cx="${c.ticks[2] + 60}" cy="${c.y + 9}" r="2.2" fill="#1F9D63"/>
+                    ` : ''}
+
+                    ${isWinnerLocked ? `<text x="230" y="${c.y + 4}" font-size="10.5" font-weight="900" fill="#237A4B">✓ 全对齐</text>` : ''}
+                  </g>
                 `;
               }).join('')}
-
-              ${showAlign ? `<g id="s6-align-layer">${local.s6AlignAnim === 'play' ? renderAlignedFrameSVG(alignItems, 0, alignOpts) : renderAlignedFrameSVG(alignItems, 1, alignOpts)}</g>` : ''}
             </svg>
           </div>
+          ${!locked ? `
+            <div class="cr-bottom-bar">
+              <div class="cr-util-group">
+                <button class="cr-util-btn" id="s6-reset" type="button" ${shown.size === 0 ? 'disabled' : ''}>清除对比</button>
+              </div>
+            </div>
+          ` : ''}
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[6], '三条总长相同，重点比每段长短与先后顺序：第 1 段 AB，第 2 段较短的 BC，第 3 段最长的 CD。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[6], '依次点击上方的 AB、BC、CD，看看哪一条灰线下面的蓝、金、绿三段都刚好与虚线对齐！') : ''}
       </div>
     `;
-
-    if (local.s6AlignAnim === 'play') {
-      local.s6AlignAnim = 'done';
-      animateSegmentsAlign(animState, mainEl.querySelector('#s6-align-layer'), alignItems, alignOpts);
-    }
 
     mainEl.querySelectorAll('[data-s6]').forEach((b) => {
       b.addEventListener('click', () => { audio.tap(); local.s6Pick = b.dataset.s6; local.feedback = null; render(); });
     });
     mainEl.querySelectorAll('[data-s6-seg]').forEach((el) => {
       el.addEventListener('click', () => {
-        if (locked || showAlign) return;
+        if (locked) return;
         audio.tap();
         const sid = el.dataset.s6Seg;
-        local.s6CheckSeg = local.s6CheckSeg === sid ? '' : sid;
+        const idx = local.s6CheckedSegs.indexOf(sid);
+        if (idx >= 0) local.s6CheckedSegs.splice(idx, 1);
+        else local.s6CheckedSegs.push(sid);
         render();
       });
+    });
+    mainEl.querySelector('#s6-reset')?.addEventListener('click', () => {
+      audio.tap();
+      local.s6CheckedSegs = [];
+      render();
     });
     bindHint(mainEl, 6);
 
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready: Boolean(local.s6Pick),
-      missingMsg: '请选择顺序一致的直线（可点上方路段核对）',
+      missingMsg: '请选择顺序一致的直线（可先点 AB、BC、CD 核对）',
       onCheck: () => {
         const ok = local.s6Pick === '乙';
         recordResult(6, ok);
+        local.s6CheckedSegs = ['AB', 'BC', 'CD'];
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 顺序完全吻合！选乙！', msg: '第 1 段 AB、第 2 段 BC、第 3 段 CD 按顺序正好与乙完全重合。' };
+          local.feedback = {
+            ok: true,
+            head: '✦ 顺序完全吻合！选乙！',
+            msg: '看下方对照：只有乙的蓝（AB）、金（BC）、绿（CD）三段全部与灰线上的 A、B、C、D 虚线端点严丝合缝对齐！甲的第 2 段偏长、第 3 段偏短；丙的第 1 段偏短、第 2 段偏长。'
+          };
         } else {
           audio.gentleWrong();
-          local.feedback = { ok: false, head: '看看三段对齐到哪一条直线上', msg: '三段按 AB → BC → CD 的先后顺序排开，刚好对应乙哦。' };
+          local.feedback = {
+            ok: false,
+            head: '看看蓝、金、绿三段哪一行全对齐',
+            msg: '已经把真实的 AB、BC、CD 长度放在每行灰线下方了：只有乙的三段全部刚好对齐到虚线端点哦！'
+          };
         }
-        local.s6AlignAnim = 'play';
         render();
       },
       onContinue: () => session.advanceNext(),
-      onRetry: () => { local.s6AlignAnim = false; local.feedback = null; render(); }
+      onRetry: () => { local.feedback = null; render(); }
     });
   }
 
