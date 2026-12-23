@@ -6,15 +6,15 @@
 // 4. Two-category completion gate modal (待订正 vs 未完成) with guided sequential remediation
 // 5. Two-step confirmation for 「重新从头做」
 
-import { audio } from './audio.js?v=186';
-import { keypad } from './keypad.js?v=186';
+import { audio } from './audio.js?v=187';
+import { keypad } from './keypad.js?v=187';
 import {
   loadLessonDraft,
   saveLessonDraft,
   clearLessonDraft,
   setActiveLessonId,
   clearActiveLessonId
-} from './storage.js?v=186';
+} from './storage.js?v=187';
 
 const TRANSIENT_KEY_RE = /^(feedback|activeBlankKey|.*Active$|.*JustAdded$|.*Unfold.*|.*JustMerged$|.*RestoredId$|.*Wobble$|.*Anim.*|.*Timer.*)$/;
 
@@ -77,6 +77,17 @@ export function createLessonSession({
     }
     local.feedback = null;
     if ('activeBlankKey' in local) local.activeBlankKey = null;
+  }
+
+  // Honor explicit one-shot URL deep-link step (?lesson=<id>&step=<n>) over any saved draft step
+  const directJump = window.__OLYMPUS_DIRECT_STEP__;
+  if (directJump && directJump.lessonId === lessonId) {
+    window.__OLYMPUS_DIRECT_STEP__ = null;
+    if (Number.isInteger(directJump.step) && directJump.step >= 0 && directJump.step < totalSteps) {
+      local.step = directJump.step;
+      local.feedback = null;
+      if ('activeBlankKey' in local) local.activeBlankKey = null;
+    }
   }
 
   // Remember this lesson is currently active so direct browser refresh resumes right here!
