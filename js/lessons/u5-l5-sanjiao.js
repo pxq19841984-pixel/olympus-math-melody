@@ -5,15 +5,15 @@
 // - Directional curved arrow hints + preserved real drawn arcs + no stray straightedge overlay
 // - 5-stage 60fps rigid-body post-check proof animation (edge light-trails -> unfolded true-length horizontal comparison!)
 
-import { audio } from '../audio.js?v=183';
-import { createLessonSession } from '../lesson-session.js?v=183';
+import { audio } from '../audio.js?v=184';
+import { createLessonSession } from '../lesson-session.js?v=184';
 import {
   createEmptyCRState,
   mountCompassRuler,
   hasArcCoveringAngles,
   hasArcCoveringSpan,
   buildRealisticCompassInnerSVG
-} from '../compass-ruler.js?v=183';
+} from '../compass-ruler.js?v=184';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=183';
+} from '../lesson-kit.js?v=184';
 import {
   svgArc,
   renderFloatTip,
@@ -31,7 +31,7 @@ import {
   animateStraightedgeDraw,
   renderTriangleProofFrameSVG,
   animateTriangleProof
-} from '../u4-ui.js?v=183';
+} from '../u4-ui.js?v=184';
 
 const TOTAL_STEPS = 11;
 const SCHEMA_VER = 4;
@@ -219,13 +219,14 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     const D = { x: 126, y: 178 }, E = { x: 196, y: 178 }, F = { x: 161, y: 178 - 35 * SQRT3 };
     const L = 70;
     const svgH = locked ? 302 : 204;
+    const vCol = { D: '#EA580C', E: '#1F9D63', F: '#7C3AED' };
 
     const proofEdges = [
       { label: 'FD', color: '#C88D2A', x1: F.x, y1: F.y, x2: D.x, y2: D.y },
       { label: 'FE', color: '#1F9D63', x1: F.x, y1: F.y, x2: E.x, y2: E.y },
       { label: 'DE', color: '#2C6AA0', x1: D.x, y1: D.y, x2: E.x, y2: E.y }
     ];
-    const proofOpts = { alignX: 88, dividerY: 204, rowStartY: 230, rowGap: 24, equalEndCount: 3, caption: '右端重合 · 三边等长' };
+    const proofOpts = { alignX: 88, dividerY: 204, rowStartY: 230, rowGap: 24, equalEndCount: 3, vertexColors: vCol, caption: '右端重合 · 三边等长' };
 
     const staticRef = `
       <!-- Sample equilateral triangle ABC -->
@@ -244,11 +245,11 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       <line id="s0-base-live" x1="${D.x}" y1="${D.y}" x2="${p >= 2 ? E.x : D.x}" y2="${D.y}" stroke="${p >= 6 ? '#237A4B' : '#C88D2A'}" stroke-width="3.2" stroke-linecap="round"/>
       ${p >= 2 ? `
         <path d="${svgArc(D.x, D.y, L, -14, 14)}" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-dasharray="3.5 3" stroke-linecap="round"/>
-        <circle cx="${E.x}" cy="${E.y}" r="4.2" fill="${p === 4 ? '#C88D2A' : (p >= 6 ? '#237A4B' : '#173257')}" stroke="#FFF" stroke-width="1.5"/>
-        <text x="${E.x}" y="${E.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="${p >= 6 ? '#237A4B' : '#172B46'}">E</text>
+        <circle cx="${E.x}" cy="${E.y}" r="4.2" fill="${vCol.E}" stroke="#FFF" stroke-width="1.5"/>
+        <text x="${E.x}" y="${E.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.E}">E</text>
       ` : ''}
-      <circle cx="${D.x}" cy="${D.y}" r="4.2" fill="${p === 2 ? '#C88D2A' : '#173257'}" stroke="#FFF" stroke-width="1.5"/>
-      <text x="${D.x}" y="${D.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">D</text>
+      <circle cx="${D.x}" cy="${D.y}" r="4.2" fill="${vCol.D}" stroke="#FFF" stroke-width="1.5"/>
+      <text x="${D.x}" y="${D.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.D}">D</text>
     `;
 
     // Preserved drawn arcs (NEVER disappear once drawn!)
@@ -259,12 +260,12 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
 
     const doneTriSvg = p >= 6 ? `
       <polygon points="${D.x},${D.y} ${E.x},${E.y} ${F.x},${F.y.toFixed(1)}" fill="rgba(35,122,75,0.12)" stroke="${locked ? '#94A3B8' : '#237A4B'}" stroke-width="${locked ? 2.2 : 3}" stroke-linejoin="round"/>
-      <circle cx="${F.x}" cy="${F.y.toFixed(1)}" r="4.4" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
-      <text x="${F.x}" y="${(F.y - 10).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#237A4B">F</text>
+      <circle cx="${F.x}" cy="${F.y.toFixed(1)}" r="4.4" fill="${vCol.F}" stroke="#FFF" stroke-width="1.5"/>
+      <text x="${F.x}" y="${(F.y - 10).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.F}">F</text>
     ` : (p === 5 ? `
       <line id="s0-side-fd" x1="${F.x}" y1="${F.y.toFixed(1)}" x2="${F.x}" y2="${F.y.toFixed(1)}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
       <line id="s0-side-fe" x1="${F.x}" y1="${F.y.toFixed(1)}" x2="${F.x}" y2="${F.y.toFixed(1)}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
-      <text x="${F.x}" y="${(F.y - 16).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#C93B2B">F</text>
+      <text x="${F.x}" y="${(F.y - 16).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.F}">F</text>
     ` : '');
 
     // Tight target-anchored floating bubbles (1 bubble per phase, auto-dismisses at p >= 6!)
@@ -584,7 +585,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     const p = local.s2Phase; // 0=待试甲, 1=甲完成待试乙, 2=甲乙均完成
     const L_LONG = 78;
     const L_SHORT = 32;
-    const svgH = locked ? 330 : 228;
+    const svgH = 228;
 
     // Reference bars (same scale everywhere!)
     const refLong = { x1: 28, y: 30, x2: 28 + L_LONG };
@@ -597,9 +598,13 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     const jAngA = (Math.atan2(jC.y - jA.y, jC.x - jA.x) * 180) / Math.PI; // -78.16
     const jAngB = (Math.atan2(jC.y - jB.y, jC.x - jB.x) * 180) / Math.PI; // -101.84
 
-    // Experiment 乙: base = long(78), arcs = short(32) -> 14px gap!
+    // Experiment 乙: base = long(78), two short blue legs (32) leaning inward and visibly FAILING TO MEET!
     const yA = { x: 121, y: 210 };
     const yB = { x: 199, y: 210 };
+    const yLegAngL = -34; // leans up-right along its blue arc
+    const yLegAngR = -146; // leans up-left along its blue arc
+    const yTipL = { x: yA.x + L_SHORT * Math.cos((yLegAngL * Math.PI) / 180), y: yA.y + L_SHORT * Math.sin((yLegAngL * Math.PI) / 180) };
+    const yTipR = { x: yB.x + L_SHORT * Math.cos((yLegAngR * Math.PI) / 180), y: yB.y + L_SHORT * Math.sin((yLegAngR * Math.PI) / 180) };
 
     const needChoicePulse = p >= 2 && !local.s2Pick && !locked;
 
@@ -622,53 +627,26 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       <circle cx="${jC.x}" cy="${jC.y.toFixed(1)}" r="3.8" fill="#C88D2A" stroke="#FFF" stroke-width="1.4"/>
     `;
 
-    const renderYiStatic = () => `
-      <line x1="${yA.x}" y1="${yA.y}" x2="${yB.x}" y2="${yB.y}" stroke="#C88D2A" stroke-width="3.2" stroke-linecap="round"/>
-      <path d="${svgArc(yA.x, yA.y, L_SHORT, -58, 12)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
-      <path d="${svgArc(yB.x, yB.y, L_SHORT, 168, 238)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>
-      <circle cx="${yA.x}" cy="${yA.y}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
-      <circle cx="${yB.x}" cy="${yB.y}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
-    `;
-
-    const renderProofFrame = (prog) => {
-      const t = Math.max(0, Math.min(1, prog));
-      const e = 1 - Math.pow(1 - t, 3);
-      const ax = 66;
-      const g2x = ax + L_LONG * (0.2 + 0.8 * e);
-      const b2x = ax + L_SHORT * (0.2 + 0.8 * e);
-      const fade = Math.max(0, Math.min(1, (t - 0.6) / 0.4));
+    const renderYiStatic = (legProg = 1) => {
+      const e = Math.max(0, Math.min(1, legProg));
+      const aL = -68 + (yLegAngL - (-68)) * e;
+      const aR = -112 + (yLegAngR - (-112)) * e;
+      const lx = yA.x + L_SHORT * Math.cos((aL * Math.PI) / 180);
+      const ly = yA.y + L_SHORT * Math.sin((aL * Math.PI) / 180);
+      const rx = yB.x + L_SHORT * Math.cos((aR * Math.PI) / 180);
+      const ry = yB.y + L_SHORT * Math.sin((aR * Math.PI) / 180);
       return `
-        <line x1="16" y1="224" x2="304" y2="224" stroke="#E5D9BE" stroke-width="1.2"/>
-        <line x1="${ax}" y1="234" x2="${ax}" y2="320" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="3 3"/>
-        <text x="${ax}" y="233" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748B">起点对齐</text>
-
-        <!-- 甲：两根长线段首尾相接 vs 一根短线段 -->
-        <text x="58" y="254" text-anchor="end" font-size="11" font-weight="900" fill="#172B46">甲</text>
-        <line x1="${ax}" y1="246" x2="${ax + L_LONG}" y2="246" stroke="#C88D2A" stroke-width="3.4" stroke-linecap="round"/>
-        <line x1="${g2x.toFixed(1)}" y1="246" x2="${(g2x + L_LONG).toFixed(1)}" y2="246" stroke="#D97706" stroke-width="3.4" stroke-linecap="round"/>
-        <circle cx="${ax}" cy="246" r="2.8" fill="#C88D2A" stroke="#FFF" stroke-width="1"/>
-        <circle cx="${(ax + L_LONG).toFixed(1)}" cy="246" r="2.8" fill="#FFF" stroke="#C88D2A" stroke-width="1.4"/>
-        <circle cx="${(g2x + L_LONG).toFixed(1)}" cy="246" r="2.8" fill="#D97706" stroke="#FFF" stroke-width="1"/>
-        <line x1="${ax}" y1="259" x2="${ax + L_SHORT}" y2="259" stroke="#2C6AA0" stroke-width="3.4" stroke-linecap="round"/>
-        <circle cx="${ax}" cy="259" r="2.8" fill="#2C6AA0" stroke="#FFF" stroke-width="1"/>
-        <circle cx="${ax + L_SHORT}" cy="259" r="2.8" fill="#2C6AA0" stroke="#FFF" stroke-width="1"/>
-        <text x="${(ax + L_LONG * 2 + 8).toFixed(1)}" y="256" font-size="10.5" font-weight="900" fill="#237A4B" opacity="${fade.toFixed(2)}">两长 &gt; 一短</text>
-
-        <!-- 乙：两根短线段首尾相接 vs 一根长线段 -->
-        <text x="58" y="302" text-anchor="end" font-size="11" font-weight="900" fill="#172B46">乙</text>
-        <line x1="${ax}" y1="294" x2="${ax + L_SHORT}" y2="294" stroke="#2C6AA0" stroke-width="3.4" stroke-linecap="round"/>
-        <line x1="${b2x.toFixed(1)}" y1="294" x2="${(b2x + L_SHORT).toFixed(1)}" y2="294" stroke="#3B82F6" stroke-width="3.4" stroke-linecap="round"/>
-        <circle cx="${ax}" cy="294" r="2.8" fill="#2C6AA0" stroke="#FFF" stroke-width="1"/>
-        <circle cx="${(ax + L_SHORT).toFixed(1)}" cy="294" r="2.8" fill="#FFF" stroke="#2C6AA0" stroke-width="1.4"/>
-        <circle cx="${(b2x + L_SHORT).toFixed(1)}" cy="294" r="2.8" fill="#3B82F6" stroke="#FFF" stroke-width="1"/>
-        <line x1="${ax}" y1="307" x2="${ax + L_LONG}" y2="307" stroke="#C88D2A" stroke-width="3.4" stroke-linecap="round"/>
-        <circle cx="${ax}" cy="307" r="2.8" fill="#C88D2A" stroke="#FFF" stroke-width="1"/>
-        <circle cx="${ax + L_LONG}" cy="307" r="2.8" fill="#C88D2A" stroke="#FFF" stroke-width="1"/>
-        <g opacity="${fade.toFixed(2)}">
-          <line x1="${ax + L_SHORT * 2}" y1="289" x2="${ax + L_SHORT * 2}" y2="313" stroke="#E04638" stroke-width="1.4" stroke-dasharray="3 2"/>
-          <line x1="${ax + L_SHORT * 2 + 2}" y1="294" x2="${ax + L_LONG}" y2="294" stroke="#E04638" stroke-width="2.4" stroke-dasharray="3 2"/>
-          <text x="${ax + L_LONG + 8}" y="304" font-size="10.5" font-weight="900" fill="#C93B2B">两短 &lt; 一长（够不着）</text>
-        </g>
+        <line x1="${yA.x}" y1="${yA.y}" x2="${yB.x}" y2="${yB.y}" stroke="#C88D2A" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="${svgArc(yA.x, yA.y, L_SHORT, -58, 12)}" fill="none" stroke="#2C6AA0" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round" opacity="0.72"/>
+        <path d="${svgArc(yB.x, yB.y, L_SHORT, 168, 238)}" fill="none" stroke="#2C6AA0" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round" opacity="0.72"/>
+        <!-- Two short blue segments leaning inward along their arcs, visibly unable to meet! -->
+        <line x1="${yA.x}" y1="${yA.y}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#2C6AA0" stroke-width="3.2" stroke-linecap="round"/>
+        <line x1="${yB.x}" y1="${yB.y}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#2C6AA0" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="3.4" fill="#FFFDF8" stroke="#2C6AA0" stroke-width="1.8"/>
+        <circle cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="3.4" fill="#FFFDF8" stroke="#2C6AA0" stroke-width="1.8"/>
+        ${e >= 0.92 ? `<line x1="${(lx + 4).toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(rx - 4).toFixed(1)}" y2="${ry.toFixed(1)}" stroke="#E04638" stroke-width="1.8" stroke-dasharray="3.5 3" stroke-linecap="round" opacity="0.88"/>` : ''}
+        <circle cx="${yA.x}" cy="${yA.y}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+        <circle cx="${yB.x}" cy="${yB.y}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
       `;
     };
 
@@ -715,9 +693,8 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
 
               <!-- Preserved Experiment Layers -->
               <g id="s2-jia-layer">${p >= 1 ? renderJiaStatic() : ''}</g>
-              <g id="s2-yi-layer">${p >= 2 ? renderYiStatic() : ''}</g>
+              <g id="s2-yi-layer">${p >= 2 ? renderYiStatic(1) : ''}</g>
               <g id="s2-anim-layer" pointer-events="none"></g>
-              ${locked ? `<g id="s2-proof-layer">${local.s2AnimMode === 'proof' ? renderProofFrame(0) : renderProofFrame(1)}</g>` : ''}
             </svg>
           </div>
           ${!locked && p > 0 ? `
@@ -866,7 +843,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       audio.tap();
       const tipEl = mainEl.querySelector('.cr-float-tip, .cr-canvas-tip');
       if (tipEl) tipEl.style.display = 'none';
-      runTimeline(2500, (ms) => {
+      runTimeline(2850, (ms) => {
         let yHtml = '';
         let aHtml = '';
         if (ms < 450) {
@@ -893,36 +870,37 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
           const ang = -58 * e;
           const rad = (ang * Math.PI) / 180;
           aHtml = buildRealisticCompassInnerSVG(cx, cy, cx + L_SHORT * Math.cos(rad), cy + L_SHORT * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_SHORT, width: 320, height: svgH });
-        } else if (ms >= 1100 && ms < 1550) {
+        } else if (ms >= 1100 && ms < 1520) {
           // 3b. Sweep Arc 1 from yA
-          const e = ease((ms - 1100) / 450);
+          const e = ease((ms - 1100) / 420);
           const curAng = -58 + (12 - (-58)) * e;
           const rad = (curAng * Math.PI) / 180;
-          yHtml += `<path d="${svgArc(yA.x, yA.y, L_SHORT, -58, curAng)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+          yHtml += `<path d="${svgArc(yA.x, yA.y, L_SHORT, -58, curAng)}" fill="none" stroke="#2C6AA0" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round"/>`;
           aHtml = buildRealisticCompassInnerSVG(yA.x, yA.y, yA.x + L_SHORT * Math.cos(rad), yA.y + L_SHORT * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_SHORT, width: 320, height: svgH });
-        } else if (ms >= 1550) {
-          yHtml += `<path d="${svgArc(yA.x, yA.y, L_SHORT, -58, 12)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+        } else if (ms >= 1520 && ms < 2260) {
+          yHtml += `<path d="${svgArc(yA.x, yA.y, L_SHORT, -58, 12)}" fill="none" stroke="#2C6AA0" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round"/>`;
         }
 
-        if (ms >= 1550 && ms < 1820) {
+        if (ms >= 1520 && ms < 1780) {
           // 4a. Glide compass to yB
-          const e = ease((ms - 1550) / 270);
+          const e = ease((ms - 1520) / 260);
           const cx = yA.x + (yB.x - yA.x) * e;
           const cy = yA.y;
           const ang = 12 + (238 - 12) * e;
           const rad = (ang * Math.PI) / 180;
           aHtml = buildRealisticCompassInnerSVG(cx, cy, cx + L_SHORT * Math.cos(rad), cy + L_SHORT * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_SHORT, width: 320, height: svgH });
-        } else if (ms >= 1820 && ms < 2280) {
-          // 4b. Sweep Arc 2 from yB (clear gap remains!)
-          const e = ease((ms - 1820) / 460);
+        } else if (ms >= 1780 && ms < 2260) {
+          // 4b. Sweep Arc 2 from yB
+          const e = ease((ms - 1780) / 480);
           const curAng = 238 + (168 - 238) * e;
           const rad = (curAng * Math.PI) / 180;
-          yHtml += `<path d="${svgArc(yB.x, yB.y, L_SHORT, curAng, 238)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+          yHtml += `<path d="${svgArc(yB.x, yB.y, L_SHORT, curAng, 238)}" fill="none" stroke="#2C6AA0" stroke-width="1.9" stroke-dasharray="4 3" stroke-linecap="round"/>`;
           aHtml = buildRealisticCompassInnerSVG(yB.x, yB.y, yB.x + L_SHORT * Math.cos(rad), yB.y + L_SHORT * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_SHORT, width: 320, height: svgH });
-        } else if (ms >= 2280) {
-          const e = ease((ms - 2280) / 220);
-          yHtml += `<path d="${svgArc(yB.x, yB.y, L_SHORT, 168, 238)}" fill="none" stroke="#2C6AA0" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>`;
-          const op = Math.max(0, 1 - e);
+        } else if (ms >= 2260) {
+          // 5. Fade compass & lean two blue short segments inward to clearly reveal they CANNOT meet!
+          const e = ease((ms - 2260) / 590);
+          yHtml = renderYiStatic(e);
+          const op = Math.max(0, 1 - e * 2.2);
           if (op > 0.02) {
             const rad = (168 * Math.PI) / 180;
             aHtml = `<g opacity="${op.toFixed(2)}">${buildRealisticCompassInnerSVG(yB.x, yB.y, yB.x + L_SHORT * Math.cos(rad), yB.y + L_SHORT * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_SHORT, width: 320, height: svgH })}</g>`;
@@ -936,14 +914,6 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         render();
       });
     });
-
-    if (locked && local.s2AnimMode === 'proof') {
-      local.s2AnimMode = 'done';
-      const proofLayer = mainEl.querySelector('#s2-proof-layer');
-      runTimeline(1100, (ms) => {
-        if (proofLayer) proofLayer.innerHTML = renderProofFrame(ms / 1100);
-      });
-    }
 
     mainEl.querySelector('#s2-reset')?.addEventListener('click', () => {
       if (locked) return;
@@ -1745,27 +1715,83 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
   }
 
   /* ==========================================================================
-     Step 7: 理知识 4/4｜寻找符合条件的三角形 (320×194 -> 320×278 旋转拼成三角形!)
-     上方 7厘米参照线(蓝色3厘米已知)；点击选项后两条线段移动到蓝色后方且永久保留对比；
-     绝不自动勾选正确选项；答对 A、B 后旋转动画将 A(3,3,1) 与 B(3,2,2) 拼成完整三角形！
+     Step 7: 理知识 4/4｜寻找符合条件的三角形 (320×194，左移紧凑条 + 右侧全4组动态成图!)
+     上方 7厘米参照线(蓝色3厘米已知)；点击任意选项，两条线段滑到蓝线后并永久保留对比，
+     随后右侧直接动态折合画出该组能否拼成三角形（A/B闭合7cm，C压扁拼不成，D闭合但超长8cm）！
      ========================================================================== */
   function renderStep7K4(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const CM = 24; // 1cm = 24px -> 7cm = 168px (x=54..222), 8cm = 192px (x=54..246)
-    const leftX = 54;
-    const x3 = leftX + 3 * CM; // 126
-    const x7 = leftX + 7 * CM; // 222
-    const svgH = locked ? 278 : 192;
+    const CM = 18; // 1cm = 18px -> 7cm = 126px (x=36..162), 8cm = 144px (x=36..180)
+    const leftX = 36;
+    const x3 = leftX + 3 * CM; // 90
+    const x7 = leftX + 7 * CM; // 162
+    const svgH = 194;
 
     const OPTS = [
       { id: 'A', text: 'A. 1厘米和3厘米', s1: 1, s2: 3, c1: '#D97706', c2: '#C88D2A', ok: true, y: 66 },
-      { id: 'B', text: 'B. 2厘米和2厘米', s1: 2, s2: 2, c1: '#0D9488', c2: '#1F9D63', ok: true, y: 98 },
-      { id: 'C', text: 'C. 1厘米和2厘米', s1: 1, s2: 2, c1: '#7C3AED', c2: '#9333EA', ok: false, y: 130 },
-      { id: 'D', text: 'D. 2厘米和3厘米', s1: 2, s2: 3, c1: '#DC2626', c2: '#E04638', ok: false, y: 162 }
+      { id: 'B', text: 'B. 2厘米和2厘米', s1: 2, s2: 2, c1: '#0D9488', c2: '#1F9D63', ok: true, y: 100 },
+      { id: 'C', text: 'C. 1厘米和2厘米', s1: 1, s2: 2, c1: '#7C3AED', c2: '#9333EA', ok: false, y: 134 },
+      { id: 'D', text: 'D. 2厘米和3厘米', s1: 2, s2: 3, c1: '#DC2626', c2: '#E04638', ok: false, y: 168 }
     ];
 
-    const renderBarRow = (o, slideProg = 1) => {
+    // Dynamic right-side triangle / failed-collapse mini figure for EVERY option A, B, C, D!
+    const renderMiniTri = (o, triProg = 1) => {
+      const e = Math.max(0, Math.min(1, triProg));
+      if (e <= 0.01) return '';
+      const sc = 11.5; // 3cm = 34.5px, 2cm = 23px, 1cm = 11.5px
+      const baseLen = 3 * sc; // 34.5
+      const bx1 = 250;
+      const bx2 = bx1 + baseLen; // 284.5
+      const by = o.y + 8;
+
+      if (o.id === 'C') {
+        // 3, 1, 2 -> 1 + 2 = 3: rods pivot downward from raised angles and collapse FLAT onto the 3cm base!
+        const aL = -68 * (1 - e); // -68° -> 0°
+        const aR = -112 + (-180 - (-112)) * e; // -112° -> -180°
+        const lx = bx1 + o.s1 * sc * Math.cos((aL * Math.PI) / 180);
+        const ly = by + o.s1 * sc * Math.sin((aL * Math.PI) / 180) - (e > 0.85 ? 2.6 * ((e - 0.85) / 0.15) : 0);
+        const rx = bx2 + o.s2 * sc * Math.cos((aR * Math.PI) / 180);
+        const ry = by + o.s2 * sc * Math.sin((aR * Math.PI) / 180) - (e > 0.85 ? 2.6 * ((e - 0.85) / 0.15) : 0);
+        const yLift = e > 0.85 ? -2.6 * ((e - 0.85) / 0.15) : 0;
+        return `
+          <g opacity="${Math.min(1, e * 2.5).toFixed(2)}">
+            <line x1="${bx1}" y1="${by}" x2="${bx2.toFixed(1)}" y2="${by}" stroke="#2C6AA0" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="${bx1}" y1="${(by + yLift).toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${o.c1}" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="${bx2.toFixed(1)}" y1="${(by + yLift).toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${o.c2}" stroke-width="2.4" stroke-linecap="round"/>
+            ${e >= 0.96 ? `<circle cx="${(bx1 + sc).toFixed(1)}" cy="${(by - 2.6).toFixed(1)}" r="2.6" fill="#E04638" stroke="#FFF" stroke-width="0.9"/><text x="${bx2 + 7}" y="${by + 2}" font-size="9.5" font-weight="900" fill="#C93B2B">压平</text>` : ''}
+          </g>
+        `;
+      }
+
+      // Real closed triangles: A(3,1,3), B(3,2,2), D(3,2,3) — true law-of-cosines geometry!
+      const b = 3, a = o.s1, c = o.s2;
+      const cosL = (b * b + a * a - c * c) / (2 * b * a);
+      const cosR = (b * b + c * c - a * a) / (2 * b * c);
+      const angTargetL = Math.acos(Math.max(-1, Math.min(1, cosL))); // rad above +x
+      const angTargetR = Math.acos(Math.max(-1, Math.min(1, cosR))); // rad above -x
+      // Pivot cleanly upward from flat (0 rad) to closed apex!
+      const curL = angTargetL * e;
+      const curR = angTargetR * e;
+      const tipLx = bx1 + a * sc * Math.cos(curL);
+      const tipLy = by - a * sc * Math.sin(curL);
+      const tipRx = bx2 - c * sc * Math.cos(curR);
+      const tipRy = by - c * sc * Math.sin(curR);
+      const closed = e >= 0.96;
+      const fillCol = o.id === 'A' ? 'rgba(200,141,42,0.16)' : (o.id === 'B' ? 'rgba(31,157,99,0.16)' : 'rgba(220,38,38,0.12)');
+      return `
+        <g opacity="${Math.min(1, e * 2.5).toFixed(2)}">
+          ${closed ? `<polygon points="${bx1},${by} ${bx2.toFixed(1)},${by} ${tipLx.toFixed(1)},${tipLy.toFixed(1)}" fill="${fillCol}"/>` : ''}
+          <line x1="${bx1}" y1="${by}" x2="${bx2.toFixed(1)}" y2="${by}" stroke="#2C6AA0" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="${bx1}" y1="${by}" x2="${tipLx.toFixed(1)}" y2="${tipLy.toFixed(1)}" stroke="${o.c1}" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="${bx2.toFixed(1)}" y1="${by}" x2="${tipRx.toFixed(1)}" y2="${tipRy.toFixed(1)}" stroke="${o.c2}" stroke-width="2.4" stroke-linecap="round"/>
+          ${closed ? `<circle cx="${tipLx.toFixed(1)}" cy="${tipLy.toFixed(1)}" r="2.2" fill="${o.c2}" stroke="#FFF" stroke-width="0.8"/>` : ''}
+          ${closed && locked && o.ok ? `<text x="${bx2 + 7}" y="${by - 2}" font-size="11" font-weight="900" fill="#237A4B">✓</text>` : ''}
+        </g>
+      `;
+    };
+
+    const renderBarRow = (o, slideProg = 1, triProg = 1) => {
       const tested = local.k4Tested.includes(o.id);
       const sel = local.k4Selected.includes(o.id);
       if (!tested) {
@@ -1775,7 +1801,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         `;
       }
       const e = Math.max(0, Math.min(1, slideProg));
-      const shift = (1 - e) * 44;
+      const shift = (1 - e) * 32;
       const w1 = o.s1 * CM;
       const w2 = o.s2 * CM;
       const total = 3 + o.s1 + o.s2;
@@ -1784,88 +1810,48 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       return `
         <text x="${leftX - 10}" y="${o.y + 4}" text-anchor="end" font-size="12" font-weight="900" fill="${sel ? '#173257' : '#64748B'}">${o.id}</text>
         <!-- Known 3cm blue bar -->
-        <line x1="${leftX}" y1="${o.y}" x2="${x3}" y2="${o.y}" stroke="#2C6AA0" stroke-width="5" stroke-linecap="round"/>
+        <line x1="${leftX}" y1="${o.y}" x2="${x3}" y2="${o.y}" stroke="#2C6AA0" stroke-width="4.6" stroke-linecap="round"/>
         <text x="${(leftX + x3) / 2}" y="${o.y - 7}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#2C6AA0">3</text>
         <!-- Sliding pair of segments behind blue 3cm -->
         <g transform="translate(${shift.toFixed(1)}, 0)" opacity="${(0.35 + 0.65 * e).toFixed(2)}">
-          <line x1="${x3 + 2}" y1="${o.y}" x2="${x3 + w1}" y2="${o.y}" stroke="${o.c1}" stroke-width="5" stroke-linecap="round"/>
+          <line x1="${x3 + 2}" y1="${o.y}" x2="${x3 + w1}" y2="${o.y}" stroke="${o.c1}" stroke-width="4.6" stroke-linecap="round"/>
           <text x="${x3 + w1 / 2 + 1}" y="${o.y - 7}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${o.c1}">${o.s1}</text>
-          <line x1="${x3 + w1 + 2}" y1="${o.y}" x2="${endX}" y2="${o.y}" stroke="${o.c2}" stroke-width="5" stroke-linecap="round"/>
+          <line x1="${x3 + w1 + 2}" y1="${o.y}" x2="${endX}" y2="${o.y}" stroke="${o.c2}" stroke-width="4.6" stroke-linecap="round"/>
           <text x="${x3 + w1 + w2 / 2 + 1}" y="${o.y - 7}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${o.c2}">${o.s2}</text>
-          <circle cx="${x3}" cy="${o.y}" r="2.2" fill="#FFF"/>
-          <circle cx="${x3 + w1}" cy="${o.y}" r="2.2" fill="#FFF"/>
-          <rect x="${endX + 5}" y="${o.y - 8}" width="34" height="15" rx="4" fill="#FFFDF8"/>
-          <text x="${endX + 8}" y="${o.y + 4}" font-size="10.5" font-weight="900" fill="${totCol}">${total}厘米</text>
+          <circle cx="${x3}" cy="${o.y}" r="2" fill="#FFF"/>
+          <circle cx="${x3 + w1}" cy="${o.y}" r="2" fill="#FFF"/>
+          <rect x="${endX + 4}" y="${o.y - 8}" width="32" height="15" rx="4" fill="#FFFDF8"/>
+          <text x="${endX + 6}" y="${o.y + 4}" font-size="10" font-weight="900" fill="${totCol}">${total}厘米</text>
         </g>
-      `;
-    };
-
-    // Post-check triangle-folding animation proving A(3,3,1) & B(3,2,2) form real closed triangles!
-    const renderTrianglesFold = (prog) => {
-      const e = Math.max(0, Math.min(1, prog));
-      const sc = 17; // 3cm=51, 2cm=34, 1cm=17
-      // Left: A (base 1cm=17, two legs 3cm=51) -> closed angle = acos(8.5/51) = 80.4°
-      const aBaseY = 258, aL = { x: 82, y: aBaseY }, aR = { x: 82 + sc, y: aBaseY };
-      const aTarget = Math.acos(0.5 / 3); // 1.4033 rad (80.4°)
-      const aCurL = Math.PI - (Math.PI - aTarget) * e;
-      const aCurR = aTarget * e;
-      const aTipL = { x: aL.x + 3 * sc * Math.cos(aCurL), y: aL.y - 3 * sc * Math.sin(aCurL) };
-      const aTipR = { x: aR.x + 3 * sc * Math.cos(Math.PI - aCurR), y: aR.y - 3 * sc * Math.sin(Math.PI - aCurR) };
-
-      // Right: B (base 3cm=51, two legs 2cm=34) -> closed angle = acos(25.5/34) = 41.4°
-      const bBaseY = 258, bL = { x: 196, y: bBaseY }, bR = { x: 196 + 3 * sc, y: bBaseY };
-      const bTarget = Math.acos(1.5 / 2); // 0.7227 rad (41.4°)
-      const bCurL = Math.PI - (Math.PI - bTarget) * e;
-      const bCurR = bTarget * e;
-      const bTipL = { x: bL.x + 2 * sc * Math.cos(bCurL), y: bL.y - 2 * sc * Math.sin(bCurL) };
-      const bTipR = { x: bR.x + 2 * sc * Math.cos(Math.PI - bCurR), y: bR.y - 2 * sc * Math.sin(Math.PI - bCurR) };
-
-      const closed = e > 0.96;
-      return `
-        <line x1="16" y1="184" x2="304" y2="184" stroke="#E5D9BE" stroke-width="1.2"/>
-        <text x="160" y="198" text-anchor="middle" font-size="10.5" font-weight="900" fill="#237A4B">✦ A、B 都能拼成周长 7厘米 的三角形</text>
-
-        <!-- Triangle A (1, 3, 3) -->
-        ${closed ? `<polygon points="${aL.x},${aL.y} ${aR.x},${aR.y} ${aTipL.x.toFixed(1)},${aTipL.y.toFixed(1)}" fill="rgba(200,141,42,0.14)"/>` : ''}
-        <line x1="${aL.x}" y1="${aL.y}" x2="${aR.x}" y2="${aR.y}" stroke="#D97706" stroke-width="3.6" stroke-linecap="round"/>
-        <line x1="${aL.x}" y1="${aL.y}" x2="${aTipL.x.toFixed(1)}" y2="${aTipL.y.toFixed(1)}" stroke="#2C6AA0" stroke-width="3.4" stroke-linecap="round"/>
-        <line x1="${aR.x}" y1="${aR.y}" x2="${aTipR.x.toFixed(1)}" y2="${aTipR.y.toFixed(1)}" stroke="#C88D2A" stroke-width="3.4" stroke-linecap="round"/>
-        <text x="${(aL.x + aR.x) / 2}" y="272" text-anchor="middle" font-size="10.5" font-weight="900" fill="#9A6B19">A：3、1、3</text>
-
-        <!-- Triangle B (3, 2, 2) -->
-        ${closed ? `<polygon points="${bL.x},${bL.y} ${bR.x},${bR.y} ${bTipL.x.toFixed(1)},${bTipL.y.toFixed(1)}" fill="rgba(31,157,99,0.14)"/>` : ''}
-        <line x1="${bL.x}" y1="${bL.y}" x2="${bR.x}" y2="${bR.y}" stroke="#2C6AA0" stroke-width="3.6" stroke-linecap="round"/>
-        <line x1="${bL.x}" y1="${bL.y}" x2="${bTipL.x.toFixed(1)}" y2="${bTipL.y.toFixed(1)}" stroke="#0D9488" stroke-width="3.4" stroke-linecap="round"/>
-        <line x1="${bR.x}" y1="${bR.y}" x2="${bTipR.x.toFixed(1)}" y2="${bTipR.y.toFixed(1)}" stroke="#1F9D63" stroke-width="3.4" stroke-linecap="round"/>
-        <text x="${(bL.x + bR.x) / 2}" y="272" text-anchor="middle" font-size="10.5" font-weight="900" fill="#18794B">B：3、2、2</text>
+        <!-- Dynamic right-hand triangle / collapse preview -->
+        ${renderMiniTri(o, triProg)}
       `;
     };
 
     const optTip = local.k4Tested.length === 0 && !locked
-      ? renderFloatTip('比一比', '点击下方任意选项，把线段拼到蓝线后面', { arrowPct: 50 })
+      ? renderFloatTip('比一比', '点击下方任意选项，看长度和能否拼成三角形', { arrowPct: 50 })
       : '';
 
     mainEl.innerHTML = `
       <div class="duo-stage" style="gap:9px;margin-top:2px;">
         <div class="cr-shell is-minimal">
           <div class="cr-canvas-plain">
-            <svg class="cr-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="周长7厘米多组线段长度对比图">
+            <svg class="cr-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="周长7厘米多组线段长度与成图对比">
               <!-- Top 7cm reference bar (blue 3cm known) -->
-              <text x="${leftX - 10}" y="30" text-anchor="end" font-size="10.5" font-weight="800" fill="#475569">参照</text>
-              <line x1="${leftX}" y1="26" x2="${x7}" y2="26" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
-              <line x1="${leftX}" y1="26" x2="${x3}" y2="26" stroke="#2C6AA0" stroke-width="5" stroke-linecap="round"/>
-              <text x="${(leftX + x3) / 2}" y="17" text-anchor="middle" font-size="10" font-weight="900" fill="#2C6AA0">已知 3厘米</text>
-              <text x="${x7}" y="17" text-anchor="middle" font-size="10" font-weight="900" fill="#237A4B">周长 7厘米</text>
+              <text x="${leftX - 8}" y="30" text-anchor="end" font-size="10" font-weight="800" fill="#475569">参照</text>
+              <line x1="${leftX}" y1="26" x2="${x7}" y2="26" stroke="#CBD5E1" stroke-width="4.6" stroke-linecap="round"/>
+              <line x1="${leftX}" y1="26" x2="${x3}" y2="26" stroke="#2C6AA0" stroke-width="4.6" stroke-linecap="round"/>
+              <text x="${(leftX + x3) / 2}" y="16" text-anchor="middle" font-size="9.5" font-weight="900" fill="#2C6AA0">已知 3厘米</text>
+              <text x="${x7}" y="16" text-anchor="middle" font-size="9.5" font-weight="900" fill="#237A4B">周长 7厘米</text>
+              <text x="272" y="16" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748B">试拼图形</text>
 
               <!-- Vertical alignment guides (0cm start & 7cm target!) -->
-              <line x1="${leftX}" y1="34" x2="${leftX}" y2="176" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3"/>
-              <line x1="${x7}" y1="32" x2="${x7}" y2="176" stroke="#237A4B" stroke-width="1.4" stroke-dasharray="4 3"/>
-              <line x1="16" y1="42" x2="304" y2="42" stroke="#EDE3CE" stroke-width="1.1"/>
+              <line x1="${leftX}" y1="34" x2="${leftX}" y2="182" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="${x7}" y1="32" x2="${x7}" y2="182" stroke="#237A4B" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <line x1="12" y1="42" x2="308" y2="42" stroke="#EDE3CE" stroke-width="1.1"/>
 
-              <!-- Persistent comparison rows A / B / C / D -->
-              ${OPTS.map((o) => `<g id="k4-row-${o.id}">${renderBarRow(o, local.k4LatestOpt === o.id ? 0 : 1)}</g>`).join('')}
-
-              ${locked ? `<g id="k4-fold-layer">${local.k4Anim === 'fold' ? renderTrianglesFold(0) : renderTrianglesFold(1)}</g>` : ''}
+              <!-- Persistent comparison rows A / B / C / D with right-side dynamic triangles -->
+              ${OPTS.map((o) => `<g id="k4-row-${o.id}">${renderBarRow(o, local.k4LatestOpt === o.id ? 0 : 1, local.k4LatestOpt === o.id ? 0 : 1)}</g>`).join('')}
             </svg>
           </div>
         </div>
@@ -1890,7 +1876,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       </div>
     `;
 
-    // Animate newly clicked option sliding behind the blue 3cm bar!
+    // Animate newly clicked option: 0..340ms bar slides behind 3cm, 340..920ms right-side triangle folds dynamically!
     if (local.k4LatestOpt) {
       const optObj = OPTS.find((x) => x.id === local.k4LatestOpt);
       local.k4LatestOpt = '';
@@ -1899,29 +1885,15 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         const t0 = performance.now();
         const tick = (now) => {
           const ms = now - t0;
-          const e = 1 - Math.pow(1 - Math.min(1, ms / 360), 3);
-          rowEl.innerHTML = renderBarRow(optObj, e);
-          if (ms < 360) animState.rafId = requestAnimationFrame(tick);
+          const barE = 1 - Math.pow(1 - Math.min(1, ms / 340), 3);
+          const triRaw = Math.max(0, Math.min(1, (ms - 320) / 580));
+          const triE = triRaw < 0.5 ? 2 * triRaw * triRaw : 1 - Math.pow(-2 * triRaw + 2, 2) / 2;
+          rowEl.innerHTML = renderBarRow(optObj, barE, triE);
+          if (ms < 920) animState.rafId = requestAnimationFrame(tick);
           else animState.rafId = null;
         };
         animState.rafId = requestAnimationFrame(tick);
       }
-    }
-
-    // Post-check triangle fold animation!
-    if (locked && local.k4Anim === 'fold') {
-      local.k4Anim = 'done';
-      const foldEl = mainEl.querySelector('#k4-fold-layer');
-      const t0 = performance.now();
-      const tick = (now) => {
-        const ms = now - t0;
-        const u = Math.min(1, ms / 900);
-        const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-        if (foldEl) foldEl.innerHTML = renderTrianglesFold(e);
-        if (ms < 900) animState.rafId = requestAnimationFrame(tick);
-        else animState.rafId = null;
-      };
-      animState.rafId = requestAnimationFrame(tick);
     }
 
     mainEl.querySelectorAll('[data-k4m]').forEach((b) => {
@@ -1951,21 +1923,19 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         recordResult(7, ok);
         if (ok) {
           audio.correct();
-          // Reveal A & B bars if needed and trigger triangle-folding proof!
-          if (!local.k4Tested.includes('A')) local.k4Tested.push('A');
-          if (!local.k4Tested.includes('B')) local.k4Tested.push('B');
-          local.k4Anim = 'fold';
+          // Ensure all 4 comparisons & right-side figures are visible upon completion!
+          ['A', 'B', 'C', 'D'].forEach((k) => { if (!local.k4Tested.includes(k)) local.k4Tested.push(k); });
           local.feedback = {
             ok: true,
             head: '✦ 全部找对啦！',
-            msg: 'A（3、1、3）和 B（3、2、2）的总长都是 7 厘米，而且任意两边之和都大于第三边，都能围成三角形！'
+            msg: 'A（3、1、3）和 B（3、2、2）总长都是 7 厘米，而且都能拼成三角形；C 总长不够且会压平，D 总长超了！'
           };
         } else {
           audio.gentleWrong();
           local.feedback = {
             ok: false,
-            head: '对照 7厘米 绿虚线再查一查',
-            msg: '总长既要正好对齐 7厘米 虚线，又要满足任意两条短边之和大于最长边（选出全部符合的选项）。'
+            head: '对照 7厘米 绿虚线和右侧试拼图形再查一查',
+            msg: '既要正好对齐 7厘米 虚线，又要能在右侧拼出闭合三角形（选出全部符合的选项）。'
           };
         }
         render();
@@ -2263,6 +2233,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     const firstCol = isMidFirst ? '#2C6AA0' : '#C88D2A';
     const secondCol = isMidFirst ? '#C88D2A' : '#2C6AA0';
     const svgH = locked ? 290 : 222;
+    const vCol = { A: '#EA580C', B: '#1F9D63', C: '#7C3AED' };
 
     // Proof edges dynamically match whichever mirror orientation the child drew (NO duplicated gray bars!)
     const proofEdges = [
@@ -2274,7 +2245,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         ? { label: 'CB', color: '#C88D2A', x1: C.x, y1: C.y, x2: B.x, y2: B.y }
         : { label: 'CA', color: '#C88D2A', x1: C.x, y1: C.y, x2: A.x, y2: A.y }
     ];
-    const proofOpts = { alignX: 88, dividerY: 218, rowStartY: 234, rowGap: 20, equalEndCount: 0, refCompare: false, hideAlignCaption: true };
+    const proofOpts = { alignX: 88, dividerY: 218, rowStartY: 234, rowGap: 20, equalEndCount: 0, refCompare: false, hideAlignCaption: true, vertexColors: vCol };
 
     const staticSvg = `
       <!-- 3 left-aligned reference bars at identical scale (NO redundant text buttons!) -->
@@ -2300,11 +2271,11 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       <line id="s6-base-live" x1="${A.x}" y1="${A.y}" x2="${p >= 2 ? B.x : A.x}" y2="${A.y}" stroke="${p >= 9 ? '#237A4B' : '#173257'}" stroke-width="3.2" stroke-linecap="round"/>
       ${p >= 2 ? `
         <path d="${svgArc(A.x, A.y, 100, -12, 12)}" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="3.5 3" stroke-linecap="round"/>
-        <circle cx="${B.x}" cy="${B.y}" r="4.1" fill="${p === 7 ? '#C88D2A' : (p >= 9 ? '#237A4B' : '#173257')}" stroke="#FFF" stroke-width="1.4"/>
-        <text x="${B.x}" y="${B.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">B</text>
+        <circle cx="${B.x}" cy="${B.y}" r="4.1" fill="${vCol.B}" stroke="#FFF" stroke-width="1.4"/>
+        <text x="${B.x}" y="${B.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.B}">B</text>
       ` : ''}
-      <circle cx="${A.x}" cy="${A.y}" r="4.1" fill="${p === 4 ? '#C88D2A' : '#173257'}" stroke="#FFF" stroke-width="1.4"/>
-      <text x="${A.x}" y="${A.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">A</text>
+      <circle cx="${A.x}" cy="${A.y}" r="4.1" fill="${vCol.A}" stroke="#FFF" stroke-width="1.4"/>
+      <text x="${A.x}" y="${A.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.A}">A</text>
     `;
 
     const savedArcs = `
@@ -2314,12 +2285,12 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
 
     const doneTri = p >= 9 ? `
       <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(35,122,75,0.12)" stroke="${locked ? '#94A3B8' : '#237A4B'}" stroke-width="${locked ? 2.2 : 3}" stroke-linejoin="round"/>
-      <circle cx="${C.x}" cy="${C.y}" r="4.3" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
-      <text x="${C.x}" y="${C.y - 10}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#237A4B">C</text>
+      <circle cx="${C.x}" cy="${C.y}" r="4.3" fill="${vCol.C}" stroke="#FFF" stroke-width="1.5"/>
+      <text x="${C.x}" y="${C.y - 10}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.C}">C</text>
     ` : (p === 8 ? `
       <line id="s6-side-ca" x1="${C.x}" y1="${C.y}" x2="${C.x}" y2="${C.y}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
       <line id="s6-side-cb" x1="${C.x}" y1="${C.y}" x2="${C.x}" y2="${C.y}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
-      <text x="${C.x}" y="${C.y - 16}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#C93B2B">C</text>
+      <text x="${C.x}" y="${C.y - 16}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.C}">C</text>
     ` : '');
 
     let topTip = '';
@@ -2413,7 +2384,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
           ${topTip}
           <div class="cr-canvas-plain">
             ${canvasTip}
-            <svg class="cr-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="三边不等机器人三角支架作图">
+            <svg class="cr-svg" viewBox="${locked ? '0 24 320 264' : `0 0 320 ${svgH}`}" role="img" aria-label="三边不等机器人三角支架作图">
               ${staticSvg}
               ${savedArcs}
               ${doneTri}
@@ -2557,13 +2528,14 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     const D = { x: 115, y: 180 }, E = { x: 205, y: 180 }, F = { x: 160, y: 180 - 45 * SQRT3 };
     const L = 90;
     const svgH = locked ? 302 : 205;
+    const vCol = { D: '#EA580C', E: '#1F9D63', F: '#7C3AED' };
 
     const proofEdges = [
       { label: 'FD', color: '#C88D2A', x1: F.x, y1: F.y, x2: D.x, y2: D.y },
       { label: 'FE', color: '#1F9D63', x1: F.x, y1: F.y, x2: E.x, y2: E.y },
       { label: 'DE', color: '#2C6AA0', x1: D.x, y1: D.y, x2: E.x, y2: E.y }
     ];
-    const proofOpts = { alignX: 82, dividerY: 204, rowStartY: 230, rowGap: 24, equalEndCount: 3, caption: '小三角形三边等长' };
+    const proofOpts = { alignX: 82, dividerY: 204, rowStartY: 230, rowGap: 24, equalEndCount: 3, vertexColors: vCol, caption: '小三角形三边等长' };
 
     const staticSvg = `
       <!-- Outer large equilateral triangle ABC (thin slate-blue, non-interactive!) -->
@@ -2578,10 +2550,10 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
 
       <!-- Golden base segment DE -->
       <line x1="${D.x}" y1="${D.y}" x2="${E.x}" y2="${E.y}" stroke="${p >= 5 ? '#237A4B' : '#C88D2A'}" stroke-width="3.6" stroke-linecap="round"/>
-      <circle cx="${D.x}" cy="${D.y}" r="4.2" fill="${p === 0 || p === 1 ? '#C88D2A' : (p >= 5 ? '#237A4B' : '#173257')}" stroke="#FFF" stroke-width="1.4"/>
-      <text x="${D.x}" y="${D.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#9A6B19">D</text>
-      <circle cx="${E.x}" cy="${E.y}" r="4.2" fill="${p === 3 ? '#C88D2A' : (p >= 5 ? '#237A4B' : '#9A6B19')}" stroke="#FFF" stroke-width="1.4"/>
-      <text x="${E.x}" y="${E.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#9A6B19">E</text>
+      <circle cx="${D.x}" cy="${D.y}" r="4.2" fill="${vCol.D}" stroke="#FFF" stroke-width="1.4"/>
+      <text x="${D.x}" y="${D.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.D}">D</text>
+      <circle cx="${E.x}" cy="${E.y}" r="4.2" fill="${vCol.E}" stroke="#FFF" stroke-width="1.4"/>
+      <text x="${E.x}" y="${E.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.E}">E</text>
     `;
 
     const savedArcs = `
@@ -2591,12 +2563,12 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
 
     const doneInner = p >= 5 ? `
       <polygon points="${D.x},${D.y} ${E.x},${E.y} ${F.x},${F.y.toFixed(1)}" fill="rgba(35,122,75,0.14)" stroke="${locked ? '#94A3B8' : '#237A4B'}" stroke-width="${locked ? 2.2 : 3}" stroke-linejoin="round"/>
-      <circle cx="${F.x}" cy="${F.y.toFixed(1)}" r="4.4" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
-      <text x="${F.x}" y="${(F.y - 10).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#237A4B">F</text>
+      <circle cx="${F.x}" cy="${F.y.toFixed(1)}" r="4.4" fill="${vCol.F}" stroke="#FFF" stroke-width="1.5"/>
+      <text x="${F.x}" y="${(F.y - 10).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.F}">F</text>
     ` : (p === 4 ? `
       <line id="s7-side-fd" x1="${F.x}" y1="${F.y.toFixed(1)}" x2="${F.x}" y2="${F.y.toFixed(1)}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
       <line id="s7-side-fe" x1="${F.x}" y1="${F.y.toFixed(1)}" x2="${F.x}" y2="${F.y.toFixed(1)}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
-      <text x="${F.x}" y="${(F.y - 16).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#C93B2B">F</text>
+      <text x="${F.x}" y="${(F.y - 16).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="${vCol.F}">F</text>
     ` : '');
 
     let topTip = '';
