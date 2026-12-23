@@ -1,9 +1,9 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=192';
-import { createLessonSession } from '../lesson-session.js?v=192';
-import { keypad } from '../keypad.js?v=192';
+import { audio } from '../audio.js?v=193';
+import { createLessonSession } from '../lesson-session.js?v=193';
+import { keypad } from '../keypad.js?v=193';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,8 +14,8 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=192';
-import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=192';
+} from '../lesson-kit.js?v=193';
+import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=193';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -109,15 +109,13 @@ function svgWoodStamp(cx, cy, { type = 'circle', label = '甲', active = false, 
       <!-- Wooden knob handle (3D warm walnut gradient feel) -->
       <path d="M ${cx - 8} ${cy - 4} L ${cx - 6} ${cy - 22} C ${cx - 14} ${cy - 25} ${cx - 14} ${cy - 39} ${cx} ${cy - 39} C ${cx + 14} ${cy - 39} ${cx + 14} ${cy - 25} ${cx + 6} ${cy - 22} L ${cx + 8} ${cy - 4} Z"
         fill="#B67C46" stroke="#7A4C22" stroke-width="1.4" stroke-linejoin="round"/>
-      <ellipse cx="${cx - 3.2}" cy="${cy - 32.5}" rx="3.2" ry="4.4" fill="rgba(255,244,218,0.34)"/>
       <!-- Wooden rectangular base block -->
       <rect x="${x0}" y="${cy - 6}" width="${padW}" height="11" rx="3" fill="#C9925B" stroke="#7A4C22" stroke-width="1.3"/>
       <line x1="${x0 + 3}" y1="${cy - 3.5}" x2="${x0 + padW - 3}" y2="${cy - 3.5}" stroke="rgba(255,244,218,0.45)" stroke-width="1.4" stroke-linecap="round"/>
       <!-- Colored rubber stamp pad (exact width = 56 for 甲 circle, 76 for 乙 square!) -->
       <rect x="${x0}" y="${cy + 5}" width="${padW}" height="7.5" rx="2" fill="${padColor}" stroke="${padDark}" stroke-width="1.2"/>
-      <!-- Crisp stamp label badge on knob (uniform dark ink for 甲 and 乙!) -->
-      <circle cx="${cx}" cy="${cy - 31}" r="8.5" fill="#FFFDF8" stroke="#7A4C22" stroke-width="1.1"/>
-      <text x="${cx}" y="${cy - 31}" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-weight="800" fill="#172B46">${label}</text>
+      <!-- Clean white stamp label directly on wooden knob -->
+      <text x="${cx}" y="${cy - 31}" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-weight="800" fill="#FFFFFF">${label}</text>
     </g>
   `;
 }
@@ -305,7 +303,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
     const demeterBubbleHtml = locked ? `
       <div class="mj-demeter-bubble" role="status">
-        <img src="./assets/processed/god_06_demeter.webp?v=192" alt="德墨忒尔" class="mj-god-mini"/>
+        <img src="./assets/processed/god_06_demeter.webp?v=193" alt="德墨忒尔" class="mj-god-mini"/>
         <div class="mj-demeter-bubble-text">
           <strong style="color:#8C5B12;">德墨忒尔：</strong>物体表面或封闭平面图形的大小，就是它的<strong>面积</strong>！
         </div>
