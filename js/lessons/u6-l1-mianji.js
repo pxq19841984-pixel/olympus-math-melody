@@ -1,9 +1,9 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=180';
-import { createLessonSession } from '../lesson-session.js?v=180';
-import { keypad } from '../keypad.js?v=180';
+import { audio } from '../audio.js?v=181';
+import { createLessonSession } from '../lesson-session.js?v=181';
+import { keypad } from '../keypad.js?v=181';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,8 +14,8 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=180';
-import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=180';
+} from '../lesson-kit.js?v=181';
+import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=181';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -325,7 +325,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
         ${locked ? `
           <div class="mj-concept-card">
             <div class="mj-concept-head">
-              <img src="./assets/processed/god_06_demeter.webp?v=180" alt="德墨忒尔" class="mj-god-mini"/>
+              <img src="./assets/processed/god_06_demeter.webp?v=181" alt="德墨忒尔" class="mj-god-mini"/>
               <div style="flex:1;min-width:0;">
                 <div class="mj-concept-badge">核心概念 · 面积就是面的大小</div>
                 <div class="mj-concept-sub">“看，印章底部的面有大有小，盖出来的图案也有大有小。在数学中，我们把物体表面或封闭平面图形的大小叫作面积。”</div>

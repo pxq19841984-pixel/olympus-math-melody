@@ -180,6 +180,7 @@ export const ICON_DRAFTING_COMPASS_SVG = `<svg class="cr-btn-ico" viewBox="0 0 2
 export function buildRealisticCompassInnerSVG(cx, cy, px, py, {
   showGuideCircle = true,
   showRotateHint = false,
+  rotateHintDir = 'cw',
   labelParts = true,
   showRadiusDash = false,
   hidePencilHotzone = false,
@@ -233,15 +234,18 @@ export function buildRealisticCompassInnerSVG(cx, cy, px, py, {
   let rotateHintHtml = '';
   if (showRotateHint) {
     const curDeg = normDeg((Math.atan2(dy, dx) * 180) / Math.PI);
-    const a1 = curDeg + 20;
-    const a2 = curDeg + 72;
-    const arrowPath = svgArcPath(cx, cy, distR, a1, a2);
+    const isCCW = rotateHintDir === 'ccw';
+    const a1 = isCCW ? curDeg - 18 : curDeg + 18;
+    const a2 = isCCW ? curDeg - 64 : curDeg + 64;
+    const arrowPath = isCCW
+      ? svgArcPath(cx, cy, distR, a2, a1)
+      : svgArcPath(cx, cy, distR, a1, a2);
     const endRad = (a2 * Math.PI) / 180;
     const ex = cx + distR * Math.cos(endRad);
     const ey = cy + distR * Math.sin(endRad);
-    // Tangent direction (clockwise in SVG y-down is (-sin, cos))
-    const tx = -Math.sin(endRad);
-    const ty = Math.cos(endRad);
+    // Tangent direction: cw in SVG y-down is (-sin, cos); ccw is (sin, -cos)
+    const tx = isCCW ? Math.sin(endRad) : -Math.sin(endRad);
+    const ty = isCCW ? -Math.cos(endRad) : Math.cos(endRad);
     const rx = Math.cos(endRad);
     const ry = Math.sin(endRad);
     const ah1x = ex - tx * 6.5 + rx * 3.8;
@@ -250,8 +254,8 @@ export function buildRealisticCompassInnerSVG(cx, cy, px, py, {
     const ah2y = ey - ty * 6.5 - ry * 3.8;
     rotateHintHtml = `
       <g class="cr-rotate-hint" pointer-events="none">
-        <path d="${arrowPath}" fill="none" stroke="#2D74C4" stroke-width="1.8" stroke-linecap="round" opacity="0.82"/>
-        <polyline points="${ah1x.toFixed(1)},${ah1y.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${ah2x.toFixed(1)},${ah2y.toFixed(1)}" fill="none" stroke="#2D74C4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+        <path d="${arrowPath}" fill="none" stroke="#2D74C4" stroke-width="2" stroke-linecap="round" opacity="0.86"/>
+        <polyline points="${ah1x.toFixed(1)},${ah1y.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${ah2x.toFixed(1)},${ah2y.toFixed(1)}" fill="none" stroke="#2D74C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
       </g>
     `;
   }
@@ -518,6 +522,7 @@ export function mountCompassRuler(hostEl, config) {
     statusTextOverride = '',
     presetCompass = null,   // { cx, cy, r, startDeg?, centerId?, lockCenter?, showGuideCircle?, showRotateHint?, showRadiusDash?, labelParts?, hideOnComplete?, isCompleted?: (st)=>bool, closeSpan?: [s,e], arcColor? }
     freeCanvas = false,     // Creative free-drawing canvas mode (Lesson 1 Step 7)
+    onUndo = null,          // Optional fallback invoked when user clicks 撤销 with empty local CR undo stack
     onReset = null,         // Optional callback invoked when user clicks 重画
     onStateChange = () => {},
     state: st
@@ -826,6 +831,7 @@ export function mountCompassRuler(hostEl, config) {
         ${buildRealisticCompassInnerSVG(cx, cy, px, py, {
           showGuideCircle: showGuide,
           showRotateHint: showHint,
+          rotateHintDir: presetCompass?.rotateHintDir || 'cw',
           showRadiusDash,
           labelParts,
           hidePencilHotzone: disableCompassDrag,
@@ -1032,9 +1038,10 @@ export function mountCompassRuler(hostEl, config) {
     const rulerBreathe = Boolean(breatheTools?.ruler && st.tool !== 'ruler' && !locked);
     const compassBreathe = Boolean(breatheTools?.compass && st.tool !== 'compass' && !locked);
 
+    const canUndo = Boolean(!locked && ((st.history && st.history.length) || typeof onUndo === 'function'));
     const utilsHtml = `
       <div class="cr-util-group">
-        <button class="cr-util-btn" data-cr-act="undo" type="button" ${locked || !(st.history && st.history.length) ? 'disabled' : ''}>撤销</button>
+        <button class="cr-util-btn" data-cr-act="undo" type="button" ${canUndo ? '' : 'disabled'}>撤销</button>
         <button class="cr-util-btn" data-cr-act="reset" type="button" ${locked ? 'disabled' : ''}>重画</button>
       </div>
     `;
@@ -1167,6 +1174,8 @@ export function mountCompassRuler(hostEl, config) {
         }
         draw();
         onStateChange();
+      } else if (typeof onUndo === 'function') {
+        onUndo();
       }
     });
 

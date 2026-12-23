@@ -1,8 +1,8 @@
 // Shared Unit 4 (《尺规作图》) V2.2 UI, Guidance Bubbles, Breathing Targets & 60fps Rigid-Body Animations
 // Used across u5-l3-dengchang.js, u5-l4-lucheng.js, u5-l5-sanjiao.js to guarantee uniform UX with u5-l1 & u5-l2.
 
-import { buildRealisticCompassInnerSVG } from './compass-ruler.js?v=180';
-import { stopAnimState } from './lesson-kit.js?v=180';
+import { buildRealisticCompassInnerSVG } from './compass-ruler.js?v=181';
+import { stopAnimState } from './lesson-kit.js?v=181';
 
 // SVG arc path helper (angles in degrees, standard SVG y-down clockwise)
 export function svgArc(cx, cy, r, sDeg, eDeg) {
@@ -302,6 +302,124 @@ export function animateSegmentsAlign(animState, layerEl, items, opts, onDone = (
     const p = Math.min(1, (now - t0) / dur);
     layerEl.innerHTML = renderAlignedFrameSVG(items, p, opts);
     if (p < 1) {
+      animState.rafId = requestAnimationFrame(tick);
+    } else {
+      animState.rafId = null;
+      onDone();
+    }
+  };
+  animState.rafId = requestAnimationFrame(tick);
+}
+
+// 5-Stage Rigid-Body Triangle Verification Proof (used after Check in Lesson 5 Steps 0, 5, 6, 7):
+// Stages 1-3: trace colored light-trails sequentially along Edge 1, Edge 2, Edge 3 (keeping earlier traces lit!)
+// Stage 4: detach true-length copies of all 3 edges, rotate to horizontal & glide down to left-aligned rows (NO stretching!)
+// Stage 5: fade in alignment guides / equal-end ticks / gray reference bars and KEEP final comparison permanently visible!
+export function renderTriangleProofFrameSVG(edges, elapsedMs, {
+  alignX = 82,
+  rowStartY = 232,
+  rowGap = 24,
+  dividerY = 210,
+  equalEndCount = 3,   // 3 for equilateral (all 3 match), 2 for isosceles (first 2 match), 0 for scalene ref-pair mode
+  refCompare = false,  // true for Step 6: draw gray reference bar directly above each colored unfolded edge!
+  caption = ''
+} = {}) {
+  // Stage timings (total ~2700ms):
+  // Edge 0 trace: 0..520, Edge 1 trace: 520..1040, Edge 2 trace: 1040..1560
+  // Unfold copies: 1560..2360, Alignment guides & labels: 2360..2720
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+
+  const traceHtml = edges.map((e, i) => {
+    const t = clamp((elapsedMs - i * 520) / 520);
+    if (t <= 0) return '';
+    const p = easeOut(t);
+    const x2 = e.x1 + (e.x2 - e.x1) * p;
+    const y2 = e.y1 + (e.y2 - e.y1) * p;
+    const headGlow = t < 1 ? `<circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="6.5" fill="${e.color}" opacity="0.32"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.4" fill="#FFFDF8" stroke="${e.color}" stroke-width="1.8"/>` : '';
+    return `
+      <line x1="${e.x1.toFixed(1)}" y1="${e.y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${e.color}" stroke-width="7.5" stroke-linecap="round" opacity="0.22"/>
+      <line x1="${e.x1.toFixed(1)}" y1="${e.y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${e.color}" stroke-width="3.6" stroke-linecap="round"/>
+      ${headGlow}
+    `;
+  }).join('');
+
+  const unfoldP = easeOut((elapsedMs - 1560) / 800);
+  const guideOp = clamp((elapsedMs - 2300) / 360);
+
+  let unfoldHtml = '';
+  if (elapsedMs >= 1560) {
+    const botY = rowStartY + (edges.length - 1) * rowGap + 12;
+    const firstLen = Math.hypot(edges[0].x2 - edges[0].x1, edges[0].y2 - edges[0].y1);
+    const rightGuideX = alignX + firstLen;
+
+    const copiesHtml = edges.map((e, i) => {
+      const L = Math.hypot(e.x2 - e.x1, e.y2 - e.y1);
+      const targetY = rowStartY + i * rowGap + (refCompare ? 4 : 0);
+      const mx0 = (e.x1 + e.x2) / 2;
+      const my0 = (e.y1 + e.y2) / 2;
+      const mx1 = alignX + L / 2;
+      const my1 = targetY;
+      // Ensure rigid rotation picks the shortest turn to horizontal (0 rad)
+      let a0 = Math.atan2(e.y2 - e.y1, e.x2 - e.x1);
+      while (a0 > Math.PI / 2) a0 -= Math.PI;
+      while (a0 < -Math.PI / 2) a0 += Math.PI;
+      const a = a0 * (1 - unfoldP);
+      const mx = mx0 + (mx1 - mx0) * unfoldP;
+      const my = my0 + (my1 - my0) * unfoldP;
+      const x1 = mx - (L / 2) * Math.cos(a);
+      const y1 = my - (L / 2) * Math.sin(a);
+      const x2 = mx + (L / 2) * Math.cos(a);
+      const y2 = my + (L / 2) * Math.sin(a);
+
+      // Optional gray reference bar directly above each colored bar (for Step 6 scalene comparison!)
+      const refBarHtml = refCompare && guideOp > 0 ? `
+        <g opacity="${guideOp.toFixed(2)}">
+          <line x1="${alignX}" y1="${targetY - 8.5}" x2="${(alignX + L).toFixed(1)}" y2="${targetY - 8.5}" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="${alignX}" cy="${targetY - 8.5}" r="2.6" fill="#64748B"/>
+          <circle cx="${(alignX + L).toFixed(1)}" cy="${targetY - 8.5}" r="2.6" fill="#64748B"/>
+          <line x1="${(alignX + L).toFixed(1)}" y1="${targetY - 12}" x2="${(alignX + L).toFixed(1)}" y2="${targetY + 5}" stroke="#237A4B" stroke-width="1.3" stroke-dasharray="2.5 2"/>
+          <text x="${alignX - 8}" y="${targetY - 5}" text-anchor="end" font-size="9.5" font-weight="800" fill="#64748B">${e.refLabel || ''}</text>
+          <text x="${(alignX + L + 8).toFixed(1)}" y="${targetY + 1}" font-size="10" font-weight="900" fill="#237A4B">✓ 一样长</text>
+        </g>
+      ` : '';
+
+      return `
+        ${refBarHtml}
+        <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${e.color}" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.2" fill="${e.color}" stroke="#FFFDF8" stroke-width="1.2"/>
+        <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="3.2" fill="${e.color}" stroke="#FFFDF8" stroke-width="1.2"/>
+        ${guideOp > 0 ? `<text x="${alignX - 8}" y="${(targetY + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="900" fill="${e.color}" opacity="${guideOp.toFixed(2)}">${e.label}</text>` : ''}
+      `;
+    }).join('');
+
+    const equalGuideBot = equalEndCount > 0 ? rowStartY + (equalEndCount - 1) * rowGap + 8 : 0;
+    unfoldHtml = `
+      <line x1="18" y1="${dividerY}" x2="302" y2="${dividerY}" stroke="#E5D9C0" stroke-width="1.2" opacity="${clamp(unfoldP * 1.6).toFixed(2)}"/>
+      ${guideOp > 0 ? `
+        <line x1="${alignX}" y1="${rowStartY - 12}" x2="${alignX}" y2="${botY}" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3.5 3" opacity="${guideOp.toFixed(2)}"/>
+        <text x="${alignX}" y="${rowStartY - 16}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748B" opacity="${guideOp.toFixed(2)}">左端对齐</text>
+        ${equalEndCount > 0 ? `
+          <line x1="${rightGuideX.toFixed(1)}" y1="${rowStartY - 12}" x2="${rightGuideX.toFixed(1)}" y2="${equalGuideBot}" stroke="#237A4B" stroke-width="1.6" stroke-dasharray="3.5 2.5" opacity="${guideOp.toFixed(2)}"/>
+          <text x="${(rightGuideX + 8).toFixed(1)}" y="${(rowStartY + (equalEndCount - 1) * rowGap / 2 + 4).toFixed(1)}" font-size="11" font-weight="900" fill="#237A4B" opacity="${guideOp.toFixed(2)}">${caption || '右端重合 · 一样长'}</text>
+        ` : ''}
+      ` : ''}
+      ${copiesHtml}
+    `;
+  }
+
+  return `<g pointer-events="none">${traceHtml}${unfoldHtml}</g>`;
+}
+
+export function animateTriangleProof(animState, layerEl, edges, opts = {}, onDone = () => {}) {
+  stopAnimState(animState);
+  if (!layerEl) { onDone(); return; }
+  const totalDur = 2740;
+  const t0 = performance.now();
+  const tick = (now) => {
+    const elapsed = Math.min(totalDur, now - t0);
+    layerEl.innerHTML = renderTriangleProofFrameSVG(edges, elapsed, opts);
+    if (elapsed < totalDur) {
       animState.rafId = requestAnimationFrame(tick);
     } else {
       animState.rafId = null;

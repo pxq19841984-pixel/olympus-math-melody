@@ -2,8 +2,8 @@
 // Redesigned per final curriculum plan:
 // 认识真实的尺规 → 亲手画直线、圆弧和圆 → 改变圆规开口观察变化 → 理解尺规作图规律 → 独立创作几何图案
 
-import { audio } from '../audio.js?v=180';
-import { createLessonSession } from '../lesson-session.js?v=180';
+import { audio } from '../audio.js?v=181';
+import { createLessonSession } from '../lesson-session.js?v=181';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -12,7 +12,7 @@ import {
   hasArcCoveringSpan,
   hasLineThrough,
   intervalCoverage
-} from '../compass-ruler.js?v=180';
+} from '../compass-ruler.js?v=181';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -20,7 +20,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=180';
+} from '../lesson-kit.js?v=181';
 
 const TOTAL_STEPS = 8;
 
@@ -388,7 +388,7 @@ export function mountUnit5Lesson1Chigui(container, { state, onBack, onComplete, 
     const arcMilestone = cov >= 50 && !circleDone;
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">拖动圆规的笔尖，绕固定针画一圈。</h1>
+      <h1 class="duo-prompt-stem">拖动圆规的笔尖，绕固定针画一个完整的圆。</h1>
       <div class="duo-stage" style="gap:9px;">
         <div id="cr-host"></div>
         ${arcMilestone && !locked ? `<div style="text-align:center;font-size:12.5px;font-weight:800;color:#237A4B;background:#EFFAF3;border:1px solid #B7E4C7;border-radius:10px;padding:6px 10px;">✦ 已经画出一段圆弧，继续转动画成完整的圆！</div>` : ''}

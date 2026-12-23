@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=180';
-import { createLessonSession } from '../lesson-session.js?v=180';
-import { keypad } from '../keypad.js?v=180';
+import { audio } from '../audio.js?v=181';
+import { createLessonSession } from '../lesson-session.js?v=181';
+import { keypad } from '../keypad.js?v=181';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=180';
+} from '../lesson-kit.js?v=181';
 
 const TOTAL_STEPS = 8;
 
@@ -182,21 +182,21 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
         title: '古代量尺',
         desc: '测量物体的长度',
         detail: '古人用木、骨或青铜制成有刻度的量尺，用来量布匹、木料和房梁的长短。',
-        img: './assets/artifacts/ancient_ruler.webp?v=180',
+        img: './assets/artifacts/ancient_ruler.webp?v=181',
         ans: '度'
       },
       {
         title: '古代量斗',
         desc: '测量粮食的容量',
         detail: '古代的方形木斗用榫卯拼合、铁片包角，装满谷物刮平斗口，就能准确量出粮食的容量。',
-        img: './assets/artifacts/ancient_dou.webp?v=180',
+        img: './assets/artifacts/ancient_dou.webp?v=181',
         ans: '量'
       },
       {
         title: '古代杆秤',
         desc: '测量物体的质量',
         detail: '杆秤由带铜星刻度的秤杆、铜秤盘、秤钩和可滑动的秤砣组成，平衡时就能读出物体的质量。',
-        img: './assets/artifacts/ancient_steelyard.webp?v=180',
+        img: './assets/artifacts/ancient_steelyard.webp?v=181',
         ans: '衡'
       }
     ];

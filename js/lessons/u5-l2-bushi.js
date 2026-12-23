@@ -5,15 +5,15 @@
 // - Unified realistic 2D school drafting compass, single-frame canvas + bottom 撤销/重画 + pan-y smooth scrolling
 // - Real character art (chameleon, mosquitoes, garden sprinkler, flowers) strictly sharing math coordinates
 
-import { audio } from '../audio.js?v=180';
-import { createLessonSession } from '../lesson-session.js?v=180';
+import { audio } from '../audio.js?v=181';
+import { createLessonSession } from '../lesson-session.js?v=181';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasFullCircle,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=180';
+} from '../compass-ruler.js?v=181';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=180';
+} from '../lesson-kit.js?v=181';
 
 const TOTAL_STEPS = 8;
 
@@ -1194,7 +1194,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
 
     // Bobbing bubble hovers right above the blue pencil tip until the circle is drawn, then disappears!
     const s3CanvasTip = !circleDone && !locked
-      ? renderCanvasTip('第一步', '拖蓝色笔尖，绕喷头画一圈', { xPct: 58, yPct: 16, arrowPct: 68 })
+      ? renderCanvasTip('第一步', '拖蓝色笔尖，绕喷头画一个完整的圆', { xPct: 58, yPct: 16, arrowPct: 68 })
       : '';
 
     mainEl.innerHTML = `
@@ -1978,9 +1978,9 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       if (local.s7Phase === 0) {
         s7TopTip = renderFloatTip('第一步', '点红点，取出最大覆盖距离', { arrowPct: 66 });
       } else if (local.s7Phase === 1) {
-        s7CanvasTip = renderCanvasTip('第二步', '拖蓝笔尖，绕热点 A 画一圈', { xPct: 50, yPct: 14, arrowPct: 62 });
+        s7CanvasTip = renderCanvasTip('第二步', '拖蓝笔尖，绕热点 A 画一个完整的圆', { xPct: 50, yPct: 14, arrowPct: 62 });
       } else if (local.s7Phase === 2) {
-        s7CanvasTip = renderCanvasTip('第三步', '开口不变，绕热点 B 画一圈', { xPct: 54, yPct: 14, arrowPct: 80 });
+        s7CanvasTip = renderCanvasTip('第三步', '开口不变，绕热点 B 画一个完整的圆', { xPct: 54, yPct: 14, arrowPct: 80 });
       }
     }
 

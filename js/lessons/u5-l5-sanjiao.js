@@ -1,15 +1,19 @@
 // 第四单元 第5课：尺规作三角形（星象几何殿 · 乌拉尼亚守护，t05-l5）
-// V2.2: 零工具栏引导式自动推进 + 漂浮气泡指引 + 强呼吸目标 + 手机一屏优先 + 保留作图痕迹
+// V3.0 Upgrade (per 14:52 spec + final revision):
+// - Step-by-step beginner-friendly cognitive sequence (explicit length transfer & compass move steps)
+// - Single glowing target per step + tight target-anchored floating bubbles + zero "固定针"/"笔尖" label clutter
+// - Directional curved arrow hints + preserved real drawn arcs + no stray straightedge overlay
+// - 5-stage 60fps rigid-body post-check proof animation (edge light-trails -> unfolded true-length horizontal comparison!)
 
-import { audio } from '../audio.js?v=180';
-import { createLessonSession } from '../lesson-session.js?v=180';
+import { audio } from '../audio.js?v=181';
+import { createLessonSession } from '../lesson-session.js?v=181';
 import {
   createEmptyCRState,
   mountCompassRuler,
   hasArcCoveringAngles,
   hasArcCoveringSpan,
   buildRealisticCompassInnerSVG
-} from '../compass-ruler.js?v=180';
+} from '../compass-ruler.js?v=181';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -17,18 +21,20 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=180';
+} from '../lesson-kit.js?v=181';
 import {
   svgArc,
   renderFloatTip,
   renderCanvasTip,
   svgRedPulseTarget,
-  svgStraightedgeBar,
-  animateCompassGlide
-} from '../u4-ui.js?v=180';
+  animateCompassGlide,
+  animateStraightedgeDraw,
+  renderTriangleProofFrameSVG,
+  animateTriangleProof
+} from '../u4-ui.js?v=181';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 2;
+const SCHEMA_VER = 3;
 const SQRT3 = Math.sqrt(3);
 
 const STEP_KP_BANNERS = [
@@ -52,9 +58,10 @@ function makeInitialLocal() {
     feedback: null,
     hintsOpen: {},
 
-    // Step 0: 复制等边三角形 (0=点B量边并截DE -> 1=D画弧 -> 2=E画弧 -> 3=点交点F连边 -> 4=完成)
+    // Step 0: 科技节等边三角形徽章 (0=点B量AB -> 1=点D画底边DE -> 2=D画弧 -> 3=点E移圆规 -> 4=E画弧 -> 5=点F连边 -> 6=完成)
     s0Phase: 0,
     s0CR: createEmptyCRState('compass'),
+    s0ProofAnim: '',
 
     // Step 1: 第三个顶点在哪里
     s1Pick: '',
@@ -64,12 +71,12 @@ function makeInitialLocal() {
     s2LongPhase: 0, // 0=取长边作腰 -> 1=A画弧 -> 2=B画弧 -> 3=点交点C -> 4=完成
     s2LongCR: createEmptyCRState('compass'),
     s2LongAns: '',
-    s2ShortPhase: 0, // 0=取短边作腰 -> 1=A画半圆 -> 2=B画半圆 -> 3=完成(发现空隙)
+    s2ShortPhase: 0, // 0=取短边作腰 -> 1=A画半圆弧 -> 2=B画半圆弧 -> 3=完成(发现空隙)
     s2ShortCR: createEmptyCRState('compass'),
     s2ShortAns: '',
 
     // Step 3: 4, 4, 8 共线相切
-    s3Phase: 0, // 0=点Q取4cm -> 1=A画半圆 -> 2=B画半圆 -> 3=完成(只在底边接触)
+    s3Phase: 0, // 0=点Q取4cm -> 1=A画半圆弧 -> 2=B画半圆弧 -> 3=完成(只在底边接触)
     s3CR: createEmptyCRState('compass'),
     s3Pick: '',
 
@@ -77,31 +84,29 @@ function makeInitialLocal() {
     s4Picks: ['', '', ''],
     s4Multi: [],
 
-    // Step 5: 做练习 1/3 等腰窗花 (0=取短边截AB -> 1=A画弧 -> 2=B画弧 -> 3=点交点C -> 4=完成)
+    // Step 5: 做练习 1/3 设计等腰窗花 (0=量短底 -> 1=点A画底AB -> 2=量长斜边 -> 3=点A放圆规 -> 4=A画弧 -> 5=点B移圆规 -> 6=B画弧 -> 7=点C连边 -> 8=完成)
     s5Phase: 0,
     s5CR: createEmptyCRState('compass'),
+    s5ProofAnim: '',
 
-    // Step 6: 做练习 2/3 机器人三角支架 (0=截长边AB -> 1=选A端用中/短 -> 2=A画弧 -> 3=B画弧 -> 4=点交点C -> 5=完成)
+    // Step 6: 做练习 2/3 机器人三角支架 (0=量长底 -> 1=点A画底AB -> 2=任选中/短 -> 3=点A放圆规 -> 4=A画弧 -> 5=量另一斜边 -> 6=点B移圆规 -> 7=B画弧 -> 8=点C连边 -> 9=完成)
     s6Phase: 0,
     s6FirstSide: '', // 'mid' | 'short'
     s6CR: createEmptyCRState('compass'),
+    s6ProofAnim: '',
 
-    // Step 7: 做练习 3/3 奥林匹斯嵌套三角徽章 (0=点E量DE -> 1=D画弧 -> 2=E画弧 -> 3=点交点F -> 4=完成)
+    // Step 7: 做练习 3/3 奥林匹斯三角徽章 (0=点E量DE -> 1=D画弧 -> 2=点E移圆规 -> 3=E画弧 -> 4=点F连边 -> 5=完成)
     s7Phase: 0,
-    s7CR: createEmptyCRState('compass')
+    s7CR: createEmptyCRState('compass'),
+    s7ProofAnim: ''
   };
 }
 
-// Keep a clean saved arc entry when transitioning between two consecutive compass centers
-function pushSnapshotArc(crState, cx, cy, r, sDeg, eDeg) {
-  crState.arcs = crState.arcs || [];
-  // Remove any draft arcs at the exact same center so snapshots stay crisp
-  crState.arcs = crState.arcs.filter((a) => Math.hypot(a.cx - cx, a.cy - cy) > 2);
-  const norm = (d) => ((d % 360) + 360) % 360;
-  let a = norm(sDeg);
-  let b = norm(eDeg);
-  const intervals = a <= b ? [[a, b]] : [[a, 360], [0, b]];
-  crState.arcs.push({ cx, cy, r, intervals, color: '#94A3B8', dashed: true });
+// Animated sequential straightedge draw of two sides from top vertex -> left & right base endpoints (zero stray ruler!)
+function animateTwoSidesConnect(animState, line1El, line2El, topPt, leftPt, rightPt, onDone) {
+  animateStraightedgeDraw(animState, line1El, topPt.x, topPt.y, leftPt.x, leftPt.y, { duration: 240 }, () => {
+    animateStraightedgeDraw(animState, line2El, topPt.x, topPt.y, rightPt.x, rightPt.y, { duration: 240 }, onDone);
+  });
 }
 
 export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete, previewVictory = false }) {
@@ -118,7 +123,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     lessonTitle: '尺规作三角形',
     totalSteps: TOTAL_STEPS,
     stepLabels: [
-      '复制等边三角形', '第三个顶点在哪里', '两种等腰三角形', '只有接触点算吗',
+      '科技节等边三角形徽章', '第三个顶点在哪里', '两种等腰三角形', '只有接触点算吗',
       '理知识：尺规作三角形', '设计等腰窗花', '机器人三角支架', '奥林匹斯三角徽章'
     ],
     local,
@@ -150,14 +155,14 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     openNotesDialog('尺规作三角形', `
       <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:10px 12px;">
         <div style="font-weight:800;color:#142845;margin-bottom:4px;">用尺规作三角形的方法</div>
-        <div>1. 先在基线上截取一条与底边等长的线段。</div>
-        <div>2. 以底边两端点为针尖，分别按另外两条边的长度画弧。</div>
-        <div>3. 找到两条圆弧的真实交点作为第三个顶点，再用无刻度直尺连边。</div>
+        <div>1. 先用圆规量出底边长，在基线上画出同样长的底边。</div>
+        <div>2. 分别以底边两端点为针尖，按另外两条边的长度画两段相交的圆弧。</div>
+        <div>3. 两段圆弧的交点就是第三个顶点，连接三点即可得到三角形。</div>
       </div>
       <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:10px 12px;">
         <div style="font-weight:800;color:#142845;margin-bottom:4px;">三角形三边关系</div>
         <div>• <strong>三角形任意两边的长度之和必须大于第三边</strong>。</div>
-        <div>• 若两边之和小于或等于第三边，两圆弧不相交或只落在底边上共线，都不能围成三角形。</div>
+        <div>• 若两边之和小于或等于第三边，两段圆弧不相交或只落在底边上共线，都不能围成三角形。</div>
       </div>
     `);
   }
@@ -185,70 +190,93 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
   }
 
   /* ==========================================================================
-     Step 0: 复制等边三角形徽章 (320×204)
-     样图 A(26,86) B(96,86) C(61,25.38), len=70
-     作图 D(126,180) E(196,180) F(161,119.38)
+     Step 0: 学例题第 1 题｜科技节等边三角形徽章 (320×204 -> 320×302 on proof!)
+     样图 A(28,84) B(98,84) C(63,23.4), len=70
+     作图 D(126,178) E(196,178) F(161,117.4)
+     Phases: 0=量AB -> 1=点D画DE -> 2=D画弧 -> 3=点E移圆规 -> 4=E画弧 -> 5=点F连边 -> 6=完成
      ========================================================================== */
   function renderStep0(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const p = local.s0Phase;
-    const cY = 86 - 35 * SQRT3; // 25.38
-    const fY = 180 - 35 * SQRT3; // 119.38
+    const A = { x: 28, y: 84 }, B = { x: 98, y: 84 }, C = { x: 63, y: 84 - 35 * SQRT3 };
+    const D = { x: 126, y: 178 }, E = { x: 196, y: 178 }, F = { x: 161, y: 178 - 35 * SQRT3 };
+    const L = 70;
+    const svgH = locked ? 302 : 204;
+
+    const proofEdges = [
+      { label: 'FD', color: '#C88D2A', x1: F.x, y1: F.y, x2: D.x, y2: D.y },
+      { label: 'FE', color: '#1F9D63', x1: F.x, y1: F.y, x2: E.x, y2: E.y },
+      { label: 'DE', color: '#2C6AA0', x1: D.x, y1: D.y, x2: E.x, y2: E.y }
+    ];
+    const proofOpts = { alignX: 88, dividerY: 204, rowStartY: 230, rowGap: 24, equalEndCount: 3, caption: '右端重合 · 三边等长' };
 
     const staticRef = `
-      <polygon points="26,86 96,86 61,${cY.toFixed(1)}" fill="rgba(44,106,160,0.08)" stroke="#2C6AA0" stroke-width="2.4" stroke-linejoin="round"/>
-      <text x="61" y="75" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2C6AA0">样图</text>
-      <circle cx="26" cy="86" r="3.6" fill="#2C6AA0" stroke="#FFF" stroke-width="1.3"/>
-      <text x="17" y="96" font-size="11.5" font-weight="800" fill="#172B46">A</text>
-      <circle cx="96" cy="86" r="3.6" fill="#2C6AA0" stroke="#FFF" stroke-width="1.3"/>
-      <text x="103" y="96" font-size="11.5" font-weight="800" fill="#172B46">B</text>
-      <circle cx="61" cy="${cY.toFixed(1)}" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.3"/>
-      <text x="61" y="${(cY - 8).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">C</text>
+      <!-- Sample equilateral triangle ABC -->
+      <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y.toFixed(1)}" fill="rgba(44,106,160,0.08)" stroke="#2C6AA0" stroke-width="2.4" stroke-linejoin="round"/>
+      ${p >= 1 ? `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#C88D2A" stroke-width="3.6" stroke-linecap="round"/>` : ''}
+      <text x="${C.x}" y="73" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2C6AA0">样图</text>
+      <circle cx="${A.x}" cy="${A.y}" r="3.6" fill="${p === 0 ? '#C88D2A' : '#2C6AA0'}" stroke="#FFF" stroke-width="1.3"/>
+      <text x="${A.x - 10}" y="${A.y + 14}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#172B46">A</text>
+      <circle cx="${B.x}" cy="${B.y}" r="3.6" fill="#2C6AA0" stroke="#FFF" stroke-width="1.3"/>
+      <text x="${B.x + 9}" y="${B.y + 14}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#172B46">B</text>
+      <circle cx="${C.x}" cy="${C.y.toFixed(1)}" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.3"/>
+      <text x="${C.x}" y="${(C.y - 12).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#172B46">C</text>
 
-      <line x1="126" y1="180" x2="286" y2="180" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="5 3"/>
-      ${p >= 1 ? `
-        <path d="${svgArc(126, 180, 70, -14, 14)}" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"/>
-        <line x1="126" y1="180" x2="196" y2="180" stroke="${p >= 4 ? '#237A4B' : '#C88D2A'}" stroke-width="3.2" stroke-linecap="round"/>
-        <circle cx="196" cy="180" r="4.2" fill="${p >= 4 ? '#237A4B' : '#C88D2A'}" stroke="#FFF" stroke-width="1.5"/>
-        <text x="196" y="196" text-anchor="middle" font-size="12" font-weight="800" fill="${p >= 4 ? '#237A4B' : '#9A6B19'}">E</text>
+      <!-- Baseline ray from D (E is NOT shown until Phase 2!) -->
+      <line x1="${D.x}" y1="${D.y}" x2="288" y2="${D.y}" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="5 3"/>
+      <line id="s0-base-live" x1="${D.x}" y1="${D.y}" x2="${p >= 2 ? E.x : D.x}" y2="${D.y}" stroke="${p >= 6 ? '#237A4B' : '#C88D2A'}" stroke-width="3.2" stroke-linecap="round"/>
+      ${p >= 2 ? `
+        <path d="${svgArc(D.x, D.y, L, -14, 14)}" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-dasharray="3.5 3" stroke-linecap="round"/>
+        <circle cx="${E.x}" cy="${E.y}" r="4.2" fill="${p === 4 ? '#C88D2A' : (p >= 6 ? '#237A4B' : '#173257')}" stroke="#FFF" stroke-width="1.5"/>
+        <text x="${E.x}" y="${E.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="${p >= 6 ? '#237A4B' : '#172B46'}">E</text>
       ` : ''}
-      <circle cx="126" cy="180" r="4.2" fill="#173257" stroke="#FFF" stroke-width="1.5"/>
-      <text x="126" y="196" text-anchor="middle" font-size="12" font-weight="800" fill="#172B46">D</text>
+      <circle cx="${D.x}" cy="${D.y}" r="4.2" fill="${p === 2 ? '#C88D2A' : '#173257'}" stroke="#FFF" stroke-width="1.5"/>
+      <text x="${D.x}" y="${D.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">D</text>
     `;
 
+    // Preserved drawn arcs (NEVER disappear once drawn!)
     const savedArcsSvg = `
-      ${p >= 2 ? `<path d="${svgArc(126, 180, 70, -82, -22)}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
-      ${p >= 3 ? `<path d="${svgArc(196, 180, 70, -158, -98)}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
+      ${p >= 3 ? `<path d="${svgArc(D.x, D.y, L, -76, -8)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
+      ${p >= 5 ? `<path d="${svgArc(E.x, E.y, L, -172, -104)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
     `;
 
-    const doneTriSvg = p >= 4 ? `
-      <polygon points="126,180 196,180 161,${fY.toFixed(1)}" fill="rgba(35,122,75,0.13)" stroke="#237A4B" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="161" cy="${fY.toFixed(1)}" r="4.4" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
-      <text x="161" y="${(fY - 9).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#237A4B">F</text>
-    ` : '';
+    const doneTriSvg = p >= 6 ? `
+      <polygon points="${D.x},${D.y} ${E.x},${E.y} ${F.x},${F.y.toFixed(1)}" fill="rgba(35,122,75,0.12)" stroke="${locked ? '#94A3B8' : '#237A4B'}" stroke-width="${locked ? 2.2 : 3}" stroke-linejoin="round"/>
+      <circle cx="${F.x}" cy="${F.y.toFixed(1)}" r="4.4" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
+      <text x="${F.x}" y="${(F.y - 10).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#237A4B">F</text>
+    ` : (p === 5 ? `
+      <line id="s0-side-fd" x1="${F.x}" y1="${F.y.toFixed(1)}" x2="${F.x}" y2="${F.y.toFixed(1)}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
+      <line id="s0-side-fe" x1="${F.x}" y1="${F.y.toFixed(1)}" x2="${F.x}" y2="${F.y.toFixed(1)}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
+      <text x="${F.x}" y="${(F.y - 16).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#C93B2B">F</text>
+    ` : '');
 
-    // Floating bubble disappears at p >= 4
+    // Tight target-anchored floating bubbles (1 bubble per phase, auto-dismisses at p >= 6!)
     let topTip = '';
     let canvasTip = '';
-    if (p === 0) topTip = renderFloatTip('第一步', '点红点 B，量边长并截出底边 DE', { arrowPct: 30 });
-    else if (p === 1) canvasTip = renderCanvasTip('第二步', '拖蓝色笔尖，以 D 为针尖向上画弧', { xPct: 56, yPct: 16, arrowPct: 52 });
-    else if (p === 2) canvasTip = renderCanvasTip('第三步', '再以 E 为针尖向左上方画弧', { xPct: 54, yPct: 16, arrowPct: 46 });
-    else if (p === 3) canvasTip = renderCanvasTip('第四步', '点红点交点 F，用直尺连成三角形', { xPct: 52, yPct: 24, arrowPct: 50 });
+    if (!locked) {
+      if (p === 0) topTip = renderFloatTip('第一步', '点击 B 点，量出样图的底边长', { arrowPct: 32 });
+      else if (p === 1) canvasTip = renderCanvasTip('第二步', '点击 D 点，画出同样长的底边', { xPct: 50, yPct: 55, arrowPct: 34 });
+      else if (p === 2) canvasTip = renderCanvasTip('第三步', '拖动蓝色笔尖，沿箭头画弧', { xPct: 60, yPct: 26, arrowPct: 54 });
+      else if (p === 3) canvasTip = renderCanvasTip('第四步', '点击 E 点，移动圆规', { xPct: 62, yPct: 30, arrowPct: 50 });
+      else if (p === 4) canvasTip = renderCanvasTip('第五步', '拖动笔尖，直到两段圆弧相交', { xPct: 54, yPct: 24, arrowPct: 42 });
+      else if (p === 5) canvasTip = renderCanvasTip('第六步', '点击交点 F，连接三角形', { xPct: 60, yPct: 26, arrowPct: 36 });
+    }
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">科技节需要和样图同样大的等边三角形徽章。用尺规在底边上方作出它，保留作图痕迹。</h1>
+      <h1 class="duo-prompt-stem">科技节要制作三角形徽章。请用尺规照着样图，画一个同样大的等边三角形。</h1>
       <div class="duo-stage" style="gap:8px;">
         <div id="cr-host"></div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[0], '先截取和样图边长相等的底边 DE，再分别以 D、E 为针尖用同一开口画弧，双弧交点就是第三个顶点 F。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[0], '先量出样图 AB 的长度并画到底边 DE 上，再分别以 D、E 为针尖画两段相交的圆弧，交点 F 就是第三个顶点。') : ''}
       </div>
     `;
 
-    if (p === 1 || p === 2) {
-      const isD = p === 1;
-      const cx = isD ? 126 : 196;
-      const cy = 180;
-      const targetAngle = isD ? -60 : -120;
-      mountCompassRuler(mainEl.querySelector('#cr-host'), {
+    const host = mainEl.querySelector('#cr-host');
+    if (p === 2 || p === 4) {
+      const isD = p === 2;
+      const cx = isD ? D.x : E.x;
+      const cy = D.y;
+      const targetAngle = isD ? -62 : -118;
+      mountCompassRuler(host, {
         width: 320,
         height: 204,
         tools: ['compass'],
@@ -262,16 +290,25 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         presetCompass: {
           cx,
           cy,
-          r: 70,
+          r: L,
           centerId: isD ? 'D' : 'E',
-          startDeg: isD ? -22 : -158,
+          startDeg: isD ? -8 : -172,
           arcColor: '#C88D2A',
           showGuideCircle: false,
           showRotateHint: true,
-          hideOnComplete: false,
-          isCompleted: () => false
+          rotateHintDir: isD ? 'ccw' : 'cw',
+          labelParts: false,
+          hideOnComplete: true,
+          isCompleted: (st) => hasArcCoveringAngles(st, cx, cy, L, [targetAngle], { angleTol: 9 })
         },
         state: local.s0CR,
+        onUndo: () => {
+          audio.tap();
+          local.s0CR = createEmptyCRState('compass');
+          local.s0Phase = Math.max(0, local.s0Phase - 1);
+          local.feedback = null;
+          render();
+        },
         onReset: () => {
           local.s0Phase = 0;
           local.s0CR = createEmptyCRState('compass');
@@ -279,64 +316,112 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
           render();
         },
         onStateChange: () => {
-          if (hasArcCoveringAngles(local.s0CR, cx, cy, 70, [targetAngle], { angleTol: 10 })) {
+          if (hasArcCoveringAngles(local.s0CR, cx, cy, L, [targetAngle], { angleTol: 9 })) {
             audio.pop();
             local.s0CR = createEmptyCRState('compass');
-            local.s0Phase = isD ? 2 : 3;
+            local.s0Phase = isD ? 3 : 5;
           }
           local.feedback = null;
           render();
         }
       });
     } else {
-      const host = mainEl.querySelector('#cr-host');
+      let restingCompass = '';
+      if (p === 0) {
+        restingCompass = buildRealisticCompassInnerSVG(A.x, A.y, A.x + 28, A.y, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 28, width: 320, height: svgH });
+      } else if (p === 1) {
+        restingCompass = buildRealisticCompassInnerSVG(A.x, A.y, B.x, B.y, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L, width: 320, height: svgH });
+      } else if (p === 3) {
+        const rad = (-66 * Math.PI) / 180;
+        restingCompass = buildRealisticCompassInnerSVG(D.x, D.y, D.x + L * Math.cos(rad), D.y + L * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L, width: 320, height: svgH });
+      }
+
       host.innerHTML = `
         <div class="cr-shell is-minimal">
           ${topTip}
           <div class="cr-canvas-plain">
             ${canvasTip}
-            <svg class="cr-svg" viewBox="0 0 320 204" role="img" aria-label="作等边三角形徽章">
+            <svg class="cr-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="作等边三角形徽章">
               ${staticRef}
               ${savedArcsSvg}
               ${doneTriSvg}
-              <g id="s0-anim-layer">
-                ${p === 0 ? buildRealisticCompassInnerSVG(26, 86, 56, 86, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 30, width: 320, height: 204 }) : ''}
-              </g>
-              ${p === 0 && !locked ? `<g id="s0-tap-b" style="cursor:pointer;">${svgRedPulseTarget(96, 86)}</g>` : ''}
-              ${p === 3 && !locked ? `<g id="s0-tap-f" style="cursor:pointer;">${svgRedPulseTarget(161, fY)}</g>` : ''}
-              ${p === 4 && !locked ? svgStraightedgeBar(126, 180, 161, fY, { pad: 8 }) : ''}
+              <g id="s0-anim-layer" pointer-events="none">${restingCompass}</g>
+              ${p === 0 && !locked ? `<g id="s0-tap-b" style="cursor:pointer;">${svgRedPulseTarget(B.x, B.y)}</g>` : ''}
+              ${p === 1 && !locked ? `<g id="s0-tap-d" style="cursor:pointer;">${svgRedPulseTarget(D.x, D.y)}</g>` : ''}
+              ${p === 3 && !locked ? `<g id="s0-tap-e" style="cursor:pointer;">${svgRedPulseTarget(E.x, E.y)}</g>` : ''}
+              ${p === 5 && !locked ? `<g id="s0-tap-f" style="cursor:pointer;">${svgRedPulseTarget(F.x, F.y)}</g>` : ''}
+              ${locked ? `<g id="s0-proof-layer">${local.s0ProofAnim === 'play' ? renderTriangleProofFrameSVG(proofEdges, 0, proofOpts) : renderTriangleProofFrameSVG(proofEdges, 3000, proofOpts)}</g>` : ''}
             </svg>
           </div>
-          <div class="cr-bottom-bar">
-            <div class="cr-util-group">
-              <button class="cr-util-btn" id="s0-undo" type="button" ${p === 0 || locked ? 'disabled' : ''}>撤销</button>
-              <button class="cr-util-btn" id="s0-reset" type="button" ${p === 0 || locked ? 'disabled' : ''}>重画</button>
+          ${!locked ? `
+            <div class="cr-bottom-bar">
+              <div class="cr-util-group">
+                <button class="cr-util-btn" id="s0-undo" type="button" ${p === 0 ? 'disabled' : ''}>撤销</button>
+                <button class="cr-util-btn" id="s0-reset" type="button" ${p === 0 ? 'disabled' : ''}>重画</button>
+              </div>
             </div>
-          </div>
+          ` : ''}
         </div>
       `;
 
+      if (locked && local.s0ProofAnim === 'play') {
+        local.s0ProofAnim = 'done';
+        animateTriangleProof(animState, host.querySelector('#s0-proof-layer'), proofEdges, proofOpts);
+      }
+
+      // Step 1 -> 2: Click B to measure AB
       host.querySelector('#s0-tap-b')?.addEventListener('click', () => {
         if (locked || local.s0Phase !== 0) return;
         audio.tap();
         const layer = host.querySelector('#s0-anim-layer');
-        animateCompassGlide(animState, layer, { cx: 26, cy: 86, r: 30, ang: 0 }, { cx: 26, cy: 86, r: 70, ang: 0 }, { width: 320, height: 204, duration: 280 }, () => {
-          animateCompassGlide(animState, layer, { cx: 26, cy: 86, r: 70, ang: 0 }, { cx: 126, cy: 180, r: 70, ang: 0 }, { width: 320, height: 204, duration: 380 }, () => {
+        animateCompassGlide(animState, layer, { cx: A.x, cy: A.y, r: 28, ang: 0 }, { cx: A.x, cy: A.y, r: L, ang: 0 }, { width: 320, height: 204, duration: 280 }, () => {
+          audio.pop();
+          local.s0Phase = 1;
+          local.feedback = null;
+          render();
+        });
+      });
+
+      // Step 2 -> 3: Click D to transfer AB length and draw DE + generate E
+      host.querySelector('#s0-tap-d')?.addEventListener('click', () => {
+        if (locked || local.s0Phase !== 1) return;
+        audio.tap();
+        const layer = host.querySelector('#s0-anim-layer');
+        animateCompassGlide(animState, layer, { cx: A.x, cy: A.y, r: L, ang: 0 }, { cx: D.x, cy: D.y, r: L, ang: 0 }, { width: 320, height: 204, duration: 380 }, () => {
+          animateStraightedgeDraw(animState, host.querySelector('#s0-base-live'), D.x, D.y, E.x, E.y, { duration: 260 }, () => {
             audio.pop();
             local.s0CR = createEmptyCRState('compass');
-            local.s0Phase = 1;
+            local.s0Phase = 2;
             local.feedback = null;
             render();
           });
         });
       });
 
-      host.querySelector('#s0-tap-f')?.addEventListener('click', () => {
+      // Step 4 -> 5: Click E to move fixed needle to E keeping opening unchanged
+      host.querySelector('#s0-tap-e')?.addEventListener('click', () => {
         if (locked || local.s0Phase !== 3) return;
-        audio.pop();
-        local.s0Phase = 4;
-        local.feedback = null;
-        render();
+        audio.tap();
+        const layer = host.querySelector('#s0-anim-layer');
+        animateCompassGlide(animState, layer, { cx: D.x, cy: D.y, r: L, ang: -66 }, { cx: E.x, cy: E.y, r: L, ang: -172 }, { width: 320, height: 204, duration: 380 }, () => {
+          audio.pop();
+          local.s0CR = createEmptyCRState('compass');
+          local.s0Phase = 4;
+          local.feedback = null;
+          render();
+        });
+      });
+
+      // Step 6 -> Done: Click intersection F to connect FD and FE smoothly
+      host.querySelector('#s0-tap-f')?.addEventListener('click', () => {
+        if (locked || local.s0Phase !== 5) return;
+        audio.tap();
+        animateTwoSidesConnect(animState, host.querySelector('#s0-side-fd'), host.querySelector('#s0-side-fe'), F, D, E, () => {
+          audio.pop();
+          local.s0Phase = 6;
+          local.feedback = null;
+          render();
+        });
       });
 
       host.querySelector('#s0-undo')?.addEventListener('click', () => {
@@ -360,15 +445,20 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
 
     bindHint(mainEl, 0);
 
-    const ready = local.s0Phase >= 4;
+    const ready = local.s0Phase >= 6;
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready,
-      missingMsg: '请按提示步骤用圆规截底边、画双弧并点交点 F 连成三角形',
+      missingMsg: '请按提示步骤量出边长、画底边与两段圆弧，并点交点 F 连接三角形',
       onCheck: () => {
         recordResult(0, true);
         audio.correct();
-        local.feedback = { ok: true, head: '✦ 等边三角形徽章作出啦！', msg: '两条圆弧的交点 F 到 D、E 的距离都等于已知边长，所以三条边等长。' };
+        local.s0ProofAnim = 'play';
+        local.feedback = {
+          ok: true,
+          head: '✦ 三条边一样长！',
+          msg: '两段圆弧的交点 F 到 D、E 的距离，都等于刚才量出的边长，所以这个三角形是等边三角形。'
+        };
         render();
       },
       onContinue: () => session.advanceNext(),
@@ -468,9 +558,6 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
 
   /* ==========================================================================
      Step 2: 两种等腰三角形都能画吗 (320×194，双标签 + 选项上移 + 零工具栏)
-     长线段=90, 短线段=40
-     Tab1 (long): 底=40 A(140,172) B(180,172), 腰=90, C(160, 84.25)
-     Tab2 (short): 底=90 A(115,142) B(205,142), 腰=40, 空隙 155..165
      ========================================================================== */
   function renderStep2(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
@@ -534,9 +621,9 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       const baseSvg = `
         <line x1="140" y1="172" x2="180" y2="172" stroke="#2C6AA0" stroke-width="3.2" stroke-linecap="round"/>
         <circle cx="140" cy="172" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
-        <text x="131" y="186" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">A</text>
+        <text x="131" y="187" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">A</text>
         <circle cx="180" cy="172" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
-        <text x="189" y="186" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">B</text>
+        <text x="189" y="187" text-anchor="middle" font-size="11.5" font-weight="800" fill="#172B46">B</text>
         <text x="160" y="188" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2C6AA0">底(短)</text>
       `;
       const savedArcs = `
@@ -559,6 +646,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       if (p === 1 || p === 2) {
         const isA = p === 1;
         const cx = isA ? 140 : 180;
+        const targetAng = isA ? -77 : -103;
         mountCompassRuler(host, {
           width: 320,
           height: 194,
@@ -579,10 +667,18 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
             arcColor: '#C88D2A',
             showGuideCircle: false,
             showRotateHint: true,
-            hideOnComplete: false,
-            isCompleted: () => false
+            rotateHintDir: isA ? 'ccw' : 'cw',
+            labelParts: false,
+            hideOnComplete: true,
+            isCompleted: (st) => hasArcCoveringAngles(st, cx, 172, 90, [targetAng], { angleTol: 9 })
           },
           state: local.s2LongCR,
+          onUndo: () => {
+            audio.tap();
+            local.s2LongCR = createEmptyCRState('compass');
+            local.s2LongPhase = Math.max(0, local.s2LongPhase - 1);
+            render();
+          },
           onReset: () => {
             local.s2LongPhase = 0;
             local.s2LongCR = createEmptyCRState('compass');
@@ -590,7 +686,6 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
             render();
           },
           onStateChange: () => {
-            const targetAng = isA ? -77 : -103;
             if (hasArcCoveringAngles(local.s2LongCR, cx, 172, 90, [targetAng], { angleTol: 9 })) {
               audio.pop();
               local.s2LongCR = createEmptyCRState('compass');
@@ -685,12 +780,15 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
       let topTip = '';
       let canvasTip = '';
       if (p === 0) topTip = renderFloatTip('第一步', '点短线段红点，取短线段作腰', { arrowPct: 24 });
-      else if (p === 1) canvasTip = renderCanvasTip('第二步', '拖蓝色笔尖，绕 A 向右画半圆', { xPct: 50, yPct: 30, arrowPct: 42 });
-      else if (p === 2) canvasTip = renderCanvasTip('第三步', '绕 B 向左画半圆，看两弧能否相交', { xPct: 52, yPct: 30, arrowPct: 58 });
+      else if (p === 1) canvasTip = renderCanvasTip('第二步', '拖蓝色笔尖，绕 A 向右画半圆弧', { xPct: 50, yPct: 30, arrowPct: 42 });
+      else if (p === 2) canvasTip = renderCanvasTip('第三步', '绕 B 向左画半圆弧，看两弧能否相交', { xPct: 52, yPct: 30, arrowPct: 58 });
 
       if (p === 1 || p === 2) {
         const isA = p === 1;
         const cx = isA ? 115 : 205;
+        const isDone = (st) => isA
+          ? hasArcCoveringSpan(st, 115, 146, 40, -60, 60, 95)
+          : hasArcCoveringSpan(st, 205, 146, 40, 120, 240, 95);
         mountCompassRuler(host, {
           width: 320,
           height: 204,
@@ -711,10 +809,18 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
             arcColor: '#2C6AA0',
             showGuideCircle: false,
             showRotateHint: true,
-            hideOnComplete: false,
-            isCompleted: () => false
+            rotateHintDir: 'cw',
+            labelParts: false,
+            hideOnComplete: true,
+            isCompleted: isDone
           },
           state: local.s2ShortCR,
+          onUndo: () => {
+            audio.tap();
+            local.s2ShortCR = createEmptyCRState('compass');
+            local.s2ShortPhase = Math.max(0, local.s2ShortPhase - 1);
+            render();
+          },
           onReset: () => {
             local.s2ShortPhase = 0;
             local.s2ShortCR = createEmptyCRState('compass');
@@ -722,10 +828,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
             render();
           },
           onStateChange: () => {
-            const done = isA
-              ? hasArcCoveringSpan(local.s2ShortCR, 115, 146, 40, -60, 60, 95)
-              : hasArcCoveringSpan(local.s2ShortCR, 205, 146, 40, 120, 240, 95);
-            if (done) {
+            if (isDone(local.s2ShortCR)) {
               audio.pop();
               local.s2ShortCR = createEmptyCRState('compass');
               local.s2ShortPhase = isA ? 2 : 3;
@@ -833,7 +936,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
   }
 
   /* ==========================================================================
-     Step 3: 只有接触点，算三角形吗 (320×166，选项上移，4+4=8 共线相切)
+     Step 3: 只有接触点，算三角形吗 (320×178，选项上移，4+4=8 共线相切)
      ========================================================================== */
   function renderStep3(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
@@ -890,13 +993,16 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     let topTip = '';
     let canvasTip = '';
     if (p === 0) topTip = renderFloatTip('第一步', '点短杆红点，取 4厘米开口', { arrowPct: 22 });
-    else if (p === 1) canvasTip = renderCanvasTip('第二步', '拖蓝色笔尖，绕 A 向右画半圆', { xPct: 50, yPct: 24, arrowPct: 42 });
-    else if (p === 2) canvasTip = renderCanvasTip('第三步', '再绕 B 向左画半圆，看接触点在哪', { xPct: 52, yPct: 24, arrowPct: 58 });
+    else if (p === 1) canvasTip = renderCanvasTip('第二步', '拖蓝色笔尖，绕 A 向右画半圆弧', { xPct: 50, yPct: 24, arrowPct: 42 });
+    else if (p === 2) canvasTip = renderCanvasTip('第三步', '再绕 B 向左画半圆弧，看接触点在哪', { xPct: 52, yPct: 24, arrowPct: 58 });
 
     const host = mainEl.querySelector('#cr-host');
     if (p === 1 || p === 2) {
       const isA = p === 1;
       const cx = isA ? 120 : 200;
+      const isDone = (st) => isA
+        ? hasArcCoveringSpan(st, 120, 122, 40, -60, 60, 95)
+        : hasArcCoveringSpan(st, 200, 122, 40, 120, 240, 95);
       mountCompassRuler(host, {
         width: 320,
         height: 178,
@@ -917,10 +1023,18 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
           arcColor: isA ? '#C88D2A' : '#2C6AA0',
           showGuideCircle: false,
           showRotateHint: true,
-          hideOnComplete: false,
-          isCompleted: () => false
+          rotateHintDir: 'cw',
+          labelParts: false,
+          hideOnComplete: true,
+          isCompleted: isDone
         },
         state: local.s3CR,
+        onUndo: () => {
+          audio.tap();
+          local.s3CR = createEmptyCRState('compass');
+          local.s3Phase = Math.max(0, local.s3Phase - 1);
+          render();
+        },
         onReset: () => {
           local.s3Phase = 0;
           local.s3CR = createEmptyCRState('compass');
@@ -928,10 +1042,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
           render();
         },
         onStateChange: () => {
-          const done = isA
-            ? hasArcCoveringSpan(local.s3CR, 120, 122, 40, -60, 60, 95)
-            : hasArcCoveringSpan(local.s3CR, 200, 122, 40, 120, 240, 95);
-          if (done) {
+          if (isDone(local.s3CR)) {
             audio.pop();
             local.s3CR = createEmptyCRState('compass');
             local.s3Phase = isA ? 2 : 3;
@@ -1008,7 +1119,7 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready,
-      missingMsg: local.s3Phase < 3 ? '请先按步骤用圆规画两条半圆观察接触点' : '请在上方选择「能围成」或「不能围成」',
+      missingMsg: local.s3Phase < 3 ? '请先按步骤用圆规画两条半圆弧观察接触点' : '请在上方选择「能围成」或「不能围成」',
       onCheck: () => {
         const ok = local.s3Pick === '不能围成';
         recordResult(3, ok);
@@ -1146,70 +1257,97 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
   }
 
   /* ==========================================================================
-     Step 5: 做练习 1/3 设计等腰窗花 (320×205, 腰=70, 底=60)
-     A(115,178)->B(175,178), C(145, 114.75)
+     Step 5: 做练习第 1 题｜设计等腰窗花 (320×205 -> 320×302 on proof!)
+     长线段=74, 短线段=56; A(132,174) B(188,174) C(160,105.5) — generous L/R margin!
+     Phases: 0=量短底 -> 1=点A画底AB -> 2=量长斜边 -> 3=点A放圆规 -> 4=A画弧 -> 5=点B移圆规 -> 6=B画弧 -> 7=点C连边 -> 8=完成
      ========================================================================== */
   function renderStep5(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const p = local.s5Phase;
-    const cY = 178 - Math.sqrt(70 * 70 - 30 * 30); // 114.75
+    const L_LEG = 74, L_BASE = 56;
+    const Y_LONG = 44, Y_SHORT = 68;
+    const A = { x: 132, y: 186 }, B = { x: 188, y: 186 };
+    const C = { x: 160, y: 186 - Math.sqrt(L_LEG * L_LEG - 28 * 28) }; // 117.5
+    const angA = (Math.atan2(C.y - A.y, C.x - A.x) * 180) / Math.PI; // -67.77°
+    const angB = (Math.atan2(C.y - B.y, C.x - B.x) * 180) / Math.PI; // -112.23°
+    const svgH = locked ? 316 : 218;
+
+    const proofEdges = [
+      { label: 'CA', color: '#C88D2A', x1: C.x, y1: C.y, x2: A.x, y2: A.y },
+      { label: 'CB', color: '#D97706', x1: C.x, y1: C.y, x2: B.x, y2: B.y },
+      { label: 'AB', color: '#2C6AA0', x1: A.x, y1: A.y, x2: B.x, y2: B.y }
+    ];
+    const proofOpts = { alignX: 88, dividerY: 216, rowStartY: 242, rowGap: 24, equalEndCount: 2, caption: '两条腰一样长' };
 
     const staticSvg = `
-      <line x1="22" y1="30" x2="92" y2="30" stroke="#C88D2A" stroke-width="3.2" stroke-linecap="round"/>
-      <circle cx="22" cy="30" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
-      <circle cx="92" cy="30" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
-      <text x="102" y="34" font-size="11" font-weight="800" fill="#9A6B19">长线段（腰）</text>
+      <!-- Top reference segments (always preserved!) -->
+      <line x1="24" y1="${Y_LONG}" x2="${24 + L_LEG}" y2="${Y_LONG}" stroke="#C88D2A" stroke-width="${p >= 3 ? 3.8 : 3.2}" stroke-linecap="round"/>
+      <circle cx="24" cy="${Y_LONG}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+      <circle cx="${24 + L_LEG}" cy="${Y_LONG}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+      <text x="${24 + L_LEG + 15}" y="${Y_LONG + 4}" font-size="11" font-weight="800" fill="#9A6B19">长线段（斜边）</text>
 
-      <line x1="22" y1="54" x2="82" y2="54" stroke="#2C6AA0" stroke-width="3.2" stroke-linecap="round"/>
-      <circle cx="22" cy="54" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
-      <circle cx="82" cy="54" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
-      <text x="92" y="58" font-size="11" font-weight="800" fill="#2C6AA0">短线段（底）</text>
-      <line x1="16" y1="68" x2="304" y2="68" stroke="#E8DEC6" stroke-width="1.2"/>
+      <line x1="24" y1="${Y_SHORT}" x2="${24 + L_BASE}" y2="${Y_SHORT}" stroke="#2C6AA0" stroke-width="${p === 1 ? 3.8 : 3.2}" stroke-linecap="round"/>
+      <circle cx="24" cy="${Y_SHORT}" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
+      <circle cx="${24 + L_BASE}" cy="${Y_SHORT}" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
+      <text x="${24 + L_BASE + 15}" y="${Y_SHORT + 4}" font-size="11" font-weight="800" fill="#2C6AA0">短线段（底边）</text>
+      <line x1="16" y1="82" x2="304" y2="82" stroke="#E8DEC6" stroke-width="1.2"/>
 
-      <line x1="115" y1="178" x2="282" y2="178" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="5 3"/>
-      ${p >= 1 ? `
-        <path d="${svgArc(115, 178, 60, -14, 14)}" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"/>
-        <line x1="115" y1="178" x2="175" y2="178" stroke="${p >= 4 ? '#237A4B' : '#2C6AA0'}" stroke-width="3.2" stroke-linecap="round"/>
-        <circle cx="175" cy="178" r="4" fill="${p >= 4 ? '#237A4B' : '#2C6AA0'}" stroke="#FFF" stroke-width="1.4"/>
-        <text x="175" y="194" text-anchor="middle" font-size="12" font-weight="800" fill="${p >= 4 ? '#237A4B' : '#2C6AA0'}">B</text>
+      <!-- Baseline ray from A (B hidden until p >= 2!) -->
+      <line x1="${A.x}" y1="${A.y}" x2="286" y2="${A.y}" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="5 3"/>
+      <line id="s5-base-live" x1="${A.x}" y1="${A.y}" x2="${p >= 2 ? B.x : A.x}" y2="${A.y}" stroke="${p >= 8 ? '#237A4B' : '#2C6AA0'}" stroke-width="3.2" stroke-linecap="round"/>
+      ${p >= 2 ? `
+        <path d="${svgArc(A.x, A.y, L_BASE, -14, 14)}" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="3.5 3" stroke-linecap="round"/>
+        <circle cx="${B.x}" cy="${B.y}" r="4.1" fill="${p === 6 ? '#C88D2A' : (p >= 8 ? '#237A4B' : '#173257')}" stroke="#FFF" stroke-width="1.4"/>
+        <text x="${B.x}" y="${B.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="${p >= 8 ? '#237A4B' : '#172B46'}">B</text>
       ` : ''}
-      <circle cx="115" cy="178" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
-      <text x="115" y="194" text-anchor="middle" font-size="12" font-weight="800" fill="#172B46">A</text>
+      <circle cx="${A.x}" cy="${A.y}" r="4.1" fill="${p === 4 ? '#C88D2A' : '#173257'}" stroke="#FFF" stroke-width="1.4"/>
+      <text x="${A.x}" y="${A.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">A</text>
     `;
 
     const savedArcs = `
-      ${p >= 2 ? `<path d="${svgArc(115, 178, 70, -86, -24)}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
-      ${p >= 3 ? `<path d="${svgArc(175, 178, 70, -156, -94)}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
+      ${p >= 5 ? `<path d="${svgArc(A.x, A.y, L_LEG, angA - 16, -10)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
+      ${p >= 7 ? `<path d="${svgArc(B.x, B.y, L_LEG, -170, angB + 16)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
     `;
 
-    const doneTri = p >= 4 ? `
-      <polygon points="115,178 175,178 145,${cY.toFixed(1)}" fill="rgba(35,122,75,0.13)" stroke="#237A4B" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="145" cy="${cY.toFixed(1)}" r="4.3" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
-      <text x="145" y="${(cY - 8).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="900" fill="#237A4B">C</text>
-    ` : '';
+    const doneTri = p >= 8 ? `
+      <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y.toFixed(1)}" fill="rgba(35,122,75,0.12)" stroke="${locked ? '#94A3B8' : '#237A4B'}" stroke-width="${locked ? 2.2 : 3}" stroke-linejoin="round"/>
+      <circle cx="${C.x}" cy="${C.y.toFixed(1)}" r="4.3" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
+      <text x="${C.x}" y="${(C.y - 10).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#237A4B">C</text>
+    ` : (p === 7 ? `
+      <line id="s5-side-ca" x1="${C.x}" y1="${C.y.toFixed(1)}" x2="${C.x}" y2="${C.y.toFixed(1)}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
+      <line id="s5-side-cb" x1="${C.x}" y1="${C.y.toFixed(1)}" x2="${C.x}" y2="${C.y.toFixed(1)}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
+      <text x="${C.x}" y="${(C.y - 16).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#C93B2B">C</text>
+    ` : '');
 
     let topTip = '';
     let canvasTip = '';
-    if (p === 0) topTip = renderFloatTip('第一步', '点短线段红点，截取底边 AB', { arrowPct: 26 });
-    else if (p === 1) canvasTip = renderCanvasTip('第二步', '已取长线段作腰，拖笔尖从 A 向上画弧', { xPct: 54, yPct: 30, arrowPct: 50 });
-    else if (p === 2) canvasTip = renderCanvasTip('第三步', '保持相同开口，从 B 向左上方画弧', { xPct: 50, yPct: 30, arrowPct: 48 });
-    else if (p === 3) canvasTip = renderCanvasTip('第四步', '点红点交点 C，连成等腰三角形', { xPct: 48, yPct: 32, arrowPct: 46 });
+    if (!locked) {
+      if (p === 0) topTip = renderFloatTip('第一步', '点击短线段红点，量出底边长', { arrowPct: 26 });
+      else if (p === 1) canvasTip = renderCanvasTip('第二步', '点击 A 点，画出底边', { xPct: 48, yPct: 54, arrowPct: 40 });
+      else if (p === 2) topTip = renderFloatTip('第三步', '点击长线段红点，量出斜边长', { arrowPct: 32 });
+      else if (p === 3) canvasTip = renderCanvasTip('第四步', '点击 A 点，放置圆规', { xPct: 48, yPct: 54, arrowPct: 40 });
+      else if (p === 4) canvasTip = renderCanvasTip('第五步', '按住蓝色笔尖，沿箭头向上画弧', { xPct: 58, yPct: 38, arrowPct: 56 });
+      else if (p === 5) canvasTip = renderCanvasTip('第六步', '点击 B 点，移动圆规', { xPct: 60, yPct: 37, arrowPct: 48 });
+      else if (p === 6) canvasTip = renderCanvasTip('第七步', '拖动笔尖，直到两段圆弧相交', { xPct: 52, yPct: 38, arrowPct: 42 });
+      else if (p === 7) canvasTip = renderCanvasTip('第八步', '点击交点 C，连接三角形', { xPct: 50, yPct: 32, arrowPct: 50 });
+    }
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">用长线段作腰、短线段作底，在底边上方作一个等腰三角形，保留作图痕迹。</h1>
+      <h1 class="duo-prompt-stem">用长线段作两条斜边，短线段作底边，画一个等腰三角形。</h1>
       <div class="duo-stage" style="gap:8px;">
         <div id="cr-host"></div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[5], '底边只用短线段截一次；两条腰用同一开口（长线段），分别以 A、B 为针尖画弧找交点。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[5], '先用短线段画出底边 AB，再量出长线段的长度，分别以 A、B 为针尖画两段相交的圆弧找交点 C。') : ''}
       </div>
     `;
 
     const host = mainEl.querySelector('#cr-host');
-    if (p === 1 || p === 2) {
-      const isA = p === 1;
-      const cx = isA ? 115 : 175;
+    if (p === 4 || p === 6) {
+      const isA = p === 4;
+      const cx = isA ? A.x : B.x;
+      const targetAng = isA ? angA - 2 : angB + 2;
       mountCompassRuler(host, {
         width: 320,
-        height: 205,
+        height: 218,
         tools: ['compass'],
         minimalLayout: true,
         hideStepBtns: true,
@@ -1220,17 +1358,26 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         extraSvgBefore: staticSvg + savedArcs,
         presetCompass: {
           cx,
-          cy: 178,
-          r: 70,
+          cy: A.y,
+          r: L_LEG,
           centerId: isA ? 'A' : 'B',
-          startDeg: isA ? -26 : -154,
+          startDeg: isA ? -10 : -170,
           arcColor: '#C88D2A',
           showGuideCircle: false,
           showRotateHint: true,
-          hideOnComplete: false,
-          isCompleted: () => false
+          rotateHintDir: isA ? 'ccw' : 'cw',
+          labelParts: false,
+          hideOnComplete: true,
+          isCompleted: (st) => hasArcCoveringAngles(st, cx, A.y, L_LEG, [targetAng], { angleTol: 9 })
         },
         state: local.s5CR,
+        onUndo: () => {
+          audio.tap();
+          local.s5CR = createEmptyCRState('compass');
+          local.s5Phase = Math.max(0, local.s5Phase - 1);
+          local.feedback = null;
+          render();
+        },
         onReset: () => {
           local.s5Phase = 0;
           local.s5CR = createEmptyCRState('compass');
@@ -1238,86 +1385,131 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
           render();
         },
         onStateChange: () => {
-          const targetAng = isA ? -64.6 : -115.4;
-          if (hasArcCoveringAngles(local.s5CR, cx, 178, 70, [targetAng], { angleTol: 9 })) {
+          if (hasArcCoveringAngles(local.s5CR, cx, A.y, L_LEG, [targetAng], { angleTol: 9 })) {
             audio.pop();
             local.s5CR = createEmptyCRState('compass');
-            local.s5Phase = isA ? 2 : 3;
+            local.s5Phase = isA ? 5 : 7;
           }
           local.feedback = null;
           render();
         }
       });
     } else {
+      let restingCompass = '';
+      if (p === 0) restingCompass = buildRealisticCompassInnerSVG(24, Y_SHORT, 50, Y_SHORT, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 26, width: 320, height: svgH });
+      else if (p === 1) restingCompass = buildRealisticCompassInnerSVG(24, Y_SHORT, 24 + L_BASE, Y_SHORT, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_BASE, width: 320, height: svgH });
+      else if (p === 2) restingCompass = buildRealisticCompassInnerSVG(24, Y_LONG, 54, Y_LONG, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 30, width: 320, height: svgH });
+      else if (p === 3) restingCompass = buildRealisticCompassInnerSVG(24, Y_LONG, 24 + L_LEG, Y_LONG, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_LEG, width: 320, height: svgH });
+      else if (p === 5) {
+        const rad = ((angA - 6) * Math.PI) / 180;
+        restingCompass = buildRealisticCompassInnerSVG(A.x, A.y, A.x + L_LEG * Math.cos(rad), A.y + L_LEG * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L_LEG, width: 320, height: svgH });
+      }
+
       host.innerHTML = `
         <div class="cr-shell is-minimal">
           ${topTip}
           <div class="cr-canvas-plain">
             ${canvasTip}
-            <svg class="cr-svg" viewBox="0 0 320 205" role="img" aria-label="设计等腰窗花三角形">
+            <svg class="cr-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="设计等腰窗花三角形">
               ${staticSvg}
               ${savedArcs}
               ${doneTri}
-              <g id="s5-anim">
-                ${p === 0 ? buildRealisticCompassInnerSVG(22, 54, 50, 54, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 28, width: 320, height: 205 }) : ''}
-              </g>
-              ${p === 0 && !locked ? `<g id="s5-tap-base" style="cursor:pointer;">${svgRedPulseTarget(82, 54)}</g>` : ''}
-              ${p === 3 && !locked ? `<g id="s5-tap-c" style="cursor:pointer;">${svgRedPulseTarget(145, cY)}</g>` : ''}
+              <g id="s5-anim" pointer-events="none">${restingCompass}</g>
+              ${p === 0 && !locked ? `<g id="s5-tap-short" style="cursor:pointer;">${svgRedPulseTarget(24 + L_BASE, Y_SHORT)}</g>` : ''}
+              ${p === 1 && !locked ? `<g id="s5-tap-a-base" style="cursor:pointer;">${svgRedPulseTarget(A.x, A.y)}</g>` : ''}
+              ${p === 2 && !locked ? `<g id="s5-tap-long" style="cursor:pointer;">${svgRedPulseTarget(24 + L_LEG, Y_LONG)}</g>` : ''}
+              ${p === 3 && !locked ? `<g id="s5-tap-a-leg" style="cursor:pointer;">${svgRedPulseTarget(A.x, A.y)}</g>` : ''}
+              ${p === 5 && !locked ? `<g id="s5-tap-b" style="cursor:pointer;">${svgRedPulseTarget(B.x, B.y)}</g>` : ''}
+              ${p === 7 && !locked ? `<g id="s5-tap-c" style="cursor:pointer;">${svgRedPulseTarget(C.x, C.y)}</g>` : ''}
+              ${locked ? `<g id="s5-proof-layer">${local.s5ProofAnim === 'play' ? renderTriangleProofFrameSVG(proofEdges, 0, proofOpts) : renderTriangleProofFrameSVG(proofEdges, 3000, proofOpts)}</g>` : ''}
             </svg>
           </div>
-          <div class="cr-bottom-bar">
-            <div class="cr-util-group">
-              <button class="cr-util-btn" id="s5-undo" type="button" ${p === 0 || locked ? 'disabled' : ''}>撤销</button>
-              <button class="cr-util-btn" id="s5-reset" type="button" ${p === 0 || locked ? 'disabled' : ''}>重画</button>
+          ${!locked ? `
+            <div class="cr-bottom-bar">
+              <div class="cr-util-group">
+                <button class="cr-util-btn" id="s5-undo" type="button" ${p === 0 ? 'disabled' : ''}>撤销</button>
+                <button class="cr-util-btn" id="s5-reset" type="button" ${p === 0 ? 'disabled' : ''}>重画</button>
+              </div>
             </div>
-          </div>
+          ` : ''}
         </div>
       `;
-      host.querySelector('#s5-tap-base')?.addEventListener('click', () => {
+
+      if (locked && local.s5ProofAnim === 'play') {
+        local.s5ProofAnim = 'done';
+        animateTriangleProof(animState, host.querySelector('#s5-proof-layer'), proofEdges, proofOpts);
+      }
+
+      const layer = host.querySelector('#s5-anim');
+      host.querySelector('#s5-tap-short')?.addEventListener('click', () => {
         if (locked || local.s5Phase !== 0) return;
         audio.tap();
-        const layer = host.querySelector('#s5-anim');
-        animateCompassGlide(animState, layer, { cx: 22, cy: 54, r: 28, ang: 0 }, { cx: 22, cy: 54, r: 60, ang: 0 }, { width: 320, height: 205, duration: 240 }, () => {
-          animateCompassGlide(animState, layer, { cx: 22, cy: 54, r: 60, ang: 0 }, { cx: 115, cy: 178, r: 60, ang: 0 }, { width: 320, height: 205, duration: 360 }, () => {
-            audio.pop();
-            local.s5CR = createEmptyCRState('compass');
-            local.s5Phase = 1;
-            render();
+        animateCompassGlide(animState, layer, { cx: 24, cy: Y_SHORT, r: 26, ang: 0 }, { cx: 24, cy: Y_SHORT, r: L_BASE, ang: 0 }, { width: 320, height: 218, duration: 240 }, () => {
+          audio.pop(); local.s5Phase = 1; render();
+        });
+      });
+      host.querySelector('#s5-tap-a-base')?.addEventListener('click', () => {
+        if (locked || local.s5Phase !== 1) return;
+        audio.tap();
+        animateCompassGlide(animState, layer, { cx: 24, cy: Y_SHORT, r: L_BASE, ang: 0 }, { cx: A.x, cy: A.y, r: L_BASE, ang: 0 }, { width: 320, height: 218, duration: 360 }, () => {
+          animateStraightedgeDraw(animState, host.querySelector('#s5-base-live'), A.x, A.y, B.x, B.y, { duration: 240 }, () => {
+            audio.pop(); local.s5Phase = 2; render();
           });
         });
       });
-      host.querySelector('#s5-tap-c')?.addEventListener('click', () => {
+      host.querySelector('#s5-tap-long')?.addEventListener('click', () => {
+        if (locked || local.s5Phase !== 2) return;
+        audio.tap();
+        animateCompassGlide(animState, layer, { cx: 24, cy: Y_LONG, r: 30, ang: 0 }, { cx: 24, cy: Y_LONG, r: L_LEG, ang: 0 }, { width: 320, height: 218, duration: 240 }, () => {
+          audio.pop(); local.s5Phase = 3; render();
+        });
+      });
+      host.querySelector('#s5-tap-a-leg')?.addEventListener('click', () => {
         if (locked || local.s5Phase !== 3) return;
-        audio.pop();
-        local.s5Phase = 4;
-        render();
+        audio.tap();
+        animateCompassGlide(animState, layer, { cx: 24, cy: Y_LONG, r: L_LEG, ang: 0 }, { cx: A.x, cy: A.y, r: L_LEG, ang: -10 }, { width: 320, height: 218, duration: 360 }, () => {
+          audio.pop(); local.s5CR = createEmptyCRState('compass'); local.s5Phase = 4; render();
+        });
+      });
+      host.querySelector('#s5-tap-b')?.addEventListener('click', () => {
+        if (locked || local.s5Phase !== 5) return;
+        audio.tap();
+        animateCompassGlide(animState, layer, { cx: A.x, cy: A.y, r: L_LEG, ang: angA - 6 }, { cx: B.x, cy: B.y, r: L_LEG, ang: -170 }, { width: 320, height: 218, duration: 360 }, () => {
+          audio.pop(); local.s5CR = createEmptyCRState('compass'); local.s5Phase = 6; render();
+        });
+      });
+      host.querySelector('#s5-tap-c')?.addEventListener('click', () => {
+        if (locked || local.s5Phase !== 7) return;
+        audio.tap();
+        animateTwoSidesConnect(animState, host.querySelector('#s5-side-ca'), host.querySelector('#s5-side-cb'), C, A, B, () => {
+          audio.pop(); local.s5Phase = 8; render();
+        });
       });
       host.querySelector('#s5-undo')?.addEventListener('click', () => {
         if (locked || local.s5Phase === 0) return;
-        audio.tap();
-        local.s5CR = createEmptyCRState('compass');
-        local.s5Phase = Math.max(0, local.s5Phase - 1);
-        render();
+        audio.tap(); local.s5CR = createEmptyCRState('compass'); local.s5Phase = Math.max(0, local.s5Phase - 1); render();
       });
       host.querySelector('#s5-reset')?.addEventListener('click', () => {
         if (locked) return;
-        audio.tap();
-        local.s5CR = createEmptyCRState('compass');
-        local.s5Phase = 0;
-        render();
+        audio.tap(); local.s5CR = createEmptyCRState('compass'); local.s5Phase = 0; render();
       });
     }
 
     bindHint(mainEl, 5);
-    const ready = local.s5Phase >= 4;
+    const ready = local.s5Phase >= 8;
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready,
-      missingMsg: '请按提示截底边、画双弧并点交点 C 完成等腰三角形',
+      missingMsg: '请按提示量出底边与斜边、画两段圆弧，并点交点 C 完成等腰三角形',
       onCheck: () => {
         recordResult(5, true);
         audio.correct();
-        local.feedback = { ok: true, head: '✦ 等腰窗花三角形画成啦！', msg: '两条腰相等，底边符合给定长度，你作出了指定的等腰三角形。' };
+        local.s5ProofAnim = 'play';
+        local.feedback = {
+          ok: true,
+          head: '✦ 两条金色的腰一样长！',
+          msg: '两条斜边一样长，它们就是等腰三角形的两条腰。你画出的正是一个等腰三角形！'
+        };
         render();
       },
       onContinue: () => session.advanceNext(),
@@ -1326,87 +1518,117 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
   }
 
   /* ==========================================================================
-     Step 6: 做练习 2/3 机器人三角支架 (320×210, 长=100, 中=80, 短=60，双镜像皆认可！)
-     A(110,186)->B(210,186).
-     If firstSide==='mid': rA=80, rB=60 -> C=(174,138), angA=-36.87, angB=-126.87
-     If firstSide==='short': rA=60, rB=80 -> C=(146,138), angA=-53.13, angB=-143.13
+     Step 6: 做练习第 2 题｜机器人三角支架 (320×210 -> 320×328 on proof!)
+     长=100, 中=80, 短=60 (左侧对齐同比例，支持左右镜像两种画法！)
+     A(110,184) B(210,184). mid-left -> C(174,136); short-left -> C(146,136)
+     Phases: 0=量长底 -> 1=点A画底 -> 2=任选中/短 -> 3=点A放圆规 -> 4=A画弧 -> 5=量另一斜边 -> 6=点B移圆规 -> 7=B画弧 -> 8=点C连边 -> 9=完成
      ========================================================================== */
   function renderStep6(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const p = local.s6Phase;
     const isMidFirst = local.s6FirstSide !== 'short';
+    const Y_LONG = 44, Y_MID = 66, Y_SHORT = 88;
+    const A = { x: 110, y: 196 }, B = { x: 210, y: 196 };
     const rA = isMidFirst ? 80 : 60;
     const rB = isMidFirst ? 60 : 80;
-    const cxTarget = isMidFirst ? 174 : 146;
-    const cyTarget = 138;
+    const C = { x: isMidFirst ? 174 : 146, y: 148 };
     const angA = isMidFirst ? -36.87 : -53.13;
     const angB = isMidFirst ? -126.87 : -143.13;
+    const firstBarY = isMidFirst ? Y_MID : Y_SHORT;
+    const secondBarY = isMidFirst ? Y_SHORT : Y_MID;
+    const firstCol = isMidFirst ? '#2C6AA0' : '#C88D2A';
+    const secondCol = isMidFirst ? '#C88D2A' : '#2C6AA0';
+    const svgH = locked ? 340 : 222;
+
+    // Proof edges dynamically match whichever mirror orientation the child drew!
+    const proofEdges = [
+      { label: 'AB', refLabel: '长', color: '#173257', x1: A.x, y1: A.y, x2: B.x, y2: B.y },
+      isMidFirst
+        ? { label: 'CA', refLabel: '中', color: '#2C6AA0', x1: C.x, y1: C.y, x2: A.x, y2: A.y }
+        : { label: 'CB', refLabel: '中', color: '#2C6AA0', x1: C.x, y1: C.y, x2: B.x, y2: B.y },
+      isMidFirst
+        ? { label: 'CB', refLabel: '短', color: '#C88D2A', x1: C.x, y1: C.y, x2: B.x, y2: B.y }
+        : { label: 'CA', refLabel: '短', color: '#C88D2A', x1: C.x, y1: C.y, x2: A.x, y2: A.y }
+    ];
+    const proofOpts = { alignX: 84, dividerY: 218, rowStartY: 246, rowGap: 32, equalEndCount: 0, refCompare: true };
 
     const staticSvg = `
-      <line x1="22" y1="34" x2="122" y2="34" stroke="#173257" stroke-width="3.2" stroke-linecap="round"/>
-      <circle cx="22" cy="34" r="3.3" fill="#173257" stroke="#FFF" stroke-width="1.2"/>
-      <circle cx="122" cy="34" r="3.3" fill="#173257" stroke="#FFF" stroke-width="1.2"/>
-      <text x="132" y="38" font-size="11" font-weight="800" fill="#172B46">长（底边）</text>
+      <!-- 3 left-aligned reference bars at identical scale (NO redundant text buttons!) -->
+      <line x1="24" y1="${Y_LONG}" x2="124" y2="${Y_LONG}" stroke="#173257" stroke-width="${p === 1 ? 3.8 : 3.2}" stroke-linecap="round"/>
+      <circle cx="24" cy="${Y_LONG}" r="3.3" fill="#173257" stroke="#FFF" stroke-width="1.2"/>
+      <circle cx="124" cy="${Y_LONG}" r="3.3" fill="#173257" stroke="#FFF" stroke-width="1.2"/>
+      <text x="142" y="${Y_LONG + 4}" font-size="11" font-weight="800" fill="#172B46">长（底边）</text>
 
-      <line x1="22" y1="59" x2="102" y2="59" stroke="#2C6AA0" stroke-width="3.2" stroke-linecap="round"/>
-      <circle cx="22" cy="59" r="3.3" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
-      <circle cx="102" cy="59" r="3.3" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
-      ${p !== 1 ? `<text x="111" y="63" font-size="11" font-weight="800" fill="#2C6AA0">中${p >= 2 ? (isMidFirst ? '（A端）' : '（B端）') : ''}</text>` : ''}
+      <line x1="24" y1="${Y_MID}" x2="104" y2="${Y_MID}" stroke="#2C6AA0" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="24" cy="${Y_MID}" r="3.3" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
+      <circle cx="104" cy="${Y_MID}" r="3.3" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
+      <text x="122" y="${Y_MID + 4}" font-size="11" font-weight="800" fill="#2C6AA0">中线段</text>
 
-      <line x1="22" y1="84" x2="82" y2="84" stroke="#C88D2A" stroke-width="3.2" stroke-linecap="round"/>
-      <circle cx="22" cy="84" r="3.3" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
-      <circle cx="82" cy="84" r="3.3" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
-      ${p !== 1 ? `<text x="91" y="88" font-size="11" font-weight="800" fill="#9A6B19">短${p >= 2 ? (!isMidFirst ? '（A端）' : '（B端）') : ''}</text>` : ''}
+      <line x1="24" y1="${Y_SHORT}" x2="84" y2="${Y_SHORT}" stroke="#C88D2A" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="24" cy="${Y_SHORT}" r="3.3" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+      <circle cx="84" cy="${Y_SHORT}" r="3.3" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+      <text x="102" y="${Y_SHORT + 4}" font-size="11" font-weight="800" fill="#9A6B19">短线段</text>
 
-      <line x1="16" y1="98" x2="304" y2="98" stroke="#E8DEC6" stroke-width="1.2"/>
-      <line x1="110" y1="186" x2="286" y2="186" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="5 3"/>
+      <line x1="16" y1="102" x2="304" y2="102" stroke="#E8DEC6" stroke-width="1.2"/>
 
-      ${p >= 1 ? `
-        <path d="${svgArc(110, 186, 100, -12, 12)}" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"/>
-        <line x1="110" y1="186" x2="210" y2="186" stroke="${p >= 5 ? '#237A4B' : '#173257'}" stroke-width="3.2" stroke-linecap="round"/>
-        <circle cx="210" cy="186" r="4" fill="${p >= 5 ? '#237A4B' : '#173257'}" stroke="#FFF" stroke-width="1.4"/>
-        <text x="210" y="202" text-anchor="middle" font-size="12" font-weight="800" fill="#172B46">B</text>
+      <!-- Baseline ray from A (B hidden until p >= 2!) -->
+      <line x1="${A.x}" y1="${A.y}" x2="288" y2="${A.y}" stroke="#CBD5E1" stroke-width="1.8" stroke-dasharray="5 3"/>
+      <line id="s6-base-live" x1="${A.x}" y1="${A.y}" x2="${p >= 2 ? B.x : A.x}" y2="${A.y}" stroke="${p >= 9 ? '#237A4B' : '#173257'}" stroke-width="3.2" stroke-linecap="round"/>
+      ${p >= 2 ? `
+        <path d="${svgArc(A.x, A.y, 100, -12, 12)}" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="3.5 3" stroke-linecap="round"/>
+        <circle cx="${B.x}" cy="${B.y}" r="4.1" fill="${p === 7 ? '#C88D2A' : (p >= 9 ? '#237A4B' : '#173257')}" stroke="#FFF" stroke-width="1.4"/>
+        <text x="${B.x}" y="${B.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">B</text>
       ` : ''}
-      <circle cx="110" cy="186" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
-      <text x="110" y="202" text-anchor="middle" font-size="12" font-weight="800" fill="#172B46">A</text>
+      <circle cx="${A.x}" cy="${A.y}" r="4.1" fill="${p === 4 ? '#C88D2A' : '#173257'}" stroke="#FFF" stroke-width="1.4"/>
+      <text x="${A.x}" y="${A.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">A</text>
     `;
 
     const savedArcs = `
-      ${p >= 3 ? `<path d="${svgArc(110, 186, rA, angA - 24, angA + 22)}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
-      ${p >= 4 ? `<path d="${svgArc(210, 186, rB, angB - 22, angB + 24)}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
+      ${p >= 5 ? `<path d="${svgArc(A.x, A.y, rA, angA - 18, -8)}" fill="none" stroke="${firstCol}" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
+      ${p >= 8 ? `<path d="${svgArc(B.x, B.y, rB, -172, angB + 18)}" fill="none" stroke="${secondCol}" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
     `;
 
-    const doneTri = p >= 5 ? `
-      <polygon points="110,186 210,186 ${cxTarget},${cyTarget}" fill="rgba(35,122,75,0.13)" stroke="#237A4B" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="${cxTarget}" cy="${cyTarget}" r="4.3" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
-      <text x="${cxTarget}" y="${cyTarget - 9}" text-anchor="middle" font-size="12" font-weight="900" fill="#237A4B">C</text>
-    ` : '';
+    const doneTri = p >= 9 ? `
+      <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(35,122,75,0.12)" stroke="${locked ? '#94A3B8' : '#237A4B'}" stroke-width="${locked ? 2.2 : 3}" stroke-linejoin="round"/>
+      <circle cx="${C.x}" cy="${C.y}" r="4.3" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
+      <text x="${C.x}" y="${C.y - 10}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#237A4B">C</text>
+    ` : (p === 8 ? `
+      <line id="s6-side-ca" x1="${C.x}" y1="${C.y}" x2="${C.x}" y2="${C.y}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
+      <line id="s6-side-cb" x1="${C.x}" y1="${C.y}" x2="${C.x}" y2="${C.y}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
+      <text x="${C.x}" y="${C.y - 16}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#C93B2B">C</text>
+    ` : '');
 
     let topTip = '';
     let canvasTip = '';
-    if (p === 0) topTip = renderFloatTip('第一步', '点长线段红点，截取底边 AB', { arrowPct: 38 });
-    else if (p === 1) topTip = renderFloatTip('第二步', '点选「中」或「短」作为 A 端开口（两种都对）', { arrowPct: 46 });
-    else if (p === 2) canvasTip = renderCanvasTip('第三步', `已取「${isMidFirst ? '中' : '短'}」线段，拖笔尖从 A 向上画弧`, { xPct: 54, yPct: 42, arrowPct: 50 });
-    else if (p === 3) canvasTip = renderCanvasTip('第四步', `已换「${isMidFirst ? '短' : '中'}」线段，从 B 向左上方画弧`, { xPct: 52, yPct: 42, arrowPct: 56 });
-    else if (p === 4) canvasTip = renderCanvasTip('第五步', '点红点交点 C，用直尺连成三角形', { xPct: 50, yPct: 44, arrowPct: 50 });
+    if (!locked) {
+      if (p === 0) topTip = renderFloatTip('第一步', '点击长线段红点，量出底边长', { arrowPct: 38 });
+      else if (p === 1) canvasTip = renderCanvasTip('第二步', '点击 A 点，画出底边', { xPct: 44, yPct: 58, arrowPct: 36 });
+      else if (p === 2) topTip = renderFloatTip('第三步', '点击中或短线段红点，任选一条斜边', { arrowPct: 32 });
+      else if (p === 3) canvasTip = renderCanvasTip('第四步', '点击 A 点，放置圆规', { xPct: 44, yPct: 58, arrowPct: 36 });
+      else if (p === 4) canvasTip = renderCanvasTip('第五步', '拖动蓝色笔尖，沿箭头向上画弧', { xPct: 56, yPct: 42, arrowPct: 54 });
+      else if (p === 5) topTip = renderFloatTip('第六步', `点击${isMidFirst ? '短' : '中'}线段红点，量出另一条斜边`, { arrowPct: isMidFirst ? 28 : 34 });
+      else if (p === 6) canvasTip = renderCanvasTip('第七步', '点击 B 点，移动圆规', { xPct: 62, yPct: 58, arrowPct: 58 });
+      else if (p === 7) canvasTip = renderCanvasTip('第八步', '拖动笔尖，直到两段圆弧相交', { xPct: 52, yPct: 42, arrowPct: 44 });
+      else if (p === 8) canvasTip = renderCanvasTip('第九步', '点击交点 C，连接三角形', { xPct: 52, yPct: 38, arrowPct: isMidFirst ? 54 : 44 });
+    }
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">用长线段作底边，再分别按中、短两条线段的长度，在底边上方作出三角形，保留作图痕迹。</h1>
+      <h1 class="duo-prompt-stem">机器人需要一个三角形支架。用下面三条线段作它的三条边，最长的一条作底边。</h1>
       <div class="duo-stage" style="gap:8px;">
         <div id="cr-host"></div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[6], '这次剩余的两条边不一样长，需要分别取「中」和「短」作为 A、B 两端的圆规开口。左右两种顺序都正确。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[6], '先用最长线段画底边 AB，再分别量出中线段和短线段的长度画弧找交点 C，左右两种顺序都可以。') : ''}
       </div>
     `;
 
     const host = mainEl.querySelector('#cr-host');
-    if (p === 2 || p === 3) {
-      const isA = p === 2;
-      const cx = isA ? 110 : 210;
+    if (p === 4 || p === 7) {
+      const isA = p === 4;
+      const cx = isA ? A.x : B.x;
       const r = isA ? rA : rB;
-      const targetAng = isA ? angA : angB;
+      const targetAng = isA ? angA - 2 : angB + 2;
       mountCompassRuler(host, {
         width: 320,
-        height: 210,
+        height: 222,
         tools: ['compass'],
         minimalLayout: true,
         hideStepBtns: true,
@@ -1417,17 +1639,26 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         extraSvgBefore: staticSvg + savedArcs,
         presetCompass: {
           cx,
-          cy: 186,
+          cy: A.y,
           r,
           centerId: isA ? 'A' : 'B',
-          startDeg: isA ? -12 : -168,
-          arcColor: isA ? (isMidFirst ? '#2C6AA0' : '#C88D2A') : (isMidFirst ? '#C88D2A' : '#2C6AA0'),
+          startDeg: isA ? -8 : -172,
+          arcColor: isA ? firstCol : secondCol,
           showGuideCircle: false,
           showRotateHint: true,
-          hideOnComplete: false,
-          isCompleted: () => false
+          rotateHintDir: isA ? 'ccw' : 'cw',
+          labelParts: false,
+          hideOnComplete: true,
+          isCompleted: (st) => hasArcCoveringAngles(st, cx, A.y, r, [targetAng], { angleTol: 9 })
         },
         state: local.s6CR,
+        onUndo: () => {
+          audio.tap();
+          local.s6CR = createEmptyCRState('compass');
+          local.s6Phase = Math.max(0, local.s6Phase - 1);
+          local.feedback = null;
+          render();
+        },
         onReset: () => {
           local.s6Phase = 0;
           local.s6FirstSide = '';
@@ -1436,97 +1667,128 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
           render();
         },
         onStateChange: () => {
-          if (hasArcCoveringAngles(local.s6CR, cx, 186, r, [targetAng], { angleTol: 9 })) {
+          if (hasArcCoveringAngles(local.s6CR, cx, A.y, r, [targetAng], { angleTol: 9 })) {
             audio.pop();
             local.s6CR = createEmptyCRState('compass');
-            local.s6Phase = isA ? 3 : 4;
+            local.s6Phase = isA ? 5 : 8;
           }
           local.feedback = null;
           render();
         }
       });
     } else {
+      let restingCompass = '';
+      if (p === 0) restingCompass = buildRealisticCompassInnerSVG(24, Y_LONG, 56, Y_LONG, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 32, width: 320, height: svgH });
+      else if (p === 1) restingCompass = buildRealisticCompassInnerSVG(24, Y_LONG, 124, Y_LONG, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 100, width: 320, height: svgH });
+      else if (p === 3) restingCompass = buildRealisticCompassInnerSVG(24, firstBarY, 24 + rA, firstBarY, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: rA, width: 320, height: svgH });
+      else if (p === 5) restingCompass = buildRealisticCompassInnerSVG(24, secondBarY, 50, secondBarY, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 26, width: 320, height: svgH });
+      else if (p === 6) restingCompass = buildRealisticCompassInnerSVG(24, secondBarY, 24 + rB, secondBarY, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: rB, width: 320, height: svgH });
+
       host.innerHTML = `
         <div class="cr-shell is-minimal">
           ${topTip}
           <div class="cr-canvas-plain">
             ${canvasTip}
-            <svg class="cr-svg" viewBox="0 0 320 210" role="img" aria-label="三边不等机器人三角支架作图">
+            <svg class="cr-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="三边不等机器人三角支架作图">
               ${staticSvg}
               ${savedArcs}
               ${doneTri}
-              <g id="s6-anim">
-                ${p === 0 ? buildRealisticCompassInnerSVG(22, 34, 54, 34, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 32, width: 320, height: 210 }) : ''}
-              </g>
-              ${p === 0 && !locked ? `<g id="s6-tap-long" style="cursor:pointer;">${svgRedPulseTarget(122, 34)}</g>` : ''}
-              ${p === 1 && !locked ? `
-                <g data-s6pick="mid" style="cursor:pointer;">
-                  <rect x="108" y="46" width="76" height="24" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" class="b2-pill-breathe"/>
-                  <text x="146" y="62" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1D4ED8">选「中」</text>
-                </g>
-                <g data-s6pick="short" style="cursor:pointer;">
-                  <rect x="88" y="72" width="76" height="24" rx="12" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8" class="b2-pill-breathe"/>
-                  <text x="126" y="88" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1D4ED8">选「短」</text>
-                </g>
+              <g id="s6-anim" pointer-events="none">${restingCompass}</g>
+              ${p === 0 && !locked ? `<g id="s6-tap-long" style="cursor:pointer;">${svgRedPulseTarget(124, Y_LONG)}</g>` : ''}
+              ${p === 1 && !locked ? `<g id="s6-tap-a-base" style="cursor:pointer;">${svgRedPulseTarget(A.x, A.y)}</g>` : ''}
+              ${p === 2 && !locked ? `
+                <g data-s6pick="mid" style="cursor:pointer;">${svgRedPulseTarget(104, Y_MID, { hitR: 22 })}</g>
+                <g data-s6pick="short" style="cursor:pointer;">${svgRedPulseTarget(84, Y_SHORT, { hitR: 22 })}</g>
               ` : ''}
-              ${p === 4 && !locked ? `<g id="s6-tap-c" style="cursor:pointer;">${svgRedPulseTarget(cxTarget, cyTarget)}</g>` : ''}
+              ${p === 3 && !locked ? `<g id="s6-tap-a-leg" style="cursor:pointer;">${svgRedPulseTarget(A.x, A.y)}</g>` : ''}
+              ${p === 5 && !locked ? `<g id="s6-tap-second" style="cursor:pointer;">${svgRedPulseTarget(24 + rB, secondBarY)}</g>` : ''}
+              ${p === 6 && !locked ? `<g id="s6-tap-b-leg" style="cursor:pointer;">${svgRedPulseTarget(B.x, B.y)}</g>` : ''}
+              ${p === 8 && !locked ? `<g id="s6-tap-c" style="cursor:pointer;">${svgRedPulseTarget(C.x, C.y)}</g>` : ''}
+              ${locked ? `<g id="s6-proof-layer">${local.s6ProofAnim === 'play' ? renderTriangleProofFrameSVG(proofEdges, 0, proofOpts) : renderTriangleProofFrameSVG(proofEdges, 3000, proofOpts)}</g>` : ''}
             </svg>
           </div>
-          <div class="cr-bottom-bar">
-            <div class="cr-util-group">
-              <button class="cr-util-btn" id="s6-undo" type="button" ${p === 0 || locked ? 'disabled' : ''}>撤销</button>
-              <button class="cr-util-btn" id="s6-reset" type="button" ${p === 0 || locked ? 'disabled' : ''}>重画</button>
+          ${!locked ? `
+            <div class="cr-bottom-bar">
+              <div class="cr-util-group">
+                <button class="cr-util-btn" id="s6-undo" type="button" ${p === 0 ? 'disabled' : ''}>撤销</button>
+                <button class="cr-util-btn" id="s6-reset" type="button" ${p === 0 ? 'disabled' : ''}>重画</button>
+              </div>
             </div>
-          </div>
+          ` : ''}
         </div>
       `;
 
+      if (locked && local.s6ProofAnim === 'play') {
+        local.s6ProofAnim = 'done';
+        animateTriangleProof(animState, host.querySelector('#s6-proof-layer'), proofEdges, proofOpts);
+      }
+
+      const layer = host.querySelector('#s6-anim');
       host.querySelector('#s6-tap-long')?.addEventListener('click', () => {
         if (locked || local.s6Phase !== 0) return;
         audio.tap();
-        const layer = host.querySelector('#s6-anim');
-        animateCompassGlide(animState, layer, { cx: 22, cy: 34, r: 32, ang: 0 }, { cx: 22, cy: 34, r: 100, ang: 0 }, { width: 320, height: 210, duration: 250 }, () => {
-          animateCompassGlide(animState, layer, { cx: 22, cy: 34, r: 100, ang: 0 }, { cx: 110, cy: 186, r: 100, ang: 0 }, { width: 320, height: 210, duration: 360 }, () => {
-            audio.pop();
-            local.s6Phase = 1;
-            render();
+        animateCompassGlide(animState, layer, { cx: 24, cy: Y_LONG, r: 32, ang: 0 }, { cx: 24, cy: Y_LONG, r: 100, ang: 0 }, { width: 320, height: 222, duration: 240 }, () => {
+          audio.pop(); local.s6Phase = 1; render();
+        });
+      });
+      host.querySelector('#s6-tap-a-base')?.addEventListener('click', () => {
+        if (locked || local.s6Phase !== 1) return;
+        audio.tap();
+        animateCompassGlide(animState, layer, { cx: 24, cy: Y_LONG, r: 100, ang: 0 }, { cx: A.x, cy: A.y, r: 100, ang: 0 }, { width: 320, height: 222, duration: 360 }, () => {
+          animateStraightedgeDraw(animState, host.querySelector('#s6-base-live'), A.x, A.y, B.x, B.y, { duration: 250 }, () => {
+            audio.pop(); local.s6Phase = 2; render();
           });
         });
       });
-
       host.querySelectorAll('[data-s6pick]').forEach((el) => {
         el.addEventListener('click', () => {
-          if (locked || local.s6Phase !== 1) return;
+          if (locked || local.s6Phase !== 2) return;
           audio.tap();
           const side = el.dataset.s6pick;
           local.s6FirstSide = side;
-          const rStart = side === 'mid' ? 80 : 60;
-          const yStart = side === 'mid' ? 59 : 84;
-          const layer = host.querySelector('#s6-anim');
-          animateCompassGlide(animState, layer, { cx: 22, cy: yStart, r: rStart, ang: 0 }, { cx: 110, cy: 186, r: rStart, ang: -12 }, { width: 320, height: 210, duration: 360 }, () => {
-            audio.pop();
-            local.s6CR = createEmptyCRState('compass');
-            local.s6Phase = 2;
-            render();
+          const rChosen = side === 'mid' ? 80 : 60;
+          const yChosen = side === 'mid' ? Y_MID : Y_SHORT;
+          animateCompassGlide(animState, layer, { cx: 24, cy: yChosen, r: 24, ang: 0 }, { cx: 24, cy: yChosen, r: rChosen, ang: 0 }, { width: 320, height: 222, duration: 240 }, () => {
+            audio.pop(); local.s6Phase = 3; render();
           });
         });
       });
-
-      host.querySelector('#s6-tap-c')?.addEventListener('click', () => {
-        if (locked || local.s6Phase !== 4) return;
-        audio.pop();
-        local.s6Phase = 5;
-        render();
+      host.querySelector('#s6-tap-a-leg')?.addEventListener('click', () => {
+        if (locked || local.s6Phase !== 3) return;
+        audio.tap();
+        animateCompassGlide(animState, layer, { cx: 24, cy: firstBarY, r: rA, ang: 0 }, { cx: A.x, cy: A.y, r: rA, ang: -8 }, { width: 320, height: 222, duration: 360 }, () => {
+          audio.pop(); local.s6CR = createEmptyCRState('compass'); local.s6Phase = 4; render();
+        });
       });
-
+      host.querySelector('#s6-tap-second')?.addEventListener('click', () => {
+        if (locked || local.s6Phase !== 5) return;
+        audio.tap();
+        animateCompassGlide(animState, layer, { cx: 24, cy: secondBarY, r: 26, ang: 0 }, { cx: 24, cy: secondBarY, r: rB, ang: 0 }, { width: 320, height: 222, duration: 240 }, () => {
+          audio.pop(); local.s6Phase = 6; render();
+        });
+      });
+      host.querySelector('#s6-tap-b-leg')?.addEventListener('click', () => {
+        if (locked || local.s6Phase !== 6) return;
+        audio.tap();
+        animateCompassGlide(animState, layer, { cx: 24, cy: secondBarY, r: rB, ang: 0 }, { cx: B.x, cy: B.y, r: rB, ang: -172 }, { width: 320, height: 222, duration: 360 }, () => {
+          audio.pop(); local.s6CR = createEmptyCRState('compass'); local.s6Phase = 7; render();
+        });
+      });
+      host.querySelector('#s6-tap-c')?.addEventListener('click', () => {
+        if (locked || local.s6Phase !== 8) return;
+        audio.tap();
+        animateTwoSidesConnect(animState, host.querySelector('#s6-side-ca'), host.querySelector('#s6-side-cb'), C, A, B, () => {
+          audio.pop(); local.s6Phase = 9; render();
+        });
+      });
       host.querySelector('#s6-undo')?.addEventListener('click', () => {
         if (locked || local.s6Phase === 0) return;
         audio.tap();
         local.s6CR = createEmptyCRState('compass');
         local.s6Phase = Math.max(0, local.s6Phase - 1);
+        if (local.s6Phase <= 2) local.s6FirstSide = '';
         render();
       });
-
       host.querySelector('#s6-reset')?.addEventListener('click', () => {
         if (locked) return;
         audio.tap();
@@ -1538,15 +1800,20 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
     }
 
     bindHint(mainEl, 6);
-    const ready = local.s6Phase >= 5;
+    const ready = local.s6Phase >= 9;
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready,
-      missingMsg: '请按提示截底边 AB，再分别用中、短两段画弧并点交点 C 连边',
+      missingMsg: '请按提示用三条线段完成底边、双弧与三角形连接',
       onCheck: () => {
         recordResult(6, true);
         audio.correct();
-        local.feedback = { ok: true, head: '✦ 三角支架设计图验证通过！', msg: '三条边都符合给定样条，同一组边长在底边上方作出左右镜像图形同样大。' };
+        local.s6ProofAnim = 'play';
+        local.feedback = {
+          ok: true,
+          head: '✦ 每条边都与对应参考线段一样长！',
+          msg: '三条边分别与给出的三条线段一样长。改变圆规的开口，就能画出不同长度的边。'
+        };
         render();
       },
       onContinue: () => session.advanceNext(),
@@ -1555,63 +1822,82 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
   }
 
   /* ==========================================================================
-     Step 7: 做练习 3/3 奥林匹斯嵌套三角徽章 (320×205)
-     Outer A(70,180) B(250,180) C(160, 24.12), Inner DE: D(115,180) E(205,180) len=90, F(160, 102.06)
+     Step 7: 做练习第 3 题｜奥林匹斯三角徽章 (320×205 -> 320×302 on proof!)
+     Outer A(70,180) B(250,180) C(160,24.1), Inner DE: D(115,180) E(205,180) len=90, F(160,102.1)
+     Phases: 0=点E量DE -> 1=D画弧 -> 2=点E移圆规 -> 3=E画弧 -> 4=点F连边 -> 5=完成
      ========================================================================== */
   function renderStep7(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const p = local.s7Phase;
     const cY = 180 - 90 * SQRT3; // 24.12
-    const fY = 180 - 45 * SQRT3; // 102.06
+    const D = { x: 115, y: 180 }, E = { x: 205, y: 180 }, F = { x: 160, y: 180 - 45 * SQRT3 };
+    const L = 90;
+    const svgH = locked ? 302 : 205;
+
+    const proofEdges = [
+      { label: 'FD', color: '#C88D2A', x1: F.x, y1: F.y, x2: D.x, y2: D.y },
+      { label: 'FE', color: '#1F9D63', x1: F.x, y1: F.y, x2: E.x, y2: E.y },
+      { label: 'DE', color: '#2C6AA0', x1: D.x, y1: D.y, x2: E.x, y2: E.y }
+    ];
+    const proofOpts = { alignX: 82, dividerY: 204, rowStartY: 230, rowGap: 24, equalEndCount: 3, caption: '小三角形三边等长' };
 
     const staticSvg = `
+      <!-- Outer large equilateral triangle ABC (thin slate-blue, non-interactive!) -->
       <polygon points="70,180 250,180 160,${cY.toFixed(1)}"
-        fill="${p >= 4 ? 'rgba(200,141,42,0.09)' : 'rgba(100,116,139,0.04)'}"
-        stroke="${p >= 4 ? '#C88D2A' : '#64748B'}" stroke-width="${p >= 4 ? 2.4 : 2}" stroke-linejoin="round"/>
-      <circle cx="70" cy="180" r="3.4" fill="#64748B" stroke="#FFF" stroke-width="1.2"/>
-      <text x="58" y="188" font-size="11.5" font-weight="800" fill="#475569">A</text>
-      <circle cx="250" cy="180" r="3.4" fill="#64748B" stroke="#FFF" stroke-width="1.2"/>
-      <text x="256" y="188" font-size="11.5" font-weight="800" fill="#475569">B</text>
-      <circle cx="160" cy="${cY.toFixed(1)}" r="3.4" fill="#64748B" stroke="#FFF" stroke-width="1.2"/>
+        fill="rgba(100,116,139,0.04)" stroke="#64748B" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="70" cy="180" r="3" fill="#64748B" stroke="#FFF" stroke-width="1.1"/>
+      <text x="58" y="189" font-size="11.5" font-weight="800" fill="#475569">A</text>
+      <circle cx="250" cy="180" r="3" fill="#64748B" stroke="#FFF" stroke-width="1.1"/>
+      <text x="256" y="189" font-size="11.5" font-weight="800" fill="#475569">B</text>
+      <circle cx="160" cy="${cY.toFixed(1)}" r="3" fill="#64748B" stroke="#FFF" stroke-width="1.1"/>
       <text x="160" y="${(cY - 8).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">C</text>
 
-      <line x1="115" y1="180" x2="205" y2="180" stroke="${p >= 4 ? '#237A4B' : '#C88D2A'}" stroke-width="3.4" stroke-linecap="round"/>
-      <circle cx="115" cy="180" r="4" fill="${p >= 4 ? '#237A4B' : '#C88D2A'}" stroke="#FFF" stroke-width="1.4"/>
-      <text x="115" y="196" text-anchor="middle" font-size="12" font-weight="800" fill="#9A6B19">D</text>
-      <circle cx="205" cy="180" r="4" fill="${p >= 4 ? '#237A4B' : '#C88D2A'}" stroke="#FFF" stroke-width="1.4"/>
-      <text x="205" y="196" text-anchor="middle" font-size="12" font-weight="800" fill="#9A6B19">E</text>
+      <!-- Golden base segment DE -->
+      <line x1="${D.x}" y1="${D.y}" x2="${E.x}" y2="${E.y}" stroke="${p >= 5 ? '#237A4B' : '#C88D2A'}" stroke-width="3.6" stroke-linecap="round"/>
+      <circle cx="${D.x}" cy="${D.y}" r="4.2" fill="${p === 0 || p === 1 ? '#C88D2A' : (p >= 5 ? '#237A4B' : '#173257')}" stroke="#FFF" stroke-width="1.4"/>
+      <text x="${D.x}" y="${D.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#9A6B19">D</text>
+      <circle cx="${E.x}" cy="${E.y}" r="4.2" fill="${p === 3 ? '#C88D2A' : (p >= 5 ? '#237A4B' : '#9A6B19')}" stroke="#FFF" stroke-width="1.4"/>
+      <text x="${E.x}" y="${E.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#9A6B19">E</text>
     `;
 
     const savedArcs = `
-      ${p >= 2 ? `<path d="${svgArc(115, 180, 90, -82, -22)}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
-      ${p >= 3 ? `<path d="${svgArc(205, 180, 90, -158, -98)}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
+      ${p >= 2 ? `<path d="${svgArc(D.x, D.y, L, -76, -8)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
+      ${p >= 4 ? `<path d="${svgArc(E.x, E.y, L, -172, -104)}" fill="none" stroke="#C88D2A" stroke-width="2.1" stroke-dasharray="4 3" stroke-linecap="round"/>` : ''}
     `;
 
-    const doneInner = p >= 4 ? `
-      <polygon points="115,180 205,180 160,${fY.toFixed(1)}" fill="rgba(35,122,75,0.16)" stroke="#237A4B" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="160" cy="${fY.toFixed(1)}" r="4.4" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
-      <text x="160" y="${(fY - 9).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#237A4B">F</text>
-    ` : '';
+    const doneInner = p >= 5 ? `
+      <polygon points="${D.x},${D.y} ${E.x},${E.y} ${F.x},${F.y.toFixed(1)}" fill="rgba(35,122,75,0.14)" stroke="${locked ? '#94A3B8' : '#237A4B'}" stroke-width="${locked ? 2.2 : 3}" stroke-linejoin="round"/>
+      <circle cx="${F.x}" cy="${F.y.toFixed(1)}" r="4.4" fill="#237A4B" stroke="#FFF" stroke-width="1.5"/>
+      <text x="${F.x}" y="${(F.y - 10).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#237A4B">F</text>
+    ` : (p === 4 ? `
+      <line id="s7-side-fd" x1="${F.x}" y1="${F.y.toFixed(1)}" x2="${F.x}" y2="${F.y.toFixed(1)}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
+      <line id="s7-side-fe" x1="${F.x}" y1="${F.y.toFixed(1)}" x2="${F.x}" y2="${F.y.toFixed(1)}" stroke="#237A4B" stroke-width="3" stroke-linecap="round"/>
+      <text x="${F.x}" y="${(F.y - 16).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#C93B2B">F</text>
+    ` : '');
 
     let topTip = '';
     let canvasTip = '';
-    if (p === 0) topTip = renderFloatTip('第一步', '点红点 E，用圆规量出 DE 长度', { arrowPct: 64 });
-    else if (p === 1) canvasTip = renderCanvasTip('第二步', '拖蓝色笔尖，从 D 向三角形内画弧', { xPct: 52, yPct: 14, arrowPct: 52 });
-    else if (p === 2) canvasTip = renderCanvasTip('第三步', '再从 E 向内画弧，找内部交点', { xPct: 50, yPct: 14, arrowPct: 48 });
-    else if (p === 3) canvasTip = renderCanvasTip('第四步', '点内部红点交点 F，连成嵌套徽章', { xPct: 50, yPct: 18, arrowPct: 50 });
+    if (!locked) {
+      if (p === 0) canvasTip = renderCanvasTip('第一步', '点击 E 点，量出小三角形底边长', { xPct: 58, yPct: 36, arrowPct: 60 });
+      else if (p === 1) canvasTip = renderCanvasTip('第二步', '拖动蓝色笔尖，向三角形内部画弧', { xPct: 56, yPct: 26, arrowPct: 56 });
+      else if (p === 2) canvasTip = renderCanvasTip('第三步', '点击 E 点，移动圆规', { xPct: 64, yPct: 34, arrowPct: 50 });
+      else if (p === 3) canvasTip = renderCanvasTip('第四步', '拖动笔尖，直到两段圆弧相交', { xPct: 50, yPct: 26, arrowPct: 44 });
+      else if (p === 4) canvasTip = renderCanvasTip('第五步', '点击交点 F，连接小三角形', { xPct: 50, yPct: 18, arrowPct: 50 });
+    }
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">在大等边三角形内，以线段 DE 为底边再作一个小等边三角形，保留圆弧痕迹。</h1>
+      <h1 class="duo-prompt-stem">大三角形里面藏着一个小三角形。请用尺规，以 DE 为底边，在大三角形内部画一个小等边三角形。</h1>
       <div class="duo-stage" style="gap:8px;">
         <div id="cr-host"></div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[7], '把 DE 的长度作为圆规开口，分别以 D、E 为针尖向大三角形内部画弧，交点就是第三个顶点 F。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[7], '把 DE 的长度作为圆规开口，分别以 D、E 为针尖向大三角形内部画两段相交的圆弧，交点 F 就是小三角形的顶点。') : ''}
       </div>
     `;
 
     const host = mainEl.querySelector('#cr-host');
-    if (p === 1 || p === 2) {
+    if (p === 1 || p === 3) {
       const isD = p === 1;
-      const cx = isD ? 115 : 205;
+      const cx = isD ? D.x : E.x;
+      const targetAng = isD ? -62 : -118;
       mountCompassRuler(host, {
         width: 320,
         height: 205,
@@ -1625,17 +1911,26 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         extraSvgBefore: staticSvg + savedArcs,
         presetCompass: {
           cx,
-          cy: 180,
-          r: 90,
+          cy: D.y,
+          r: L,
           centerId: isD ? 'D' : 'E',
-          startDeg: isD ? -22 : -158,
+          startDeg: isD ? -8 : -172,
           arcColor: '#C88D2A',
           showGuideCircle: false,
           showRotateHint: true,
-          hideOnComplete: false,
-          isCompleted: () => false
+          rotateHintDir: isD ? 'ccw' : 'cw',
+          labelParts: false,
+          hideOnComplete: true,
+          isCompleted: (st) => hasArcCoveringAngles(st, cx, D.y, L, [targetAng], { angleTol: 9 })
         },
         state: local.s7CR,
+        onUndo: () => {
+          audio.tap();
+          local.s7CR = createEmptyCRState('compass');
+          local.s7Phase = Math.max(0, local.s7Phase - 1);
+          local.feedback = null;
+          render();
+        },
         onReset: () => {
           local.s7Phase = 0;
           local.s7CR = createEmptyCRState('compass');
@@ -1643,84 +1938,102 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
           render();
         },
         onStateChange: () => {
-          const targetAng = isD ? -60 : -120;
-          if (hasArcCoveringAngles(local.s7CR, cx, 180, 90, [targetAng], { angleTol: 9 })) {
+          if (hasArcCoveringAngles(local.s7CR, cx, D.y, L, [targetAng], { angleTol: 9 })) {
             audio.pop();
             local.s7CR = createEmptyCRState('compass');
-            local.s7Phase = isD ? 2 : 3;
+            local.s7Phase = isD ? 2 : 4;
           }
           local.feedback = null;
           render();
         }
       });
     } else {
+      let restingCompass = '';
+      if (p === 0) restingCompass = buildRealisticCompassInnerSVG(D.x, D.y, D.x + 36, D.y, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 36, width: 320, height: svgH });
+      else if (p === 2) {
+        const rad = (-66 * Math.PI) / 180;
+        restingCompass = buildRealisticCompassInnerSVG(D.x, D.y, D.x + L * Math.cos(rad), D.y + L * Math.sin(rad), { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: L, width: 320, height: svgH });
+      }
+
       host.innerHTML = `
         <div class="cr-shell is-minimal">
           ${topTip}
           <div class="cr-canvas-plain">
             ${canvasTip}
-            <svg class="cr-svg" viewBox="0 0 320 205" role="img" aria-label="奥林匹斯嵌套等边三角形徽章">
+            <svg class="cr-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="奥林匹斯嵌套等边三角形徽章">
               ${staticSvg}
               ${savedArcs}
               ${doneInner}
-              <g id="s7-anim">
-                ${p === 0 ? buildRealisticCompassInnerSVG(115, 180, 150, 180, { showGuideCircle: false, showRotateHint: false, labelParts: false, hidePencilHotzone: true, r: 35, width: 320, height: 205 }) : ''}
-              </g>
-              ${p === 0 && !locked ? `<g id="s7-tap-e" style="cursor:pointer;">${svgRedPulseTarget(205, 180)}</g>` : ''}
-              ${p === 3 && !locked ? `<g id="s7-tap-f" style="cursor:pointer;">${svgRedPulseTarget(160, fY)}</g>` : ''}
+              <g id="s7-anim" pointer-events="none">${restingCompass}</g>
+              ${p === 0 && !locked ? `<g id="s7-tap-e-len" style="cursor:pointer;">${svgRedPulseTarget(E.x, E.y)}</g>` : ''}
+              ${p === 2 && !locked ? `<g id="s7-tap-e-move" style="cursor:pointer;">${svgRedPulseTarget(E.x, E.y)}</g>` : ''}
+              ${p === 4 && !locked ? `<g id="s7-tap-f" style="cursor:pointer;">${svgRedPulseTarget(F.x, F.y)}</g>` : ''}
+              ${locked ? `<g id="s7-proof-layer">${local.s7ProofAnim === 'play' ? renderTriangleProofFrameSVG(proofEdges, 0, proofOpts) : renderTriangleProofFrameSVG(proofEdges, 3000, proofOpts)}</g>` : ''}
             </svg>
           </div>
-          <div class="cr-bottom-bar">
-            <div class="cr-util-group">
-              <button class="cr-util-btn" id="s7-undo" type="button" ${p === 0 || locked ? 'disabled' : ''}>撤销</button>
-              <button class="cr-util-btn" id="s7-reset" type="button" ${p === 0 || locked ? 'disabled' : ''}>重画</button>
+          ${!locked ? `
+            <div class="cr-bottom-bar">
+              <div class="cr-util-group">
+                <button class="cr-util-btn" id="s7-undo" type="button" ${p === 0 ? 'disabled' : ''}>撤销</button>
+                <button class="cr-util-btn" id="s7-reset" type="button" ${p === 0 ? 'disabled' : ''}>重画</button>
+              </div>
             </div>
-          </div>
+          ` : ''}
         </div>
       `;
-      host.querySelector('#s7-tap-e')?.addEventListener('click', () => {
+
+      if (locked && local.s7ProofAnim === 'play') {
+        local.s7ProofAnim = 'done';
+        animateTriangleProof(animState, host.querySelector('#s7-proof-layer'), proofEdges, proofOpts);
+      }
+
+      const layer = host.querySelector('#s7-anim');
+      host.querySelector('#s7-tap-e-len')?.addEventListener('click', () => {
         if (locked || local.s7Phase !== 0) return;
         audio.tap();
-        const layer = host.querySelector('#s7-anim');
-        animateCompassGlide(animState, layer, { cx: 115, cy: 180, r: 35, ang: 0 }, { cx: 115, cy: 180, r: 90, ang: 0 }, { width: 320, height: 205, duration: 300 }, () => {
-          audio.pop();
-          local.s7CR = createEmptyCRState('compass');
-          local.s7Phase = 1;
-          render();
+        animateCompassGlide(animState, layer, { cx: D.x, cy: D.y, r: 36, ang: 0 }, { cx: D.x, cy: D.y, r: L, ang: -8 }, { width: 320, height: 205, duration: 300 }, () => {
+          audio.pop(); local.s7CR = createEmptyCRState('compass'); local.s7Phase = 1; render();
+        });
+      });
+      host.querySelector('#s7-tap-e-move')?.addEventListener('click', () => {
+        if (locked || local.s7Phase !== 2) return;
+        audio.tap();
+        animateCompassGlide(animState, layer, { cx: D.x, cy: D.y, r: L, ang: -66 }, { cx: E.x, cy: E.y, r: L, ang: -172 }, { width: 320, height: 205, duration: 360 }, () => {
+          audio.pop(); local.s7CR = createEmptyCRState('compass'); local.s7Phase = 3; render();
         });
       });
       host.querySelector('#s7-tap-f')?.addEventListener('click', () => {
-        if (locked || local.s7Phase !== 3) return;
-        audio.pop();
-        local.s7Phase = 4;
-        render();
+        if (locked || local.s7Phase !== 4) return;
+        audio.tap();
+        animateTwoSidesConnect(animState, host.querySelector('#s7-side-fd'), host.querySelector('#s7-side-fe'), F, D, E, () => {
+          audio.pop(); local.s7Phase = 5; render();
+        });
       });
       host.querySelector('#s7-undo')?.addEventListener('click', () => {
         if (locked || local.s7Phase === 0) return;
-        audio.tap();
-        local.s7CR = createEmptyCRState('compass');
-        local.s7Phase = Math.max(0, local.s7Phase - 1);
-        render();
+        audio.tap(); local.s7CR = createEmptyCRState('compass'); local.s7Phase = Math.max(0, local.s7Phase - 1); render();
       });
       host.querySelector('#s7-reset')?.addEventListener('click', () => {
         if (locked) return;
-        audio.tap();
-        local.s7CR = createEmptyCRState('compass');
-        local.s7Phase = 0;
-        render();
+        audio.tap(); local.s7CR = createEmptyCRState('compass'); local.s7Phase = 0; render();
       });
     }
 
     bindHint(mainEl, 7);
-    const ready = local.s7Phase >= 4;
+    const ready = local.s7Phase >= 5;
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready,
-      missingMsg: '请按提示量出 DE 长度、画双弧并点内部交点 F 连成小等边三角形',
+      missingMsg: '请按提示量出 DE 长度、画两段内部圆弧并点交点 F 连接小三角形',
       onCheck: () => {
         recordResult(7, true);
         audio.correct();
-        local.feedback = { ok: true, head: '✦ 奥林匹斯嵌套三角徽章完成！', msg: '你用同一种尺规作图方法，在大等边三角形里作出了一个小等边三角形。简单的几何规则可以不断组合成新的图案。' };
+        local.s7ProofAnim = 'play';
+        local.feedback = {
+          ok: true,
+          head: '✦ 成功画出了小等边三角形！',
+          msg: '虽然大小不同，但大、小三角形都具有三条边分别相等的特点。'
+        };
         render();
       },
       onContinue: () => session.advanceNext(),
