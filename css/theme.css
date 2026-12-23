@@ -8666,25 +8666,42 @@ body.keypad-is-open .duo-main {
   white-space: nowrap;
 }
 
-/* Unit 4 V2.1 Compact Floating Speech-Bubble Step Guide (sits right above operation with downward pointer!) */
+/* Unit 4 V2.2 Bobbing Floating Speech-Bubble Step Guide (anchors directly over the active operation!) */
+@keyframes b2BubbleBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
 .b2-float-wrap {
   position: relative;
   display: flex;
   justify-content: center;
-  padding-bottom: 5px;
+  padding-bottom: 3px;
+  margin-bottom: -4px;
+  z-index: 4;
+  pointer-events: none;
+}
+.b2-float-overlay {
+  position: absolute;
+  left: var(--tip-x, 50%);
+  top: var(--tip-y, 6%);
+  transform: translateX(-50%);
+  z-index: 5;
+  max-width: calc(100% - 12px);
   pointer-events: none;
 }
 .b2-float-tip {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   max-width: 100%;
   padding: 4px 10px 4px 6px;
   border-radius: 999px;
   background: linear-gradient(90deg, #FFF5DB 0%, #FFFDF5 100%);
   border: 1.5px solid #DFB763;
-  box-shadow: 0 2px 8px rgba(173, 132, 56, 0.16);
+  box-shadow: 0 3px 10px rgba(173, 132, 56, 0.22);
+  animation: b2BubbleBob 1.6s ease-in-out infinite;
+  white-space: nowrap;
 }
 .b2-float-tip::after {
   content: '';
@@ -8701,15 +8718,6 @@ body.keypad-is-open .duo-main {
 .b2-float-tip.no-arrow::after {
   display: none;
 }
-.b2-float-tip.is-done {
-  background: #EFFAF3;
-  border-color: #8FD4AB;
-  box-shadow: none;
-}
-.b2-float-tip.is-done::after {
-  background: #EFFAF3;
-  border-color: #8FD4AB;
-}
 .b2-float-tag {
   flex: none;
   display: inline-flex;
@@ -8722,19 +8730,21 @@ body.keypad-is-open .duo-main {
   font-weight: 900;
   line-height: 1.25;
   white-space: nowrap;
-}
-.b2-float-tip:not(.is-done) .b2-float-tag {
   animation: b2StepTagPulse 1.5s ease-in-out infinite;
 }
-.b2-float-tip.is-done .b2-float-tag {
-  background: #237A4B;
-  color: #FFFFFF;
-}
 .b2-float-txt {
-  font-size: 12px;
+  font-size: 11.8px;
   font-weight: 800;
   color: #172B46;
   line-height: 1.25;
+}
+.b2-inline-step-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #172B46;
 }
 
 @keyframes b2BlueLineBreathe {

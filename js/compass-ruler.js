@@ -502,7 +502,8 @@ export function mountCompassRuler(hostEl, config) {
     baselines = [],
     extraSvgBefore = '',
     extraSvgAfter = '',
-    topOverlayHtml = '',    // Optional floating step bubble rendered cleanly at the top inside .cr-shell
+    topOverlayHtml = '',    // Optional floating step bubble above the canvas
+    canvasOverlayHtml = '', // Optional absolute-positioned floating bubble anchored directly over SVG target
     showIntersectionTargets = true,
     showStraightedgeBar = true,
     hideStepBtns = false,
@@ -1072,6 +1073,7 @@ export function mountCompassRuler(hostEl, config) {
         ${topOverlayHtml}
 
         <div class="${minimalLayout ? `cr-canvas-plain ${freeCanvas && st.tool === 'ruler' ? 'has-scroll-rails' : ''}` : 'cr-canvas-frame'}">
+          ${canvasOverlayHtml}
           ${showFreeCornerStepper ? `
             <div class="cr-corner-stepper" role="group" aria-label="调节圆规开口大小">
               <button class="cr-stepper-btn" data-cr-rstep="-8" type="button" aria-label="减小开口" ${(st.radius || 42) <= 16 ? 'disabled' : ''}>−</button>

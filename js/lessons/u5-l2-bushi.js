@@ -5,15 +5,15 @@
 // - Unified realistic 2D school drafting compass, single-frame canvas + bottom 撤销/重画 + pan-y smooth scrolling
 // - Real character art (chameleon, mosquitoes, garden sprinkler, flowers) strictly sharing math coordinates
 
-import { audio } from '../audio.js?v=166';
-import { createLessonSession } from '../lesson-session.js?v=166';
+import { audio } from '../audio.js?v=167';
+import { createLessonSession } from '../lesson-session.js?v=167';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasFullCircle,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=166';
+} from '../compass-ruler.js?v=167';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=166';
+} from '../lesson-kit.js?v=167';
 
 const TOTAL_STEPS = 8;
 
@@ -155,11 +155,23 @@ function svgFlower(x, y, label, { dx = 16, dy = 3 } = {}) {
 }
 
 // Prominent step banner ("第一步：……")
-// Compact floating speech-bubble step guide placed directly above the interactive canvas
-function renderFloatTip(stepTag, text, { done = false, arrowPct = 50, noArrow = false } = {}) {
+// Compact bobbing floating speech-bubble step guide placed tightly above the canvas (for targets near SVG top)
+function renderFloatTip(stepTag, text, { arrowPct = 50, noArrow = false } = {}) {
   return `
     <div class="b2-float-wrap">
-      <div class="b2-float-tip ${done ? 'is-done' : ''} ${noArrow ? 'no-arrow' : ''}" style="--tip-arrow:${arrowPct}%;">
+      <div class="b2-float-tip ${noArrow ? 'no-arrow' : ''}" style="--tip-arrow:${arrowPct}%;">
+        <span class="b2-float-tag">${stepTag}</span>
+        <span class="b2-float-txt">${text}</span>
+      </div>
+    </div>
+  `;
+}
+
+// Absolute-positioned bobbing speech bubble hovering directly above a specific SVG target inside .cr-canvas-plain
+function renderCanvasTip(stepTag, text, { xPct = 50, yPct = 10, arrowPct = 50, noArrow = false } = {}) {
+  return `
+    <div class="b2-float-overlay" style="--tip-x:${xPct}%;--tip-y:${yPct}%;">
+      <div class="b2-float-tip ${noArrow ? 'no-arrow' : ''}" style="--tip-arrow:${arrowPct}%;">
         <span class="b2-float-tag">${stepTag}</span>
         <span class="b2-float-txt">${text}</span>
       </div>
@@ -462,14 +474,18 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       local.s0Phase = 3;
     }
 
-    const banners = [
-      ['第一步', '点红点，用圆规量出舌头长度', 59],
-      ['第二步', '点变色龙嘴部红点，放好固定针', 34],
-      ['第三步', '拖蓝色笔尖向下画弧判断', 54],
-      ['第四步', '观察圆弧，选出能捉到的蚊子', 50]
-    ];
-    const [bTag, bTxt, bArrow] = banners[Math.min(3, local.s0Phase)];
-    const tipHtml = renderFloatTip(bTag, bTxt, { done: local.s0Phase === 3 && locked, arrowPct: bArrow, noArrow: local.s0Phase === 3 });
+    // Phase 0: top red dot; Phase 1: chameleon mouth red dot; Phase 2: blue pencil tip; Phase 3 (drawn): bubble DISAPPEARS!
+    let topTipHtml = '';
+    let canvasTipHtml = '';
+    if (!locked) {
+      if (local.s0Phase === 0) {
+        topTipHtml = renderFloatTip('第一步', '点红点，用圆规量出舌头长度', { arrowPct: 68 });
+      } else if (local.s0Phase === 1) {
+        canvasTipHtml = renderCanvasTip('第二步', '点变色龙嘴部红点', { xPct: 36, yPct: 33, arrowPct: 46 });
+      } else if (local.s0Phase === 2) {
+        canvasTipHtml = renderCanvasTip('第三步', '拖蓝色笔尖向下画弧', { xPct: 58, yPct: 27, arrowPct: 38 });
+      }
+    }
 
     const sceneBefore = `
       <!-- Top reference area: Chameleon with tongue + bracketed 舌头的最大长度 (no A/B) -->
@@ -489,8 +505,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">变色龙身体不动，伸出舌头捕捉蚊子。用圆规判断，它能捉到哪些蚊子？</h1>
       <div class="duo-stage" style="gap:7px;">
-        <div id="cr-host"></div>
-        <div class="duo-method-card ${local.s0Phase === 3 && !locked && local.s0Picks.length === 0 ? 'b2-card-breathe' : ''}" style="gap:7px;">
+        <div class="duo-method-card ${local.s0Phase === 3 && !locked && local.s0Picks.length === 0 ? 'b2-card-breathe' : ''}" style="gap:6px;">
           <div style="font-size:13px;font-weight:800;color:#172B46;">能捉到的蚊子（多选）：</div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
             ${MOS.map((m) => {
@@ -501,6 +516,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
             }).join('')}
           </div>
         </div>
+        <div id="cr-host"></div>
       </div>
     `;
 
@@ -510,8 +526,9 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       const host = mainEl.querySelector('#cr-host');
       host.innerHTML = `
         <div class="cr-shell is-minimal">
-          ${tipHtml}
+          ${topTipHtml}
           <div class="cr-canvas-plain">
+            ${canvasTipHtml}
             <svg class="cr-svg" viewBox="0 0 320 258" role="img" aria-label="变色龙捕食范围画布">
               ${sceneBefore}
               <!-- Realistic 2D compass on reference segment -->
@@ -603,7 +620,8 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         minimalLayout: true,
         hideStepBtns: true,
         locked,
-        topOverlayHtml: tipHtml,
+        topOverlayHtml: topTipHtml,
+        canvasOverlayHtml: canvasTipHtml,
         showIntersectionTargets: false,
         extraSvgBefore: sceneBefore,
         presetCompass: {
@@ -685,35 +703,31 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
 
-    // Exact coordinates: O=(74, 102)
-    // 1号: (164, 46) d=106.0; 2号: (166, 98) d=92.1 (CLOSEST!); 3号: (178, 150) d=114.5
-    const O = { x: 74, y: 102 };
+    // Compact exact coordinates (320x154 so 「用圆规验证」 button stays 100% visible on mobile!)
+    // O=(74, 84); 1号:(164, 34) d=103.0; 2号:(166, 82) d=92.0 (CLOSEST!); 3号:(178, 128) d=112.9
+    const O = { x: 74, y: 84 };
     const MOS = [
-      { id: '1', x: 164, y: 46, label: '1号', dx: 18, dy: 4, d: Math.hypot(164 - O.x, 46 - O.y) },
-      { id: '2', x: 166, y: 98, label: '2号', dx: 18, dy: 4, d: Math.hypot(166 - O.x, 98 - O.y) },
-      { id: '3', x: 178, y: 150, label: '3号', dx: 18, dy: 4, d: Math.hypot(178 - O.x, 150 - O.y) }
+      { id: '1', x: 164, y: 34, label: '1号', dx: 18, dy: 4, d: Math.hypot(164 - O.x, 34 - O.y) },
+      { id: '2', x: 166, y: 82, label: '2号', dx: 18, dy: 4, d: Math.hypot(166 - O.x, 82 - O.y) },
+      { id: '3', x: 178, y: 128, label: '3号', dx: 18, dy: 4, d: Math.hypot(178 - O.x, 128 - O.y) }
     ];
     const verifiedM = MOS.find((m) => m.id === local.s1VerifiedId) || null;
     const isFreshGuess = Boolean(local.s1Guess && local.s1Guess !== local.s1VerifiedId);
+    const needsVerify = Boolean(local.s1Guess && (isFreshGuess || !local.s1VerifiedId) && !locked);
 
-    let stepTag = '第一步';
-    let stepTxt = '先估计，哪只蚊子离变色龙最近？';
-    if (local.s1Guess && !local.s1VerifiedId) {
-      stepTag = '第二步';
-      stepTxt = '点击下方「用圆规验证」';
-    } else if (isFreshGuess) {
-      stepTag = '第二步';
-      stepTxt = `点「用圆规验证」看看 ${local.s1Guess} 号是不是最近`;
-    } else if (verifiedM) {
-      stepTag = '观察结果';
-      stepTxt = `已用 ${verifiedM.label} 画弧，看其余蚊子在弧内还是弧外`;
-    }
+    // Floating bobbing bubble ONLY appears during Step 2 (points straight to red pulsing chameleon mouth, zero overlap on 1号!) and disappears once verified!
+    const s1TopTip = needsVerify
+      ? renderFloatTip('第二步', '点嘴部红点或「用圆规验证」', { arrowPct: 16 })
+      : '';
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">哪只蚊子离变色龙最近？先估计，再用圆规验证。</h1>
       <div class="duo-stage" style="gap:7px;">
-        <div class="duo-method-card ${!local.s1Guess && !locked ? 'b2-card-breathe' : ''}" style="gap:7px;">
-          <div style="font-size:13px;font-weight:800;color:#172B46;">选择离变色龙最近的蚊子：</div>
+        <div class="duo-method-card ${!local.s1Guess && !locked ? 'b2-card-breathe' : ''}" style="gap:6px;">
+          <div class="b2-inline-step-head">
+            <span class="b2-float-tag" ${local.s1Guess || locked ? 'style="animation:none;"' : ''}>第一步</span>
+            <span>选择离变色龙最近的蚊子：</span>
+          </div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
             ${MOS.map((m) => {
               let cls = local.s1Guess === m.id ? 'is-sel' : '';
@@ -724,24 +738,30 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         </div>
 
         <div class="cr-shell is-minimal">
-          ${renderFloatTip(stepTag, stepTxt, { done: verifiedM?.id === '2', noArrow: true })}
+          ${s1TopTip}
           <div class="cr-canvas-plain">
-            <svg class="cr-svg" id="s1-svg" viewBox="0 0 320 190" role="img" aria-label="变色龙与三只蚊子距离比较图">
+            <svg class="cr-svg" id="s1-svg" viewBox="0 0 320 154" role="img" aria-label="变色龙与三只蚊子距离比较图">
               <!-- Subtle dashed rays from O to each mosquito -->
               ${MOS.map((m) => `<line x1="${O.x}" y1="${O.y}" x2="${m.x}" y2="${m.y}" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="3.5 3"/>`).join('')}
               <!-- Active verified arc (replaces previous arc cleanly!) -->
-              <path id="s1-arc" d="${verifiedM ? svgArc(O.x, O.y, verifiedM.d, -46, 40) : ''}" fill="none" stroke="#C88D2A" stroke-width="2.6" stroke-linecap="round"/>
+              <path id="s1-arc" d="${verifiedM ? svgArc(O.x, O.y, verifiedM.d, -42, 36) : ''}" fill="none" stroke="#C88D2A" stroke-width="2.6" stroke-linecap="round"/>
               <!-- Chameleon & Mosquitoes -->
-              ${svgChameleon(O.x, O.y, { scale: 0.92, label: '变色龙' })}
-              <circle cx="${O.x}" cy="${O.y}" r="3.4" fill="#173257" stroke="#FFFDF8" stroke-width="1.3"/>
+              ${svgChameleon(O.x, O.y, { scale: 0.9, label: '变色龙' })}
+              ${needsVerify ? `
+                <g data-s1-verify-mouth="1" style="cursor:pointer;">
+                  ${svgRedPulseTarget(O.x, O.y, { hitR: 28, dotR: 4.8 })}
+                </g>
+              ` : `
+                <circle cx="${O.x}" cy="${O.y}" r="3.4" fill="#173257" stroke="#FFFDF8" stroke-width="1.3"/>
+              `}
               ${MOS.map((m) => svgMosquito(m.x, m.y, m.label, { dx: m.dx, dy: m.dy })).join('')}
               <!-- Animated compass layer -->
-              <g id="s1-compass-layer"></g>
+              <g id="s1-compass-layer" pointer-events="none"></g>
             </svg>
           </div>
           ${!locked ? `
             <div class="cr-bottom-bar" style="gap:10px;">
-              <button class="cr-exp-btn ${local.s1Guess && (isFreshGuess || !local.s1VerifiedId) ? 'is-ready b1-breath-btn' : (local.s1Guess ? 'is-ready' : '')}" id="btn-s1-verify" type="button" ${local.s1Guess ? '' : 'disabled'}>
+              <button class="cr-exp-btn ${needsVerify ? 'is-ready b1-breath-btn' : (local.s1Guess ? 'is-ready' : '')}" id="btn-s1-verify" type="button" ${local.s1Guess ? '' : 'disabled'}>
                 用圆规验证
               </button>
               <button class="cr-util-btn" id="btn-s1-reset" type="button" ${!local.s1VerifiedId && !local.s1Guess ? 'disabled' : ''}>重画</button>
@@ -760,15 +780,15 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       });
     });
 
-    mainEl.querySelector('#btn-s1-verify')?.addEventListener('click', () => {
+    const triggerS1Verify = () => {
       const m = MOS.find((x) => x.id === local.s1Guess);
       if (!m) return;
       audio.tap();
       stopAnimState(animState);
       const arcEl = mainEl.querySelector('#s1-arc');
       const compLayer = mainEl.querySelector('#s1-compass-layer');
-      const startDeg = -46;
-      const endDeg = 40;
+      const startDeg = -42;
+      const endDeg = 36;
       const dur = 620;
       const t0 = performance.now();
 
@@ -788,7 +808,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
             hidePencilHotzone: true,
             r: m.d,
             width: 320,
-            height: 190
+            height: 154
           });
         }
         if (p < 1) {
@@ -801,7 +821,10 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         }
       };
       animState.rafId = requestAnimationFrame(tick);
-    });
+    };
+
+    mainEl.querySelector('#btn-s1-verify')?.addEventListener('click', triggerS1Verify);
+    mainEl.querySelector('[data-s1-verify-mouth]')?.addEventListener('click', triggerS1Verify);
 
     mainEl.querySelector('#btn-s1-reset')?.addEventListener('click', () => {
       audio.tap();
@@ -866,17 +889,15 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       ? { cx: REF.x1, cy: REF.y1, r: 32, ang: 0 }
       : (activeSeg ? poseForSeg(activeSeg) : { cx: REF.x1, cy: REF.y1, r: REF.len, ang: 0 });
 
-    let stepTag = '第一步';
-    let stepTxt = '点红点，用圆规取出金色线段长度';
-    let arrowPct = 66;
-    if (local.s2Measured && !activeSeg) {
-      stepTag = '第二步';
-      stepTxt = '点击下方蓝色发光的 ① ② ③ 比长短';
-      arrowPct = 50;
-    } else if (activeSeg) {
-      stepTag = '第三步';
-      stepTxt = '红色为超出部分：继续点其他线段或选答案';
-      arrowPct = 50;
+    // Floating bobbing bubble only during active operations; disappears cleanly once compared!
+    let s2TopTip = '';
+    let s2CanvasTip = '';
+    if (!locked) {
+      if (!local.s2Measured) {
+        s2TopTip = renderFloatTip('第一步', '点红点，用圆规取出金色线段长度', { arrowPct: 68 });
+      } else if (!activeSeg) {
+        s2CanvasTip = renderCanvasTip('第二步', '点蓝色发光的 ① ② ③ 比长短', { xPct: 50, yPct: 26, arrowPct: 50 });
+      }
     }
 
     // Persistent excess-only-red comparison traces on ALL compared segments!
@@ -906,8 +927,9 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       <h1 class="duo-prompt-stem">不用刻度尺，找出与金色线段一样长的线段。</h1>
       <div class="duo-stage" style="gap:7px;">
         <div class="cr-shell is-minimal">
-          ${renderFloatTip(stepTag, stepTxt, { done: locked, arrowPct, noArrow: Boolean(activeSeg) })}
+          ${s2TopTip}
           <div class="cr-canvas-plain">
+            ${s2CanvasTip}
             <svg class="cr-svg" viewBox="0 0 320 194" role="img" aria-label="圆规比较三条灰色线段与金色线段">
               <!-- Reference Golden Segment -->
               <line x1="${REF.x1}" y1="${REF.y1}" x2="${REF.x2}" y2="${REF.y2}" stroke="#C88D2A" stroke-width="3.4" stroke-linecap="round"/>
@@ -1097,10 +1119,10 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
     ];
     const circleDone = hasFullCircle(local.s3CR, O.x, O.y, R, { minCoverageDeg: 346 });
 
-    const [bTag, bTxt] = !circleDone
-      ? ['第一步', '拖蓝色笔尖，绕喷头画一圈']
-      : ['第二步', '选出能被浇到的花苗（多选）'];
-    const tipHtml = renderFloatTip(bTag, bTxt, { done: locked, arrowPct: 68, noArrow: circleDone });
+    // Bobbing bubble hovers right above the blue pencil tip until the circle is drawn, then disappears!
+    const s3CanvasTip = !circleDone && !locked
+      ? renderCanvasTip('第一步', '拖蓝色笔尖，绕喷头画一圈', { xPct: 58, yPct: 16, arrowPct: 68 })
+      : '';
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">喷头最远能喷到 P 点。用圆规画出喷水范围，选出能被浇到的花苗（多选）。</h1>
@@ -1127,7 +1149,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       minimalLayout: true,
       hideStepBtns: true,
       locked,
-      topOverlayHtml: tipHtml,
+      canvasOverlayHtml: s3CanvasTip,
       showIntersectionTargets: false,
       extraSvgBefore: `
         ${locked ? svgSprinklerSpray(O.x, O.y, R) : ''}
@@ -1289,17 +1311,15 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       ? { cx: H.x1, cy: H.y1, r: 36, ang: 0 }
       : (local.s5CompassOn === 'v' ? poseV : poseH);
 
-    let stepTag = '第一步';
-    let stepTxt = '点横线右端红点，取出横线长度';
-    let arrowPct = 66;
-    if (local.s5Measured && !local.s5Compared) {
-      stepTag = '第二步';
-      stepTxt = '点击蓝色发光的竖线，平移对比';
-      arrowPct = 50;
-    } else if (local.s5Compared) {
-      stepTag = '第三步';
-      stepTxt = '观察笔尖与竖线顶端，选出结论';
-      arrowPct = 50;
+    // Bobbing bubble hovers right above active target and disappears cleanly once compared!
+    let s5TopTip = '';
+    let s5CanvasTip = '';
+    if (!locked) {
+      if (!local.s5Measured) {
+        s5CanvasTip = renderCanvasTip('第一步', '点红点，取出横线长度', { xPct: 62, yPct: 47, arrowPct: 58 });
+      } else if (!local.s5Compared) {
+        s5TopTip = renderFloatTip('第二步', '点蓝色发光的竖线，平移对比', { arrowPct: 50 });
+      }
     }
 
     let compSvg = '';
@@ -1324,8 +1344,9 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       <h1 class="duo-prompt-stem">横放和竖放的两条线段，哪条更长？先观察，再用圆规验证。</h1>
       <div class="duo-stage" style="gap:7px;">
         <div class="cr-shell is-minimal">
-          ${renderFloatTip(stepTag, stepTxt, { done: locked, arrowPct, noArrow: local.s5Compared })}
+          ${s5TopTip}
           <div class="cr-canvas-plain">
+            ${s5CanvasTip}
             <svg class="cr-svg" viewBox="0 0 320 160" role="img" aria-label="横线与竖线长度对比图">
               <!-- Neutral Gray Horizontal Line (turns warm gold once measured — NEVER red!) -->
               <g data-s5-horiz="1" style="cursor:${local.s5Measured && !locked ? 'pointer' : 'default'};">
@@ -1524,14 +1545,14 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       ? { cx: A.x, cy: A.y, r: 42, ang: 0 }
       : poseForEdge(compE || baseE, baseE.len);
 
-    let stepTag = '第一步';
-    let stepTxt = '点蓝色标签 AC、BC 或 AB，取出长度';
-    if (baseE && !compE) {
-      stepTag = '第二步';
-      stepTxt = `已取 ${baseE.id}（金色）：再点另一条蓝色标签比长短`;
-    } else if (baseE && compE) {
-      stepTag = '第三步';
-      stepTxt = '红色为超出部分：继续点其他边或选最长边';
+    // Bobbing bubble disappears cleanly once comparison is done!
+    let s6TopTip = '';
+    if (!locked) {
+      if (!baseE) {
+        s6TopTip = renderFloatTip('第一步', '点蓝色标签 AC、BC 或 AB，取出长度', { arrowPct: 50 });
+      } else if (!compE) {
+        s6TopTip = renderFloatTip('第二步', `已取 ${baseE.id}：再点另一条蓝色标签比长短`, { arrowPct: 50 });
+      }
     }
 
     // Persistent excess-only-red traces on ALL compared edges for this base edge!
@@ -1563,7 +1584,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       <h1 class="duo-prompt-stem">A、B、C 是三个观测站，哪两个之间直线距离最长？用圆规比一比。</h1>
       <div class="duo-stage" style="gap:7px;">
         <div class="cr-shell is-minimal">
-          ${renderFloatTip(stepTag, stepTxt, { done: locked, noArrow: Boolean(compE) })}
+          ${s6TopTip}
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 176" role="img" aria-label="三个观测站线段比较图">
               <!-- Layer 1: Segment strokes (base edge = warm gold, candidate edges = neutral gray; strong cobalt-blue pulse when clickable!) -->
@@ -1809,14 +1830,18 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       local.s7Phase = 3;
     }
 
-    const banners = [
-      ['第一步', '点红点，取出最大覆盖距离', 66],
-      ['第二步', '拖蓝笔尖，绕热点 A 画一圈', 38],
-      ['第三步', '开口不变，绕热点 B 画一圈', 62],
-      ['第四步', '观察两圆重叠区，选出地点', 50]
-    ];
-    const [bTag, bTxt, bArrow] = banners[Math.min(3, local.s7Phase)];
-    const tipHtml = renderFloatTip(bTag, bTxt, { done: local.s7Phase === 3 && locked, arrowPct: bArrow, noArrow: local.s7Phase === 3 });
+    // Bobbing floating bubbles anchored directly above active target; DISAPPEARS cleanly once both circles are drawn!
+    let s7TopTip = '';
+    let s7CanvasTip = '';
+    if (!locked) {
+      if (local.s7Phase === 0) {
+        s7TopTip = renderFloatTip('第一步', '点红点，取出最大覆盖距离', { arrowPct: 66 });
+      } else if (local.s7Phase === 1) {
+        s7CanvasTip = renderCanvasTip('第二步', '拖蓝笔尖，绕热点 A 画一圈', { xPct: 50, yPct: 14, arrowPct: 62 });
+      } else if (local.s7Phase === 2) {
+        s7CanvasTip = renderCanvasTip('第三步', '开口不变，绕热点 B 画一圈', { xPct: 54, yPct: 14, arrowPct: 80 });
+      }
+    }
 
     // Post-solve ONLY: soft gold/blue expanding Wi-Fi ripples strictly clipped inside each circle + glowing overlap lens!
     const wifiSolvedFX = locked ? `
@@ -1911,7 +1936,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
       const host = mainEl.querySelector('#cr-host');
       host.innerHTML = `
         <div class="cr-shell is-minimal">
-          ${tipHtml}
+          ${s7TopTip}
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 340 220" role="img" aria-label="校园 Wi-Fi 覆盖平面图">
               ${sceneBefore}
@@ -1973,7 +1998,8 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
         minimalLayout: true,
         hideStepBtns: true,
         locked,
-        topOverlayHtml: tipHtml,
+        topOverlayHtml: s7TopTip,
+        canvasOverlayHtml: s7CanvasTip,
         showIntersectionTargets: false,
         extraSvgBefore: sceneBefore,
         presetCompass: {
