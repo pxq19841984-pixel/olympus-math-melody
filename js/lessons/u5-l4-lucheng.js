@@ -2,9 +2,9 @@
 // V2.2 Upgrade: 1-tap auto-gliding compass edge transfer (zero 3-mode toolbar friction!), bobbing floating bubbles
 // that auto-dismiss when done, choices above canvas for 1-screen mobile visibility, 60fps alignment proof animations!
 
-import { audio } from '../audio.js?v=179';
-import { createLessonSession } from '../lesson-session.js?v=179';
-import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=179';
+import { audio } from '../audio.js?v=180';
+import { createLessonSession } from '../lesson-session.js?v=180';
+import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=180';
 import {
   svgArc,
   renderFloatTip,
@@ -13,7 +13,7 @@ import {
   animateCompassSweep,
   renderAlignedFrameSVG,
   animateSegmentsAlign
-} from '../u4-ui.js?v=179';
+} from '../u4-ui.js?v=180';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=179';
+} from '../lesson-kit.js?v=180';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -511,26 +511,26 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
           ${topTip}
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 214" role="img" aria-label="校园导航两条折线比较">
-              <!-- Prominent aligned location icons & labels: S 教室 (left) & T 实验室 (right) -->
+              <!-- Prominent aligned location icons & red labels: S 教室 (left) & T 实验室 (right) -->
               <g pointer-events="none">
                 <!-- S 教室 crisp classroom icon -->
-                <g transform="translate(28, 57)">
+                <g transform="translate(31, 57)">
                   <polygon points="0,-10 -10,-2 10,-2" fill="#D97706" stroke="#92400E" stroke-width="1" stroke-linejoin="round"/>
                   <rect x="-8" y="-2" width="16" height="11" rx="1" fill="#FFFDF8" stroke="#1E4E8C" stroke-width="1.2"/>
                   <rect x="-5" y="1" width="10" height="5.5" rx="0.8" fill="#1E5F47"/>
                   <line x1="-3" y1="3.5" x2="3" y2="3.5" stroke="#FEF3C7" stroke-width="1" stroke-linecap="round"/>
                 </g>
-                <text x="28" y="81" text-anchor="middle" font-size="10.5" font-weight="900" fill="#173257">S 教室</text>
+                <text x="31" y="81" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C93B2B">S 教室</text>
 
-                <!-- T 实验室 crisp science flask icon (exact same Y alignment!) -->
-                <g transform="translate(263, 57)">
+                <!-- T 实验室 crisp science flask icon (closer to red dot T, exact same Y alignment!) -->
+                <g transform="translate(254, 57)">
                   <rect x="-3.2" y="-9.5" width="6.4" height="3.2" rx="0.8" fill="#0F766E"/>
                   <path d="M -2.6 -6.5 L -2.6 -2 L -8.2 7.5 Q -8.8 9 -7 9 L 7 9 Q 8.8 9 8.2 7.5 L 2.6 -2 L 2.6 -6.5 Z" fill="#E0F2FE" stroke="#0F766E" stroke-width="1.2" stroke-linejoin="round"/>
                   <path d="M -5.4 3.5 L 5.4 3.5 L 7.6 7.8 Q 8 8.6 6.8 8.6 L -6.8 8.6 Q -8 8.6 -7.6 7.8 Z" fill="#10B981"/>
                   <circle cx="-1.5" cy="5.8" r="1.1" fill="#ECFDF5"/>
                   <circle cx="2" cy="1" r="1.2" fill="#34D399"/>
                 </g>
-                <text x="263" y="81" text-anchor="middle" font-size="10.5" font-weight="900" fill="#065F46">T 实验室</text>
+                <text x="254" y="81" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C93B2B">T 实验室</text>
               </g>
 
               <!-- Blue route S->P->Q->T -->
@@ -538,23 +538,27 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 const done = i < local.s2BlueIdx;
                 const isNext = i === local.s2BlueIdx && !locked;
                 return `
-                  <g data-s2-seg="b:${i}" style="cursor:${isNext ? 'pointer' : 'default'};">
+                  <g data-s2-seg="b:${i}" style="cursor:${isNext ? 'pointer' : 'default'};" pointer-events="${isNext ? 'all' : 'none'}">
                     ${isNext ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#2563EB" stroke-width="12" stroke-linecap="round"/>` : ''}
                     <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${done ? '#237A4B' : '#2563EB'}" stroke-width="3" stroke-linecap="round"/>
-                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
+                    ${isNext ? `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="30" stroke-linecap="round"/>` : ''}
                   </g>
                 `;
               }).join('')}
 
-              <!-- Gold route S->U->V->T -->
+              <!-- Gold route S->U->V->T (extra-large 52x52 invisible hit pads on short SU & VT!) -->
               ${GOLD.map((s, i) => {
                 const done = i < local.s2GoldIdx;
                 const isNext = i === local.s2GoldIdx && !locked;
+                const isShortVert = s.id === 'g1' || s.id === 'g3';
                 return `
-                  <g data-s2-seg="g:${i}" style="cursor:${isNext ? 'pointer' : 'default'};">
-                    ${isNext ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#C88D2A" stroke-width="12" stroke-linecap="round"/>` : ''}
+                  <g data-s2-seg="g:${i}" style="cursor:${isNext ? 'pointer' : 'default'};" pointer-events="${isNext ? 'all' : 'none'}">
+                    ${isNext ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#C88D2A" stroke-width="13" stroke-linecap="round"/>` : ''}
                     <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${done ? '#237A4B' : '#C88D2A'}" stroke-width="3" stroke-dasharray="5 3" stroke-linecap="round"/>
-                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
+                    ${isNext ? (isShortVert
+                      ? `<rect x="${s.x1 - 26}" y="64" width="52" height="54" rx="12" fill="transparent"/>`
+                      : `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="32" stroke-linecap="round"/>`
+                    ) : ''}
                   </g>
                 `;
               }).join('')}
