@@ -6,14 +6,14 @@
 //     Even (02,04,06,08):   [Temple Info + Inline Highlightable Chapters on LEFT] | [Temple + God on RIGHT edge]
 // - Wise Ancient Greek Dorian Lyre Home BGM (fades out when studying, returns on Home!)
 
-import { audio } from './audio.js?v=177';
+import { audio } from './audio.js?v=178';
 import {
   TEMPLES,
   HIDDEN_ISLAND,
   SUMMIT_TRIAL,
   getWisdomLevel,
   getTempleMaxStars
-} from './olympus-data.js?v=177';
+} from './olympus-data.js?v=178';
 import {
   renderMythSymbolSVG,
   renderSculpturalTempleSVG,
@@ -22,7 +22,7 @@ import {
   renderOrnateVictoryMedalSVG,
   preloadLessonVictoryMedal,
   renderMonumentCloudWorldSVG
-} from './olympus-svgs.js?v=177';
+} from './olympus-svgs.js?v=178';
 import {
   loadState,
   saveState,
@@ -39,42 +39,42 @@ import {
   clearActiveLessonId,
   hasSeenLessonIntro,
   markLessonIntroSeen
-} from './storage.js?v=177';
+} from './storage.js?v=178';
 import {
   hasLessonIntro,
   showLessonIntroOverlay,
   preloadLessonIntroAudio,
   preloadPriorityIntroAudios
-} from './lesson-intro.js?v=177';
+} from './lesson-intro.js?v=178';
 // Lazy on-demand lesson module loaders — Home boot loads ZERO lesson JS files until a lesson is opened!
 const PLAYABLE_LESSONS = {
-  't01-l1': () => import('./lessons/u1-l1-juanjiu.js?v=177').then((m) => m.mountUnit1Lesson1Juanjiu),
-  't01-l2': () => import('./lessons/u1-l2-tushu.js?v=177').then((m) => m.mountUnit1Lesson2Tushu),
-  't01-l3': () => import('./lessons/u1-l3-dushu.js?v=177').then((m) => m.mountUnit1Lesson3Dushu),
-  't01-l4': () => import('./lessons/u1-l4-yanxue.js?v=177').then((m) => m.mountUnit1Lesson4Yanxue),
-  't01-l5': () => import('./lessons/u1-l5-guilv.js?v=177').then((m) => m.mountUnit1Lesson5Guilv),
-  't01-l6': () => import('./lessons/u1-l6-fuxi.js?v=177').then((m) => m.mountUnit1Lesson6Fuxi),
-  't02-l1': () => import('./lessons/u2-l1-fenlei.js?v=177').then((m) => m.mountUnit2Lesson1Fenlei),
-  't02-l2': () => import('./lessons/u2-l2-sanjiao.js?v=177').then((m) => m.mountUnit2Lesson2Sanjiao),
-  't02-l3': () => import('./lessons/u2-l3-sibian.js?v=177').then((m) => m.mountUnit2Lesson3Sibian),
-  't02-l4': () => import('./lessons/u2-l4-fuxi.js?v=177').then((m) => m.mountUnit2Lesson4Fuxi),
-  't03-l1': () => import('./lessons/u3-l1-tianping.js?v=177').then((m) => m.mountUnit3Lesson1Tianping),
-  't03-l2': () => import('./lessons/u3-l2-duihuan.js?v=177').then((m) => m.mountUnit3Lesson2Duihuan),
-  't03-l3': () => import('./lessons/u3-l3-anjie.js?v=177').then((m) => m.mountUnit3Lesson3Anjie),
-  't03-l4': () => import('./lessons/u3-l4-huanshu.js?v=177').then((m) => m.mountUnit3Lesson4Huanshu),
-  't04-l1': () => import('./lessons/u4-l1-duliangheng.js?v=177').then((m) => m.mountUnit4Lesson1Duliangheng),
-  't05-l1': () => import('./lessons/u5-l1-chigui.js?v=177').then((m) => m.mountUnit5Lesson1Chigui),
-  't05-l2': () => import('./lessons/u5-l2-bushi.js?v=177').then((m) => m.mountUnit5Lesson2Bushi),
-  't05-l3': () => import('./lessons/u5-l3-dengchang.js?v=177').then((m) => m.mountUnit5Lesson3Dengchang),
-  't05-l4': () => import('./lessons/u5-l4-lucheng.js?v=177').then((m) => m.mountUnit5Lesson4Lucheng),
-  't05-l5': () => import('./lessons/u5-l5-sanjiao.js?v=177').then((m) => m.mountUnit5Lesson5Sanjiao),
-  't06-l1': () => import('./lessons/u6-l1-mianji.js?v=177').then((m) => m.mountUnit6Lesson1Mianji)
+  't01-l1': () => import('./lessons/u1-l1-juanjiu.js?v=178').then((m) => m.mountUnit1Lesson1Juanjiu),
+  't01-l2': () => import('./lessons/u1-l2-tushu.js?v=178').then((m) => m.mountUnit1Lesson2Tushu),
+  't01-l3': () => import('./lessons/u1-l3-dushu.js?v=178').then((m) => m.mountUnit1Lesson3Dushu),
+  't01-l4': () => import('./lessons/u1-l4-yanxue.js?v=178').then((m) => m.mountUnit1Lesson4Yanxue),
+  't01-l5': () => import('./lessons/u1-l5-guilv.js?v=178').then((m) => m.mountUnit1Lesson5Guilv),
+  't01-l6': () => import('./lessons/u1-l6-fuxi.js?v=178').then((m) => m.mountUnit1Lesson6Fuxi),
+  't02-l1': () => import('./lessons/u2-l1-fenlei.js?v=178').then((m) => m.mountUnit2Lesson1Fenlei),
+  't02-l2': () => import('./lessons/u2-l2-sanjiao.js?v=178').then((m) => m.mountUnit2Lesson2Sanjiao),
+  't02-l3': () => import('./lessons/u2-l3-sibian.js?v=178').then((m) => m.mountUnit2Lesson3Sibian),
+  't02-l4': () => import('./lessons/u2-l4-fuxi.js?v=178').then((m) => m.mountUnit2Lesson4Fuxi),
+  't03-l1': () => import('./lessons/u3-l1-tianping.js?v=178').then((m) => m.mountUnit3Lesson1Tianping),
+  't03-l2': () => import('./lessons/u3-l2-duihuan.js?v=178').then((m) => m.mountUnit3Lesson2Duihuan),
+  't03-l3': () => import('./lessons/u3-l3-anjie.js?v=178').then((m) => m.mountUnit3Lesson3Anjie),
+  't03-l4': () => import('./lessons/u3-l4-huanshu.js?v=178').then((m) => m.mountUnit3Lesson4Huanshu),
+  't04-l1': () => import('./lessons/u4-l1-duliangheng.js?v=178').then((m) => m.mountUnit4Lesson1Duliangheng),
+  't05-l1': () => import('./lessons/u5-l1-chigui.js?v=178').then((m) => m.mountUnit5Lesson1Chigui),
+  't05-l2': () => import('./lessons/u5-l2-bushi.js?v=178').then((m) => m.mountUnit5Lesson2Bushi),
+  't05-l3': () => import('./lessons/u5-l3-dengchang.js?v=178').then((m) => m.mountUnit5Lesson3Dengchang),
+  't05-l4': () => import('./lessons/u5-l4-lucheng.js?v=178').then((m) => m.mountUnit5Lesson4Lucheng),
+  't05-l5': () => import('./lessons/u5-l5-sanjiao.js?v=178').then((m) => m.mountUnit5Lesson5Sanjiao),
+  't06-l1': () => import('./lessons/u6-l1-mianji.js?v=178').then((m) => m.mountUnit6Lesson1Mianji)
 };
 
 if (!document.querySelector('link[href*="olympus-map.css"]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/olympus-map.css?v=177';
+  link.href = './css/olympus-map.css?v=178';
   document.head.appendChild(link);
 }
 document.body.classList.add('olympus-dark-body');
@@ -230,11 +230,11 @@ function renderTempleNode(temple, idxFromFoot, isCurrentActive = false) {
   const imgPrioAttr = isCurrentActive ? ' fetchpriority="high"' : '';
 
   const templeArt = temple.templeImg
-    ? `<img class="temple-img" src="${temple.templeImg}?v=177" alt="${temple.templeName}" ${imgLoadAttr}${imgPrioAttr} decoding="async" />`
+    ? `<img class="temple-img" src="${temple.templeImg}?v=178" alt="${temple.templeName}" ${imgLoadAttr}${imgPrioAttr} decoding="async" />`
     : renderSculpturalTempleSVG(temple.templeSvgKey);
 
   const godArt = temple.godImg
-    ? `<img class="god-img" src="${temple.godImg}?v=177" alt="${temple.godName}" ${imgLoadAttr}${imgPrioAttr} decoding="async" />`
+    ? `<img class="god-img" src="${temple.godImg}?v=178" alt="${temple.godName}" ${imgLoadAttr}${imgPrioAttr} decoding="async" />`
     : renderSculpturalGodSVG(temple.godSvgKey);
 
   // Highlight ONLY the single next unlearned lesson in the current active unlit temple!
@@ -385,8 +385,46 @@ function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
 
   const recentDraft = getMostRecentDraft(PLAYABLE_LESSONS);
   const currentActiveTempleId = TEMPLES.find((t) => state.templeProgress[t.id]?.status !== 'lit')?.id || null;
-  // Auto-focus priority: 1) unfinished draft temple, 2) next unlearned temple, 3) summit/foot
-  const focusTempleId = recentDraft?.templeId || currentActiveTempleId;
+
+  // Highest temple (beyond pre-synced U1/U2) where the user already completed at least 1 lesson
+  let highestDoneTemple = null;
+  let highestDoneLessonId = null;
+  for (let i = TEMPLES.length - 1; i >= 2; i--) {
+    const t = TEMPLES[i];
+    const doneList = state.templeProgress[t.id]?.completedLessons || [];
+    if (doneList.length > 0) {
+      highestDoneTemple = t;
+      highestDoneLessonId = doneList[doneList.length - 1];
+      break;
+    }
+  }
+
+  // Auto-focus priority:
+  // 1) Most recent actual study activity (comparing state.lastStudy.at vs recentDraft.updatedAt)
+  // 2) For existing progress before lastStudy existed: highest temple with completed lessons if newer/higher than stale draft
+  // 3) Unfinished draft temple
+  // 4) Next unlit temple (currentActiveTempleId)
+  const lastStudy = state.lastStudy || null;
+  const draftIsRelevant = Boolean(
+    recentDraft && (
+      lastStudy
+        ? (recentDraft.updatedAt || 0) > (lastStudy.at || 0)
+        : (!highestDoneTemple || TEMPLES.findIndex((t) => t.id === recentDraft.templeId) >= TEMPLES.findIndex((t) => t.id === highestDoneTemple.id))
+    )
+  );
+  let focusTempleId = currentActiveTempleId;
+  let focusLessonId = null;
+
+  if (draftIsRelevant) {
+    focusTempleId = recentDraft.templeId;
+    focusLessonId = recentDraft.lessonId || null;
+  } else if (lastStudy?.templeId) {
+    focusTempleId = lastStudy.templeId;
+    focusLessonId = lastStudy.lessonId || null;
+  } else if (highestDoneTemple) {
+    focusTempleId = highestDoneTemple.id;
+    focusLessonId = highestDoneLessonId;
+  }
   const descendingTemples = [...TEMPLES].reverse();
 
   let templesMarkup = '';
@@ -398,7 +436,7 @@ function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
       templesMarkup += `
         <div class="hidden-island-row">
           <button class="hidden-island-btn" id="btn-open-hidden" type="button">
-            <div class="hidden-island-art"><img src="./assets/processed/island_hidden_clockwork.webp?v=177" alt="隐藏挑战岛 · 时序秘境云岛" loading="lazy" decoding="async" /></div>
+            <div class="hidden-island-art"><img src="./assets/processed/island_hidden_clockwork.webp?v=178" alt="隐藏挑战岛 · 时序秘境云岛" loading="lazy" decoding="async" /></div>
             <div>
               <div class="hidden-kicker">✦ 隐藏挑战岛 · ${state.hiddenIslandSolved ? '已探秘' : '云雾秘境'}</div>
               <div class="hidden-title">数学好玩 · 怎样合理安排</div>
@@ -410,7 +448,7 @@ function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
     }
   });
 
-  const avatarSrc = state.customAvatar || './assets/processed/melody_avatar_photo.webp?v=177';
+  const avatarSrc = state.customAvatar || './assets/processed/melody_avatar_photo.webp?v=178';
 
   appEl.innerHTML = `
     <!-- Fixed Frosted Top Bar -->
@@ -463,7 +501,7 @@ function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
           </div>
           <h1 class="summit-title">奥林匹斯云巅圣坛</h1>
           <button class="summit-visual-btn" id="summit-visual-btn" type="button" aria-label="奥林匹斯终极试炼">
-            <img src="./assets/processed/temple_summit_olympus.webp?v=177" alt="奥林匹斯云巅圣坛" loading="lazy" decoding="async" />
+            <img src="./assets/processed/temple_summit_olympus.webp?v=178" alt="奥林匹斯云巅圣坛" loading="lazy" decoding="async" />
           </button>
           <div class="summit-sub">
             ${allLit
@@ -481,7 +519,7 @@ function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
         <section class="mountain-foot-scenic" id="mountain-foot">
           <div class="climb-whisper-cue">▲ 向上攀登</div>
           <div class="melody-foot-figure">
-            <img src="./assets/processed/melody_protagonist.webp?v=177" alt="${escapeHtml(state.studentName)}" loading="eager" fetchpriority="high" decoding="async" />
+            <img src="./assets/processed/melody_protagonist.webp?v=178" alt="${escapeHtml(state.studentName)}" loading="eager" fetchpriority="high" decoding="async" />
           </div>
           <p class="foot-poetic-copy">
             <strong>${escapeHtml(state.studentName)}</strong> 向上攀登，用智慧点亮 9 座仍在云雾中深睡的神殿吧！
@@ -590,7 +628,7 @@ function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
     if (!document.body.classList.contains('olympus-dark-body') || !document.querySelector('.olympus-hud')) return;
     drawSPathSVG();
     if (autoFocus && !userHasScrolled) {
-      scrollToFocusSection(focusTempleId, recentDraft?.lessonId || null);
+      scrollToFocusSection(focusTempleId, focusLessonId);
     }
     syncFabLabel();
   };
@@ -604,7 +642,7 @@ function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
     img.addEventListener('load', alignAfterLayout, { once: true });
   });
 
-  if (checkResumeModal && recentDraft && !resumeModalDismissedThisVisit) {
+  if (checkResumeModal && recentDraft && draftIsRelevant && !resumeModalDismissedThisVisit) {
     setTimeout(() => {
       if (!resumeModalDismissedThisVisit && !document.getElementById('modal-root')?.classList.contains('hidden')) return;
       if (!resumeModalDismissedThisVisit && document.body.classList.contains('olympus-dark-body')) {
@@ -657,12 +695,18 @@ async function openFullScreenLesson(lessonId, opts = {}) {
 
   // Start lazy-loading the lesson JS + victory medal assets immediately in parallel!
   const modulePromise = loader();
+  let openedTempleId = null;
   for (const t of TEMPLES) {
     const found = t.lessons.find((l) => l.id === lessonId);
-    if (found?.badge) {
-      preloadLessonVictoryMedal(found.badge);
+    if (found) {
+      openedTempleId = t.id;
+      if (found.badge) preloadLessonVictoryMedal(found.badge);
       break;
     }
+  }
+  if (openedTempleId && !opts.previewVictory) {
+    state.lastStudy = { templeId: openedTempleId, lessonId, completed: false, at: Date.now() };
+    saveState(state);
   }
 
   const shouldShowIntro = Boolean(
@@ -719,6 +763,7 @@ async function openFullScreenLesson(lessonId, opts = {}) {
           } else if (prog.status !== 'lit') {
             prog.status = 'studying';
           }
+          state.lastStudy = { templeId, lessonId: lid, completed: true, at: Date.now() };
           saveState(state);
         }
       });
@@ -1120,7 +1165,7 @@ function openMedalShowcaseGallery() {
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;">
           ${ALL_GALLERY.map(([k, t], idx) => `
             <button data-gal-idx="${idx}" type="button" style="padding:10px 6px 8px;border-radius:14px;background:${idx === activeIdx ? 'rgba(235,202,134,0.18)' : 'rgba(255,255,255,0.05)'};border:1px solid ${idx === activeIdx ? 'rgba(243,210,130,0.85)' : 'rgba(235,202,134,0.2)'};display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;">
-              <img src="./assets/medals/medal_${k}.webp?v=177" alt="${t}" width="46" height="46" style="object-fit:contain;"/>
+              <img src="./assets/medals/medal_${k}.webp?v=178" alt="${t}" width="46" height="46" style="object-fit:contain;"/>
               <span style="font-size:11px;font-weight:700;color:${idx === activeIdx ? '#FFE7A8' : '#D9E2EF'};line-height:1.25;text-align:center;">${t}</span>
             </button>
           `).join('')}
@@ -1128,7 +1173,7 @@ function openMedalShowcaseGallery() {
       </div>
     `;
     appEl.querySelector('#btn-gal-home')?.addEventListener('click', () => {
-      window.history.replaceState({}, '', window.location.pathname + '?v=177');
+      window.history.replaceState({}, '', window.location.pathname + '?v=178');
       renderHome(true, { checkResumeModal: false });
     });
     appEl.querySelectorAll('[data-gal-idx]').forEach((b) => {
