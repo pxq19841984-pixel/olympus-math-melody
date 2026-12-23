@@ -1,4 +1,4 @@
-const CODE_CACHE = 'olympus-code-v187';
+const CODE_CACHE = 'olympus-code-v188';
 // Permanent static asset cache (images, WebP, audio) — NOT wiped on routine code version bumps!
 const ASSETS_CACHE = 'olympus-static-assets-v1';
 
@@ -59,10 +59,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. HTML / JS / CSS: Network-first with 6.5s timeout fallback (prevents stale CSS mismatch on slower mobile links)
+  // 2. HTML / JS / CSS: Network-first with 6.5s timeout fallback
+  // Force HTTP cache revalidation on HTML navigations so GitHub Pages max-age=600 never traps users on an older version!
+  const isHtmlNav = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+  const netReq = isHtmlNav ? new Request(event.request, { cache: 'no-cache' }) : event.request;
   event.respondWith(
     caches.open(CODE_CACHE).then((cache) =>
-      fetchWithTimeout(event.request, 6500)
+      fetchWithTimeout(netReq, 6500)
         .then((res) => {
           if (res && res.status === 200) {
             cache.put(event.request, res.clone());
