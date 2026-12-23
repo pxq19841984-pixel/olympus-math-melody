@@ -5,15 +5,15 @@
 // - Directional curved arrow hints + preserved real drawn arcs + no stray straightedge overlay
 // - 5-stage 60fps rigid-body post-check proof animation (edge light-trails -> unfolded true-length horizontal comparison!)
 
-import { audio } from '../audio.js?v=185';
-import { createLessonSession } from '../lesson-session.js?v=185';
+import { audio } from '../audio.js?v=186';
+import { createLessonSession } from '../lesson-session.js?v=186';
 import {
   createEmptyCRState,
   mountCompassRuler,
   hasArcCoveringAngles,
   hasArcCoveringSpan,
   buildRealisticCompassInnerSVG
-} from '../compass-ruler.js?v=185';
+} from '../compass-ruler.js?v=186';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=185';
+} from '../lesson-kit.js?v=186';
 import {
   svgArc,
   renderFloatTip,
@@ -31,7 +31,7 @@ import {
   animateStraightedgeDraw,
   renderTriangleProofFrameSVG,
   animateTriangleProof
-} from '../u4-ui.js?v=185';
+} from '../u4-ui.js?v=186';
 
 const TOTAL_STEPS = 11;
 const SCHEMA_VER = 4;
@@ -1723,24 +1723,26 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
   }
 
   /* ==========================================================================
-     Step 7: 理知识 4/4｜寻找符合条件的三角形 (320×194，左移紧凑条 + 右侧全4组动态成图!)
+     Step 7: 理知识 4/4｜寻找符合条件的三角形 (320×164，3个选项 A/B/C + 右侧动态成图!)
      上方 7厘米参照线(蓝色3厘米已知)；点击任意选项，两条线段滑到蓝线后并永久保留对比，
-     随后右侧直接动态折合画出该组能否拼成三角形（A/B闭合7cm，C压扁拼不成，D闭合但超长8cm）！
+     随后右侧直接动态折合画出该组能否拼成三角形（A/B闭合7cm，C仅6cm且压扁拼不成）！
      ========================================================================== */
   function renderStep7K4(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const CM = 18; // 1cm = 18px -> 7cm = 126px (x=36..162), 8cm = 144px (x=36..180)
+    // Clean any legacy 'D' from older drafts
+    local.k4Tested = (local.k4Tested || []).filter((k) => k !== 'D');
+    local.k4Selected = (local.k4Selected || []).filter((k) => k !== 'D');
+    const CM = 19; // 1cm = 19px -> 7cm = 133px (x=36..169)
     const leftX = 36;
-    const x3 = leftX + 3 * CM; // 90
-    const x7 = leftX + 7 * CM; // 162
-    const svgH = 194;
+    const x3 = leftX + 3 * CM; // 93
+    const x7 = leftX + 7 * CM; // 169
+    const svgH = 164;
 
     const OPTS = [
       { id: 'A', text: 'A. 1厘米和3厘米', s1: 1, s2: 3, c1: '#D97706', c2: '#C88D2A', ok: true, y: 66 },
-      { id: 'B', text: 'B. 2厘米和2厘米', s1: 2, s2: 2, c1: '#0D9488', c2: '#1F9D63', ok: true, y: 100 },
-      { id: 'C', text: 'C. 1厘米和2厘米', s1: 1, s2: 2, c1: '#7C3AED', c2: '#9333EA', ok: false, y: 134 },
-      { id: 'D', text: 'D. 2厘米和3厘米', s1: 2, s2: 3, c1: '#DC2626', c2: '#E04638', ok: false, y: 168 }
+      { id: 'B', text: 'B. 2厘米和2厘米', s1: 2, s2: 2, c1: '#0D9488', c2: '#1F9D63', ok: true, y: 102 },
+      { id: 'C', text: 'C. 1厘米和2厘米', s1: 1, s2: 2, c1: '#7C3AED', c2: '#9333EA', ok: false, y: 138 }
     ];
 
     // Dynamic right-side triangle / failed-collapse mini figure for EVERY option A, B, C, D!
@@ -1860,11 +1862,11 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
               <text x="272" y="16" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748B">试拼图形</text>
 
               <!-- Vertical alignment guides (0cm start & 7cm target!) -->
-              <line x1="${leftX}" y1="34" x2="${leftX}" y2="182" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3"/>
-              <line x1="${x7}" y1="32" x2="${x7}" y2="182" stroke="#237A4B" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <line x1="${leftX}" y1="34" x2="${leftX}" y2="152" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="${x7}" y1="32" x2="${x7}" y2="152" stroke="#237A4B" stroke-width="1.4" stroke-dasharray="4 3"/>
               <line x1="12" y1="42" x2="308" y2="42" stroke="#EDE3CE" stroke-width="1.1"/>
 
-              <!-- Persistent comparison rows A / B / C / D with right-side dynamic triangles -->
+              <!-- Persistent comparison rows A / B / C with right-side dynamic triangles -->
               ${OPTS.map((o) => `<g id="k4-row-${o.id}">${renderBarRow(o, local.k4LatestOpt === o.id ? 0 : 1, local.k4LatestOpt === o.id ? 0 : 1)}</g>`).join('')}
             </svg>
           </div>
@@ -1873,13 +1875,13 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         ${optTip}
         <div class="duo-method-card" style="gap:8px;padding:10px 12px;">
           <div style="font-size:13.8px;font-weight:900;color:#172B46;">周长是7厘米，已知一条边长3厘米，另外两条边可能是多少厘米？（多选）</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+          <div style="display:grid;grid-template-columns:1fr;gap:7px;">
             ${OPTS.map((o) => {
               const sel = local.k4Selected.includes(o.id);
               let cls = sel ? 'is-sel' : '';
               if (checked && sel) cls = o.ok ? 'is-ok' : 'is-err';
               return `
-                <button class="b1-check-opt ${cls}" data-k4m="${o.id}" type="button" style="padding:8px 9px;font-size:12.5px;" ${locked ? 'disabled' : ''}>
+                <button class="b1-check-opt ${cls}" data-k4m="${o.id}" type="button" style="padding:9px 12px;font-size:13.5px;" ${locked ? 'disabled' : ''}>
                   <span class="b1-check-box">${sel ? '✓' : ''}</span>
                   <span>${o.text}</span>
                 </button>
@@ -1937,12 +1939,12 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         recordResult(7, ok);
         if (ok) {
           audio.correct();
-          // Ensure all 4 comparisons & right-side figures are visible upon completion!
-          ['A', 'B', 'C', 'D'].forEach((k) => { if (!local.k4Tested.includes(k)) local.k4Tested.push(k); });
+          // Ensure all 3 comparisons & right-side figures are visible upon completion!
+          ['A', 'B', 'C'].forEach((k) => { if (!local.k4Tested.includes(k)) local.k4Tested.push(k); });
           local.feedback = {
             ok: true,
             head: '✦ 全部找对啦！',
-            msg: 'A（3、1、3）和 B（3、2、2）总长都是 7 厘米，而且都能拼成三角形；C 总长不够且会压平，D 总长超了！'
+            msg: 'A（3、1、3）和 B（3、2、2）总长都是 7 厘米，而且都能拼成三角形；C 总长只有 6 厘米，而且 1 + 2 = 3 会压平，围不成三角形！'
           };
         } else {
           audio.gentleWrong();
