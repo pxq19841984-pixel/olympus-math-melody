@@ -1,0 +1,305 @@
+// Shared Unit 4 (《尺规作图》) V2.2 UI, Guidance Bubbles, Breathing Targets & 60fps Rigid-Body Animations
+// Used across u5-l3-dengchang.js, u5-l4-lucheng.js, u5-l5-sanjiao.js to guarantee uniform UX with u5-l1 & u5-l2.
+
+import { buildRealisticCompassInnerSVG } from './compass-ruler.js?v=169';
+import { stopAnimState } from './lesson-kit.js?v=169';
+
+// SVG arc path helper (angles in degrees, standard SVG y-down clockwise)
+export function svgArc(cx, cy, r, sDeg, eDeg) {
+  const s = (sDeg * Math.PI) / 180;
+  const e = (eDeg * Math.PI) / 180;
+  const span = Math.abs(eDeg - sDeg);
+  const large = span > 180 ? 1 : 0;
+  const sweep = eDeg >= sDeg ? 1 : 0;
+  return `M ${(cx + r * Math.cos(s)).toFixed(1)} ${(cy + r * Math.sin(s)).toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 ${large} ${sweep} ${(cx + r * Math.cos(e)).toFixed(1)} ${(cy + r * Math.sin(e)).toFixed(1)}`;
+}
+
+// Compact bobbing floating speech-bubble step guide placed tightly above the canvas (for targets near SVG top)
+export function renderFloatTip(stepTag, text, { arrowPct = 50, noArrow = false } = {}) {
+  return `
+    <div class="b2-float-wrap">
+      <div class="b2-float-tip ${noArrow ? 'no-arrow' : ''}" style="--tip-arrow:${arrowPct}%;">
+        <span class="b2-float-tag">${stepTag}</span>
+        <span class="b2-float-txt">${text}</span>
+      </div>
+    </div>
+  `;
+}
+
+// Absolute-positioned bobbing speech bubble hovering directly above a specific SVG target inside .cr-canvas-plain
+export function renderCanvasTip(stepTag, text, { xPct = 50, yPct = 10, arrowPct = 50, noArrow = false } = {}) {
+  return `
+    <div class="b2-float-overlay" style="--tip-x:${xPct}%;--tip-y:${yPct}%;">
+      <div class="b2-float-tip ${noArrow ? 'no-arrow' : ''}" style="--tip-arrow:${arrowPct}%;">
+        <span class="b2-float-tag">${stepTag}</span>
+        <span class="b2-float-txt">${text}</span>
+      </div>
+    </div>
+  `;
+}
+
+// Vivid coral-red double-ring radar pulse for clickable target points
+export function svgRedPulseTarget(x, y, { hitR = 26, dotR = 5 } = {}) {
+  return `
+    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${hitR}" fill="transparent"/>
+    <circle class="cr-pt-pulse" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" fill="rgba(224,70,56,0.22)" stroke="#E04638" stroke-width="2.1"/>
+    <circle class="cr-pt-pulse-inner" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9" fill="rgba(224,70,56,0.24)" stroke="#E04638" stroke-width="1.5"/>
+    <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${dotR}" fill="#E04638" stroke="#FFFDF8" stroke-width="1.7"/>
+  `;
+}
+
+// Persistent comparison trace (excess-only colored, matched length stays clean, gray dashed arc supported)
+export function svgCompareTrace(x1, y1, x2, y2, r, {
+  emphasize = false,
+  accentColor = '#E04638',
+  accentGlow = 'rgba(224,70,56,0.22)',
+  grayDashedArc = true
+} = {}) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const segLen = Math.hypot(dx, dy) || 1;
+  const ux = dx / segLen;
+  const uy = dy / segLen;
+  const nx = -uy;
+  const ny = ux;
+  const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+  const arcD = svgArc(x1, y1, r, ang - 17, ang + 17);
+  const tx = x1 + r * ux;
+  const ty = y1 + r * uy;
+  const diff = r - segLen;
+  const exactMatch = Math.abs(diff) <= 2.2;
+  const exceeds = diff > 2.2;
+  const shorter = diff < -2.2;
+  const tickHalf = 5.5;
+  const t1x = tx + nx * tickHalf, t1y = ty + ny * tickHalf;
+  const t2x = tx - nx * tickHalf, t2y = ty - ny * tickHalf;
+  const op = emphasize ? 1 : 0.92;
+  const arcStroke = grayDashedArc ? '#94A3B8' : (exceeds ? accentColor : '#C88D2A');
+  const arcDash = grayDashedArc ? ' stroke-dasharray="4 3"' : '';
+  const arcWidth = grayDashedArc ? 1.8 : 2.3;
+
+  return `
+    <g pointer-events="none" opacity="${op}">
+      ${exceeds ? `
+        <line x1="${x2.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"
+          stroke="${accentGlow}" stroke-width="9" stroke-linecap="round"/>
+        <line x1="${x2.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}"
+          stroke="${accentColor}" stroke-width="3.2" stroke-dasharray="4.5 3" stroke-linecap="round"/>
+        <path d="${arcD}" fill="none" stroke="${arcStroke}" stroke-width="${arcWidth}"${arcDash} stroke-linecap="round"/>
+        <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.6" fill="${accentColor}" stroke="#FFFDF8" stroke-width="1.4"/>
+      ` : ''}
+      ${exactMatch ? `
+        <path d="${arcD}" fill="none" stroke="${arcStroke}" stroke-width="${arcWidth}"${arcDash} stroke-linecap="round"/>
+        <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="8" fill="rgba(200,141,42,0.16)" stroke="#C88D2A" stroke-width="1.6"/>
+        <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.5" fill="#C88D2A" stroke="#FFFDF8" stroke-width="1.4"/>
+      ` : ''}
+      ${shorter ? `
+        <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+          stroke="${accentGlow}" stroke-width="10" stroke-linecap="round"/>
+        <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
+          stroke="${accentColor}" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="4" fill="${accentColor}" stroke="#FFFDF8" stroke-width="1.4"/>
+        <path d="${arcD}" fill="none" stroke="${arcStroke}" stroke-width="${arcWidth}"${arcDash} stroke-linecap="round"/>
+        <line x1="${t1x.toFixed(1)}" y1="${t1y.toFixed(1)}" x2="${t2x.toFixed(1)}" y2="${t2y.toFixed(1)}"
+          stroke="${grayDashedArc ? '#64748B' : '#C88D2A'}" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.4" fill="${grayDashedArc ? '#64748B' : '#C88D2A'}" stroke="#FFFDF8" stroke-width="1.3"/>
+      ` : ''}
+    </g>
+  `;
+}
+
+// Clean park tree vector icon (for Lesson 3 Step 2 沿街种树)
+export function svgTreeIcon(x, y, { isNew = false } = {}) {
+  const crown = isNew ? '#238B55' : '#4E9A62';
+  const hi = isNew ? '#57C58A' : '#7EC48E';
+  return `
+    <g pointer-events="none">
+      <rect x="${(x - 2.3).toFixed(1)}" y="${(y - 12).toFixed(1)}" width="4.6" height="12" rx="1.4" fill="#8A613A"/>
+      <circle cx="${x.toFixed(1)}" cy="${(y - 18).toFixed(1)}" r="10.5" fill="${crown}" stroke="#FFFDF8" stroke-width="1.2"/>
+      <circle cx="${(x - 3).toFixed(1)}" cy="${(y - 21).toFixed(1)}" r="4" fill="${hi}" opacity="0.65"/>
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${isNew ? '#1A6B40' : '#173257'}" stroke="#FFFDF8" stroke-width="1.3"/>
+    </g>
+  `;
+}
+
+// Translucent unmarked pale-blue straightedge visual aligned along a segment (matches Lesson 1)
+export function svgStraightedgeBar(x1, y1, x2, y2, { pad = 12 } = {}) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const L = Math.hypot(dx, dy) || 1;
+  const ux = dx / L;
+  const uy = dy / L;
+  let nx = -uy;
+  let ny = ux;
+  if (ny < 0) { nx = -nx; ny = -ny; }
+  const ax = x1 - ux * pad, ay = y1 - uy * pad;
+  const bx = x2 + ux * pad, by = y2 + uy * pad;
+  const o = 2.0, w = 20;
+  const pts = [
+    `${(ax + nx * o).toFixed(1)},${(ay + ny * o).toFixed(1)}`,
+    `${(bx + nx * o).toFixed(1)},${(by + ny * o).toFixed(1)}`,
+    `${(bx + nx * (o + w)).toFixed(1)},${(by + ny * (o + w)).toFixed(1)}`,
+    `${(ax + nx * (o + w)).toFixed(1)},${(ay + ny * (o + w)).toFixed(1)}`
+  ].join(' ');
+  return `
+    <g pointer-events="none">
+      <polygon points="${pts}" fill="rgba(186,216,247,0.52)" stroke="#5B8EC9" stroke-width="1.2" stroke-linejoin="round"/>
+      <line x1="${(ax + nx * o).toFixed(1)}" y1="${(ay + ny * o).toFixed(1)}" x2="${(bx + nx * o).toFixed(1)}" y2="${(by + ny * o).toFixed(1)}" stroke="#3B72B4" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+  `;
+}
+
+// Smooth 60fps rigid-body compass glide & rotation animation (preserves exact opening r!)
+export function animateCompassGlide(animState, layerEl, from, to, { width = 320, height = 190, duration = 420, sidewaysIfVertical = true } = {}, onDone = () => {}) {
+  stopAnimState(animState);
+  if (!layerEl) { onDone(); return; }
+  const norm = (a) => ((a % 360) + 360) % 360;
+  let dAng = norm(to.ang) - norm(from.ang);
+  if (dAng > 180) dAng -= 360;
+  if (dAng < -180) dAng += 360;
+
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = Math.min(1, (now - t0) / duration);
+    const e = 1 - Math.pow(1 - p, 3);
+    const cx = from.cx + (to.cx - from.cx) * e;
+    const cy = from.cy + (to.cy - from.cy) * e;
+    const r = from.r + (to.r - from.r) * e;
+    const ang = from.ang + dAng * e;
+    const rad = (ang * Math.PI) / 180;
+    const px = cx + r * Math.cos(rad);
+    const py = cy + r * Math.sin(rad);
+    layerEl.innerHTML = buildRealisticCompassInnerSVG(cx, cy, px, py, {
+      showGuideCircle: false,
+      showRotateHint: false,
+      labelParts: false,
+      hidePencilHotzone: true,
+      sidewaysIfVertical,
+      r,
+      width,
+      height
+    });
+    if (p < 1) {
+      animState.rafId = requestAnimationFrame(tick);
+    } else {
+      animState.rafId = null;
+      onDone();
+    }
+  };
+  animState.rafId = requestAnimationFrame(tick);
+}
+
+// Smooth 60fps compass arc sweep animation
+export function animateCompassSweep(animState, layerEl, arcEl, cx, cy, r, startDeg, endDeg, { width = 320, height = 190, duration = 360 } = {}, onDone = () => {}) {
+  stopAnimState(animState);
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = Math.min(1, (now - t0) / duration);
+    const e = 1 - Math.pow(1 - p, 2.3);
+    const curDeg = startDeg + (endDeg - startDeg) * e;
+    if (arcEl) arcEl.setAttribute('d', svgArc(cx, cy, r, startDeg, curDeg));
+    if (layerEl) {
+      const rad = (curDeg * Math.PI) / 180;
+      layerEl.innerHTML = buildRealisticCompassInnerSVG(cx, cy, cx + r * Math.cos(rad), cy + r * Math.sin(rad), {
+        showGuideCircle: false,
+        showRotateHint: false,
+        labelParts: false,
+        hidePencilHotzone: true,
+        r,
+        width,
+        height
+      });
+    }
+    if (p < 1) {
+      animState.rafId = requestAnimationFrame(tick);
+    } else {
+      animState.rafId = null;
+      onDone();
+    }
+  };
+  animState.rafId = requestAnimationFrame(tick);
+}
+
+// Smooth 60fps straightedge line-drawing animation
+export function animateStraightedgeDraw(animState, lineEl, x1, y1, x2, y2, { duration = 360 } = {}, onDone = () => {}) {
+  stopAnimState(animState);
+  if (!lineEl) { onDone(); return; }
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = Math.min(1, (now - t0) / duration);
+    const e = 1 - Math.pow(1 - p, 2.5);
+    lineEl.setAttribute('x2', (x1 + (x2 - x1) * e).toFixed(1));
+    lineEl.setAttribute('y2', (y1 + (y2 - y1) * e).toFixed(1));
+    if (p < 1) {
+      animState.rafId = requestAnimationFrame(tick);
+    } else {
+      animState.rafId = null;
+      onDone();
+    }
+  };
+  animState.rafId = requestAnimationFrame(tick);
+}
+
+// Rigid-body SVG renderer & 60fps alignment animation (rotates & slides segments into left-aligned parallel rows)
+export function renderAlignedFrameSVG(items, progress, { alignX = 88, rightGuideX = null, topY = 34, botY = 148 } = {}) {
+  const e = 1 - Math.pow(1 - Math.max(0, Math.min(1, progress)), 3);
+  const guideOp = Math.max(0, Math.min(1, (progress - 0.72) / 0.28));
+
+  const barsHtml = items.map((it) => {
+    const L = Math.hypot(it.from.x2 - it.from.x1, it.from.y2 - it.from.y1);
+    const mx0 = (it.from.x1 + it.from.x2) / 2;
+    const my0 = (it.from.y1 + it.from.y2) / 2;
+    const mx1 = (it.to.x1 + it.to.x2) / 2;
+    const my1 = (it.to.y1 + it.to.y2) / 2;
+    let a0 = Math.atan2(it.from.y2 - it.from.y1, it.from.x2 - it.from.x1);
+    while (a0 > Math.PI) a0 -= Math.PI * 2;
+    while (a0 < -Math.PI) a0 += Math.PI * 2;
+    const a = a0 * (1 - e);
+    const mx = mx0 + (mx1 - mx0) * e;
+    const my = my0 + (my1 - my0) * e;
+    const x1 = mx - (L / 2) * Math.cos(a);
+    const y1 = my - (L / 2) * Math.sin(a);
+    const x2 = mx + (L / 2) * Math.cos(a);
+    const y2 = my + (L / 2) * Math.sin(a);
+    return `
+      <g>
+        ${it.glow && guideOp > 0 ? `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${it.glow}" stroke-width="11" stroke-linecap="round" opacity="${(guideOp * 0.9).toFixed(2)}"/>` : ''}
+        <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${it.color}" stroke-width="4.2" stroke-linecap="round"/>
+        <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="4" fill="${it.color}" stroke="#FFFDF8" stroke-width="1.4"/>
+        <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="4" fill="${it.color}" stroke="#FFFDF8" stroke-width="1.4"/>
+        ${it.label ? `<text x="${(it.to.x1 - 10).toFixed(1)}" y="${(it.to.y1 + 4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="900" fill="${it.color}" opacity="${guideOp.toFixed(2)}">${it.label}</text>` : ''}
+        ${it.endBadge ? `<text x="${(it.to.x2 + 9).toFixed(1)}" y="${(it.to.y2 + 4).toFixed(1)}" text-anchor="start" font-size="11" font-weight="900" fill="${it.color}" opacity="${guideOp.toFixed(2)}">${it.endBadge}</text>` : ''}
+      </g>
+    `;
+  }).join('');
+
+  return `
+    <g pointer-events="none">
+      <line x1="${alignX}" y1="${topY}" x2="${alignX}" y2="${botY}" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 3" opacity="${guideOp.toFixed(2)}"/>
+      <text x="${alignX}" y="${topY - 6}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#64748B" opacity="${guideOp.toFixed(2)}">起点对齐</text>
+      ${rightGuideX ? `
+        <line x1="${rightGuideX}" y1="${topY}" x2="${rightGuideX}" y2="${botY}" stroke="#237A4B" stroke-width="1.6" stroke-dasharray="4 3" opacity="${guideOp.toFixed(2)}"/>
+        <text x="${rightGuideX}" y="${topY - 6}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#237A4B" opacity="${guideOp.toFixed(2)}">终点重合</text>
+      ` : ''}
+      ${barsHtml}
+    </g>
+  `;
+}
+
+export function animateSegmentsAlign(animState, layerEl, items, opts, onDone = () => {}) {
+  stopAnimState(animState);
+  if (!layerEl) { onDone(); return; }
+  const dur = opts.duration || 760;
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = Math.min(1, (now - t0) / dur);
+    layerEl.innerHTML = renderAlignedFrameSVG(items, p, opts);
+    if (p < 1) {
+      animState.rafId = requestAnimationFrame(tick);
+    } else {
+      animState.rafId = null;
+      onDone();
+    }
+  };
+  animState.rafId = requestAnimationFrame(tick);
+}

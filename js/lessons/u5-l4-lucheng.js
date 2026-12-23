@@ -1,12 +1,19 @@
 // 第四单元 第4课：谁走的路程长（星象几何殿 · 乌拉尼亚守护，t05-l4）
-// Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 5 (8 mandatory screens)
+// V2.2 Upgrade: 1-tap auto-gliding compass edge transfer (zero 3-mode toolbar friction!), bobbing floating bubbles
+// that auto-dismiss when done, choices above canvas for 1-screen mobile visibility, 60fps alignment proof animations!
 
-import { audio } from '../audio.js?v=168';
-import { createLessonSession } from '../lesson-session.js?v=168';
+import { audio } from '../audio.js?v=169';
+import { createLessonSession } from '../lesson-session.js?v=169';
+import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=169';
 import {
-  createEmptyCRState,
-  mountCompassRuler
-} from '../compass-ruler.js?v=168';
+  svgArc,
+  renderFloatTip,
+  svgCompareTrace,
+  animateCompassGlide,
+  animateCompassSweep,
+  renderAlignedFrameSVG,
+  animateSegmentsAlign
+} from '../u4-ui.js?v=169';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,9 +21,10 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=168';
+} from '../lesson-kit.js?v=169';
 
 const TOTAL_STEPS = 8;
+const SCHEMA_VER = 2;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">用尺规将封闭图形周长转移到直线比较</span>',
@@ -29,31 +37,13 @@ const STEP_KP_BANNERS = [
   '★ 做练习 · 不同形状，一样的围栏吗（<span class="kp-text-gold">等周长验证</span>）'
 ];
 
-// Verify consecutive non-overlapping transfer of an exact required set of edge IDs along a baseline
-function verifyBaselineSet(crState, baselineId, startX, requiredEdgeIds, expectedTotalLen, ordered = false) {
-  const trs = (crState.transfers || []).filter((t) => t.baselineId === baselineId);
-  if (trs.length !== requiredEdgeIds.length) return false;
-  // Check continuity from startX
-  let curX = startX;
-  for (const t of trs) {
-    if (Math.abs(t.x1 - curX) > 3.5) return false;
-    curX = t.x2;
-  }
-  if (Math.abs((curX - startX) - expectedTotalLen) > 4.5) return false;
-  const usedIds = trs.map((t) => t.sourceEdgeId);
-  if (ordered) {
-    return requiredEdgeIds.every((id, idx) => usedIds[idx] === id);
-  }
-  const uniq = new Set(usedIds);
-  return requiredEdgeIds.every((id) => uniq.has(id));
-}
-
 export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete, previewVictory = false }) {
   audio.leaveHomeForStudy();
   audio.preloadCelebration();
   document.body.classList.remove('olympus-dark-body');
 
   const local = {
+    schemaVer: 0,
     step: 0,
     correctCount: 0,
     scoredSteps: {},
@@ -61,18 +51,37 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     feedback: null,
     hintsOpen: {},
 
+    // Step 0: 两只蚂蚁 (triDone: ['tAB',...], sqDone: ['sDE',...])
     s0Est: '',
-    s0CR: createEmptyCRState('compass'),
+    s0TriDone: [],
+    s0SqDone: [],
     s0Pick: '',
+
+    // Step 1: 可靠比较方法
     s1Pick: '',
-    s2CR: createEmptyCRState('compass'),
+
+    // Step 2: 校园导航的两条路 (blueIdx: 0..3, goldIdx: 0..3)
+    s2BlueIdx: 0,
+    s2GoldIdx: 0,
     s2Pick: '',
+
+    // Step 3: 路程与时间
     s3Pick: '',
+
+    // Step 4: 理知识 4 条判断
     s4Picks: ['', '', '', ''],
-    s5CR: createEmptyCRState('compass'),
-    s6CR: createEmptyCRState('compass'),
+
+    // Step 5: 电子围栏边条 (s5Done: ['AB', ...])
+    s5Done: [],
+
+    // Step 6: 运输路径记录 (optional 1-tap segment compare + post-check alignment anim!)
+    s6CheckSeg: '',
     s6Pick: '',
-    s7CR: createEmptyCRState('compass'),
+    s6AlignAnim: false,
+
+    // Step 7: 不同形状一样围栏吗 (s7TriDone, s7SqDone)
+    s7TriDone: [],
+    s7SqDone: [],
     s7Pick: ''
   };
 
@@ -92,6 +101,24 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     onLeave: () => { stopAnimState(animState); onBack(); },
     onVictory: () => finishLesson()
   });
+
+  if (local.schemaVer !== SCHEMA_VER) {
+    local.schemaVer = SCHEMA_VER;
+    local.s0Est = ''; local.s0TriDone = []; local.s0SqDone = []; local.s0Pick = '';
+    local.s1Pick = '';
+    local.s2BlueIdx = 0; local.s2GoldIdx = 0; local.s2Pick = '';
+    local.s3Pick = '';
+    local.s4Picks = ['', '', '', ''];
+    local.s5Done = [];
+    local.s6CheckSeg = ''; local.s6Pick = ''; local.s6AlignAnim = false;
+    local.s7TriDone = []; local.s7SqDone = []; local.s7Pick = '';
+  }
+  if (!Array.isArray(local.s0TriDone)) local.s0TriDone = [];
+  if (!Array.isArray(local.s0SqDone)) local.s0SqDone = [];
+  if (!Array.isArray(local.s4Picks) || local.s4Picks.length < 4) local.s4Picks = ['', '', '', ''];
+  if (!Array.isArray(local.s5Done)) local.s5Done = [];
+  if (!Array.isArray(local.s7TriDone)) local.s7TriDone = [];
+  if (!Array.isArray(local.s7SqDone)) local.s7SqDone = [];
 
   if (previewVictory) {
     local.step = TOTAL_STEPS;
@@ -139,98 +166,214 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     });
   }
 
-  // Step 0: 两只蚂蚁的环形路线 (320x260, Tri perim=160 -> x=188, Sq perim=180 -> x=208)
-  function renderStep0(mainEl, footerEl) {
+  // Reusable perimeter transfer renderer for Step 0 (160 vs 180) and Step 7 (160 vs 160)
+  function renderPerimeterCompare({
+    mainEl, footerEl, stepIdx, stem, hintText,
+    triEdges, sqEdges, triPts, sqPts,
+    triDoneArr, sqDoneArr, requireEst, estVal, onSetEst,
+    pickVal, onSetPick, correctAns, successHead, successMsg, wrongMsg,
+    triLabel, sqLabel, equalHighlight
+  }) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const opts = ['三角形更长', '正方形更长', '一样长'];
-    const triUsed = new Set((local.s0CR.transfers || []).filter((t) => t.baselineId === 'bTri').map((t) => t.sourceEdgeId));
-    const sqUsed = new Set((local.s0CR.transfers || []).filter((t) => t.baselineId === 'bSq').map((t) => t.sourceEdgeId));
+    const totalDone = triDoneArr.length + sqDoneArr.length;
+    const allDone = triDoneArr.length === triEdges.length && sqDoneArr.length === sqEdges.length;
+    const BASE_X = 32, Y_TRI = 148, Y_SQ = 192;
+
+    const buildSegments = (edges, doneIds, y, col) => {
+      let cx = BASE_X;
+      return doneIds.map((id) => {
+        const e = edges.find((x) => x.id === id);
+        if (!e) return '';
+        const x1 = cx;
+        const x2 = cx + e.len;
+        cx = x2;
+        return `
+          <path d="${svgArc(x1, y, e.len, -26, 22)}" fill="none" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+          <line x1="${x1.toFixed(1)}" y1="${y}" x2="${x2.toFixed(1)}" y2="${y}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="${x2.toFixed(1)}" cy="${y}" r="3.4" fill="${col}" stroke="#FFFDF8" stroke-width="1.2"/>
+        `;
+      }).join('');
+    };
+
+    const triEndX = BASE_X + triDoneArr.reduce((s, id) => s + (triEdges.find((e) => e.id === id)?.len || 0), 0);
+    const sqEndX = BASE_X + sqDoneArr.reduce((s, id) => s + (sqEdges.find((e) => e.id === id)?.len || 0), 0);
+    const canTapEdges = (!requireEst || Boolean(estVal)) && !locked;
+
+    let topTip = '';
+    if (!locked && !allDone) {
+      if (requireEst && !estVal) {
+        topTip = '';
+      } else {
+        topTip = renderFloatTip(requireEst ? '第二步' : '第一步', `点发光的边搬到下方直线（已搬 ${totalDone}/7 边）`, { noArrow: true });
+      }
+    }
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">两只蚂蚁分别沿三角形花坛和正方形花坛的边走一圈。只使用无刻度直尺和圆规，比较它们的路程。先估计，再用尺规验证。</h1>
-      <div class="duo-stage" style="gap:8px;">
-        <div class="b1-match-row" style="padding:7px 9px;flex-wrap:wrap;gap:6px;">
-          <span style="font-size:12px;font-weight:800;color:#475569;">先估计：</span>
-          <div class="b1-pill-group">
-            ${opts.map((v) => `
-              <button class="b1-pill ${local.s0Est === v ? 'is-sel' : ''}" data-s0e="${v}" type="button" style="min-height:30px;font-size:11.5px;padding:0 7px;" ${locked ? 'disabled' : ''}>${v}</button>
-            `).join('')}
+      <h1 class="duo-prompt-stem">${stem}</h1>
+      <div class="duo-stage" style="gap:7px;">
+        ${requireEst && !estVal ? `
+          <div class="duo-method-card b2-card-breathe" style="gap:6px;">
+            <div class="b2-inline-step-head">
+              <span class="b2-float-tag">第一步</span>
+              <span>先估计，谁的路程更长？</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
+              ${opts.map((v) => `<button class="b1-pill" data-est="${v}" type="button" style="font-size:12.5px;">${v}</button>`).join('')}
+            </div>
           </div>
-        </div>
-        <div id="cr-host"></div>
-        <div class="duo-method-card" style="gap:8px;">
-          <div style="font-size:13.5px;font-weight:800;color:#172B46;">用尺规验证后，哪条路线更长？</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
-            ${opts.map((v) => {
-              let cls = local.s0Pick === v ? 'is-sel' : '';
-              if (checked && local.s0Pick === v) cls = v === '正方形更长' ? 'is-ok' : 'is-err';
-              return `<button class="b1-pill ${cls}" data-s0p="${v}" type="button" style="font-size:12.5px;" ${locked ? 'disabled' : ''}>${v}</button>`;
-            }).join('')}
+        ` : `
+          <div class="duo-method-card ${allDone && !pickVal && !locked ? 'b2-card-breathe' : ''}" style="gap:6px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-size:13px;font-weight:800;color:#172B46;">${requireEst ? '尺规验证后，哪条更长？' : '围栏长度比较结果：'}</span>
+              ${requireEst && estVal ? `<span style="font-size:11px;font-weight:700;color:#64748B;">估计：${estVal}</span>` : ''}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
+              ${opts.map((v) => {
+                let cls = pickVal === v ? 'is-sel' : '';
+                if (checked && pickVal === v) cls = v === correctAns ? 'is-ok' : 'is-err';
+                return `<button class="b1-pill ${cls}" data-pick="${v}" type="button" style="font-size:12.5px;" ${locked ? 'disabled' : ''}>${v}</button>`;
+              }).join('')}
+            </div>
           </div>
+        `}
+
+        <div class="cr-shell is-minimal">
+          ${topTip}
+          <div class="cr-canvas-plain">
+            <svg class="cr-svg" viewBox="0 0 320 212" role="img" aria-label="周长转移到直线比较">
+              <!-- Top shapes: Triangle & Square -->
+              ${triEdges.map((e) => {
+                const used = triDoneArr.includes(e.id);
+                const pulse = canTapEdges && !used;
+                return `
+                  <g data-edge="tri:${e.id}" style="cursor:${pulse ? 'pointer' : 'default'};">
+                    ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#2563EB" stroke-width="11" stroke-linecap="round"/>` : ''}
+                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${used ? '#237A4B' : '#2C6AA0'}" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
+                    ${used ? `<text x="${e.lx}" y="${e.ly}" text-anchor="middle" font-size="11" font-weight="900" fill="#237A4B">✓</text>` : ''}
+                  </g>
+                `;
+              }).join('')}
+              ${sqEdges.map((e) => {
+                const used = sqDoneArr.includes(e.id);
+                const pulse = canTapEdges && !used;
+                return `
+                  <g data-edge="sq:${e.id}" style="cursor:${pulse ? 'pointer' : 'default'};">
+                    ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#2563EB" stroke-width="11" stroke-linecap="round"/>` : ''}
+                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${used ? '#237A4B' : '#C88D2A'}" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
+                    ${used ? `<text x="${e.lx}" y="${e.ly}" text-anchor="middle" font-size="11" font-weight="900" fill="#237A4B">✓</text>` : ''}
+                  </g>
+                `;
+              }).join('')}
+
+              ${[...triPts, ...sqPts].map((p) => `
+                <circle cx="${p.x}" cy="${p.y}" r="3.4" fill="#173257" stroke="#FFFDF8" stroke-width="1.2" pointer-events="none"/>
+                <text x="${p.x + (p.dx || 0)}" y="${p.y + (p.dy || 0)}" text-anchor="middle" font-size="11" font-weight="800" fill="#334155" pointer-events="none">${p.lbl}</text>
+              `).join('')}
+
+              <line x1="16" y1="112" x2="304" y2="112" stroke="#E4D7BE" stroke-width="1.1"/>
+
+              <!-- Left alignment guide -->
+              <line x1="${BASE_X}" y1="126" x2="${BASE_X}" y2="204" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3.5 3"/>
+              <text x="${BASE_X}" y="122" text-anchor="middle" font-size="10" font-weight="800" fill="#64748B">起点对齐</text>
+
+              <!-- Two comparison baselines -->
+              <text x="${BASE_X + 6}" y="${Y_TRI - 10}" font-size="10.5" font-weight="800" fill="#2C6AA0">${triLabel}（${triDoneArr.length}/${triEdges.length}）</text>
+              <line x1="${BASE_X}" y1="${Y_TRI}" x2="294" y2="${Y_TRI}" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+              ${buildSegments(triEdges, triDoneArr, Y_TRI, '#2C6AA0')}
+
+              <text x="${BASE_X + 6}" y="${Y_SQ - 10}" font-size="10.5" font-weight="800" fill="#9A6312">${sqLabel}（${sqDoneArr.length}/${sqEdges.length}）</text>
+              <line x1="${BASE_X}" y1="${Y_SQ}" x2="294" y2="${Y_SQ}" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+              ${buildSegments(sqEdges, sqDoneArr, Y_SQ, '#C88D2A')}
+
+              <!-- Clear endpoint alignment proof once all 7 edges transferred -->
+              ${allDone ? (equalHighlight ? `
+                <line x1="${triEndX}" y1="${Y_TRI - 10}" x2="${triEndX}" y2="${Y_SQ + 10}" stroke="#237A4B" stroke-width="2" stroke-dasharray="3.5 2.5"/>
+                <text x="${triEndX + 8}" y="${(Y_TRI + Y_SQ) / 2 + 4}" font-size="11" font-weight="900" fill="#237A4B">终点重合</text>
+              ` : `
+                <line x1="${triEndX}" y1="${Y_TRI - 8}" x2="${triEndX}" y2="${Y_SQ + 8}" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3.5 2.5"/>
+                <line x1="${triEndX}" y1="${Y_SQ}" x2="${sqEndX}" y2="${Y_SQ}" stroke="#E04638" stroke-width="4.4" stroke-linecap="round"/>
+                <text x="${sqEndX + 8}" y="${Y_SQ + 4}" font-size="10.5" font-weight="900" fill="#E04638">多出一段</text>
+              `) : ''}
+
+              <path id="p-live-arc" d="" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-dasharray="3.5 3"/>
+              <g id="p-compass-layer" pointer-events="none"></g>
+            </svg>
+          </div>
+          ${!locked ? `
+            <div class="cr-bottom-bar">
+              <div class="cr-util-group">
+                <button class="cr-util-btn" id="p-undo" type="button" ${totalDone === 0 ? 'disabled' : ''}>撤销</button>
+                <button class="cr-util-btn" id="p-reset" type="button" ${totalDone === 0 ? 'disabled' : ''}>重画</button>
+              </div>
+            </div>
+          ` : ''}
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[0], '走一圈的路程就是所有边长度的和。把各边依次搬到一条线上，起点对齐再比。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[stepIdx], hintText) : ''}
       </div>
     `;
-    mountCompassRuler(mainEl.querySelector('#cr-host'), {
-      width: 320,
-      height: 260,
-      tools: ['compass'],
-      allowTransfer: true,
-      locked,
-      staticSegments: [
-        { id: 'tAB', x1: 24, y1: 105, x2: 84, y2: 105, selectableEdge: true, color: triUsed.has('tAB') ? '#237A4B' : '#2C6AA0', label: triUsed.has('tAB') ? '✓' : '', labelY: 118 },
-        { id: 'tBC', x1: 84, y1: 105, x2: 54, y2: 65, selectableEdge: true, color: triUsed.has('tBC') ? '#237A4B' : '#2C6AA0', label: triUsed.has('tBC') ? '✓' : '', labelX: 78, labelY: 82 },
-        { id: 'tCA', x1: 54, y1: 65, x2: 24, y2: 105, selectableEdge: true, color: triUsed.has('tCA') ? '#237A4B' : '#2C6AA0', label: triUsed.has('tCA') ? '✓' : '', labelX: 30, labelY: 82 },
-        { id: 'sDE', x1: 180, y1: 55, x2: 225, y2: 55, selectableEdge: true, color: sqUsed.has('sDE') ? '#237A4B' : '#C88D2A', label: sqUsed.has('sDE') ? '✓' : '', labelY: 48 },
-        { id: 'sEF', x1: 225, y1: 55, x2: 225, y2: 100, selectableEdge: true, color: sqUsed.has('sEF') ? '#237A4B' : '#C88D2A', label: sqUsed.has('sEF') ? '✓' : '', labelX: 236, labelY: 80 },
-        { id: 'sFG', x1: 225, y1: 100, x2: 180, y2: 100, selectableEdge: true, color: sqUsed.has('sFG') ? '#237A4B' : '#C88D2A', label: sqUsed.has('sFG') ? '✓' : '', labelY: 114 },
-        { id: 'sGD', x1: 180, y1: 100, x2: 180, y2: 55, selectableEdge: true, color: sqUsed.has('sGD') ? '#237A4B' : '#C88D2A', label: sqUsed.has('sGD') ? '✓' : '', labelX: 169, labelY: 80 }
-      ],
-      baselines: [
-        { id: 'bTri', x1: 28, y1: 166, x2: 292, y2: 166, label: '三角形路线', labelX: 28, labelY: 151, startId: 'stTri', color: '#2C6AA0' },
-        { id: 'bSq', x1: 28, y1: 224, x2: 292, y2: 224, label: '正方形路线', labelX: 28, labelY: 209, startId: 'stSq', color: '#C88D2A' }
-      ],
-      points: [
-        { id: 'A', x: 24, y: 105, label: 'A', labelDx: -10, labelDy: 6 },
-        { id: 'B', x: 84, y: 105, label: 'B', labelDx: 10, labelDy: 6 },
-        { id: 'C', x: 54, y: 65, label: 'C', labelDy: -9 },
-        { id: 'D', x: 180, y: 55, label: 'D', labelDx: -10, labelDy: -5 },
-        { id: 'E', x: 225, y: 55, label: 'E', labelDx: 10, labelDy: -5 },
-        { id: 'F', x: 225, y: 100, label: 'F', labelDx: 10, labelDy: 10 },
-        { id: 'G', x: 180, y: 100, label: 'G', labelDx: -10, labelDy: 10 }
-      ],
-      extraSvgAfter: locked ? `
-        <line x1="188" y1="156" x2="188" y2="234" stroke="#2C6AA0" stroke-width="1.4" stroke-dasharray="3 2"/>
-        <line x1="208" y1="156" x2="208" y2="234" stroke="#C88D2A" stroke-width="1.4" stroke-dasharray="3 2"/>
-      ` : '',
-      state: local.s0CR,
-      onStateChange: () => { local.feedback = null; render(); }
-    });
-    mainEl.querySelectorAll('[data-s0e]').forEach((b) => {
-      b.addEventListener('click', () => { audio.tap(); local.s0Est = b.dataset.s0e; render(); });
-    });
-    mainEl.querySelectorAll('[data-s0p]').forEach((b) => {
-      b.addEventListener('click', () => { audio.tap(); local.s0Pick = b.dataset.s0p; local.feedback = null; render(); });
-    });
-    bindHint(mainEl, 0);
 
-    const ready = Boolean(local.s0Est && local.s0Pick && (local.s0CR.transfers || []).length >= 7);
+    mainEl.querySelectorAll('[data-est]').forEach((b) => {
+      b.addEventListener('click', () => { audio.tap(); onSetEst(b.dataset.est); render(); });
+    });
+    mainEl.querySelectorAll('[data-pick]').forEach((b) => {
+      b.addEventListener('click', () => { audio.tap(); onSetPick(b.dataset.pick); local.feedback = null; render(); });
+    });
+    mainEl.querySelectorAll('[data-edge]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (!canTapEdges) return;
+        const [grp, eid] = el.dataset.edge.split(':');
+        const isTri = grp === 'tri';
+        const doneArr = isTri ? triDoneArr : sqDoneArr;
+        if (doneArr.includes(eid)) return;
+        const e = (isTri ? triEdges : sqEdges).find((x) => x.id === eid);
+        if (!e) return;
+        audio.tap();
+        const startX = isTri ? triEndX : sqEndX;
+        const targetY = isTri ? Y_TRI : Y_SQ;
+        const edgeAng = (Math.atan2(e.y2 - e.y1, e.x2 - e.x1) * 180) / Math.PI;
+        const layer = mainEl.querySelector('#p-compass-layer');
+        const arcEl = mainEl.querySelector('#p-live-arc');
+        animateCompassGlide(animState, layer, { cx: e.x1, cy: e.y1, r: e.len, ang: edgeAng }, { cx: startX, cy: targetY, r: e.len, ang: 0 }, { width: 320, height: 212, duration: 300 }, () => {
+          animateCompassSweep(animState, layer, arcEl, startX, targetY, e.len, -26, 16, { width: 320, height: 212, duration: 220 }, () => {
+            doneArr.push(eid);
+            local.feedback = null;
+            render();
+          });
+        });
+      });
+    });
+    mainEl.querySelector('#p-undo')?.addEventListener('click', () => {
+      audio.tap();
+      if (sqDoneArr.length > 0) sqDoneArr.pop();
+      else if (triDoneArr.length > 0) triDoneArr.pop();
+      render();
+    });
+    mainEl.querySelector('#p-reset')?.addEventListener('click', () => {
+      audio.tap();
+      triDoneArr.length = 0;
+      sqDoneArr.length = 0;
+      local.feedback = null;
+      render();
+    });
+    bindHint(mainEl, stepIdx);
+
     renderFooterBar(footerEl, {
       feedback: local.feedback,
-      ready,
-      missingMsg: !local.s0Est ? '请先点选你的估计' : ((local.s0CR.transfers || []).length < 7 ? '请把三角形 3 条边和正方形 4 条边分别连续截取到下方直线上' : '请选择验证结果'),
+      ready: allDone && Boolean(pickVal) && (!requireEst || Boolean(estVal)),
+      missingMsg: requireEst && !estVal ? '请先点选你的估计' : (!allDone ? '请点亮并搬完两个图形的全部 7 条边' : '请选择验证后的结论'),
       onCheck: () => {
-        const triOk = verifyBaselineSet(local.s0CR, 'bTri', 28, ['tAB', 'tBC', 'tCA'], 160, false);
-        const sqOk = verifyBaselineSet(local.s0CR, 'bSq', 28, ['sDE', 'sEF', 'sFG', 'sGD'], 180, false);
-        const ok = triOk && sqOk && local.s0Pick === '正方形更长';
-        recordResult(0, ok);
+        const ok = allDone && pickVal === correctAns;
+        recordResult(stepIdx, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 验证完成！正方形周长更长！', msg: '三角形的三边和正方形的四边都被转移到直线上了，正方形路线的终点更远，所以它的周长更长。' };
+          local.feedback = { ok: true, head: successHead, msg: successMsg };
         } else {
           audio.gentleWrong();
-          local.feedback = { ok: false, head: !(triOk && sqOk) ? '检查两条基线上是否不重不漏转移了一整圈' : '再从同一起点比较两条路线的终点', msg: '检查两个图形是否都恰好走了一圈，是否有漏掉、重复的边，基线上的每段有没有接在一起。' };
+          local.feedback = { ok: false, head: '再看下方两条对齐直线的终点', msg: wrongMsg };
         }
         render();
       },
@@ -239,17 +382,47 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     });
   }
 
-  // Step 1: 哪一种比较方法可靠 (pure choice B)
+  // Step 0: 两只蚂蚁的环形路线 (Tri=160 vs Sq=180)
+  function renderStep0(mainEl, footerEl) {
+    renderPerimeterCompare({
+      mainEl, footerEl, stepIdx: 0,
+      stem: '两只蚂蚁分别沿三角形和正方形走一圈。把各边搬到直线比一比，谁的路程长？',
+      hintText: '走一圈的路程就是所有边长度的和。把各边依次搬到下方直线上，起点对齐再比终点。',
+      triEdges: [
+        { id: 'tAB', x1: 42, y1: 92, x2: 102, y2: 92, len: 60, lx: 72, ly: 104 },
+        { id: 'tBC', x1: 102, y1: 92, x2: 72, y2: 52, len: 50, lx: 96, ly: 70 },
+        { id: 'tCA', x1: 72, y1: 52, x2: 42, y2: 92, len: 50, lx: 48, ly: 70 }
+      ],
+      sqEdges: [
+        { id: 'sDE', x1: 196, y1: 48, x2: 241, y2: 48, len: 45, lx: 218, ly: 42 },
+        { id: 'sEF', x1: 241, y1: 48, x2: 241, y2: 93, len: 45, lx: 252, ly: 74 },
+        { id: 'sFG', x1: 241, y1: 93, x2: 196, y2: 93, len: 45, lx: 218, ly: 105 },
+        { id: 'sGD', x1: 196, y1: 93, x2: 196, y2: 48, len: 45, lx: 185, ly: 74 }
+      ],
+      triPts: [{ x: 42, y: 92, lbl: 'A', dx: -10, dy: 4 }, { x: 102, y: 92, lbl: 'B', dx: 10, dy: 4 }, { x: 72, y: 52, lbl: 'C', dy: -8 }],
+      sqPts: [{ x: 196, y: 48, lbl: 'D', dx: -10, dy: -4 }, { x: 241, y: 48, lbl: 'E', dx: 10, dy: -4 }, { x: 241, y: 93, lbl: 'F', dx: 10, dy: 10 }, { x: 196, y: 93, lbl: 'G', dx: -10, dy: 10 }],
+      triDoneArr: local.s0TriDone, sqDoneArr: local.s0SqDone,
+      requireEst: true, estVal: local.s0Est, onSetEst: (v) => { local.s0Est = v; },
+      pickVal: local.s0Pick, onSetPick: (v) => { local.s0Pick = v; },
+      correctAns: '正方形更长',
+      successHead: '✦ 验证完成！正方形周长更长！',
+      successMsg: '三角形三边和正方形四边都搬到了起点对齐的直线上，正方形路线的终点更远，所以它更长。',
+      wrongMsg: '起点对齐后，金色正方形路线多出了一段红线，说明正方形更长哦。',
+      triLabel: '三角形路线', sqLabel: '正方形路线', equalHighlight: false
+    });
+  }
+
+  // Step 1: 哪一种比较方法可靠
   function renderStep1(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const opts = [
       { id: 'A', text: 'A. 只比较两个图形各自最长的一条边。' },
-      { id: 'B', text: 'B. 把两个图形的全部边分别首尾相接地画在两条起点对齐的直线上，再比较终点。' },
+      { id: 'B', text: 'B. 把全部边首尾相接搬到起点对齐的直线上，再比终点。' },
       { id: 'C', text: 'C. 图形的边越多，它的周长一定越长。' }
     ];
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">要用尺规比较两个不规则图形的周长，下面哪种作法能够保证比较正确？</h1>
+      <h1 class="duo-prompt-stem">用尺规比较两个不规则图形的周长，哪种作法能保证正确？</h1>
       <div class="duo-stage" style="gap:8px;">
         ${opts.map((o) => {
           let cls = local.s1Pick === o.id ? 'is-sel' : '';
@@ -272,7 +445,7 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
         recordResult(1, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 方法选得很准确！', msg: '每个图形的所有边都要参与比较。把长度转移到同起点的直线上，可以直接看出哪段更长。' };
+          local.feedback = { ok: true, head: '✦ 方法选得很准确！', msg: '每个图形的所有边都要参与比较。把长度首尾相接转移到同起点的直线上，可以直接看出谁更长。' };
         } else {
           audio.gentleWrong();
           local.feedback = { ok: false, head: '再想想周长包含哪些边', msg: '比较周长需要保留完整的一圈长度，不能漏掉任何一段。' };
@@ -284,74 +457,186 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     });
   }
 
-  // Step 2: 校园导航的两条路 (320x260, Blue S->P->Q->T len=260 x=282; Gold S->U->V->T len=240 x=262)
+  // Step 2: 校园导航的两条路 (Choices ABOVE canvas + ordered 1-tap transfer!)
   function renderStep2(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
+    const BLUE = [
+      { id: 'b1', x1: 36, y1: 80, x2: 84, y2: 16, len: 80 },
+      { id: 'b2', x1: 84, y1: 16, x2: 132, y2: 80, len: 80 },
+      { id: 'b3', x1: 132, y1: 80, x2: 206, y2: 80, len: 74 }
+    ]; // sum = 234
+    const GOLD = [
+      { id: 'g1', x1: 36, y1: 80, x2: 36, y2: 100, len: 20 },
+      { id: 'g2', x1: 36, y1: 100, x2: 206, y2: 100, len: 170 },
+      { id: 'g3', x1: 206, y1: 100, x2: 206, y2: 80, len: 20 }
+    ]; // sum = 210
+    const BASE_X = 28, Y_B = 152, Y_G = 194;
+    const allDone = local.s2BlueIdx >= 3 && local.s2GoldIdx >= 3;
+
+    const buildRoute = (segs, count, y, col) => {
+      let cx = BASE_X;
+      return segs.slice(0, count).map((s) => {
+        const x1 = cx, x2 = cx + s.len;
+        cx = x2;
+        return `
+          <path d="${svgArc(x1, y, s.len, -24, 20)}" fill="none" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+          <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="${x2}" cy="${y}" r="3.4" fill="${col}" stroke="#FFFDF8" stroke-width="1.2"/>
+        `;
+      }).join('');
+    };
+    const bEndX = BASE_X + BLUE.slice(0, local.s2BlueIdx).reduce((s, e) => s + e.len, 0);
+    const gEndX = BASE_X + GOLD.slice(0, local.s2GoldIdx).reduce((s, e) => s + e.len, 0);
+
+    const topTip = !locked && !allDone
+      ? renderFloatTip('第一步', `按从 S 到 T 顺序点发光路段（已搬 ${local.s2BlueIdx + local.s2GoldIdx}/6 段）`, { noArrow: true })
+      : '';
+
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">从教室 S 到实验室 T，有两条由直线段组成的校园路线。用尺规把两条路线的各段分别连续截取到下方的直线上，找出路程较短的路线。</h1>
-      <div class="duo-stage" style="gap:9px;">
-        <div id="cr-host"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          ${['蓝线', '金线'].map((v) => {
-            let cls = local.s2Pick === v ? 'selected' : '';
-            if (checked && local.s2Pick === v) cls = v === '金线' ? 'correct' : 'wrong';
-            return `<button class="duo-seg-btn ${cls}" data-s2="${v}" type="button" style="min-height:46px;font-size:15px;" ${locked ? 'disabled' : ''}>${v}较短</button>`;
-          }).join('')}
+      <h1 class="duo-prompt-stem">从 S 到 T 有蓝、金两条路。按顺序把各段搬到直线，哪条更短？</h1>
+      <div class="duo-stage" style="gap:7px;">
+        <div class="duo-method-card ${allDone && !local.s2Pick && !locked ? 'b2-card-breathe' : ''}" style="gap:6px;">
+          <div style="font-size:13px;font-weight:800;color:#172B46;">路程较短的是：</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            ${['蓝线', '金线'].map((v) => {
+              let cls = local.s2Pick === v ? 'selected' : '';
+              if (checked && local.s2Pick === v) cls = v === '金线' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-s2="${v}" type="button" style="min-height:42px;font-size:14.5px;" ${locked ? 'disabled' : ''}>${v}较短</button>`;
+            }).join('')}
+          </div>
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[2], '比较的是沿指定路线经过的所有线段，不是直接连接 S、T 的长度。') : ''}
+
+        <div class="cr-shell is-minimal">
+          ${topTip}
+          <div class="cr-canvas-plain">
+            <svg class="cr-svg" viewBox="0 0 320 214" role="img" aria-label="校园导航两条折线比较">
+              <!-- Blue route S->P->Q->T -->
+              ${BLUE.map((s, i) => {
+                const done = i < local.s2BlueIdx;
+                const isNext = i === local.s2BlueIdx && !locked;
+                return `
+                  <g data-s2-seg="b:${i}" style="cursor:${isNext ? 'pointer' : 'default'};">
+                    ${isNext ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#2563EB" stroke-width="12" stroke-linecap="round"/>` : ''}
+                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${done ? '#237A4B' : '#2563EB'}" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
+                  </g>
+                `;
+              }).join('')}
+
+              <!-- Gold route S->U->V->T -->
+              ${GOLD.map((s, i) => {
+                const done = i < local.s2GoldIdx;
+                const isNext = i === local.s2GoldIdx && !locked;
+                return `
+                  <g data-s2-seg="g:${i}" style="cursor:${isNext ? 'pointer' : 'default'};">
+                    ${isNext ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#C88D2A" stroke-width="12" stroke-linecap="round"/>` : ''}
+                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${done ? '#237A4B' : '#C88D2A'}" stroke-width="3" stroke-dasharray="5 3" stroke-linecap="round"/>
+                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
+                  </g>
+                `;
+              }).join('')}
+
+              <!-- Map points -->
+              ${[
+                { x: 36, y: 80, lbl: 'S教室', dx: -4, dy: -11 },
+                { x: 84, y: 16, lbl: 'P', dx: 11, dy: 4 },
+                { x: 132, y: 80, lbl: 'Q', dx: 0, dy: -10 },
+                { x: 206, y: 80, lbl: 'T实验室', dx: 24, dy: -11 },
+                { x: 36, y: 100, lbl: 'U', dx: -11, dy: 10 },
+                { x: 206, y: 100, lbl: 'V', dx: 11, dy: 10 }
+              ].map((p) => `
+                <circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#173257" stroke="#FFFDF8" stroke-width="1.3" pointer-events="none"/>
+                <text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#172B46" pointer-events="none">${p.lbl}</text>
+              `).join('')}
+
+              <line x1="16" y1="118" x2="304" y2="118" stroke="#E4D7BE" stroke-width="1.1"/>
+              <line x1="${BASE_X}" y1="130" x2="${BASE_X}" y2="206" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3.5 3"/>
+
+              <text x="${BASE_X + 6}" y="${Y_B - 10}" font-size="10.5" font-weight="800" fill="#2563EB">蓝线（${local.s2BlueIdx}/3）</text>
+              <line x1="${BASE_X}" y1="${Y_B}" x2="296" y2="${Y_B}" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+              ${buildRoute(BLUE, local.s2BlueIdx, Y_B, '#2563EB')}
+
+              <text x="${BASE_X + 6}" y="${Y_G - 10}" font-size="10.5" font-weight="800" fill="#9A6312">金线（${local.s2GoldIdx}/3）</text>
+              <line x1="${BASE_X}" y1="${Y_G}" x2="296" y2="${Y_G}" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
+              ${buildRoute(GOLD, local.s2GoldIdx, Y_G, '#C88D2A')}
+
+              ${allDone ? `
+                <line x1="${gEndX}" y1="${Y_B - 8}" x2="${gEndX}" y2="${Y_G + 8}" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3.5 2.5"/>
+                <line x1="${gEndX}" y1="${Y_B}" x2="${bEndX}" y2="${Y_B}" stroke="#E04638" stroke-width="4.4" stroke-linecap="round"/>
+                <text x="${bEndX + 6}" y="${Y_B + 4}" font-size="10" font-weight="900" fill="#E04638">更长</text>
+              ` : ''}
+
+              <path id="s2-live-arc" d="" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-dasharray="3.5 3"/>
+              <g id="s2-compass-layer" pointer-events="none"></g>
+            </svg>
+          </div>
+          ${!locked ? `
+            <div class="cr-bottom-bar">
+              <div class="cr-util-group">
+                <button class="cr-util-btn" id="s2-undo" type="button" ${local.s2BlueIdx + local.s2GoldIdx === 0 ? 'disabled' : ''}>撤销</button>
+                <button class="cr-util-btn" id="s2-reset" type="button" ${local.s2BlueIdx + local.s2GoldIdx === 0 ? 'disabled' : ''}>重画</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[2], '比较的是沿两条折线走过的所有路段总长度，按箭头顺序一段段搬到下方直线即可。') : ''}
       </div>
     `;
-    mountCompassRuler(mainEl.querySelector('#cr-host'), {
-      width: 320,
-      height: 260,
-      tools: ['compass'],
-      allowTransfer: true,
-      locked,
-      staticSegments: [
-        { id: 'b1', x1: 30, y1: 95, x2: 90, y2: 15, selectableEdge: true, color: '#2563EB', width: 2.6 },
-        { id: 'b2', x1: 90, y1: 15, x2: 150, y2: 95, selectableEdge: true, color: '#2563EB', width: 2.6 },
-        { id: 'b3', x1: 150, y1: 95, x2: 210, y2: 95, selectableEdge: true, color: '#2563EB', width: 2.6 },
-        { id: 'g1', x1: 30, y1: 95, x2: 30, y2: 125, selectableEdge: true, color: '#C88D2A', width: 2.6, dashed: '6 3' },
-        { id: 'g2', x1: 30, y1: 125, x2: 210, y2: 125, selectableEdge: true, color: '#C88D2A', width: 2.6, dashed: '6 3' },
-        { id: 'g3', x1: 210, y1: 125, x2: 210, y2: 95, selectableEdge: true, color: '#C88D2A', width: 2.6, dashed: '6 3' }
-      ],
-      baselines: [
-        { id: 'rBlue', x1: 22, y1: 173, x2: 298, y2: 173, label: '蓝线（实线）', labelX: 22, labelY: 159, labelColor: '#2563EB', startId: 'sbBlue', color: '#2563EB' },
-        { id: 'rGold', x1: 22, y1: 226, x2: 298, y2: 226, label: '金线（虚线）', labelX: 22, labelY: 212, labelColor: '#9A6312', startId: 'sbGold', color: '#C88D2A', dashed: true }
-      ],
-      points: [
-        { id: 'S', x: 30, y: 95, label: 'S教室', labelDx: -2, labelDy: -10, fill: '#173257' },
-        { id: 'P', x: 90, y: 15, label: 'P', labelDx: 10, labelDy: 4, fill: '#2563EB' },
-        { id: 'Q', x: 150, y: 95, label: 'Q', labelDy: -10, fill: '#2563EB' },
-        { id: 'T', x: 210, y: 95, label: 'T实验室', labelDx: 14, labelDy: -10, fill: '#173257' },
-        { id: 'U', x: 30, y: 125, label: 'U', labelDx: -10, labelDy: 10, fill: '#C88D2A' },
-        { id: 'V', x: 210, y: 125, label: 'V', labelDx: 10, labelDy: 10, fill: '#C88D2A' }
-      ],
-      state: local.s2CR,
-      onStateChange: () => { local.feedback = null; render(); }
-    });
+
     mainEl.querySelectorAll('[data-s2]').forEach((b) => {
       b.addEventListener('click', () => { audio.tap(); local.s2Pick = b.dataset.s2; local.feedback = null; render(); });
     });
+    mainEl.querySelectorAll('[data-s2-seg]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (locked) return;
+        const [grp, idxStr] = el.dataset.s2Seg.split(':');
+        const idx = Number(idxStr);
+        const isBlue = grp === 'b';
+        if (isBlue && idx !== local.s2BlueIdx) return;
+        if (!isBlue && idx !== local.s2GoldIdx) return;
+        const s = isBlue ? BLUE[idx] : GOLD[idx];
+        audio.tap();
+        const startX = isBlue ? bEndX : gEndX;
+        const targetY = isBlue ? Y_B : Y_G;
+        const ang = (Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI;
+        const layer = mainEl.querySelector('#s2-compass-layer');
+        const arcEl = mainEl.querySelector('#s2-live-arc');
+        animateCompassGlide(animState, layer, { cx: s.x1, cy: s.y1, r: s.len, ang }, { cx: startX, cy: targetY, r: s.len, ang: 0 }, { width: 320, height: 214, duration: 290 }, () => {
+          animateCompassSweep(animState, layer, arcEl, startX, targetY, s.len, -24, 16, { width: 320, height: 214, duration: 200 }, () => {
+            if (isBlue) local.s2BlueIdx += 1;
+            else local.s2GoldIdx += 1;
+            local.feedback = null;
+            render();
+          });
+        });
+      });
+    });
+    mainEl.querySelector('#s2-undo')?.addEventListener('click', () => {
+      audio.tap();
+      if (local.s2GoldIdx > 0) local.s2GoldIdx -= 1;
+      else if (local.s2BlueIdx > 0) local.s2BlueIdx -= 1;
+      render();
+    });
+    mainEl.querySelector('#s2-reset')?.addEventListener('click', () => {
+      audio.tap();
+      local.s2BlueIdx = 0; local.s2GoldIdx = 0; local.feedback = null; render();
+    });
     bindHint(mainEl, 2);
 
-    const ready = (local.s2CR.transfers || []).length >= 6 && Boolean(local.s2Pick);
     renderFooterBar(footerEl, {
       feedback: local.feedback,
-      ready,
-      missingMsg: (local.s2CR.transfers || []).length < 6 ? '请按从 S 到 T 的顺序分别截取蓝线 3 段和金线 3 段' : '请选择较短的路线',
+      ready: allDone && Boolean(local.s2Pick),
+      missingMsg: !allDone ? '请按顺序把蓝线 3 段和金线 3 段全部搬到下方直线' : '请选择较短的路线',
       onCheck: () => {
-        const bOk = verifyBaselineSet(local.s2CR, 'rBlue', 22, ['b1', 'b2', 'b3'], 260, true);
-        const gOk = verifyBaselineSet(local.s2CR, 'rGold', 22, ['g1', 'g2', 'g3'], 240, true);
-        const ok = bOk && gOk && local.s2Pick === '金线';
+        const ok = allDone && local.s2Pick === '金线';
         recordResult(2, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 金线路程更短！', msg: '金线的总长度较短。这正是路线规划会用到的一种数学思想。真实导航还可能考虑通行时间等信息。' };
+          local.feedback = { ok: true, head: '✦ 金线路程更短！', msg: '拉直对齐后，金线终点比蓝线近，所以金线总路程更短。' };
         } else {
           audio.gentleWrong();
-          local.feedback = { ok: false, head: !(bOk && gOk) ? '请按从 S 到 T 的顺序分别转移蓝线和金线的三段' : '再从起点比较蓝线和金线哪个终点更近', msg: '两条路线的起终点相同，但走过的路段不同。请检查是否按各自路线顺序转移。' };
+          local.feedback = { ok: false, head: '再看下方拉直后的两条终点', msg: '蓝线末端比金线多出一段红色，说明金线更短哦。' };
         }
         render();
       },
@@ -360,33 +645,46 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     });
   }
 
-  // Step 3: 路程与行走时间 (static non-clickable comparison figure)
+  // Step 3: 路程与行走时间 (Choices ABOVE figure!)
   function renderStep3(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const opts = ['比12秒长', '比12秒短', '等于12秒'];
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">同一个机器人以相同速度分别沿甲、乙两条路线行走。用尺规比较后的路程如图：甲路线走完用了12秒。乙路线用时与12秒相比怎样？</h1>
-      <div class="duo-stage" style="gap:10px;">
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-          ${opts.map((v) => {
-            let cls = local.s3Pick === v ? 'selected' : '';
-            if (checked && local.s3Pick === v) cls = v === '比12秒长' ? 'correct' : 'wrong';
-            return `<button class="duo-seg-btn ${cls}" data-s3="${v}" type="button" style="min-height:46px;font-size:14px;" ${locked ? 'disabled' : ''}>${v}</button>`;
-          }).join('')}
+      <h1 class="duo-prompt-stem">同一机器人以相同速度沿甲、乙路线行走，甲用了 12 秒，乙用时怎样？</h1>
+      <div class="duo-stage" style="gap:8px;">
+        <div class="duo-method-card ${!local.s3Pick && !locked ? 'b2-card-breathe' : ''}" style="gap:6px;">
+          <div style="font-size:13px;font-weight:800;color:#172B46;">乙路线用时与 12 秒相比：</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            ${opts.map((v) => {
+              let cls = local.s3Pick === v ? 'selected' : '';
+              if (checked && local.s3Pick === v) cls = v === '比12秒长' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-s3="${v}" type="button" style="min-height:44px;font-size:13.5px;" ${locked ? 'disabled' : ''}>${v}</button>`;
+            }).join('')}
+          </div>
         </div>
-        <div class="duo-ref-note-card" style="padding:10px;">
-          <svg viewBox="0 0 320 112" width="100%" height="auto" role="img" aria-label="甲乙路线尺规比较结果示意">
-            <line x1="36" y1="22" x2="36" y2="98" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="3 2"/>
-            <text x="16" y="45" font-size="12" font-weight="800" fill="#2C6AA0">甲</text>
-            <line x1="36" y1="41" x2="196" y2="41" stroke="#2C6AA0" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="36" cy="41" r="3.5" fill="#173257"/><circle cx="196" cy="41" r="3.5" fill="#2C6AA0"/>
-            <text x="16" y="88" font-size="12" font-weight="800" fill="#C88D2A">乙</text>
-            <line x1="36" y1="84" x2="216" y2="84" stroke="#C88D2A" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="36" cy="84" r="3.5" fill="#173257"/><circle cx="216" cy="84" r="3.5" fill="#C88D2A"/>
-          </svg>
+        <div class="cr-shell is-minimal">
+          <div class="cr-canvas-plain">
+            <svg class="cr-svg" viewBox="0 0 320 112" role="img" aria-label="甲乙路线尺规比较结果示意">
+              <line x1="42" y1="22" x2="42" y2="98" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3.5 3"/>
+              <text x="42" y="15" text-anchor="middle" font-size="10" font-weight="800" fill="#64748B">起点对齐</text>
+              <text x="20" y="45" font-size="12" font-weight="900" fill="#2C6AA0">甲</text>
+              <line x1="42" y1="41" x2="196" y2="41" stroke="#2C6AA0" stroke-width="4.2" stroke-linecap="round"/>
+              <circle cx="42" cy="41" r="3.8" fill="#173257"/><circle cx="196" cy="41" r="4" fill="#2C6AA0"/>
+              <text x="206" y="45" font-size="11" font-weight="800" fill="#2C6AA0">12 秒</text>
+
+              <text x="20" y="86" font-size="12" font-weight="900" fill="#C88D2A">乙</text>
+              <line x1="42" y1="82" x2="236" y2="82" stroke="#C88D2A" stroke-width="4.2" stroke-linecap="round"/>
+              ${locked ? `
+                <line x1="196" y1="32" x2="196" y2="92" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3.5 3"/>
+                <line x1="196" y1="82" x2="236" y2="82" stroke="#E04638" stroke-width="4.6" stroke-linecap="round"/>
+                <text x="244" y="86" font-size="11" font-weight="900" fill="#E04638">更长</text>
+              ` : ''}
+              <circle cx="42" cy="82" r="3.8" fill="#173257"/><circle cx="236" cy="82" r="4" fill="#C88D2A"/>
+            </svg>
+          </div>
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[3], '速度相同时，路程较长需要的时间怎样变化？') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[3], '速度相同时，路程越长，需要的时间就越长。') : ''}
       </div>
     `;
     mainEl.querySelectorAll('[data-s3]').forEach((b) => {
@@ -402,10 +700,10 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
         recordResult(3, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 推理准确！', msg: '乙的路程更长，速度相同，所以用时比12秒长。' };
+          local.feedback = { ok: true, head: '✦ 推理准确！', msg: '乙的路程更长，速度相同，所以用时比 12 秒长。' };
         } else {
           audio.gentleWrong();
-          local.feedback = { ok: false, head: '先看图比较甲乙两条路程谁更长', msg: '图中给的是路程，不是速度；先比较哪条线长。' };
+          local.feedback = { ok: false, head: '先看图比较甲乙两条路程谁更长', msg: '图中乙的线段明显更长，速度相同，走更长的路需要更多时间。' };
         }
         render();
       },
@@ -414,7 +712,7 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     });
   }
 
-  // Step 4: 理知识｜怎样用尺规比较路程 (正确, 正确, 错误, 正确)
+  // Step 4: 理知识｜怎样用尺规比较路程
   function renderStep4(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
@@ -426,7 +724,7 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     ];
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">判断下面的说法是否正确。</h1>
-      <div class="duo-stage" style="gap:8px;">
+      <div class="duo-stage" style="gap:7px;">
         ${rows.map((r, i) => {
           const cur = local.s4Picks[i];
           const rowCls = checked ? (cur === r.ans ? 'is-ok' : 'is-err') : '';
@@ -443,7 +741,7 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
             </div>
           `;
         }).join('')}
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[4], '关注每条路线实际走过的所有路段，以及同起点比较的方法。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[4], '关注每条路线实际走过的所有路段，以及起点对齐比较终点的方法。') : ''}
       </div>
     `;
     mainEl.querySelectorAll('[data-s4]').forEach((b) => {
@@ -465,10 +763,10 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
         recordResult(4, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 全部判断正确！', msg: '把每条路线所有路段依次转移到同一条直线上，做到首尾相接、没有重复和遗漏，再比较两条总长度。' };
+          local.feedback = { ok: true, head: '✦ 全部判断正确！', msg: '把每条路线所有路段首尾相接转移到同起点直线上，不重不漏，再比终点远近。' };
         } else {
           audio.gentleWrong();
-          local.feedback = { ok: false, head: '再检查标红的那条说法', msg: '注意路线的形状、起终点和路程是不同概念；确保所有边都被计算一次。' };
+          local.feedback = { ok: false, head: '再检查标红的那条说法', msg: '注意起终点相同不代表走过的路程相同；周长需要包含全部边。' };
         }
         render();
       },
@@ -477,59 +775,140 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     });
   }
 
-  // Step 5: 做练习 1/3 电子围栏边条 (320x195, A(60,30), B(126,30), C(156,70), D(90,70), perim=232, E(27,140)->F(259,140))
+  // Step 5: 做练习 1/3 电子围栏边条 (1-tap edge pills -> smooth compass glide onto ray E->F!)
   function renderStep5(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
-    const used = new Set((local.s5CR.transfers || []).map((t) => t.sourceEdgeId));
+    const EDGES = [
+      { id: 'AB', x1: 86, y1: 26, x2: 152, y2: 26, len: 66, col: '#2C6AA0', mx: 119, my: 16 },
+      { id: 'BC', x1: 152, y1: 26, x2: 182, y2: 66, len: 50, col: '#C88D2A', mx: 185, my: 44 },
+      { id: 'CD', x1: 182, y1: 66, x2: 116, y2: 66, len: 66, col: '#2C6AA0', mx: 149, my: 81 },
+      { id: 'DA', x1: 116, y1: 66, x2: 86, y2: 26, len: 50, col: '#C88D2A', mx: 84, my: 48 }
+    ];
+    const E = { x: 28, y: 138 };
+    const allDone = local.s5Done.length === 4;
+    let curX = E.x;
+    const placedHtml = local.s5Done.map((id) => {
+      const e = EDGES.find((x) => x.id === id);
+      if (!e) return '';
+      const x1 = curX, x2 = curX + e.len;
+      curX = x2;
+      return `
+        <path d="${svgArc(x1, E.y, e.len, -26, 20)}" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3.5 3"/>
+        <line x1="${x1}" y1="${E.y}" x2="${x2}" y2="${E.y}" stroke="${e.col}" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="${x2}" cy="${E.y}" r="3.6" fill="${e.col}" stroke="#FFFDF8" stroke-width="1.3"/>
+        <text x="${(x1 + x2) / 2}" y="${E.y - 10}" text-anchor="middle" font-size="10.5" font-weight="800" fill="${e.col}">${e.id}</text>
+      `;
+    }).join('');
+
+    const topTip = !locked && !allDone
+      ? renderFloatTip('第一步', `点蓝色标签依次搬运 4 条边（已搬 ${local.s5Done.length}/4 条）`, { noArrow: true })
+      : '';
+
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">学校创客室准备给一个平行四边形模型安装一圈边条。用尺规把它的四条边依次画到下方直线上，获得一条和周长等长的线段。</h1>
-      <div class="duo-stage" style="gap:9px;">
-        <div id="cr-host"></div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[5], '每一段都要从上一段终点开始；回到原图起点时，正好完成四条边。') : ''}
+      <h1 class="duo-prompt-stem">给平行四边形模型装一圈边条。依次点四条边，搬到下方直线拼出周长 EF。</h1>
+      <div class="duo-stage" style="gap:7px;">
+        <div class="cr-shell is-minimal">
+          ${topTip}
+          <div class="cr-canvas-plain">
+            <svg class="cr-svg" viewBox="0 0 320 172" role="img" aria-label="平行四边形电子围栏边条">
+              ${EDGES.map((e) => {
+                const used = local.s5Done.includes(e.id);
+                const pulse = !used && !locked;
+                return `
+                  <g data-s5-edge="${e.id}" style="cursor:${pulse ? 'pointer' : 'default'};">
+                    ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#2563EB" stroke-width="11" stroke-linecap="round"/>` : ''}
+                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${used ? '#237A4B' : e.col}" stroke-width="3.2" stroke-linecap="round"/>
+                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
+                  </g>
+                `;
+              }).join('')}
+
+              ${[
+                { x: 86, y: 26, lbl: 'A', dx: -11, dy: -4 },
+                { x: 152, y: 26, lbl: 'B', dx: 11, dy: -4 },
+                { x: 182, y: 66, lbl: 'C', dx: 11, dy: 9 },
+                { x: 116, y: 66, lbl: 'D', dx: -11, dy: 9 }
+              ].map((p) => `
+                <circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#173257" stroke="#FFFDF8" stroke-width="1.3" pointer-events="none"/>
+                <text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="11" font-weight="800" fill="#334155" pointer-events="none">${p.lbl}</text>
+              `).join('')}
+
+              <!-- Clickable edge pills -->
+              ${EDGES.map((e) => {
+                const used = local.s5Done.includes(e.id);
+                const pulse = !used && !locked;
+                return `
+                  <g data-s5-edge="${e.id}" style="cursor:${pulse ? 'pointer' : 'default'};">
+                    <rect x="${e.mx - 20}" y="${e.my - 12}" width="40" height="24" rx="12" fill="transparent"/>
+                    <g class="${pulse ? 'b2-pill-breathe' : ''}">
+                      <rect x="${e.mx - 15}" y="${e.my - 9}" width="30" height="18" rx="9" fill="${used ? '#EFFAF3' : '#EFF6FF'}" stroke="${used ? '#237A4B' : '#2563EB'}" stroke-width="1.4"/>
+                      <text x="${e.mx}" y="${e.my + 3.5}" text-anchor="middle" font-size="10" font-weight="900" fill="${used ? '#237A4B' : '#1D4ED8'}">${used ? '✓' : e.id}</text>
+                    </g>
+                  </g>
+                `;
+              }).join('')}
+
+              <line x1="16" y1="100" x2="304" y2="100" stroke="#E4D7BE" stroke-width="1.1"/>
+              <line x1="${E.x}" y1="${E.y}" x2="294" y2="${E.y}" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>
+              ${placedHtml}
+              <circle cx="${E.x}" cy="${E.y}" r="4.2" fill="#173257" stroke="#FFFDF8" stroke-width="1.4"/>
+              <text x="${E.x}" y="${E.y + 18}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#172B46">E</text>
+              ${allDone ? `
+                <circle cx="${curX}" cy="${E.y}" r="4.8" fill="#237A4B" stroke="#FFFDF8" stroke-width="1.5"/>
+                <text x="${curX}" y="${E.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#237A4B">F</text>
+              ` : ''}
+
+              <path id="s5-live-arc" d="" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-dasharray="3.5 3"/>
+              <g id="s5-compass-layer" pointer-events="none"></g>
+            </svg>
+          </div>
+          ${!locked ? `
+            <div class="cr-bottom-bar">
+              <div class="cr-util-group">
+                <button class="cr-util-btn" id="s5-undo" type="button" ${local.s5Done.length === 0 ? 'disabled' : ''}>撤销</button>
+                <button class="cr-util-btn" id="s5-reset" type="button" ${local.s5Done.length === 0 ? 'disabled' : ''}>重画</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[5], '每一段都要从上一段终点接续；四条边各搬一次，正好围成完整周长。') : ''}
       </div>
     `;
-    mountCompassRuler(mainEl.querySelector('#cr-host'), {
-      width: 320,
-      height: 195,
-      tools: ['compass'],
-      allowTransfer: true,
-      locked,
-      staticSegments: [
-        { id: 'AB', x1: 60, y1: 30, x2: 126, y2: 30, selectableEdge: true, color: used.has('AB') ? '#237A4B' : '#2C6AA0', label: used.has('AB') ? '✓' : '', labelY: 22 },
-        { id: 'BC', x1: 126, y1: 30, x2: 156, y2: 70, selectableEdge: true, color: used.has('BC') ? '#237A4B' : '#C88D2A', label: used.has('BC') ? '✓' : '', labelX: 152, labelY: 48 },
-        { id: 'CD', x1: 156, y1: 70, x2: 90, y2: 70, selectableEdge: true, color: used.has('CD') ? '#237A4B' : '#2C6AA0', label: used.has('CD') ? '✓' : '', labelY: 84 },
-        { id: 'DA', x1: 90, y1: 70, x2: 60, y2: 30, selectableEdge: true, color: used.has('DA') ? '#237A4B' : '#C88D2A', label: used.has('DA') ? '✓' : '', labelX: 64, labelY: 54 }
-      ],
-      baselines: [{ id: 'fence', x1: 27, y1: 140, x2: 300, y2: 140, startId: 'E' }],
-      points: [
-        { id: 'A', x: 60, y: 30, label: 'A', labelDx: -10, labelDy: -6 },
-        { id: 'B', x: 126, y: 30, label: 'B', labelDx: 10, labelDy: -6 },
-        { id: 'C', x: 156, y: 70, label: 'C', labelDx: 10, labelDy: 10 },
-        { id: 'D', x: 90, y: 70, label: 'D', labelDx: -10, labelDy: 10 },
-        { id: 'E', x: 27, y: 140, label: 'E', labelDy: 16, baselineId: 'fence' }
-      ],
-      extraSvgAfter: verifyBaselineSet(local.s5CR, 'fence', 27, ['AB', 'BC', 'CD', 'DA'], 232, false)
-        ? '<text x="259" y="128" text-anchor="middle" font-size="11.5" font-weight="900" fill="#237A4B">F</text>'
-        : '',
-      state: local.s5CR,
-      onStateChange: () => { local.feedback = null; render(); }
+
+    mainEl.querySelectorAll('[data-s5-edge]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (locked) return;
+        const id = el.dataset.s5Edge;
+        if (local.s5Done.includes(id)) return;
+        const e = EDGES.find((x) => x.id === id);
+        if (!e) return;
+        audio.tap();
+        const ang = (Math.atan2(e.y2 - e.y1, e.x2 - e.x1) * 180) / Math.PI;
+        const layer = mainEl.querySelector('#s5-compass-layer');
+        const arcEl = mainEl.querySelector('#s5-live-arc');
+        animateCompassGlide(animState, layer, { cx: e.x1, cy: e.y1, r: e.len, ang }, { cx: curX, cy: E.y, r: e.len, ang: 0 }, { width: 320, height: 172, duration: 300 }, () => {
+          animateCompassSweep(animState, layer, arcEl, curX, E.y, e.len, -26, 16, { width: 320, height: 172, duration: 200 }, () => {
+            local.s5Done.push(id);
+            local.feedback = null;
+            render();
+          });
+        });
+      });
     });
+    mainEl.querySelector('#s5-undo')?.addEventListener('click', () => { audio.tap(); local.s5Done.pop(); render(); });
+    mainEl.querySelector('#s5-reset')?.addEventListener('click', () => { audio.tap(); local.s5Done = []; local.feedback = null; render(); });
     bindHint(mainEl, 5);
 
-    const ready = (local.s5CR.transfers || []).length >= 4;
     renderFooterBar(footerEl, {
       feedback: local.feedback,
-      ready,
-      missingMsg: '请把平行四边形的 4 条边依次首尾相接截取到下方直线上',
+      ready: allDone,
+      missingMsg: '请依次点亮并搬完平行四边形的 4 条边',
       onCheck: () => {
-        const ok = verifyBaselineSet(local.s5CR, 'fence', 27, ['AB', 'BC', 'CD', 'DA'], 232, false);
+        const ok = allDone;
         recordResult(5, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 电子围栏边条 EF 制作成功！', msg: '你获得了一条与模型周长等长的线段。以后遇到不同方向的边，也可以用这种方法。' };
-        } else {
-          audio.gentleWrong();
-          local.feedback = { ok: false, head: '再检查四条边是否各用一次且首尾相接', msg: '检查每条边是否都使用了一次，并且没有空隙、重叠。' };
+          local.feedback = { ok: true, head: '✦ 电子围栏边条 EF 制作成功！', msg: '你获得了一条与平行四边形周长等长的线段 EF。' };
         }
         render();
       },
@@ -538,169 +917,164 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
     });
   }
 
-  // Step 6: 做练习 2/3 运输路径记录 (320x235, A(30,85)->B(80,85)->C(104,53)->D(164,53), lens 50,40,60; candidates 甲/乙/丙)
+  // Step 6: 做练习 2/3 运输路径记录 (Choices ABOVE canvas + 1-tap compare + post-check 60fps alignment proof!)
   function renderStep6(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const cands = [
-      { id: '甲', y: 130, ticks: [35, 85, 145, 185] },
-      { id: '乙', y: 168, ticks: [35, 85, 125, 185] },
-      { id: '丙', y: 206, ticks: [35, 75, 125, 185] }
+    const ROUTE = [
+      { id: 'AB', x1: 60, y1: 62, x2: 110, y2: 62, len: 50, col: '#2C6AA0', mx: 85, my: 76 },
+      { id: 'BC', x1: 110, y1: 62, x2: 134, y2: 30, len: 40, col: '#C88D2A', mx: 110, my: 40 },
+      { id: 'CD', x1: 134, y1: 30, x2: 194, y2: 30, len: 60, col: '#1F9D63', mx: 164, my: 18 }
     ];
+    const CANDS = [
+      { id: '甲', y: 110, ticks: [68, 118, 178, 218] }, // 50, 60, 40
+      { id: '乙', y: 146, ticks: [68, 118, 158, 218] }, // 50, 40, 60 (CORRECT!)
+      { id: '丙', y: 182, ticks: [68, 108, 158, 218] }  // 40, 50, 60
+    ];
+    const showAlign = checked || Boolean(local.s6AlignAnim);
+    const alignItems = [
+      { label: '', color: '#2C6AA0', from: { x1: 60, y1: 62, x2: 110, y2: 62 }, to: { x1: 68, y1: 146, x2: 118, y2: 146 } },
+      { label: '', color: '#C88D2A', from: { x1: 110, y1: 62, x2: 134, y2: 30 }, to: { x1: 118, y1: 146, x2: 158, y2: 146 } },
+      { label: '', color: '#1F9D63', from: { x1: 134, y1: 30, x2: 194, y2: 30 }, to: { x1: 158, y1: 146, x2: 218, y2: 146 } }
+    ];
+    const alignOpts = { alignX: 68, topY: 96, botY: 194, duration: 760 };
+    const chkSeg = ROUTE.find((s) => s.id === local.s6CheckSeg) || null;
+
+    const topTip = !locked && !showAlign && !local.s6CheckSeg
+      ? renderFloatTip('小提示', '点 AB、BC 或 CD，用圆规核对下方顺序', { noArrow: true })
+      : '';
+
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">小车沿折线 A→B→C→D 行驶。下面三条直线中，哪条是把它走过的每一段按顺序首尾相接后得到的？</h1>
-      <div class="duo-stage" style="gap:9px;">
-        <div id="cr-host"></div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-          ${cands.map((c) => {
-            let cls = local.s6Pick === c.id ? 'selected' : '';
-            if (checked && local.s6Pick === c.id) cls = c.id === '乙' ? 'correct' : 'wrong';
-            return `<button class="duo-seg-btn ${cls}" data-s6="${c.id}" type="button" style="min-height:44px;font-size:15px;" ${locked ? 'disabled' : ''}>${c.id}</button>`;
-          }).join('')}
+      <h1 class="duo-prompt-stem">小车沿 A→B→C→D 行驶，哪条直线按先后顺序拼出了这三段？</h1>
+      <div class="duo-stage" style="gap:7px;">
+        <div class="duo-method-card ${!local.s6Pick && !locked ? 'b2-card-breathe' : ''}" style="gap:6px;">
+          <div style="font-size:13px;font-weight:800;color:#172B46;">顺序完全一致的是：</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            ${CANDS.map((c) => {
+              let cls = local.s6Pick === c.id ? 'selected' : '';
+              if (checked && local.s6Pick === c.id) cls = c.id === '乙' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-s6="${c.id}" type="button" style="min-height:42px;font-size:15px;" ${locked ? 'disabled' : ''}>${c.id}</button>`;
+            }).join('')}
+          </div>
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[6], '三条候选的总长度看起来一样，要比较的是每段长度与先后顺序。') : ''}
+
+        <div class="cr-shell is-minimal">
+          ${topTip}
+          <div class="cr-canvas-plain">
+            <svg class="cr-svg" viewBox="0 0 320 202" role="img" aria-label="运输路径顺序核对">
+              <!-- Original polyline A->B->C->D -->
+              ${ROUTE.map((s) => {
+                const isAct = local.s6CheckSeg === s.id;
+                const pulse = !local.s6CheckSeg && !showAlign && !locked;
+                return `
+                  <g data-s6-seg="${s.id}" style="cursor:${!showAlign && !locked ? 'pointer' : 'default'};">
+                    ${pulse ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${s.col}" stroke-width="10" stroke-linecap="round"/>` : ''}
+                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${s.col}" stroke-width="${isAct ? 4.4 : 3.2}" stroke-linecap="round"/>
+                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="22" stroke-linecap="round"/>
+                    <text x="${s.mx}" y="${s.my}" text-anchor="middle" font-size="10.5" font-weight="900" fill="${s.col}">${s.id}</text>
+                  </g>
+                `;
+              }).join('')}
+              ${[
+                { x: 60, y: 62, lbl: 'A', dx: -11, dy: 4 },
+                { x: 110, y: 62, lbl: 'B', dx: 11, dy: 8 },
+                { x: 134, y: 30, lbl: 'C', dx: -10, dy: -6 },
+                { x: 194, y: 30, lbl: 'D', dx: 11, dy: 4 }
+              ].map((p) => `
+                <circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#173257" stroke="#FFFDF8" stroke-width="1.3" pointer-events="none"/>
+                <text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="11" font-weight="800" fill="#334155" pointer-events="none">${p.lbl}</text>
+              `).join('')}
+
+              <line x1="16" y1="86" x2="304" y2="86" stroke="#E4D7BE" stroke-width="1.1"/>
+
+              <!-- Three candidate lines 甲/乙/丙 -->
+              ${CANDS.map((c) => {
+                const hi = local.s6Pick === c.id;
+                const col = hi ? '#1E4E8C' : '#94A3B8';
+                return `
+                  <text x="44" y="${c.y + 4}" text-anchor="end" font-size="12" font-weight="900" fill="${hi ? '#1E4E8C' : '#475569'}">${c.id}</text>
+                  <line x1="${c.ticks[0]}" y1="${c.y}" x2="${c.ticks[3]}" y2="${c.y}" stroke="${col}" stroke-width="${hi ? 3.2 : 2.6}" stroke-linecap="round"/>
+                  ${c.ticks.map((tx) => `<circle cx="${tx}" cy="${c.y}" r="3.4" fill="${col}" stroke="#FFFDF8" stroke-width="1.2"/>`).join('')}
+                  ${chkSeg && !showAlign ? svgCompareTrace(c.ticks[chkSeg.id === 'AB' ? 0 : (chkSeg.id === 'BC' ? 1 : 2)], c.y, c.ticks[chkSeg.id === 'AB' ? 1 : (chkSeg.id === 'BC' ? 2 : 3)], c.y, chkSeg.len, { grayDashedArc: true, accentColor: '#E04638' }) : ''}
+                `;
+              }).join('')}
+
+              ${showAlign ? `<g id="s6-align-layer">${local.s6AlignAnim === 'play' ? renderAlignedFrameSVG(alignItems, 0, alignOpts) : renderAlignedFrameSVG(alignItems, 1, alignOpts)}</g>` : ''}
+            </svg>
+          </div>
+        </div>
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[6], '三条总长相同，重点比每段长短与先后顺序：第 1 段 AB，第 2 段较短的 BC，第 3 段最长的 CD。') : ''}
       </div>
     `;
-    const candSegs = [];
-    const candPts = [];
-    cands.forEach((c) => {
-      const hi = local.s6Pick === c.id;
-      const col = hi ? '#1E4E8C' : '#64748B';
-      candSegs.push({ id: `c_${c.id}`, x1: c.ticks[0], y1: c.y, x2: c.ticks[3], y2: c.y, color: col, width: hi ? 3.2 : 2.2, label: c.id, labelX: 16, labelY: c.y + 4, labelColor: col });
-      c.ticks.forEach((tx, ti) => {
-        candPts.push({ id: `cp_${c.id}_${ti}`, x: tx, y: c.y, r: 3.4, fill: col });
-      });
-    });
 
-    mountCompassRuler(mainEl.querySelector('#cr-host'), {
-      width: 320,
-      height: 235,
-      tools: ['compass'],
-      locked,
-      showIntersectionTargets: false,
-      staticSegments: [
-        { id: 'AB', x1: 30, y1: 85, x2: 80, y2: 85, selectableEdge: true, color: '#2C6AA0', width: 2.6 },
-        { id: 'BC', x1: 80, y1: 85, x2: 104, y2: 53, selectableEdge: true, color: '#C88D2A', width: 2.6 },
-        { id: 'CD', x1: 104, y1: 53, x2: 164, y2: 53, selectableEdge: true, color: '#237A4B', width: 2.6 },
-        ...candSegs
-      ],
-      points: [
-        { id: 'A', x: 30, y: 85, label: 'A', labelDy: 15 },
-        { id: 'B', x: 80, y: 85, label: 'B', labelDy: 15 },
-        { id: 'C', x: 104, y: 53, label: 'C', labelDy: -9 },
-        { id: 'D', x: 164, y: 53, label: 'D', labelDy: -9 },
-        ...candPts
-      ],
-      state: local.s6CR,
-      onStateChange: () => { local.feedback = null; render(); }
-    });
+    if (local.s6AlignAnim === 'play') {
+      local.s6AlignAnim = 'done';
+      animateSegmentsAlign(animState, mainEl.querySelector('#s6-align-layer'), alignItems, alignOpts);
+    }
+
     mainEl.querySelectorAll('[data-s6]').forEach((b) => {
       b.addEventListener('click', () => { audio.tap(); local.s6Pick = b.dataset.s6; local.feedback = null; render(); });
     });
+    mainEl.querySelectorAll('[data-s6-seg]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (locked || showAlign) return;
+        audio.tap();
+        const sid = el.dataset.s6Seg;
+        local.s6CheckSeg = local.s6CheckSeg === sid ? '' : sid;
+        render();
+      });
+    });
     bindHint(mainEl, 6);
+
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready: Boolean(local.s6Pick),
-      missingMsg: '请选择对应的直线（可用圆规逐段核对）',
+      missingMsg: '请选择顺序一致的直线（可点上方路段核对）',
       onCheck: () => {
         const ok = local.s6Pick === '乙';
         recordResult(6, ok);
         if (ok) {
           audio.correct();
-          local.feedback = { ok: true, head: '✦ 顺序完全吻合！选乙！', msg: 'AB 对应第一段，BC 对应第二段，CD 对应第三段。只有乙的分段顺序一致。' };
+          local.feedback = { ok: true, head: '✦ 顺序完全吻合！选乙！', msg: '第 1 段 AB、第 2 段 BC、第 3 段 CD 按顺序正好与乙完全重合。' };
         } else {
           audio.gentleWrong();
-          local.feedback = { ok: false, head: '用圆规逐段比一比顺序', msg: '仅看总长度还不够，题目要求各段按原路线的先后顺序连接。' };
+          local.feedback = { ok: false, head: '看看三段对齐到哪一条直线上', msg: '三段按 AB → BC → CD 的先后顺序排开，刚好对应乙哦。' };
         }
+        local.s6AlignAnim = 'play';
         render();
       },
       onContinue: () => session.advanceNext(),
-      onRetry: () => { local.feedback = null; render(); }
+      onRetry: () => { local.s6AlignAnim = false; local.feedback = null; render(); }
     });
   }
 
-  // Step 7: 做练习 3/3 不同形状，一样的围栏吗 (320x245, Tri=160, Sq=160 -> both end x=188 -> 一样长)
+  // Step 7: 做练习 3/3 不同形状，一样的围栏吗 (Tri=160 vs Sq=160 -> 一样长!)
   function renderStep7(mainEl, footerEl) {
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-    const opts = ['三角形更长', '正方形更长', '一样长'];
-    const triUsed = new Set((local.s7CR.transfers || []).filter((t) => t.baselineId === 'bTri').map((t) => t.sourceEdgeId));
-    const sqUsed = new Set((local.s7CR.transfers || []).filter((t) => t.baselineId === 'bSq').map((t) => t.sourceEdgeId));
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">两个植物园小展区分别围成下方的三角形和正方形。如果沿各自边缘安装一圈围栏（不留缺口、不考虑连接损耗），哪个需要的围栏更长？用尺规验证。</h1>
-      <div class="duo-stage" style="gap:9px;">
-        <div id="cr-host"></div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;">
-          ${opts.map((v) => {
-            let cls = local.s7Pick === v ? 'selected' : '';
-            if (checked && local.s7Pick === v) cls = v === '一样长' ? 'correct' : 'wrong';
-            return `<button class="duo-seg-btn ${cls}" data-s7="${v}" type="button" style="min-height:44px;font-size:13px;" ${locked ? 'disabled' : ''}>${v}</button>`;
-          }).join('')}
-        </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[7], '三角形和正方形的边数不同，形状不同，但围栏总长度仍要比较所有边。') : ''}
-      </div>
-    `;
-    mountCompassRuler(mainEl.querySelector('#cr-host'), {
-      width: 320,
-      height: 245,
-      tools: ['compass'],
-      allowTransfer: true,
-      locked,
-      staticSegments: [
-        { id: 'tAB', x1: 40, y1: 104, x2: 100, y2: 104, selectableEdge: true, color: triUsed.has('tAB') ? '#237A4B' : '#2C6AA0', label: triUsed.has('tAB') ? '✓' : '', labelY: 117 },
-        { id: 'tBC', x1: 100, y1: 104, x2: 70, y2: 64, selectableEdge: true, color: triUsed.has('tBC') ? '#237A4B' : '#2C6AA0', label: triUsed.has('tBC') ? '✓' : '', labelX: 95, labelY: 82 },
-        { id: 'tCA', x1: 70, y1: 64, x2: 40, y2: 104, selectableEdge: true, color: triUsed.has('tCA') ? '#237A4B' : '#2C6AA0', label: triUsed.has('tCA') ? '✓' : '', labelX: 46, labelY: 82 },
-        { id: 'sDE', x1: 183, y1: 61, x2: 223, y2: 61, selectableEdge: true, color: sqUsed.has('sDE') ? '#237A4B' : '#C88D2A', label: sqUsed.has('sDE') ? '✓' : '', labelY: 54 },
-        { id: 'sEF', x1: 223, y1: 61, x2: 223, y2: 101, selectableEdge: true, color: sqUsed.has('sEF') ? '#237A4B' : '#C88D2A', label: sqUsed.has('sEF') ? '✓' : '', labelX: 234, labelY: 83 },
-        { id: 'sFG', x1: 223, y1: 101, x2: 183, y2: 101, selectableEdge: true, color: sqUsed.has('sFG') ? '#237A4B' : '#C88D2A', label: sqUsed.has('sFG') ? '✓' : '', labelY: 114 },
-        { id: 'sGD', x1: 183, y1: 101, x2: 183, y2: 61, selectableEdge: true, color: sqUsed.has('sGD') ? '#237A4B' : '#C88D2A', label: sqUsed.has('sGD') ? '✓' : '', labelX: 172, labelY: 83 }
+    renderPerimeterCompare({
+      mainEl, footerEl, stepIdx: 7,
+      stem: '三角形和正方形展区各围一圈围栏，哪个更长？依次点各边搬到直线验证。',
+      hintText: '形状和边数不同，不代表周长不同。把两个图形的所有边搬到起点对齐的直线上比一比终点。',
+      triEdges: [
+        { id: 'tAB', x1: 42, y1: 92, x2: 102, y2: 92, len: 60, lx: 72, ly: 104 },
+        { id: 'tBC', x1: 102, y1: 92, x2: 72, y2: 52, len: 50, lx: 96, ly: 70 },
+        { id: 'tCA', x1: 72, y1: 52, x2: 42, y2: 92, len: 50, lx: 48, ly: 70 }
       ],
-      baselines: [
-        { id: 'bTri', x1: 28, y1: 156, x2: 292, y2: 156, label: '三角形围栏', labelX: 28, labelY: 143, startId: 'stTri', color: '#2C6AA0' },
-        { id: 'bSq', x1: 28, y1: 209, x2: 292, y2: 209, label: '正方形围栏', labelX: 28, labelY: 196, startId: 'stSq', color: '#C88D2A' }
+      sqEdges: [
+        { id: 'sDE', x1: 198, y1: 52, x2: 238, y2: 52, len: 40, lx: 218, ly: 45 },
+        { id: 'sEF', x1: 238, y1: 52, x2: 238, y2: 92, len: 40, lx: 249, ly: 74 },
+        { id: 'sFG', x1: 238, y1: 92, x2: 198, y2: 92, len: 40, lx: 218, ly: 104 },
+        { id: 'sGD', x1: 198, y1: 92, x2: 198, y2: 52, len: 40, lx: 187, ly: 74 }
       ],
-      points: [
-        { id: 'A', x: 40, y: 104, label: 'A', labelDx: -10, labelDy: 6 },
-        { id: 'B', x: 100, y: 104, label: 'B', labelDx: 10, labelDy: 6 },
-        { id: 'C', x: 70, y: 64, label: 'C', labelDy: -9 },
-        { id: 'D', x: 183, y: 61, label: 'D', labelDx: -10, labelDy: -5 },
-        { id: 'E', x: 223, y: 61, label: 'E', labelDx: 10, labelDy: -5 },
-        { id: 'F', x: 223, y: 101, label: 'F', labelDx: 10, labelDy: 10 },
-        { id: 'G', x: 183, y: 101, label: 'G', labelDx: -10, labelDy: 10 }
-      ],
-      extraSvgAfter: locked
-        ? '<line x1="188" y1="146" x2="188" y2="220" stroke="#237A4B" stroke-width="2.2" stroke-dasharray="4 2"/><text x="196" y="186" font-size="11" font-weight="800" fill="#237A4B">终点对齐</text>'
-        : '',
-      state: local.s7CR,
-      onStateChange: () => { local.feedback = null; render(); }
-    });
-    mainEl.querySelectorAll('[data-s7]').forEach((b) => {
-      b.addEventListener('click', () => { audio.tap(); local.s7Pick = b.dataset.s7; local.feedback = null; render(); });
-    });
-    bindHint(mainEl, 7);
-
-    const ready = (local.s7CR.transfers || []).length >= 7 && Boolean(local.s7Pick);
-    renderFooterBar(footerEl, {
-      feedback: local.feedback,
-      ready,
-      missingMsg: (local.s7CR.transfers || []).length < 7 ? '请先把三角形 3 条边和正方形 4 条边分别转移到下方直线' : '请选择围栏比较结果',
-      onCheck: () => {
-        const triOk = verifyBaselineSet(local.s7CR, 'bTri', 28, ['tAB', 'tBC', 'tCA'], 160, false);
-        const sqOk = verifyBaselineSet(local.s7CR, 'bSq', 28, ['sDE', 'sEF', 'sFG', 'sGD'], 160, false);
-        const ok = triOk && sqOk && local.s7Pick === '一样长';
-        recordResult(7, ok);
-        if (ok) {
-          audio.correct();
-          local.feedback = { ok: true, head: '✦ 两条基线终点刚好重合！', msg: '两条基线终点重合。不同形状的图形，周长可以相等。' };
-        } else {
-          audio.gentleWrong();
-          local.feedback = { ok: false, head: '再检查两个图形一整圈的转移长度', msg: '不要用看起来更大或者边数更多来判断。把两个图形的一整圈分别转移后再比。' };
-        }
-        render();
-      },
-      onContinue: () => session.advanceNext(),
-      onRetry: () => { local.feedback = null; render(); }
+      triPts: [{ x: 42, y: 92, lbl: 'A', dx: -10, dy: 4 }, { x: 102, y: 92, lbl: 'B', dx: 10, dy: 4 }, { x: 72, y: 52, lbl: 'C', dy: -8 }],
+      sqPts: [{ x: 198, y: 52, lbl: 'D', dx: -10, dy: -4 }, { x: 238, y: 52, lbl: 'E', dx: 10, dy: -4 }, { x: 238, y: 92, lbl: 'F', dx: 10, dy: 10 }, { x: 198, y: 92, lbl: 'G', dx: -10, dy: 10 }],
+      triDoneArr: local.s7TriDone, sqDoneArr: local.s7SqDone,
+      requireEst: false, estVal: '', onSetEst: () => {},
+      pickVal: local.s7Pick, onSetPick: (v) => { local.s7Pick = v; },
+      correctAns: '一样长',
+      successHead: '✦ 两条基线终点刚好重合！',
+      successMsg: '不同形状、不同边数的图形，周长也可以完全相等！',
+      wrongMsg: '看下方两条直线的绿色虚线，三角形和正方形的终点完全重合，说明一样长哦。',
+      triLabel: '三角形围栏', sqLabel: '正方形围栏', equalHighlight: true
     });
   }
 
