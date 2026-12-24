@@ -1,0 +1,2390 @@
+// 第六单元 第1课：分一分（一）（分割神殿 · 阿尔忒弥斯守护，t07-l1）
+// Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
+// Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
+
+import { audio } from '../audio.js?v=200';
+import { createLessonSession } from '../lesson-session.js?v=200';
+import { keypad } from '../keypad.js?v=200';
+import {
+  renderLessonShell,
+  renderCollapsibleHint,
+  renderVictoryScreen,
+  openNotesDialog,
+  stopAnimState
+} from '../lesson-kit.js?v=200';
+import { renderCanvasTip } from '../u4-ui.js?v=200';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=200';
+import { narrationSync } from '../narration-sync.js?v=200';
+import { mountLessonOutro } from '../lesson-outro.js?v=200';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=200';
+
+const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
+const SCHEMA_VER = 1;
+const ARTEMIS = GOD_VOICE_PROFILES.artemis;
+
+const STEP_KP_BANNERS = [
+  '★ 知识点 1：<span class="kp-text-gold">分享巧克力（认识几分之一）</span>',
+  '★ 知识点 2：<span class="kp-text-gold">美术课分彩纸（理解平均分）</span>',
+  '★ 知识点 3：<span class="kp-text-gold">彩色玻璃窗（分数单位、分子与分母）</span>',
+  '★ 知识点 4：<span class="kp-text-gold">巡检机器人（发现共同的分数结构）</span>',
+  '★ 理知识：<span class="kp-text-gold">分数到底在表达什么？</span>',
+  '★ 做练习 1/3：<span class="kp-text-gold">小小分数鉴定师 ★</span>',
+  '★ 做练习 2/3：<span class="kp-text-gold">舞台灯光设计师 ★★</span>',
+  '★ 做练习 3/3：<span class="kp-text-gold">藏起来的分数 ★★★</span>'
+];
+
+const CUE_TEXT = {
+  ex1_s2a: '把一块巧克力平均分成2份。',
+  ex1_s2b: '每一份就是这块巧克力的二分之一。',
+  ex1_1a: '看，右边一整块平均分成4份。',
+  ex1_1b: '每个人得到其中1份，就是四分之一。',
+  ex1_1c: '即使不足一整块，我们也能用分数准确表示。',
+
+  ex2_2a: '都分成3份，可甲的三张纸片大小不同。',
+  ex2_2b: '乙的三张纸片完全重合，每份一样大，这才是平均分。',
+  ex2_2c: '把一张纸平均分成3份，其中每一份就是整张纸的三分之一。',
+
+  ex3_s0: '整个玻璃区域平均分成4份，安装1份，就是四分之一。',
+  ex3_s1: '现在有2个四分之一，就是四分之二。',
+  ex3_s2: '现在有3个四分之一，就是四分之三。',
+  ex3_s3: '写分数时，通常先写分数线，再写分母，最后写分子。读作四分之三。',
+  ex3_3a: '看，整个玻璃区域始终平均分成4份。',
+  ex3_3b: '安装的3片玻璃，就是3个四分之一。',
+  ex3_3c: '分母告诉我们平均分成几份，分子告诉我们取了几份。这个分数读作四分之三。',
+  ex3_3d: '计数的思想没有变，只是计数单位变了。',
+
+  ex4_4a: '全程平均分成4段，机器人走过3段，所以走过了全程的四分之三。',
+  ex4_4b: '刚才的玻璃窗也是平均分成4份，安装了3份。',
+  ex4_4c: '一个是长度，一个是面积，事情不同，却都有同样的数学关系：平均分4份，取3份。',
+
+  kn1: '分成4份还不够，必须是平均分成4份，每份才是四分之一。',
+  kn2: '平均分成4份，取3份，就是四分之三。',
+  kn3: '这个分数，先读下面的八，再读“分之”，最后读上面的五，读作八分之五。',
+
+  pr1_a: '甲和丙都平均分成3份，涂其中1份，都是三分之一。',
+  pr1_b: '乙虽然有3块，却不是平均分。我们把它进一步分成一样大的小三角形看看。',
+  pr1_c: '从上到下分别是1个、3个、5个一样大的小三角形，所以这三块的面积不相等。',
+
+  pr2_a: '这里把整个发光圆环平均分成8份。',
+  pr2_b: '你点亮了其中5份，这就是八分之五。',
+
+  pr3_a: '这里虽然看起来有4块，但大小不一样，不能直接按4份来数。',
+  pr3_b: '我们以蓝色小正方形的大小为一份，看看左边可以分成几份。',
+  pr3_c: '右上面还可以平均分成2份。',
+  pr3_d: '现在整个长方形恰好有8个一样大的小正方形，蓝色只是其中1份。所以蓝色部分是整个长方形的八分之一。'
+};
+
+function cueObj(id, extra = {}) {
+  const meta = T07_L1_AUDIO[id] || {};
+  return {
+    id,
+    text: extra.text || CUE_TEXT[id] || '',
+    audioUrl: meta.url || '',
+    dur: meta.dur || 3.2,
+    ...extra
+  };
+}
+
+function makeInitialLocal() {
+  return {
+    schemaVer: SCHEMA_VER,
+    step: 0,
+    phase: 'lesson', // 'lesson' | 'outro' | 'victory'
+    correctCount: 0,
+    scoredSteps: {},
+    stepStates: {},
+    explained: {}, // stepKey -> true once mandatory first-time explanation finishes
+    outroCompletedOnce: false,
+    feedback: null,
+    activeBlankKey: null,
+    hintsOpen: {},
+
+    // Transient UI narration state (not persisted by TRANSIENT_KEY_RE if named *Anim*/*Active)
+    narrationActive: false,
+    narrationMode: 'idle',
+    narrationSubtitle: '',
+    narrationNotice: '',
+
+    // EX1: 分享巧克力
+    ex1Phase: 0, // 0=S1 wait left tap, 1=anim left, 2=S2 auto teach, 3=S3 wait right tap, 4=anim right, 5=S4 answer ready
+    ex1Num: '',
+    ex1Den: '',
+    ex1VerifyAnimStage: 0, // 0=none, 1=right whole, 2=right 4 pcs, 3=baseline copy + 1/4, 4=final hold
+
+    // EX2: 美术课分彩纸
+    ex2Compared: false,
+    ex2ComparingAnim: false,
+    ex2AnimStage: 0, // 0=init, 1..3=甲 pieces, 4..6=乙 pieces
+    ex2Pick: '',
+    ex2VerifyAnimStage: 0, // 0=none, 1=甲 edges, 2=乙 overlap, 3=乙 1/3
+
+    // EX3: 奥林匹斯彩色玻璃窗
+    ex3Installed: 0, // 0, 1, 2, 3
+    ex3TeachingAnim: false,
+    ex3WriteDemoDone: false,
+    ex3WriteStageAnim: 0, // 0=none, 1=bar, 2=den4, 3=num3, 4=read
+    ex3Q1: '', // 'A' | 'B'
+    ex3Q2: '', // 'A' | 'B'
+    ex3VerifyAnimStage: 0, // 0=none, 1=3A, 2=3B, 3=3C, 4=3D
+
+    // EX4: 巡检机器人
+    ex4Walked: false,
+    ex4WalkingAnim: false,
+    ex4PosAnim: 32, // x from 32 -> 224
+    ex4Num: '',
+    ex4Den: '',
+    ex4VerifyAnimStage: 0, // 0=none, 1=4A, 2=4B, 3=4C
+
+    // KN: 理知识 1/3, 2/3, 3/3 (within step 4)
+    knSub: 0, // 0, 1, 2
+    knDemoDone: { 0: false, 1: false, 2: false },
+    knPicks: { 0: '', 1: '', 2: '' },
+    knDone: { 0: false, 1: false, 2: false },
+    knVerifyAnimStage: 0,
+
+    // PR1: 小小分数鉴定师
+    pr1Picks: [], // subset of ['甲','乙','丙']
+    pr1VerifyAnimStage: 0, // 0=none, 1=甲丙 1/3, 2=乙 grid, 3=乙 1/3/5 counts
+
+    // PR2: 舞台灯光设计师
+    pr2Selected: [], // sorted unique indices 0..7
+    pr2VerifyAnimStage: 0, // 0=none, 1=8 parts, 2=5 lit + 5/8
+
+    // PR3: 藏起来的分数
+    pr3Num: '',
+    pr3Den: '',
+    pr3VerifyAnimStage: 0 // 0=none, 1=4 orig, 2=left 4, 3=top-right 2, 4=all 8 + 1/8
+  };
+}
+
+// Helper: clean vertical fraction HTML (display or interactive input)
+function renderFracDisplay(num, den, { hlNum = false, hlDen = false, hlBar = false, size = 'md', showNum = true, showDen = true, showBar = true } = {}) {
+  return `
+    <span class="f1-frac f1-frac-${size}" aria-label="${den}分之${num}">
+      <span class="f1-frac-num ${hlNum ? 'is-hl-num' : ''} ${showNum ? '' : 'is-ghost'}">${showNum ? num : ''}</span>
+      <span class="f1-frac-bar ${hlBar ? 'is-hl-bar' : ''} ${showBar ? '' : 'is-ghost'}"></span>
+      <span class="f1-frac-den ${hlDen ? 'is-hl-den' : ''} ${showDen ? '' : 'is-ghost'}">${showDen ? den : ''}</span>
+    </span>
+  `;
+}
+
+function renderFracInput(numKey, denKey, numVal, denVal, { activeKey, locked, checked, numOk, denOk } = {}) {
+  const numCls = checked ? (numOk ? 'is-correct' : 'is-wrong') : (activeKey === numKey ? 'is-active' : (!numVal ? 'is-next-hint' : ''));
+  const denCls = checked ? (denOk ? 'is-correct' : 'is-wrong') : (activeKey === denKey ? 'is-active' : (numVal && !denVal ? 'is-next-hint' : ''));
+  return `
+    <div class="f1-frac-input-wrap">
+      <div class="f1-frac-input-col">
+        <div class="f1-frac-field-row">
+          <span class="f1-frac-lbl">分子</span>
+          <button class="f1-frac-box num-font ${numCls}" data-kb="${numKey}" type="button" aria-label="分子" ${locked ? 'disabled' : ''}>${numVal || '?'}</button>
+        </div>
+        <div class="f1-frac-input-bar" aria-hidden="true"></div>
+        <div class="f1-frac-field-row">
+          <span class="f1-frac-lbl">分母</span>
+          <button class="f1-frac-box num-font ${denCls}" data-kb="${denKey}" type="button" aria-label="分母" ${locked ? 'disabled' : ''}>${denVal || '?'}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function parsePosInt(v) {
+  if (!/^\d+$/.test(String(v || '').trim())) return null;
+  const n = Number(v);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+// Helper: exact SVG sector / annular sector path (degrees, standard SVG clockwise y-down)
+function svgSectorPath(cx, cy, r, startDeg, endDeg) {
+  const s = (startDeg * Math.PI) / 180;
+  const e = (endDeg * Math.PI) / 180;
+  const x1 = cx + r * Math.cos(s), y1 = cy + r * Math.sin(s);
+  const x2 = cx + r * Math.cos(e), y2 = cy + r * Math.sin(e);
+  const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+  return `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+}
+
+function svgAnnularSectorPath(cx, cy, rOut, rIn, startDeg, endDeg) {
+  const s = (startDeg * Math.PI) / 180;
+  const e = (endDeg * Math.PI) / 180;
+  const ox1 = cx + rOut * Math.cos(s), oy1 = cy + rOut * Math.sin(s);
+  const ox2 = cx + rOut * Math.cos(e), oy2 = cy + rOut * Math.sin(e);
+  const ix1 = cx + rIn * Math.cos(e), iy1 = cy + rIn * Math.sin(e);
+  const ix2 = cx + rIn * Math.cos(s), iy2 = cy + rIn * Math.sin(s);
+  const large = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+  return `M ${ox1.toFixed(2)} ${oy1.toFixed(2)} A ${rOut} ${rOut} 0 ${large} 1 ${ox2.toFixed(2)} ${oy2.toFixed(2)} L ${ix1.toFixed(2)} ${iy1.toFixed(2)} A ${rIn} ${rIn} 0 ${large} 0 ${ix2.toFixed(2)} ${iy2.toFixed(2)} Z`;
+}
+
+// Reusable chocolate block SVG piece (authentic cocoa texture without fake dividing lines)
+function svgChocolatePiece(x, y, w, h, { highlight = false, breathe = false, id = '', clickable = false } = {}) {
+  return `
+    <g ${id ? `id="${id}"` : ''} class="${breathe ? 'f1-breathe-target' : ''}" ${clickable ? 'style="cursor:pointer;"' : ''}>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="url(#f1ChocGrad)" stroke="${highlight ? '#F59E0B' : '#4E2A14'}" stroke-width="${highlight ? 2.6 : 1.35}"/>
+      <rect x="${x + 2.5}" y="${y + 2.5}" width="${Math.max(2, w - 5)}" height="${Math.max(2, h - 5)}" rx="2" fill="none" stroke="rgba(255,222,188,0.22)" stroke-width="1"/>
+      <line x1="${x + 4}" y1="${y + 4.5}" x2="${x + w - 4}" y2="${y + 4.5}" stroke="rgba(255,235,212,0.28)" stroke-width="1.4" stroke-linecap="round"/>
+      ${highlight ? `<rect x="${x - 1}" y="${y - 1}" width="${w + 2}" height="${h + 2}" rx="4" fill="none" stroke="#F59E0B" stroke-width="2.2"/>` : ''}
+    </g>
+  `;
+}
+
+export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplete, previewVictory = false }) {
+  audio.leaveHomeForStudy();
+  audio.preloadCelebration();
+  document.body.classList.remove('olympus-dark-body');
+
+  const local = makeInitialLocal();
+  const animState = { rafId: null, timers: [] };
+  let outroCtrl = null;
+  let replayFn = null;
+
+  // Support deep-link directly to outro (#t07-l1/8) for instant preview & QA!
+  const directJump = window.__OLYMPUS_DIRECT_STEP__;
+  const jumpToOutro = Boolean(directJump && directJump.lessonId === 't07-l1' && directJump.step === TOTAL_STEPS);
+  if (jumpToOutro) {
+    window.__OLYMPUS_DIRECT_STEP__ = null;
+  }
+
+  function cleanupActive() {
+    narrationSync.stop();
+    stopAnimState(animState);
+    if (outroCtrl) {
+      outroCtrl.destroy();
+      outroCtrl = null;
+    }
+    local.narrationActive = false;
+  }
+
+  const session = createLessonSession({
+    lessonId: 't07-l1',
+    templeId: 't07',
+    lessonTitle: '分一分（一）',
+    totalSteps: TOTAL_STEPS,
+    stepLabels: [
+      '分享巧克力', '美术课分彩纸', '彩色玻璃窗', '巡检机器人',
+      '理知识（3小题）', '小小分数鉴定师', '舞台灯光设计师', '藏起来的分数'
+    ],
+    local,
+    onRender: () => {
+      cleanupActive();
+      local.phase = 'lesson';
+      render();
+    },
+    onLeave: () => {
+      cleanupActive();
+      keypad.close();
+      onBack();
+    },
+    onVictory: () => {
+      // Instead of jumping straight to Victory medal, enter the mandatory post-lesson Artemis Monologue!
+      enterOutro();
+    }
+  });
+
+  if (local.schemaVer !== SCHEMA_VER) {
+    const fresh = makeInitialLocal();
+    const keepStep = Math.min(local.step || 0, TOTAL_STEPS - 1);
+    Object.assign(local, fresh, { step: keepStep });
+  }
+  if (!local.explained || typeof local.explained !== 'object') local.explained = {};
+  if (!local.knDemoDone || typeof local.knDemoDone !== 'object') local.knDemoDone = { 0: false, 1: false, 2: false };
+  if (!local.knPicks || typeof local.knPicks !== 'object') local.knPicks = { 0: '', 1: '', 2: '' };
+  if (!local.knDone || typeof local.knDone !== 'object') local.knDone = { 0: false, 1: false, 2: false };
+  if (!Array.isArray(local.pr1Picks)) local.pr1Picks = [];
+  if (!Array.isArray(local.pr2Selected)) local.pr2Selected = [];
+
+  if (previewVictory) {
+    local.phase = 'victory';
+    local.step = TOTAL_STEPS;
+    local.correctCount = TOTAL_STEPS;
+  } else if (jumpToOutro) {
+    local.phase = 'outro';
+  }
+
+  function recordFirstAttempt(idx, ok) {
+    if (local.scoredSteps[idx] === undefined) {
+      local.scoredSteps[idx] = ok;
+      if (ok) local.correctCount += 1;
+    }
+    if (!ok) {
+      session.markStepResult(idx, false);
+    }
+  }
+
+  // Mark step officially 'done' ONLY after mandatory first-time explanation completes (prevents jumping past narration!)
+  function finalizeStepDone(idx) {
+    if (local.scoredSteps[idx] === undefined) {
+      local.scoredSteps[idx] = true;
+      local.correctCount += 1;
+    }
+    session.markStepResult(idx, true);
+  }
+
+  function openNotes() {
+    narrationSync.pause();
+    openNotesDialog('分一分（一）', `
+      <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:10px 12px;">
+        <div style="font-weight:800;color:#142845;margin-bottom:4px;">平均分与分数</div>
+        <div>• 把一个整体<strong>平均分成</strong>若干份（每一份一样大），表示其中 1 份或几份的数，叫作<strong>分数</strong>。</div>
+        <div>• 平均分成 4 份，每份是它的 <strong>1/4</strong>；取 3 份，就是 3 个 1/4，即 <strong>3/4</strong>。</div>
+      </div>
+      <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:10px 12px;">
+        <div style="font-weight:800;color:#142845;margin-bottom:4px;">分数的读写与含义</div>
+        <div>• <strong>分母</strong>表示平均分成的份数，<strong>分子</strong>表示取的份数，中间是<strong>分数线</strong>。</div>
+        <div>• 读法：先读分母，再读“分之”，最后读分子。写法：通常先写分数线，再写分母，最后写分子。</div>
+      </div>
+    `);
+    // Resume narration cleanly when notes modal is closed
+    const mr = document.getElementById('modal-root');
+    if (mr) {
+      const obs = new MutationObserver(() => {
+        if (mr.classList.contains('hidden')) {
+          obs.disconnect();
+          narrationSync.resume();
+        }
+      });
+      obs.observe(mr, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  function enterOutro() {
+    cleanupActive();
+    keypad.close();
+    local.phase = 'outro';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    render();
+  }
+
+  function finishLesson() {
+    cleanupActive();
+    keypad.close();
+    local.phase = 'victory';
+    local.step = TOTAL_STEPS;
+    audio.playConfettiCelebration();
+    onComplete({
+      templeId: 't07',
+      lessonId: 't07-l1',
+      coreCorrect: Math.min(4, Math.ceil((local.correctCount / TOTAL_STEPS) * 4)),
+      coreTotal: 4,
+      challengeSolved: true
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    render();
+  }
+
+  function scrollCanvasIntoFocus() {
+    requestAnimationFrame(() => {
+      const el = container.querySelector('.f1-stage-card') || container.querySelector('.f1-sub-bar');
+      if (el && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  }
+
+  // Update live subtitle strip & voice pill WITHOUT full re-render so animations never stutter
+  function syncNarrationDOM() {
+    const subEl = container.querySelector('#f1-sub-text');
+    const subWrap = container.querySelector('#f1-sub-bar');
+    if (subEl && local.narrationSubtitle) {
+      subEl.textContent = local.narrationSubtitle;
+    }
+    if (subWrap) {
+      subWrap.classList.toggle('is-speaking', local.narrationMode === 'playing');
+    }
+    const pill = container.querySelector('#f1-voice-pill');
+    if (pill) {
+      pill.classList.toggle('is-playing', local.narrationMode === 'playing');
+      pill.classList.toggle('is-needs-tap', local.narrationMode === 'blocked');
+      if (local.narrationMode === 'playing') {
+        pill.innerHTML = '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>';
+      } else if (local.narrationMode === 'blocked') {
+        pill.innerHTML = '<span>▶ 点击播放讲解</span>';
+      } else if (local.narrationMode === 'silent' || local.narrationMode === 'fallback') {
+        pill.innerHTML = '<span>字幕讲解中</span>';
+      } else {
+        pill.innerHTML = '<span>↺ 重听</span>';
+      }
+    }
+    const noticeEl = container.querySelector('#f1-voice-notice');
+    if (noticeEl) {
+      if (local.narrationNotice && local.narrationMode === 'fallback') {
+        noticeEl.style.display = 'block';
+        noticeEl.textContent = local.narrationNotice;
+      } else {
+        noticeEl.style.display = 'none';
+      }
+    }
+  }
+
+  function renderSubtitleStripHtml(defaultHint = '') {
+    const txt = local.narrationSubtitle || defaultHint;
+    if (!txt) return '<div class="f1-sub-bar is-placeholder" id="f1-sub-bar" aria-live="polite"></div>';
+    return `
+      <div class="f1-sub-bar ${local.narrationMode === 'playing' ? 'is-speaking' : ''}" id="f1-sub-bar" aria-live="polite">
+        <img class="f1-sub-avatar" src="${ARTEMIS.godImg}" alt="${ARTEMIS.name}" draggable="false"/>
+        <div class="f1-sub-body">
+          <div class="f1-sub-text" id="f1-sub-text">${txt}</div>
+          <div class="f1-voice-notice" id="f1-voice-notice" style="display:${local.narrationMode === 'fallback' && local.narrationNotice ? 'block' : 'none'};">${local.narrationNotice || ''}</div>
+        </div>
+        ${local.narrationMode === 'blocked' ? `<button class="f1-sub-tap-btn" id="btn-f1-unblock" type="button">▶ 播放</button>` : ''}
+      </div>
+    `;
+  }
+
+  // Document-flow feedback card (NEVER overlays the canvas!)
+  function renderInFlowFeedbackHtml(stepKey) {
+    if (!local.feedback) return '';
+    const ok = local.feedback.ok;
+    if (!ok) {
+      return `
+        <div class="f1-fb-card is-wrong" role="status">
+          <div class="f1-fb-top">
+            <span class="f1-fb-head">${local.feedback.head}</span>
+          </div>
+          <div class="f1-fb-msg">${local.feedback.msg}</div>
+        </div>
+      `;
+    }
+    const pillInner = local.narrationMode === 'playing'
+      ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
+      : (local.narrationMode === 'blocked'
+        ? '<span>▶ 点击播放讲解</span>'
+        : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
+          ? '<span>字幕讲解中</span>'
+          : '<span>↺ 重听</span>'));
+    return `
+      <div class="f1-fb-card is-correct" role="status">
+        <div class="f1-fb-top">
+          <span class="f1-fb-head">✦ ${local.feedback.head || '回答正确！'}</span>
+          <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制">
+            ${pillInner}
+          </button>
+        </div>
+        <div class="f1-fb-msg">${local.feedback.msg}</div>
+      </div>
+    `;
+  }
+
+  // Sticky footer holds ONLY the single primary CTA button (§1.2)
+  function renderMinimalFooter(footerEl, { stepKey, ready, missingMsg, onCheck, onContinue, onRetry }) {
+    footerEl.className = 'duo-footer f1-minimal-footer';
+    const ok = Boolean(local.feedback?.ok);
+    const wrong = Boolean(local.feedback && !local.feedback.ok);
+    const mustWait = ok && !local.explained[stepKey];
+
+    if (ok) {
+      footerEl.innerHTML = `
+        <div class="duo-footer-inner">
+          <button class="duo-cta-btn ${mustWait ? 'is-disabled' : 'is-ok'}" id="btn-duo-next" type="button" ${mustWait ? 'disabled' : ''}>
+            ${mustWait ? '正在讲解，请观察动画…' : '继续'}
+          </button>
+        </div>
+      `;
+      const btn = footerEl.querySelector('#btn-duo-next');
+      if (btn && !mustWait) {
+        btn.addEventListener('click', () => {
+          audio.tap();
+          onContinue();
+        });
+      }
+      return;
+    }
+
+    if (wrong) {
+      footerEl.innerHTML = `
+        <div class="duo-footer-inner">
+          <button class="duo-cta-btn is-retry" id="btn-duo-retry" type="button">再试一次</button>
+        </div>
+      `;
+      footerEl.querySelector('#btn-duo-retry')?.addEventListener('click', () => {
+        audio.tap();
+        onRetry();
+      });
+      return;
+    }
+
+    footerEl.innerHTML = `
+      <div class="duo-footer-inner">
+        ${!ready && missingMsg ? `<div class="f1-missing-tip">${missingMsg}</div>` : ''}
+        <button class="duo-cta-btn ${ready ? 'is-ready' : 'is-disabled'}" id="btn-duo-check" type="button" ${ready ? '' : 'disabled'}>检查</button>
+      </div>
+    `;
+    const btn = footerEl.querySelector('#btn-duo-check');
+    if (btn && ready) {
+      btn.addEventListener('click', () => {
+        if (local.narrationActive) return;
+        onCheck();
+      });
+    }
+  }
+
+  function bindVoiceControls(mainEl) {
+    mainEl.querySelector('#f1-voice-pill')?.addEventListener('click', () => {
+      audio.tap();
+      if (local.narrationMode === 'blocked') {
+        narrationSync.retryBlockedPlay();
+      } else if (typeof replayFn === 'function') {
+        replayFn(true);
+      }
+    });
+    mainEl.querySelector('#btn-f1-unblock')?.addEventListener('click', () => {
+      audio.tap();
+      narrationSync.retryBlockedPlay();
+    });
+  }
+
+  function bindFractionInputs(mainEl, numKey, denKey, getNum, setNum, getDen, setDen, { locked, onCheck }) {
+    const syncReady = () => {
+      const okReady = parsePosInt(getNum()) !== null && parsePosInt(getDen()) !== null;
+      const btn = container.querySelector('#btn-duo-check');
+      if (btn) {
+        btn.disabled = !okReady;
+        btn.className = `duo-cta-btn ${okReady ? 'is-ready' : 'is-disabled'}`;
+        btn.onclick = okReady ? onCheck : null;
+      }
+    };
+    const bindOne = (key, getVal, setVal) => {
+      if (locked) return;
+      const el = mainEl.querySelector(`[data-kb="${key}"]`);
+      if (!el) return;
+      el.addEventListener('click', () => {
+        audio.tap();
+        local.activeBlankKey = key;
+        local.feedback = null;
+        render();
+        const fresh = container.querySelector(`[data-kb="${key}"]`);
+        keypad.open({
+          value: getVal(),
+          maxLen: 2,
+          allowX: false,
+          anchorEl: fresh,
+          onChange: (val) => {
+            setVal(val);
+            const cur = container.querySelector(`[data-kb="${key}"]`);
+            if (cur) {
+              cur.textContent = val || '?';
+              cur.classList.toggle('is-next-hint', !val);
+            }
+            syncReady();
+          },
+          onSubmit: () => {
+            local.activeBlankKey = null;
+            keypad.close();
+            render();
+          }
+        });
+      });
+    };
+    bindOne(numKey, getNum, setNum);
+    bindOne(denKey, getDen, setDen);
+  }
+
+  // Run mandatory post-answer verification cue sequence
+  function runMandatoryVerification({ stepIdx, stepKey, cues, onVisualStep, isReplay = false }) {
+    local.narrationActive = true;
+    local.narrationMode = state.soundEnabled ? 'playing' : 'silent';
+    local.narrationNotice = '';
+    if (!isReplay) scrollCanvasIntoFocus();
+
+    narrationSync.run({
+      cues,
+      soundEnabled: Boolean(state.soundEnabled),
+      onStateChange: ({ mode, cue, notice }) => {
+        local.narrationMode = mode;
+        local.narrationNotice = notice || '';
+        if (cue) local.narrationSubtitle = cue.text;
+        syncNarrationDOM();
+        if (mode === 'blocked') render();
+      },
+      onComplete: () => {
+        local.narrationActive = false;
+        local.narrationMode = 'ended';
+        local.explained[stepKey] = true;
+        if (typeof stepIdx === 'number') {
+          finalizeStepDone(stepIdx);
+        }
+        session.persist();
+        onVisualStep?.('done');
+        render();
+      }
+    });
+  }
+
+  /* ==========================================================================
+     STEP 0 — 学例题 1/4｜分享巧克力 (§4)
+     ========================================================================== */
+  function renderStep0(mainEl, footerEl) {
+    const stepKey = 'ex1';
+    const locked = Boolean(local.feedback?.ok);
+    const checked = Boolean(local.feedback);
+    const leftDone = local.ex1Phase >= 2;
+    const leftTaught = local.ex1Phase >= 3;
+    const rightDone = local.ex1Phase >= 5;
+    const vStage = local.ex1VerifyAnimStage;
+
+    let canvasTip = '';
+    if (!locked) {
+      if (local.ex1Phase === 0) {
+        canvasTip = renderCanvasTip('第一步', '点击左边的巧克力，平均分给2个人。', { xPct: 46, yPct: -4, arrowPct: 24 });
+      } else if (local.ex1Phase === 3) {
+        canvasTip = renderCanvasTip('第二步', '点击右边的巧克力，平均分给4个人。', { xPct: 54, yPct: -4, arrowPct: 74 });
+      }
+    }
+
+    const ready = rightDone && parsePosInt(local.ex1Num) !== null && parsePosInt(local.ex1Den) !== null;
+
+    // Exact 1:1 chocolate coordinates: W=112, H=56
+    // Left whole: x=22..134, y=28..84. Plates hold 56x56 pieces at x=20, x=80, y=112..168
+    // Right whole: x=179..291, y=28..84. Plates hold 28x56 pieces at x=171, 205, 239, 273, y=112..168
+    // Post-check baseline comparison row: y=194..250 (left 56x56 at x=50, right 28x56 at x=221 — identical 1:1 scale!)
+    const showBaseline = locked && vStage >= 3;
+    const svgH = showBaseline ? 268 : 196;
+
+    mainEl.innerHTML = `
+      <p class="duo-q-text">把一块巧克力平均分给2个人，再试试把同样大的一块巧克力平均分给4个人。每个人分别能得到多少块巧克力？</p>
+
+      ${rightDone ? `
+        <div class="f1-ans-card">
+          <div class="f1-ans-title"><span class="b2-float-tag">第三步</span> 用分数表示右边每个人分到多少块。</div>
+          <div class="f1-ans-row-center">
+            ${renderFracInput('ex1Num', 'ex1Den', local.ex1Num, local.ex1Den, {
+              activeKey: local.activeBlankKey,
+              locked,
+              checked,
+              numOk: parsePosInt(local.ex1Num) === 1,
+              denOk: parsePosInt(local.ex1Den) === 4
+            })}
+            <span class="f1-ans-unit">块</span>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="f1-stage-card">
+        <div class="cr-canvas-plain" style="position:relative;padding-top:12px;">
+          ${canvasTip}
+          <svg id="ex1-svg" class="f1-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="分享巧克力示意图">
+            <defs>
+              <linearGradient id="f1ChocGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8B5232"/>
+                <stop offset="55%" stop-color="#6B3A1E"/>
+                <stop offset="100%" stop-color="#532B14"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Divider between Left & Right plans -->
+            <line x1="158" y1="12" x2="158" y2="${showBaseline ? 186 : 188}" stroke="rgba(184,158,116,0.35)" stroke-width="1" stroke-dasharray="3 3"/>
+
+            <!-- Plan Titles -->
+            <text x="78" y="16" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E3557">平均分给2个人</text>
+            <text x="235" y="16" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E3557">平均分给4个人</text>
+
+            <!-- LEFT PLAN: Original 112x56 outline (always preserved) -->
+            <rect x="22" y="28" width="112" height="56" rx="3" fill="rgba(139,82,50,0.06)" stroke="#B89E78" stroke-width="1.2"/>
+            ${leftDone ? `<text x="78" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="#9A8567">原来 1 块</text>` : ''}
+
+            <!-- Left Plates (non-interactive) -->
+            <ellipse cx="48" cy="144" rx="31" ry="26" fill="#F6F2E9" stroke="#D5C7AE" stroke-width="1.3"/>
+            <ellipse cx="108" cy="144" rx="31" ry="26" fill="#F6F2E9" stroke="#D5C7AE" stroke-width="1.3"/>
+
+            <!-- Left Chocolate (whole or 2 equal 56x56 pieces) -->
+            ${!leftDone ? `
+              <g id="ex1-left-whole" data-hit="left" style="cursor:${local.ex1Phase === 0 ? 'pointer' : 'default'};">
+                ${svgChocolatePiece(22, 28, 112, 56, { breathe: local.ex1Phase === 0, clickable: local.ex1Phase === 0 })}
+                <line id="ex1-cut-l" x1="78" y1="28" x2="78" y2="84" stroke="#FFF4D6" stroke-width="2.2" opacity="0"/>
+              </g>
+            ` : `
+              <g id="ex1-l-p0">${svgChocolatePiece(20, 112, 56, 56, { highlight: local.ex1Phase === 2 && local._ex1HlLeft >= 1 })}</g>
+              <g id="ex1-l-p1">${svgChocolatePiece(80, 112, 56, 56, { highlight: local.ex1Phase === 2 && local._ex1HlLeft === 2 })}</g>
+            `}
+
+            <!-- Left taught 1/2 label (permanent after S2) -->
+            ${(local.ex1Phase >= 2 && (leftTaught || local._ex1ShowHalf)) ? `
+              <g id="ex1-half-badge">
+                <text x="58" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="#1E4E8C">每人分到</text>
+                <g transform="translate(92,167)">
+                  <text x="10" y="9" text-anchor="middle" font-size="11" font-weight="900" fill="#1E4E8C" opacity="${leftTaught || local._ex1HalfPart >= 3 ? 1 : 0}">1</text>
+                  <line x1="2" y1="13" x2="18" y2="13" stroke="#1E4E8C" stroke-width="1.6" opacity="${leftTaught || local._ex1HalfPart >= 1 ? 1 : 0}"/>
+                  <text x="10" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#1E4E8C" opacity="${leftTaught || local._ex1HalfPart >= 2 ? 1 : 0}">2</text>
+                </g>
+              </g>
+            ` : ''}
+
+            <!-- RIGHT PLAN: Original 112x56 outline (always preserved) -->
+            <rect id="ex1-r-outline" x="179" y="28" width="112" height="56" rx="3" fill="rgba(139,82,50,0.06)" stroke="${vStage === 1 ? '#F59E0B' : '#B89E78'}" stroke-width="${vStage === 1 ? 2.6 : 1.2}"/>
+            ${rightDone ? `<text x="235" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="#9A8567">原来 1 块</text>` : ''}
+
+            <!-- Right 4 Plates (non-interactive) -->
+            <ellipse cx="185" cy="144" rx="16" ry="26" fill="#F6F2E9" stroke="#D5C7AE" stroke-width="1.2"/>
+            <ellipse cx="219" cy="144" rx="16" ry="26" fill="#F6F2E9" stroke="#D5C7AE" stroke-width="1.2"/>
+            <ellipse cx="253" cy="144" rx="16" ry="26" fill="#F6F2E9" stroke="#D5C7AE" stroke-width="1.2"/>
+            <ellipse cx="287" cy="144" rx="16" ry="26" fill="#F6F2E9" stroke="#D5C7AE" stroke-width="1.2"/>
+
+            <!-- Right Chocolate (whole or 4 equal 28x56 pieces) -->
+            ${!rightDone ? `
+              <g id="ex1-right-whole" data-hit="right" style="cursor:${local.ex1Phase === 3 ? 'pointer' : 'default'};">
+                ${svgChocolatePiece(179, 28, 112, 56, { breathe: local.ex1Phase === 3, clickable: local.ex1Phase === 3 })}
+                <line id="ex1-cut-r1" x1="207" y1="28" x2="207" y2="84" stroke="#FFF4D6" stroke-width="2" opacity="0"/>
+                <line id="ex1-cut-r2" x1="235" y1="28" x2="235" y2="84" stroke="#FFF4D6" stroke-width="2" opacity="0"/>
+                <line id="ex1-cut-r3" x1="263" y1="28" x2="263" y2="84" stroke="#FFF4D6" stroke-width="2" opacity="0"/>
+              </g>
+            ` : `
+              <g id="ex1-r-p0">${svgChocolatePiece(171, 112, 28, 56, { highlight: vStage === 2 || vStage === 3 })}</g>
+              <g id="ex1-r-p1">${svgChocolatePiece(205, 112, 28, 56, { highlight: vStage === 2 })}</g>
+              <g id="ex1-r-p2">${svgChocolatePiece(239, 112, 28, 56, { highlight: vStage === 2 })}</g>
+              <g id="ex1-r-p3">${svgChocolatePiece(273, 112, 28, 56, { highlight: vStage === 2 })}</g>
+            `}
+
+            <!-- Right fraction shown ONLY after check is correct -->
+            ${showBaseline ? `
+              <g>
+                <text x="218" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="#1E4E8C">每人分到</text>
+                <g transform="translate(250,167)">
+                  <text x="10" y="9" text-anchor="middle" font-size="11" font-weight="900" fill="#1E4E8C">1</text>
+                  <line x1="2" y1="13" x2="18" y2="13" stroke="${vStage === 4 ? '#D97706' : '#1E4E8C'}" stroke-width="${vStage === 4 ? 2.4 : 1.6}"/>
+                  <text x="10" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#1E4E8C">4</text>
+                </g>
+              </g>
+            ` : ''}
+
+            <!-- Post-check Baseline Comparison Row (1:1 exact display copies, clearly labeled) -->
+            ${showBaseline ? `
+              <g class="f1-fade-in">
+                <rect x="14" y="196" width="292" height="66" rx="10" fill="#FBF8F1" stroke="#DFD2B7" stroke-width="1.1"/>
+                <text x="160" y="209" text-anchor="middle" font-size="10" font-weight="700" fill="#6E5A3E">每人分到的份量（示意 · 同比例对齐）</text>
+                <!-- Common baseline y=252 -->
+                <line x1="36" y1="252" x2="284" y2="252" stroke="#CBB792" stroke-width="1" stroke-dasharray="3 2"/>
+                <!-- Left copy: exact 56x56 scaled 0.62 -> both copies use SAME 0.62 scale so 34.72x34.72 vs 17.36x34.72 -->
+                <g transform="translate(70, 217)">
+                  ${svgChocolatePiece(0, 0, 34.72, 34.72, {})}
+                  <text x="48" y="20" font-size="11" font-weight="800" fill="#1E4E8C">1/2 块</text>
+                </g>
+                <g transform="translate(194, 217)">
+                  ${svgChocolatePiece(0, 0, 17.36, 34.72, { highlight: vStage === 3 })}
+                  <text x="28" y="20" font-size="11" font-weight="800" fill="#1E4E8C">1/4 块</text>
+                </g>
+              </g>
+            ` : ''}
+          </svg>
+        </div>
+
+        ${leftTaught ? `<div class="f1-inline-note">示例：左图每人分到 ${renderFracDisplay(1, 2, { size: 'sm' })} 块（读作：二分之一）</div>` : ''}
+        ${renderSubtitleStripHtml('')}
+      </div>
+
+      ${renderInFlowFeedbackHtml(stepKey)}
+    `;
+
+    // Bind left chocolate tap (S1 -> S2 auto teach)
+    if (local.ex1Phase === 0) {
+      mainEl.querySelector('#ex1-left-whole')?.addEventListener('click', () => {
+        if (local.ex1Phase !== 0) return;
+        audio.tap();
+        local.ex1Phase = 1;
+        // Animate center cut line, then move pieces into left plates
+        const cut = mainEl.querySelector('#ex1-cut-l');
+        const whole = mainEl.querySelector('#ex1-left-whole');
+        if (whole) whole.classList.remove('f1-breathe-target');
+        animState.timers.push(setTimeout(() => {
+          if (cut) cut.setAttribute('opacity', '1');
+        }, 420));
+        animState.timers.push(setTimeout(() => {
+          local.ex1Phase = 2;
+          local._ex1HlLeft = 2;
+          local._ex1ShowHalf = false;
+          local._ex1HalfPart = 0;
+          render();
+          // Start S2 mandatory teaching narration before unlocking S3!
+          local.narrationActive = true;
+          narrationSync.run({
+            cues: [
+              cueObj('ex1_s2a', {
+                postHoldMs: 450,
+                onEnter: () => { local._ex1HlLeft = 2; render(); }
+              }),
+              cueObj('ex1_s2b', {
+                postHoldMs: 650,
+                onEnter: () => { local._ex1HlLeft = 1; local._ex1ShowHalf = true; local._ex1HalfPart = 1; render(); },
+                subCues: [
+                  { ratio: 0.35, fn: () => { local._ex1HalfPart = 2; render(); } },
+                  { ratio: 0.65, fn: () => { local._ex1HalfPart = 3; render(); } }
+                ]
+              })
+            ],
+            soundEnabled: Boolean(state.soundEnabled),
+            onStateChange: ({ mode, cue, notice }) => {
+              local.narrationMode = mode;
+              local.narrationNotice = notice || '';
+              if (cue) local.narrationSubtitle = cue.text;
+              syncNarrationDOM();
+              if (mode === 'blocked') render();
+            },
+            onComplete: () => {
+              local.narrationActive = false;
+              local.narrationMode = 'ended';
+              local._ex1HlLeft = 0;
+              local.ex1Phase = 3; // Now unlock S3 (right chocolate)
+              session.persist();
+              render();
+            }
+          });
+        }, 900));
+      });
+    }
+
+    // Bind right chocolate tap (S3 -> S4)
+    if (local.ex1Phase === 3) {
+      mainEl.querySelector('#ex1-right-whole')?.addEventListener('click', () => {
+        if (local.ex1Phase !== 3) return;
+        audio.tap();
+        local.ex1Phase = 4;
+        const c1 = mainEl.querySelector('#ex1-cut-r1');
+        const c2 = mainEl.querySelector('#ex1-cut-r2');
+        const c3 = mainEl.querySelector('#ex1-cut-r3');
+        animState.timers.push(setTimeout(() => { if (c1) c1.setAttribute('opacity', '1'); }, 350));
+        animState.timers.push(setTimeout(() => { if (c2) c2.setAttribute('opacity', '1'); }, 600));
+        animState.timers.push(setTimeout(() => { if (c3) c3.setAttribute('opacity', '1'); }, 850));
+        animState.timers.push(setTimeout(() => {
+          local.ex1Phase = 5;
+          local.narrationSubtitle = '';
+          session.persist();
+          render();
+        }, 1350));
+      });
+    }
+
+    const startVerify = (isReplay = false) => {
+      local.ex1VerifyAnimStage = 1;
+      render();
+      runMandatoryVerification({
+        stepIdx: 0,
+        stepKey,
+        isReplay,
+        cues: [
+          cueObj('ex1_1a', {
+            postHoldMs: 500,
+            onEnter: () => { local.ex1VerifyAnimStage = 1; render(); },
+            subCues: [{ ratio: 0.45, fn: () => { local.ex1VerifyAnimStage = 2; render(); } }]
+          }),
+          cueObj('ex1_1b', {
+            postHoldMs: 750,
+            onEnter: () => { local.ex1VerifyAnimStage = 3; render(); }
+          }),
+          cueObj('ex1_1c', {
+            postHoldMs: 600,
+            onEnter: () => { local.ex1VerifyAnimStage = 4; render(); }
+          })
+        ]
+      });
+    };
+    replayFn = startVerify;
+
+    const doCheck = () => {
+      keypad.close();
+      local.activeBlankKey = null;
+      const n = parsePosInt(local.ex1Num);
+      const d = parsePosInt(local.ex1Den);
+      if (n === 1 && d === 4) {
+        audio.correct();
+        recordFirstAttempt(0, true);
+        local.feedback = { ok: true, head: '回答正确！', msg: '一个整体平均分成4份，每份是它的四分之一。' };
+        if (local.explained[stepKey]) {
+          local.ex1VerifyAnimStage = 4;
+          finalizeStepDone(0);
+          render();
+        } else {
+          startVerify(false);
+        }
+      } else {
+        audio.gentleWrong();
+        recordFirstAttempt(0, false);
+        let msg = '先数一数右边一块巧克力平均分成了几份，再看每个人分到其中几份。';
+        if (n === 4 && d === 1) msg = '下面的数表示平均分成几份，上面的数表示取了几份。';
+        else if (d === 2) msg = '看右边这一块巧克力实际上分给了几个人。';
+        local.feedback = { ok: false, head: '再检查一下', msg };
+        render();
+      }
+    };
+
+    bindFractionInputs(mainEl, 'ex1Num', 'ex1Den',
+      () => local.ex1Num, (v) => { local.ex1Num = v; },
+      () => local.ex1Den, (v) => { local.ex1Den = v; },
+      { locked, onCheck: doCheck }
+    );
+    bindVoiceControls(mainEl);
+
+    renderMinimalFooter(footerEl, {
+      stepKey,
+      ready,
+      missingMsg: !rightDone ? '先完成上面的分巧克力体验' : '填写分子和分母后点击检查',
+      onCheck: doCheck,
+      onContinue: () => session.advanceNext(),
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     STEP 1 — 学例题 2/4｜美术课分彩纸 (§5)
+     ========================================================================== */
+  function renderStep1(mainEl, footerEl) {
+    const stepKey = 'ex2';
+    const locked = Boolean(local.feedback?.ok);
+    const compared = local.ex2Compared;
+    const animSt = local.ex2AnimStage;
+    const vStage = local.ex2VerifyAnimStage;
+
+    // Exact 6u x 4u, u=21 -> 126x84
+    // 甲: x=20..146, cuts at +21 (41) and +63 (83) -> widths 21, 42, 63
+    // 乙: x=174..300, cuts at +42 (216) and +84 (258) -> widths 42, 42, 42
+    // Overlap zones: 甲 (20, 128), 乙 (174, 128)
+    const showA = compared || animSt >= 1;
+    const showB = compared || animSt >= 4;
+    const aPieces = compared ? 3 : Math.min(3, animSt);
+    const bPieces = compared ? 3 : Math.max(0, animSt - 3);
+
+    mainEl.innerHTML = `
+      <p class="duo-q-text">两位同学都想把一张彩纸平均分成3份，看看谁的分法正确。</p>
+
+      ${compared ? `
+        <div class="f1-ans-card">
+          <div class="f1-ans-title"><span class="b2-float-tag">第二步</span> 哪种分法是平均分？</div>
+          <div class="f1-choice-row">
+            ${['甲', '乙'].map((opt) => `
+              <button class="f1-choice-btn ${local.ex2Pick === opt ? 'is-selected' : ''} ${locked && opt === '乙' ? 'is-correct' : ''}" data-pick="${opt}" type="button" ${locked ? 'disabled' : ''}>${opt}</button>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="f1-stage-card">
+        <div class="cr-canvas-plain" style="position:relative;">
+          <svg class="f1-svg" viewBox="0 0 320 238" role="img" aria-label="甲乙分彩纸重叠比较图">
+            <!-- Titles -->
+            <text x="83" y="15" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3557">甲的分法</text>
+            <text x="237" y="15" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3557">乙的分法</text>
+
+            <!-- 甲 Original 6u x 4u (126x84) -->
+            <g>
+              <rect x="20" y="22" width="21" height="84" fill="#DBEAFE" stroke="#2B4C7E" stroke-width="1.3"/>
+              <rect x="41" y="22" width="42" height="84" fill="#F8F3E6" stroke="#2B4C7E" stroke-width="1.3"/>
+              <rect x="83" y="22" width="63" height="84" fill="#F8F3E6" stroke="#2B4C7E" stroke-width="1.3"/>
+              ${vStage === 1 ? `<rect x="20" y="22" width="126" height="84" fill="none" stroke="#F59E0B" stroke-width="2.5"/>` : ''}
+            </g>
+
+            <!-- 乙 Original 6u x 4u (126x84) -->
+            <g>
+              <rect x="174" y="22" width="42" height="84" fill="${vStage === 3 ? '#93C5FD' : '#DBEAFE'}" stroke="${vStage === 3 ? '#1D4ED8' : '#2B4C7E'}" stroke-width="${vStage === 3 ? 2.4 : 1.3}"/>
+              <rect x="216" y="22" width="42" height="84" fill="#F8F3E6" stroke="#2B4C7E" stroke-width="1.3"/>
+              <rect x="258" y="22" width="42" height="84" fill="#F8F3E6" stroke="#2B4C7E" stroke-width="1.3"/>
+              ${vStage === 3 ? `<rect x="174" y="22" width="126" height="84" fill="none" stroke="#1E4E8C" stroke-width="1.6"/>` : ''}
+            </g>
+
+            <!-- Comparison Labels -->
+            <text x="83" y="121" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">甲 · 左上对齐重叠</text>
+            <text x="237" y="121" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">乙 · 左上对齐重叠</text>
+
+            <!-- 甲 Comparison Box (reserved, translucent so all 3 right edges stay crisp!) -->
+            <rect x="20" y="128" width="126" height="84" rx="3" fill="#FCFBF7" stroke="#E2D9C8" stroke-width="1"/>
+            ${showA ? `
+              ${aPieces >= 3 ? `<rect x="20" y="128" width="63" height="84" fill="rgba(59,130,246,0.12)" stroke="#2563EB" stroke-width="1.4"/>` : ''}
+              ${aPieces >= 2 ? `<rect x="20" y="128" width="42" height="84" fill="rgba(59,130,246,0.14)" stroke="#2563EB" stroke-width="1.4"/>` : ''}
+              ${aPieces >= 1 ? `<rect x="20" y="128" width="21" height="84" fill="rgba(59,130,246,0.18)" stroke="#2563EB" stroke-width="1.5"/>` : ''}
+              ${aPieces >= 1 ? `<line x1="41" y1="128" x2="41" y2="212" stroke="${vStage === 1 ? '#DC2626' : '#1D4ED8'}" stroke-width="${vStage === 1 ? 2.4 : 1.6}"/><text x="41" y="224" text-anchor="middle" font-size="9" font-weight="800" fill="#1D4ED8">1</text>` : ''}
+              ${aPieces >= 2 ? `<line x1="62" y1="128" x2="62" y2="212" stroke="${vStage === 1 ? '#DC2626' : '#1D4ED8'}" stroke-width="${vStage === 1 ? 2.4 : 1.6}"/><text x="62" y="224" text-anchor="middle" font-size="9" font-weight="800" fill="#1D4ED8">2</text>` : ''}
+              ${aPieces >= 3 ? `<line x1="83" y1="128" x2="83" y2="212" stroke="${vStage === 1 ? '#DC2626' : '#1D4ED8'}" stroke-width="${vStage === 1 ? 2.4 : 1.6}"/><text x="83" y="224" text-anchor="middle" font-size="9" font-weight="800" fill="#1D4ED8">3</text>` : ''}
+              ${aPieces >= 3 ? `<text x="116" y="172" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">右边缘</text><text x="116" y="185" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">不重合</text>` : ''}
+            ` : ''}
+
+            <!-- 乙 Comparison Box (3 identical 42x84 pieces align 100% identically!) -->
+            <rect x="174" y="128" width="126" height="84" rx="3" fill="#FCFBF7" stroke="#E2D9C8" stroke-width="1"/>
+            ${showB ? `
+              <rect x="174" y="128" width="42" height="84" fill="rgba(59,130,246,${0.12 + bPieces * 0.08})" stroke="${vStage === 2 ? '#F59E0B' : '#2563EB'}" stroke-width="${vStage === 2 ? 2.6 : 1.8}"/>
+              <text x="256" y="168" text-anchor="middle" font-size="10" font-weight="800" fill="#1E4E8C">已对齐 ${bPieces} 片</text>
+              ${vStage >= 3 ? `
+                <g transform="translate(242, 180)">
+                  <text x="14" y="9" text-anchor="middle" font-size="12" font-weight="900" fill="#1E4E8C">1</text>
+                  <line x1="5" y1="14" x2="23" y2="14" stroke="#1E4E8C" stroke-width="1.6"/>
+                  <text x="14" y="26" text-anchor="middle" font-size="12" font-weight="900" fill="#1E4E8C">3</text>
+                </g>
+                <text x="256" y="226" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E4E8C">读作：三分之一</text>
+              ` : ''}
+            ` : ''}
+          </svg>
+        </div>
+
+        <div class="f1-action-bar">
+          ${!compared && !local.ex2ComparingAnim ? `
+            <div class="f1-inline-bubble"><span class="b2-float-tag">第一步</span> 点击「重叠比较」，看看每份是不是一样大。</div>
+          ` : ''}
+          <button class="f1-tool-btn ${!compared && !local.ex2ComparingAnim ? 'b2-pill-breathe' : ''}" id="btn-ex2-compare" type="button" ${local.ex2ComparingAnim ? 'disabled' : ''}>
+            ${local.ex2ComparingAnim ? '正在重叠比较…' : (compared ? '↺ 重播比较' : '重叠比较')}
+          </button>
+        </div>
+
+        ${renderSubtitleStripHtml('')}
+      </div>
+
+      ${renderInFlowFeedbackHtml(stepKey)}
+    `;
+
+    const runCompareAnim = () => {
+      if (local.ex2ComparingAnim) return;
+      audio.tap();
+      stopAnimState(animState);
+      local.ex2ComparingAnim = true;
+      local.ex2Compared = false;
+      local.ex2AnimStage = 1;
+      render();
+      const delays = [520, 1050, 1750, 2280, 2800];
+      delays.forEach((ms, idx) => {
+        animState.timers.push(setTimeout(() => {
+          local.ex2AnimStage = idx + 2;
+          render();
+        }, ms));
+      });
+      animState.timers.push(setTimeout(() => {
+        local.ex2ComparingAnim = false;
+        local.ex2Compared = true;
+        session.persist();
+        render();
+      }, 3350));
+    };
+
+    mainEl.querySelector('#btn-ex2-compare')?.addEventListener('click', runCompareAnim);
+    mainEl.querySelectorAll('[data-pick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked) return;
+        audio.tap();
+        local.ex2Pick = b.dataset.pick;
+        local.feedback = null;
+        render();
+      });
+    });
+
+    const startVerify = (isReplay = false) => {
+      local.ex2VerifyAnimStage = 1;
+      render();
+      runMandatoryVerification({
+        stepIdx: 1,
+        stepKey,
+        isReplay,
+        cues: [
+          cueObj('ex2_2a', { postHoldMs: 550, onEnter: () => { local.ex2VerifyAnimStage = 1; render(); } }),
+          cueObj('ex2_2b', { postHoldMs: 750, onEnter: () => { local.ex2VerifyAnimStage = 2; render(); } }),
+          cueObj('ex2_2c', { postHoldMs: 600, onEnter: () => { local.ex2VerifyAnimStage = 3; render(); } })
+        ]
+      });
+    };
+    replayFn = startVerify;
+
+    const doCheck = () => {
+      if (local.ex2Pick === '乙') {
+        audio.correct();
+        recordFirstAttempt(1, true);
+        local.feedback = { ok: true, head: '回答正确！', msg: '平均分：每一份一样大。' };
+        if (local.explained[stepKey]) {
+          local.ex2VerifyAnimStage = 3;
+          finalizeStepDone(1);
+          render();
+        } else {
+          startVerify(false);
+        }
+      } else {
+        audio.gentleWrong();
+        recordFirstAttempt(1, false);
+        local.feedback = { ok: false, head: '再观察一下', msg: '再看看两组纸片对齐后的右边缘，哪一组的每份一样大？' };
+        render();
+      }
+    };
+
+    bindVoiceControls(mainEl);
+    renderMinimalFooter(footerEl, {
+      stepKey,
+      ready: compared && Boolean(local.ex2Pick),
+      missingMsg: !compared ? '请先点击「重叠比较」' : '请选择甲或乙',
+      onCheck: doCheck,
+      onContinue: () => session.advanceNext(),
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     STEP 2 — 学例题 3/4｜奥林匹斯彩色玻璃窗 (§6 — CORE TEACHING MODEL)
+     ========================================================================== */
+  function renderStep2(mainEl, footerEl) {
+    const stepKey = 'ex3';
+    const locked = Boolean(local.feedback?.ok);
+    const checked = Boolean(local.feedback);
+    const cnt = local.ex3Installed; // 0..3
+    const denom = 4;
+    const readyForQ = cnt === 3 && local.ex3WriteDemoDone && !local.ex3TeachingAnim;
+    const vStage = local.ex3VerifyAnimStage;
+
+    // Bubble anchored strictly to the current active empty pane (0, 1, or 2)
+    let canvasTip = '';
+    if (!locked && !local.ex3TeachingAnim && cnt < 3) {
+      const tipMap = [
+        { tag: '第一步', txt: '点击闪动的空窗格，安装第1片玻璃。', xPct: 46, arrowPct: 26 },
+        { tag: '第二步', txt: '点击下一格，安装第2片玻璃。', xPct: 48, arrowPct: 42 },
+        { tag: '第三步', txt: '点击下一格，安装第3片玻璃。', xPct: 54, arrowPct: 58 }
+      ];
+      const t = tipMap[cnt];
+      canvasTip = renderCanvasTip(t.tag, t.txt, { xPct: t.xPct, yPct: -4, arrowPct: t.arrowPct });
+    }
+
+    // Glass region exact logic: x=72..248 (W=176), y=40..136 (H=96), 4 panes of 44x96
+    const showAbstractBar = locked && vStage >= 4;
+    const svgH = showAbstractBar ? 206 : 158;
+
+    mainEl.innerHTML = `
+      <p class="duo-q-text">分割神殿有一扇玻璃窗，玻璃区域平均分成4格。请安装3片彩色玻璃，观察已安装的部分占整个玻璃区域的几分之几。</p>
+
+      ${readyForQ ? `
+        <div class="f1-ans-card">
+          <div class="f1-ans-title"><span class="b2-float-tag">第四步</span> 说说这个分数表示什么。</div>
+          <div class="f1-subq-block">
+            <div class="f1-subq-lbl">（1）分母 4 表示：</div>
+            <div class="f1-choice-col">
+              <button class="f1-choice-btn is-left ${local.ex3Q1 === 'A' ? 'is-selected' : ''} ${locked ? 'is-correct' : ''}" data-q1="A" type="button" ${locked ? 'disabled' : ''}>A. 平均分成 4 份</button>
+              <button class="f1-choice-btn is-left ${local.ex3Q1 === 'B' ? 'is-selected' : ''} ${checked && !locked && local.ex3Q1 === 'B' ? 'is-wrong' : ''}" data-q1="B" type="button" ${locked ? 'disabled' : ''}>B. 已经安装 4 片玻璃</button>
+            </div>
+          </div>
+          <div class="f1-subq-block" style="margin-top:8px;">
+            <div class="f1-subq-lbl">（2）这个分数读作：</div>
+            <div class="f1-choice-row">
+              <button class="f1-choice-btn ${local.ex3Q2 === 'A' ? 'is-selected' : ''} ${checked && !locked && local.ex3Q2 === 'A' ? 'is-wrong' : ''}" data-q2="A" type="button" ${locked ? 'disabled' : ''}>A. 三分之四</button>
+              <button class="f1-choice-btn ${local.ex3Q2 === 'B' ? 'is-selected' : ''} ${locked ? 'is-correct' : ''}" data-q2="B" type="button" ${locked ? 'disabled' : ''}>B. 四分之三</button>
+            </div>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="f1-stage-card">
+        <div class="cr-canvas-plain" style="position:relative;padding-top:12px;">
+          ${canvasTip}
+          <svg class="f1-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="分割神殿彩色玻璃窗">
+            <!-- Subtle Greek marble stone window frame strictly outside the glass region -->
+            <path d="M 44 144 L 44 22 Q 160 2 276 22 L 276 144 Z" fill="#F1ECE0" stroke="#CBB792" stroke-width="1.4"/>
+            <rect x="38" y="140" width="244" height="8" rx="2" fill="#E3D7C0" stroke="#BFA980" stroke-width="1.2"/>
+            <text x="160" y="31" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5D4B32">整个玻璃区域（平均分成 4 格）</text>
+
+            <!-- 4 exact 44x96 panes -->
+            ${[0, 1, 2, 3].map((i) => {
+              const px = 72 + i * 44;
+              const isFilled = i < cnt;
+              const isNextTarget = !locked && !local.ex3TeachingAnim && i === cnt && cnt < 3;
+              const isPulseVerify = (vStage === 2 && i < 3) || (vStage === 1);
+              return `
+                <g ${isNextTarget ? `data-pane="${i}" style="cursor:pointer;"` : ''}>
+                  <rect x="${px}" y="40" width="44" height="96"
+                    fill="${isFilled ? '#3B82F6' : '#E5EAF1'}"
+                    stroke="${isNextTarget ? '#D97706' : (isPulseVerify ? '#F59E0B' : '#334E68')}"
+                    stroke-width="${isNextTarget ? 2.4 : (isPulseVerify ? 2.2 : 1.4)}"
+                    class="${isNextTarget ? 'f1-pane-breathe' : ''}"/>
+                  ${isFilled ? `
+                    <rect x="${px + 3}" y="43" width="38" height="90" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.1"/>
+                    <polygon points="${px + 3},43 ${px + 26},43 ${px + 3},74" fill="rgba(255,255,255,0.16)" pointer-events="none"/>
+                  ` : ''}
+                  ${isFilled && vStage === 2 ? `<circle cx="${px + 22}" cy="88" r="10" fill="rgba(255,244,196,0.45)" stroke="#FDE68A" stroke-width="1.5"/>` : ''}
+                </g>
+              `;
+            }).join('')}
+
+            <!-- Crisp outer boundary of whole glass region -->
+            <rect x="72" y="40" width="176" height="96" fill="none"
+              stroke="${vStage === 1 ? '#2563EB' : '#1E3557'}"
+              stroke-width="${vStage === 1 ? 3 : 1.8}" pointer-events="none"/>
+
+            <!-- Cue 3D: Abstract 4-part counting-unit bar below the intact window -->
+            ${showAbstractBar ? `
+              <g>
+                <rect x="72" y="160" width="176" height="22" rx="3" fill="#EEF2F6" stroke="#475569" stroke-width="1.3"/>
+                <rect x="72" y="160" width="44" height="22" fill="#3B82F6" stroke="#1E3557" stroke-width="1.2"/>
+                <rect x="116" y="160" width="44" height="22" fill="#3B82F6" stroke="#1E3557" stroke-width="1.2"/>
+                <rect x="160" y="160" width="44" height="22" fill="#3B82F6" stroke="#1E3557" stroke-width="1.2"/>
+                <rect x="204" y="160" width="44" height="22" fill="#E5EAF1" stroke="#475569" stroke-width="1.2"/>
+                <text x="160" y="198" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E4E8C">3个四分之一，就是四分之三</text>
+              </g>
+            ` : ''}
+          </svg>
+        </div>
+
+        <!-- Live Fraction Readout + S3 Writing Order Demo Copy -->
+        <div class="f1-ex3-readout">
+          <div class="f1-ex3-main-stat">
+            ${cnt === 0 ? `<span class="f1-ex3-zero">已安装 <strong>0</strong> 片</span>` : `
+              <span class="f1-ex3-unit-txt">${cnt} 个四分之一 =</span>
+              ${renderFracDisplay(cnt, denom, {
+                size: 'lg',
+                hlDen: vStage === 1 || vStage === 3,
+                hlNum: vStage === 2 || vStage === 3,
+                hlBar: vStage === 3
+              })}
+            `}
+          </div>
+
+          ${(local.ex3WriteStageAnim > 0 || local.ex3WriteDemoDone) ? `
+            <div class="f1-ex3-write-demo">
+              <div class="f1-ex3-write-lbl">书写顺序</div>
+              ${renderFracDisplay(3, 4, {
+                size: 'sm',
+                showBar: local.ex3WriteDemoDone || local.ex3WriteStageAnim >= 1,
+                showDen: local.ex3WriteDemoDone || local.ex3WriteStageAnim >= 2,
+                showNum: local.ex3WriteDemoDone || local.ex3WriteStageAnim >= 3,
+                hlBar: local.ex3WriteStageAnim === 1,
+                hlDen: local.ex3WriteStageAnim === 2 || local.ex3WriteStageAnim === 4,
+                hlNum: local.ex3WriteStageAnim === 3 || local.ex3WriteStageAnim === 4
+              })}
+              <span class="f1-ex3-read-txt">${local.ex3WriteDemoDone || local.ex3WriteStageAnim >= 4 ? '读作：四分之三' : '先线→分母→分子'}</span>
+            </div>
+          ` : ''}
+
+          ${cnt > 0 && !locked && !local.ex3TeachingAnim ? `
+            <button class="f1-mini-reset" id="btn-ex3-reset" type="button">重新安装</button>
+          ` : ''}
+        </div>
+
+        ${renderSubtitleStripHtml('')}
+      </div>
+
+      ${renderInFlowFeedbackHtml(stepKey)}
+    `;
+
+    // Click handler for current active pane (strictly sequential 0 -> 1 -> 2, locks during animation & audio)
+    mainEl.querySelectorAll('[data-pane]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const idx = Number(el.dataset.pane);
+        if (locked || local.ex3TeachingAnim || idx !== local.ex3Installed || idx >= 3) return;
+        audio.tap();
+        local.ex3TeachingAnim = true;
+        local.ex3Installed = idx + 1;
+        render();
+
+        const cuesToRun = [];
+        if (local.ex3Installed === 1) {
+          cuesToRun.push(cueObj('ex3_s0', { postHoldMs: 550 }));
+        } else if (local.ex3Installed === 2) {
+          cuesToRun.push(cueObj('ex3_s1', { postHoldMs: 550 }));
+        } else if (local.ex3Installed === 3) {
+          cuesToRun.push(cueObj('ex3_s2', { postHoldMs: 500 }));
+          cuesToRun.push(cueObj('ex3_s3', {
+            postHoldMs: 650,
+            onEnter: () => { local.ex3WriteStageAnim = 1; render(); },
+            subCues: [
+              { ratio: 0.28, fn: () => { local.ex3WriteStageAnim = 2; render(); } },
+              { ratio: 0.52, fn: () => { local.ex3WriteStageAnim = 3; render(); } },
+              { ratio: 0.74, fn: () => { local.ex3WriteStageAnim = 4; render(); } }
+            ]
+          }));
+        }
+
+        local.narrationActive = true;
+        narrationSync.run({
+          cues: cuesToRun,
+          soundEnabled: Boolean(state.soundEnabled),
+          onStateChange: ({ mode, cue, notice }) => {
+            local.narrationMode = mode;
+            local.narrationNotice = notice || '';
+            if (cue) local.narrationSubtitle = cue.text;
+            syncNarrationDOM();
+            if (mode === 'blocked') render();
+          },
+          onComplete: () => {
+            local.narrationActive = false;
+            local.narrationMode = 'ended';
+            local.ex3TeachingAnim = false;
+            if (local.ex3Installed === 3) {
+              local.ex3WriteDemoDone = true;
+              local.ex3WriteStageAnim = 4;
+            }
+            session.persist();
+            render();
+          }
+        });
+      });
+    });
+
+    mainEl.querySelector('#btn-ex3-reset')?.addEventListener('click', () => {
+      if (locked || local.ex3TeachingAnim) return;
+      audio.tap();
+      narrationSync.stop();
+      local.ex3Installed = 0;
+      local.ex3WriteDemoDone = false;
+      local.ex3WriteStageAnim = 0;
+      local.ex3Q1 = '';
+      local.ex3Q2 = '';
+      local.feedback = null;
+      local.narrationSubtitle = '';
+      session.persist();
+      render();
+    });
+
+    mainEl.querySelectorAll('[data-q1]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked) return;
+        audio.tap();
+        local.ex3Q1 = b.dataset.q1;
+        local.feedback = null;
+        render();
+      });
+    });
+    mainEl.querySelectorAll('[data-q2]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked) return;
+        audio.tap();
+        local.ex3Q2 = b.dataset.q2;
+        local.feedback = null;
+        render();
+      });
+    });
+
+    const startVerify = (isReplay = false) => {
+      local.ex3VerifyAnimStage = 1;
+      render();
+      runMandatoryVerification({
+        stepIdx: 2,
+        stepKey,
+        isReplay,
+        cues: [
+          cueObj('ex3_3a', { postHoldMs: 550, onEnter: () => { local.ex3VerifyAnimStage = 1; render(); } }),
+          cueObj('ex3_3b', { postHoldMs: 550, onEnter: () => { local.ex3VerifyAnimStage = 2; render(); } }),
+          cueObj('ex3_3c', { postHoldMs: 600, onEnter: () => { local.ex3VerifyAnimStage = 3; render(); } }),
+          cueObj('ex3_3d', { postHoldMs: 700, onEnter: () => { local.ex3VerifyAnimStage = 4; render(); } })
+        ]
+      });
+    };
+    replayFn = startVerify;
+
+    const doCheck = () => {
+      const ok1 = local.ex3Q1 === 'A';
+      const ok2 = local.ex3Q2 === 'B';
+      if (ok1 && ok2) {
+        audio.correct();
+        recordFirstAttempt(2, true);
+        local.feedback = { ok: true, head: '回答正确！', msg: '分母表示平均分成的份数，分子表示取的份数。' };
+        if (local.explained[stepKey]) {
+          local.ex3VerifyAnimStage = 4;
+          finalizeStepDone(2);
+          render();
+        } else {
+          startVerify(false);
+        }
+      } else {
+        audio.gentleWrong();
+        recordFirstAttempt(2, false);
+        const msg = !ok1
+          ? '看看整扇窗的玻璃区域一共有几个一样大的格子。'
+          : '读的时候先读下面的数，再读“分之”，最后读上面的数。';
+        local.feedback = { ok: false, head: '再检查一下', msg };
+        render();
+      }
+    };
+
+    bindVoiceControls(mainEl);
+    renderMinimalFooter(footerEl, {
+      stepKey,
+      ready: readyForQ && Boolean(local.ex3Q1) && Boolean(local.ex3Q2),
+      missingMsg: !readyForQ ? `请先依次安装 3 片彩色玻璃（当前已装 ${cnt}/3 片）` : '完成两道小题后点击检查',
+      onCheck: doCheck,
+      onContinue: () => session.advanceNext(),
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     STEP 3 — 学例题 4/4｜巡检机器人 (§7)
+     ========================================================================== */
+  function renderStep3(mainEl, footerEl) {
+    const stepKey = 'ex4';
+    const locked = Boolean(local.feedback?.ok);
+    const checked = Boolean(local.feedback);
+    const rx = local.ex4Walked && !local.ex4WalkingAnim ? 224 : local.ex4PosAnim;
+    const vStage = local.ex4VerifyAnimStage;
+
+    // Track: x=32, 96, 160, 224, 288 (4 equal 64u segments, NO numbers 0..4!)
+    const showGlass = locked && vStage >= 2;
+    const showAbstract = locked && vStage >= 3;
+    const svgH = showAbstract ? 250 : (showGlass ? 174 : 114);
+
+    mainEl.innerHTML = `
+      <p class="duo-q-text">巡检机器人的工作路线被平均分成4段。机器人走完其中3段，它已经走过全程的几分之几？</p>
+
+      ${local.ex4Walked && !local.ex4WalkingAnim ? `
+        <div class="f1-ans-card">
+          <div class="f1-ans-title">已走过全程的几分之几？</div>
+          <div class="f1-ans-row-center">
+            ${renderFracInput('ex4Num', 'ex4Den', local.ex4Num, local.ex4Den, {
+              activeKey: local.activeBlankKey,
+              locked,
+              checked,
+              numOk: parsePosInt(local.ex4Num) === 3,
+              denOk: parsePosInt(local.ex4Den) === 4
+            })}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="f1-stage-card">
+        <div class="cr-canvas-plain">
+          <svg id="ex4-svg" class="f1-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="巡检机器人路线图">
+            <!-- Campus corridor subtle track deck -->
+            <rect x="16" y="48" width="288" height="32" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.1"/>
+            <!-- Full gray-blue track x=32..288 (always preserved) -->
+            <line x1="32" y1="64" x2="288" y2="64" stroke="${vStage === 1 ? '#64748B' : '#94A3B8'}" stroke-width="6" stroke-linecap="round"/>
+            <!-- Walked teal-blue continuous trail from 32 to rx -->
+            <line id="ex4-trail" x1="32" y1="64" x2="${rx.toFixed(1)}" y2="64" stroke="#2563EB" stroke-width="6.4" stroke-linecap="round"/>
+
+            <!-- 5 exact boundary ticks (NO numbers 0,1,2,3,4!) -->
+            ${[32, 96, 160, 224, 288].map((bx) => `
+              <line x1="${bx}" y1="56" x2="${bx}" y2="72" stroke="#334155" stroke-width="2"/>
+              <circle cx="${bx}" cy="64" r="3" fill="#FFF" stroke="#334155" stroke-width="1.4"/>
+            `).join('')}
+
+            <!-- Start / End labels only -->
+            <text x="32" y="94" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">起点</text>
+            <text x="288" y="94" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">终点</text>
+            ${locked && vStage >= 1 ? `<text x="160" y="102" text-anchor="middle" font-size="11" font-weight="800" fill="#1E4E8C">全程平均分成 4 段，走过 3 段 → 3/4</text>` : ''}
+
+            <!-- Cute inspection robot centered directly above rx -->
+            <g id="ex4-bot" transform="translate(${rx.toFixed(1)}, 34)">
+              <line x1="0" y1="-12" x2="0" y2="-18" stroke="#1E3557" stroke-width="1.6"/>
+              <circle cx="0" cy="-19.5" r="2.6" fill="#F59E0B"/>
+              <rect x="-12" y="-12" width="24" height="16" rx="5" fill="#1E3A5F" stroke="#0F172A" stroke-width="1.2"/>
+              <rect x="-8" y="-8.5" width="16" height="8" rx="2.5" fill="#93C5FD"/>
+              <circle cx="-3.8" cy="-4.5" r="1.4" fill="#0F172A"/>
+              <circle cx="3.8" cy="-4.5" r="1.4" fill="#0F172A"/>
+              <circle cx="-6" cy="7" r="3.4" fill="#334155"/>
+              <circle cx="6" cy="7" r="3.4" fill="#334155"/>
+            </g>
+
+            <!-- 4B: Flat 4-pane glass window comparison copy -->
+            ${showGlass ? `
+              <g class="f1-fade-in">
+                <text x="160" y="124" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569">刚才的玻璃窗（面积模型 · 4等份取3份）</text>
+                ${[0, 1, 2, 3].map((i) => `
+                  <rect x="${92 + i * 34}" y="132" width="34" height="30" fill="${i < 3 ? '#3B82F6' : '#E5EAF1'}" stroke="#1E3557" stroke-width="1.3"/>
+                `).join('')}
+              </g>
+            ` : ''}
+
+            <!-- 4C: Two normalized abstract structure bars ("各自的整体" — same mathematical structure, NOT length=area) -->
+            ${showAbstract ? `
+              <g class="f1-fade-in">
+                <rect x="16" y="176" width="288" height="68" rx="10" fill="#FBF8F1" stroke="#DFD2B7" stroke-width="1.1"/>
+                <text x="160" y="190" text-anchor="middle" font-size="10" font-weight="800" fill="#6E5A3E">共同的数学结构：各自的整体 → 平均分 4 份，取 3 份</text>
+                <!-- Bar 1: Route -->
+                <text x="26" y="209" font-size="10" font-weight="700" fill="#334155">路线</text>
+                ${[0, 1, 2, 3].map((i) => `<rect x="${60 + i * 44}" y="199" width="44" height="15" fill="${i < 3 ? '#3B82F6' : '#E5EAF1'}" stroke="#1E3557" stroke-width="1.1"/>`).join('')}
+                <!-- Bar 2: Window -->
+                <text x="26" y="230" font-size="10" font-weight="700" fill="#334155">玻璃</text>
+                ${[0, 1, 2, 3].map((i) => `<rect x="${60 + i * 44}" y="220" width="44" height="15" fill="${i < 3 ? '#3B82F6' : '#E5EAF1'}" stroke="#1E3557" stroke-width="1.1"/>`).join('')}
+                <!-- Shared 3/4 -->
+                <g transform="translate(256, 200)">
+                  <text x="16" y="12" text-anchor="middle" font-size="13" font-weight="900" fill="#1E4E8C">3</text>
+                  <line x1="6" y1="17" x2="26" y2="17" stroke="#1E4E8C" stroke-width="1.8"/>
+                  <text x="16" y="30" text-anchor="middle" font-size="13" font-weight="900" fill="#1E4E8C">4</text>
+                </g>
+              </g>
+            ` : ''}
+          </svg>
+        </div>
+
+        <div class="f1-action-bar">
+          ${!local.ex4Walked && !local.ex4WalkingAnim ? `
+            <div class="f1-inline-bubble"><span class="b2-float-tag">第一步</span> 点击「开始巡检」，观察机器人走过几段。</div>
+          ` : ''}
+          <button class="f1-tool-btn ${!local.ex4Walked && !local.ex4WalkingAnim ? 'b2-pill-breathe' : ''}" id="btn-ex4-walk" type="button" ${local.ex4WalkingAnim ? 'disabled' : ''}>
+            ${local.ex4WalkingAnim ? '巡检进行中…' : (local.ex4Walked ? '↺ 重新巡检' : '开始巡检')}
+          </button>
+        </div>
+
+        ${renderSubtitleStripHtml('')}
+      </div>
+
+      ${renderInFlowFeedbackHtml(stepKey)}
+    `;
+
+    const runWalkAnim = () => {
+      if (local.ex4WalkingAnim) return;
+      audio.tap();
+      stopAnimState(animState);
+      local.ex4WalkingAnim = true;
+      local.ex4PosAnim = 32;
+      render();
+
+      const segStops = [32, 96, 160, 224];
+      const segDur = 620;
+      const pauseDur = 240;
+      let segIdx = 0;
+
+      const animateSegment = () => {
+        const x0 = segStops[segIdx];
+        const x1 = segStops[segIdx + 1];
+        const t0 = performance.now();
+        const frame = (now) => {
+          const p = Math.min(1, (now - t0) / segDur);
+          const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          const curX = x0 + (x1 - x0) * ease;
+          local.ex4PosAnim = curX;
+          const bot = container.querySelector('#ex4-bot');
+          const trail = container.querySelector('#ex4-trail');
+          if (bot) bot.setAttribute('transform', `translate(${curX.toFixed(1)}, 34)`);
+          if (trail) trail.setAttribute('x2', curX.toFixed(1));
+          if (p < 1) {
+            animState.rafId = requestAnimationFrame(frame);
+          } else {
+            animState.rafId = null;
+            segIdx += 1;
+            if (segIdx < 3) {
+              animState.timers.push(setTimeout(animateSegment, pauseDur));
+            } else {
+              animState.timers.push(setTimeout(() => {
+                local.ex4WalkingAnim = false;
+                local.ex4Walked = true;
+                local.ex4PosAnim = 224;
+                session.persist();
+                render();
+              }, 260));
+            }
+          }
+        };
+        animState.rafId = requestAnimationFrame(frame);
+      };
+      animateSegment();
+    };
+
+    mainEl.querySelector('#btn-ex4-walk')?.addEventListener('click', runWalkAnim);
+
+    const startVerify = (isReplay = false) => {
+      local.ex4VerifyAnimStage = 1;
+      render();
+      runMandatoryVerification({
+        stepIdx: 3,
+        stepKey,
+        isReplay,
+        cues: [
+          cueObj('ex4_4a', { postHoldMs: 550, onEnter: () => { local.ex4VerifyAnimStage = 1; render(); } }),
+          cueObj('ex4_4b', { postHoldMs: 650, onEnter: () => { local.ex4VerifyAnimStage = 2; render(); } }),
+          cueObj('ex4_4c', { postHoldMs: 750, onEnter: () => { local.ex4VerifyAnimStage = 3; render(); } })
+        ]
+      });
+    };
+    replayFn = startVerify;
+
+    const doCheck = () => {
+      keypad.close();
+      local.activeBlankKey = null;
+      const n = parsePosInt(local.ex4Num);
+      const d = parsePosInt(local.ex4Den);
+      if (n === 3 && d === 4) {
+        audio.correct();
+        recordFirstAttempt(3, true);
+        local.feedback = { ok: true, head: '回答正确！', msg: '不同的生活现象，可以具有相同的分数结构。' };
+        if (local.explained[stepKey]) {
+          local.ex4VerifyAnimStage = 3;
+          finalizeStepDone(3);
+          render();
+        } else {
+          startVerify(false);
+        }
+      } else {
+        audio.gentleWrong();
+        recordFirstAttempt(3, false);
+        let msg = '先看路线一共平均分成几段，再看机器人走过了几段。';
+        if (n === 3 && d === 5) msg = '数一数相邻两个边界点之间，有几段相同长度的路线。';
+        else if (n === 4 && d === 3) msg = '分母表示全程平均分成几段，分子表示走过几段。';
+        local.feedback = { ok: false, head: '再数一数', msg };
+        render();
+      }
+    };
+
+    bindFractionInputs(mainEl, 'ex4Num', 'ex4Den',
+      () => local.ex4Num, (v) => { local.ex4Num = v; },
+      () => local.ex4Den, (v) => { local.ex4Den = v; },
+      { locked, onCheck: doCheck }
+    );
+    bindVoiceControls(mainEl);
+
+    const ready = local.ex4Walked && !local.ex4WalkingAnim && parsePosInt(local.ex4Num) !== null && parsePosInt(local.ex4Den) !== null;
+    renderMinimalFooter(footerEl, {
+      stepKey,
+      ready,
+      missingMsg: !local.ex4Walked ? '请先点击「开始巡检」' : '填写分子和分母后点击检查',
+      onCheck: doCheck,
+      onContinue: () => session.advanceNext(),
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     STEP 4 — 理知识｜分数到底在表达什么？（同一组 3 子题依次显示，§8）
+     ========================================================================== */
+  function renderStep4(mainEl, footerEl) {
+    const sub = local.knSub; // 0, 1, 2
+    const stepKey = `kn${sub}`;
+    const locked = Boolean(local.feedback?.ok);
+    const pick = local.knPicks[sub] || '';
+    const vStage = local.knVerifyAnimStage;
+
+    const KN_SPECS = [
+      {
+        subTitle: '理知识 1/3 · 平均分',
+        statement: '把一个整体随意分成 4 份，每一份都是它的四分之一。',
+        ans: '错误',
+        wrongMsg: '看看每份是不是一样大，而不只是看分了几份。',
+        okMsg: '平均分才能表示相应的几分之一。',
+        cueId: 'kn1'
+      },
+      {
+        subTitle: '理知识 2/3 · 取其中几份',
+        statement: '四分之三表示把一个整体平均分成 4 份，取其中 3 份。',
+        ans: '正确',
+        wrongMsg: '先看整个图形分成几份，再数涂色的有几份。',
+        okMsg: '3/4 就是 3 个 1/4。',
+        cueId: 'kn2'
+      },
+      {
+        subTitle: '理知识 3/3 · 分数的读法',
+        statement: '读分数时，先读分母，再读“分之”，最后读分子。',
+        ans: '正确',
+        wrongMsg: '回想刚才读四分之三时，先读的是哪个数？',
+        okMsg: '先读分母，再读“分之”，最后读分子。',
+        cueId: 'kn3'
+      }
+    ];
+    const spec = KN_SPECS[sub];
+
+    // Build visual canvas for current sub-task (Template C: visual on top, judgment below)
+    let visualSvg = '';
+    if (sub === 0) {
+      // Two 240x34 strips: 甲 1:1:2:4 (30,30,60,120), 乙 2:2:2:2 (60,60,60,60)
+      visualSvg = `
+        <svg class="f1-svg" viewBox="0 0 320 124" role="img" aria-label="平均分与不平均分对比">
+          <text x="26" y="34" font-size="12" font-weight="800" fill="#1E3557">甲</text>
+          <rect x="48" y="16" width="240" height="32" rx="3" fill="#F8F3E6" stroke="${vStage === 1 ? '#DC2626' : '#2B4C7E'}" stroke-width="${vStage === 1 ? 2.2 : 1.4}"/>
+          <line class="f1-kn-cut" x1="78" y1="16" x2="78" y2="48" stroke="#2B4C7E" stroke-width="1.5"/>
+          <line class="f1-kn-cut" x1="108" y1="16" x2="108" y2="48" stroke="#2B4C7E" stroke-width="1.5"/>
+          <line class="f1-kn-cut" x1="168" y1="16" x2="168" y2="48" stroke="#2B4C7E" stroke-width="1.5"/>
+
+          <text x="26" y="88" font-size="12" font-weight="800" fill="#1E3557">乙</text>
+          <rect x="48" y="70" width="240" height="32" rx="3" fill="#F8F3E6" stroke="${vStage === 2 ? '#16A34A' : '#2B4C7E'}" stroke-width="${vStage === 2 ? 2.4 : 1.4}"/>
+          <line class="f1-kn-cut" x1="108" y1="70" x2="108" y2="102" stroke="#2B4C7E" stroke-width="1.5"/>
+          <line class="f1-kn-cut" x1="168" y1="70" x2="168" y2="102" stroke="#2B4C7E" stroke-width="1.5"/>
+          <line class="f1-kn-cut" x1="228" y1="70" x2="228" y2="102" stroke="#2B4C7E" stroke-width="1.5"/>
+          ${locked && vStage >= 2 ? `<text x="168" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#1E4E8C">乙平均分成 4 份，每份才是 1/4</text>` : ''}
+        </svg>
+      `;
+    } else if (sub === 1) {
+      // 4 equal parts, 3 blue sequentially lit (NO 3/4 text until checked!)
+      const litN = local.knDemoDone[1] ? 3 : (local._kn2LitAnim || 0);
+      visualSvg = `
+        <svg class="f1-svg" viewBox="0 0 320 106" role="img" aria-label="4等份取3份示意">
+          ${[0, 1, 2, 3].map((i) => `
+            <rect x="${40 + i * 60}" y="22" width="60" height="44"
+              fill="${i < litN ? '#3B82F6' : '#E5EAF1'}"
+              stroke="${vStage === 2 && i < 3 ? '#F59E0B' : '#1E3557'}"
+              stroke-width="${vStage === 2 && i < 3 ? 2.4 : 1.5}"/>
+          `).join('')}
+          <rect x="40" y="22" width="240" height="44" fill="none" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="${vStage === 1 ? 2.6 : 1.7}"/>
+          ${locked && vStage >= 2 ? `<text x="160" y="90" text-anchor="middle" font-size="13" font-weight="900" fill="#1E4E8C">3个 1/4 → 3/4（四分之三）</text>` : ''}
+        </svg>
+      `;
+    } else {
+      // Neutral 5/8 vertical fraction + 8-part bar with 5 blue
+      visualSvg = `
+        <svg class="f1-svg" viewBox="0 0 320 122" role="img" aria-label="八分之五读法示意">
+          <!-- Vertical 5/8 -->
+          <g transform="translate(142, 8)">
+            <rect x="0" y="0" width="36" height="26" rx="6" fill="${vStage === 3 ? 'rgba(245,158,11,0.22)' : 'transparent'}" stroke="${vStage === 3 ? '#D97706' : 'transparent'}" stroke-width="1.8"/>
+            <text x="18" y="14" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#1E3557">5</text>
+            <line x1="2" y1="30" x2="34" y2="30" stroke="${vStage === 2 ? '#D97706' : '#1E3557'}" stroke-width="2.6" stroke-linecap="round"/>
+            <rect x="0" y="34" width="36" height="26" rx="6" fill="${vStage === 1 ? 'rgba(37,99,235,0.18)' : 'transparent'}" stroke="${vStage === 1 ? '#2563EB' : 'transparent'}" stroke-width="1.8"/>
+            <text x="18" y="48" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#1E3557">8</text>
+          </g>
+          <!-- 8 equal parts bar (5 blue) -->
+          ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `
+            <rect x="${40 + i * 30}" y="82" width="30" height="22" fill="${i < 5 ? '#3B82F6' : '#E5EAF1'}" stroke="#1E3557" stroke-width="1.2"/>
+          `).join('')}
+          ${locked && vStage >= 3 ? `<text x="160" y="118" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E4E8C">读作：八分之五</text>` : ''}
+        </svg>
+      `;
+    }
+
+    mainEl.innerHTML = `
+      <div class="f1-kn-badge-row">
+        <span class="f1-kn-pill">${spec.subTitle}</span>
+        <div class="f1-kn-dots" aria-label="理知识进度 ${sub + 1}/3">
+          ${[0, 1, 2].map((d) => `<span class="f1-kn-dot ${d < sub || local.knDone[d] ? 'is-done' : (d === sub ? 'is-cur' : '')}"></span>`).join('')}
+        </div>
+      </div>
+
+      <div class="f1-stage-card">
+        <div class="cr-canvas-plain">${visualSvg}</div>
+        ${renderSubtitleStripHtml('')}
+      </div>
+
+      <div class="f1-ans-card">
+        <div class="f1-kn-stmt">${spec.statement}</div>
+        <div class="f1-choice-row">
+          ${['正确', '错误'].map((opt) => `
+            <button class="f1-choice-btn ${pick === opt ? 'is-selected' : ''} ${locked && opt === spec.ans ? 'is-correct' : ''}" data-kn-pick="${opt}" type="button" ${locked ? 'disabled' : ''}>${opt}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      ${renderInFlowFeedbackHtml(stepKey)}
+    `;
+
+    // Auto-run brief non-interactive visual demo once when KN2 becomes visible
+    if (sub === 1 && !local.knDemoDone[1] && !local._kn2Running) {
+      local._kn2Running = true;
+      local._kn2LitAnim = 0;
+      [350, 720, 1090].forEach((ms, i) => {
+        animState.timers.push(setTimeout(() => {
+          local._kn2LitAnim = i + 1;
+          if (i === 2) {
+            local.knDemoDone[1] = true;
+            local._kn2Running = false;
+          }
+          render();
+        }, ms));
+      });
+    } else if (sub !== 1) {
+      local.knDemoDone[sub] = true;
+    }
+
+    mainEl.querySelectorAll('[data-kn-pick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked) return;
+        audio.tap();
+        local.knPicks[sub] = b.dataset.knPick;
+        local.feedback = null;
+        render();
+      });
+    });
+
+    const startVerify = (isReplay = false) => {
+      local.knVerifyAnimStage = 1;
+      render();
+      const subCues = sub === 0
+        ? [{ ratio: 0.48, fn: () => { local.knVerifyAnimStage = 2; render(); } }]
+        : (sub === 1
+          ? [{ ratio: 0.45, fn: () => { local.knVerifyAnimStage = 2; render(); } }]
+          : [
+              { ratio: 0.42, fn: () => { local.knVerifyAnimStage = 2; render(); } },
+              { ratio: 0.65, fn: () => { local.knVerifyAnimStage = 3; render(); } }
+            ]);
+      runMandatoryVerification({
+        stepIdx: sub === 2 ? 4 : null,
+        stepKey,
+        isReplay,
+        cues: [cueObj(spec.cueId, { postHoldMs: 550, subCues })],
+        onVisualStep: (st) => {
+          if (st === 'done') {
+            local.knDone[sub] = true;
+            if (local.knDone[0] && local.knDone[1] && local.knDone[2]) {
+              finalizeStepDone(4);
+            }
+          }
+        }
+      });
+    };
+    replayFn = startVerify;
+
+    const doCheck = () => {
+      if (pick === spec.ans) {
+        audio.correct();
+        local.feedback = { ok: true, head: '回答正确！', msg: spec.okMsg };
+        if (local.explained[stepKey]) {
+          local.knVerifyAnimStage = sub === 2 ? 3 : 2;
+          local.knDone[sub] = true;
+          if (sub === 2) finalizeStepDone(4);
+          render();
+        } else {
+          startVerify(false);
+        }
+      } else {
+        audio.gentleWrong();
+        recordFirstAttempt(4, false);
+        local.feedback = { ok: false, head: '再想一想', msg: spec.wrongMsg };
+        render();
+      }
+    };
+
+    bindVoiceControls(mainEl);
+    renderMinimalFooter(footerEl, {
+      stepKey,
+      ready: Boolean(pick),
+      missingMsg: '请先判断正确或错误',
+      onCheck: doCheck,
+      onContinue: () => {
+        local.feedback = null;
+        local.narrationSubtitle = '';
+        local.knVerifyAnimStage = 0;
+        if (sub < 2) {
+          local.knSub = sub + 1;
+          session.persist();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+          render();
+        } else {
+          session.advanceNext();
+        }
+      },
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     STEP 5 — 做练习 1/3｜小小分数鉴定师 ★ (§9)
+     ========================================================================== */
+  function renderStep5(mainEl, footerEl) {
+    const stepKey = 'pr1';
+    const locked = Boolean(local.feedback?.ok);
+    const picks = local.pr1Picks;
+    const vStage = local.pr1VerifyAnimStage;
+
+    // Exact equilateral triangle vertices: side=84, height=84*sqrt(3)/2 = 72.746
+    const T = [154, 26];
+    const L = [112, 26 + 72.75];
+    const R = [196, 26 + 72.75];
+    const pt = (i, j) => [
+      T[0] + (i / 3) * (L[0] - T[0]) + (j / 3) * (R[0] - T[0]),
+      T[1] + (i / 3) * (L[1] - T[1]) + (j / 3) * (R[1] - T[1])
+    ];
+    // Original 2 horizontal lines (i+j=1 and i+j=2)
+    const p10 = pt(1, 0), p01 = pt(0, 1);
+    const p20 = pt(2, 0), p02 = pt(0, 2);
+    // New diagonal grid lines for 9 congruent small equilateral triangles (side=28)
+    const p11 = pt(1, 1), p21 = pt(2, 1), p12 = pt(1, 2);
+
+    mainEl.innerHTML = `
+      <p class="duo-q-text">下面哪些图形的涂色部分，表示整个图形的三分之一？（多选）</p>
+
+      <div class="f1-ans-card">
+        <div class="f1-choice-row f1-choice-3">
+          ${['甲', '乙', '丙'].map((opt) => {
+            const sel = picks.includes(opt);
+            const okMark = locked && (opt === '甲' || opt === '丙');
+            return `<button class="f1-choice-btn ${sel ? 'is-selected' : ''} ${okMark ? 'is-correct' : ''}" data-m="${opt}" type="button" ${locked ? 'disabled' : ''}>${opt}</button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="f1-stage-card">
+        <div class="cr-canvas-plain">
+          <svg class="f1-svg" viewBox="0 0 320 148" role="img" aria-label="甲乙丙三个三分之一鉴定图形">
+            <!-- 甲: Square 84x84 split vertically into 3 equal 28px strips -->
+            <g>
+              <rect x="14" y="20" width="28" height="84" fill="#3B82F6" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="${vStage === 1 ? 2.2 : 1.4}"/>
+              <rect x="42" y="20" width="28" height="84" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.4"/>
+              <rect x="70" y="20" width="28" height="84" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.4"/>
+              <text x="56" y="122" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3557">甲${locked && vStage >= 1 ? ' · 1/3' : ''}</text>
+            </g>
+
+            <!-- 乙: Equilateral triangle side=84, horizontal splits at 1/3 & 2/3 height (area ratio 1:3:5!) -->
+            <g>
+              <polygon points="${T[0]},${T[1]} ${L[0]},${L[1]} ${R[0]},${R[1]}" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.5"/>
+              <!-- Top 1/3-height triangle filled blue (stays unchanged!) -->
+              <polygon points="${T[0]},${T[1]} ${p10[0].toFixed(2)},${p10[1].toFixed(2)} ${p01[0].toFixed(2)},${p01[1].toFixed(2)}" fill="#3B82F6"/>
+              <!-- Post-check P1B: 9 congruent equilateral sub-triangles grid (thin solid lines) -->
+              ${locked && vStage >= 2 ? `
+                <g stroke="#1E4E8C" stroke-width="1.3">
+                  <line x1="${p10[0].toFixed(2)}" y1="${p10[1].toFixed(2)}" x2="${p12[0].toFixed(2)}" y2="${p12[1].toFixed(2)}"/>
+                  <line x1="${p20[0].toFixed(2)}" y1="${p20[1].toFixed(2)}" x2="${p21[0].toFixed(2)}" y2="${p21[1].toFixed(2)}"/>
+                  <line x1="${p01[0].toFixed(2)}" y1="${p01[1].toFixed(2)}" x2="${p21[0].toFixed(2)}" y2="${p21[1].toFixed(2)}"/>
+                  <line x1="${p02[0].toFixed(2)}" y1="${p02[1].toFixed(2)}" x2="${p12[0].toFixed(2)}" y2="${p12[1].toFixed(2)}"/>
+                </g>
+              ` : ''}
+              <!-- Original thicker horizontal lines preserved -->
+              <line x1="${p10[0].toFixed(2)}" y1="${p10[1].toFixed(2)}" x2="${p01[0].toFixed(2)}" y2="${p01[1].toFixed(2)}" stroke="#1E3557" stroke-width="1.7"/>
+              <line x1="${p20[0].toFixed(2)}" y1="${p20[1].toFixed(2)}" x2="${p02[0].toFixed(2)}" y2="${p02[1].toFixed(2)}" stroke="#1E3557" stroke-width="1.7"/>
+              <polygon points="${T[0]},${T[1]} ${L[0]},${L[1]} ${R[0]},${R[1]}" fill="none" stroke="#1E3557" stroke-width="1.5"/>
+
+              <!-- P1C row count callouts: 1个 / 3个 / 5个 -->
+              ${locked && vStage >= 3 ? `
+                <g font-size="9.5" font-weight="800" fill="#B45309">
+                  <text x="176" y="44">1个</text>
+                  <text x="188" y="68">3个</text>
+                  <text x="199" y="92">5个</text>
+                </g>
+              ` : ''}
+              <text x="154" y="122" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3557">乙</text>
+              ${locked && vStage >= 3 ? `<text x="154" y="138" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">1个 / 3个 / 5个（不相等）</text>` : ''}
+            </g>
+
+            <!-- 丙: Circle r=42 split into 3 exact 120° sectors -->
+            <g>
+              <path d="${svgSectorPath(268, 62, 42, -90, 30)}" fill="#3B82F6" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="${vStage === 1 ? 2.2 : 1.4}"/>
+              <path d="${svgSectorPath(268, 62, 42, 30, 150)}" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.4"/>
+              <path d="${svgSectorPath(268, 62, 42, 150, 270)}" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.4"/>
+              <text x="268" y="122" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3557">丙${locked && vStage >= 1 ? ' · 1/3' : ''}</text>
+            </g>
+          </svg>
+        </div>
+        ${renderSubtitleStripHtml('')}
+      </div>
+
+      ${renderInFlowFeedbackHtml(stepKey)}
+    `;
+
+    mainEl.querySelectorAll('[data-m]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked) return;
+        audio.tap();
+        const opt = b.dataset.m;
+        const idx = local.pr1Picks.indexOf(opt);
+        if (idx >= 0) local.pr1Picks.splice(idx, 1);
+        else local.pr1Picks.push(opt);
+        local.feedback = null;
+        render();
+      });
+    });
+
+    const startVerify = (isReplay = false) => {
+      local.pr1VerifyAnimStage = 1;
+      render();
+      runMandatoryVerification({
+        stepIdx: 5,
+        stepKey,
+        isReplay,
+        cues: [
+          cueObj('pr1_a', { postHoldMs: 550, onEnter: () => { local.pr1VerifyAnimStage = 1; render(); } }),
+          cueObj('pr1_b', { postHoldMs: 650, onEnter: () => { local.pr1VerifyAnimStage = 2; render(); } }),
+          cueObj('pr1_c', { postHoldMs: 700, onEnter: () => { local.pr1VerifyAnimStage = 3; render(); } })
+        ]
+      });
+    };
+    replayFn = startVerify;
+
+    const doCheck = () => {
+      const s = new Set(local.pr1Picks);
+      const isRight = s.size === 2 && s.has('甲') && s.has('丙');
+      if (isRight) {
+        audio.correct();
+        recordFirstAttempt(5, true);
+        local.feedback = { ok: true, head: '回答正确！', msg: '分成相同的份数，还必须保证每份一样大。' };
+        if (local.explained[stepKey]) {
+          local.pr1VerifyAnimStage = 3;
+          finalizeStepDone(5);
+          render();
+        } else {
+          startVerify(false);
+        }
+      } else {
+        audio.gentleWrong();
+        recordFirstAttempt(5, false);
+        const msg = s.has('乙')
+          ? '看看分成的每份是否一样大。'
+          : '还要找一找其他平均分成3份的图形。';
+        local.feedback = { ok: false, head: '再仔细看看', msg };
+        render();
+      }
+    };
+
+    bindVoiceControls(mainEl);
+    renderMinimalFooter(footerEl, {
+      stepKey,
+      ready: picks.length > 0,
+      missingMsg: '请至少选择一个图形',
+      onCheck: doCheck,
+      onContinue: () => session.advanceNext(),
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     STEP 6 — 做练习 2/3｜舞台灯光设计师 ★★ (§10)
+     ========================================================================== */
+  function renderStep6(mainEl, footerEl) {
+    const stepKey = 'pr2';
+    const locked = Boolean(local.feedback?.ok);
+    const selSet = new Set(local.pr2Selected);
+    const vStage = local.pr2VerifyAnimStage;
+
+    // Exact annular ring: cx=160, cy=124, R=104 (scaled from 112/48 ratio => r=44.6), 8 exact 45° sectors starting -90°
+    // Actually keep exact R=112, r=48 inside viewBox 0 0 320 264 (cx=160, cy=128) as specified in §10!
+    const cx = 160, cy = 128, R = 112, r = 48;
+
+    mainEl.innerHTML = `
+      <p class="duo-q-text">一块圆形舞台灯板的发光圆环被平均分成8个区域。请点亮整个发光圆环的八分之五。</p>
+
+      <div class="f1-stage-card">
+        ${!locked ? `<div class="f1-inline-bubble" style="margin:0 auto 6px;">点击任意灯区，点亮其中 5 块。</div>` : ''}
+        <div class="cr-canvas-plain">
+          <svg id="pr2-svg" class="f1-svg" viewBox="0 0 320 264" role="img" aria-label="圆形舞台灯板8等分圆环">
+            <!-- Outer stage lamp housing -->
+            <circle cx="${cx}" cy="${cy}" r="${R + 7}" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+            ${!locked ? `<circle cx="${cx}" cy="${cy}" r="${R + 4}" fill="none" stroke="#F59E0B" stroke-width="2" class="f1-ring-breathe"/>` : ''}
+
+            <!-- 8 exact 45° annular sectors -->
+            ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+              const a0 = -90 + i * 45;
+              const a1 = a0 + 45;
+              const isLit = selSet.has(i);
+              return `
+                <path data-sector="${i}" d="${svgAnnularSectorPath(cx, cy, R, r, a0, a1)}"
+                  fill="${isLit ? '#3B82F6' : '#E5EAF1'}"
+                  stroke="${vStage === 1 ? '#F59E0B' : (isLit && vStage === 2 ? '#93C5FD' : '#1E3557')}"
+                  stroke-width="${vStage === 1 ? 2.4 : 1.6}"
+                  style="cursor:${locked ? 'default' : 'pointer'};${isLit && vStage === 2 ? 'filter:drop-shadow(0 0 5px rgba(59,130,246,0.55));' : ''}"/>
+              `;
+            }).join('')}
+
+            <!-- Non-interactive dark central support hub (NOT part of the mathematical whole!) -->
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="#1E293B" stroke="${vStage === 1 ? '#F59E0B' : '#334155'}" stroke-width="2" pointer-events="none"/>
+            <circle cx="${cx}" cy="${cy}" r="${r - 12}" fill="#0F172A" stroke="#334155" stroke-width="1" pointer-events="none"/>
+            <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#94A3B8" pointer-events="none">中心支架</text>
+          </svg>
+        </div>
+
+        <div class="f1-pr2-stat">
+          <span>已点亮 <strong>${selSet.size}</strong> 块</span>
+          ${locked && vStage >= 2 ? `<span class="f1-pr2-frac">→ ${renderFracDisplay(5, 8, { size: 'sm' })}（八分之五）</span>` : ''}
+        </div>
+
+        ${renderSubtitleStripHtml('')}
+      </div>
+
+      ${renderInFlowFeedbackHtml(stepKey)}
+    `;
+
+    mainEl.querySelectorAll('[data-sector]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (locked) return;
+        audio.tap();
+        const idx = Number(el.dataset.sector);
+        const pos = local.pr2Selected.indexOf(idx);
+        if (pos >= 0) local.pr2Selected.splice(pos, 1);
+        else local.pr2Selected.push(idx);
+        local.pr2Selected.sort((a, b) => a - b);
+        local.feedback = null;
+        session.persist();
+        render();
+      });
+    });
+
+    const startVerify = (isReplay = false) => {
+      local.pr2VerifyAnimStage = 1;
+      render();
+      runMandatoryVerification({
+        stepIdx: 6,
+        stepKey,
+        isReplay,
+        cues: [
+          cueObj('pr2_a', { postHoldMs: 500, onEnter: () => { local.pr2VerifyAnimStage = 1; render(); } }),
+          cueObj('pr2_b', { postHoldMs: 650, onEnter: () => { local.pr2VerifyAnimStage = 2; render(); } })
+        ]
+      });
+    };
+    replayFn = startVerify;
+
+    const doCheck = () => {
+      if (selSet.size === 5) {
+        audio.correct();
+        recordFirstAttempt(6, true);
+        local.feedback = { ok: true, head: '回答正确！', msg: '8等份，取5份，就是八分之五。' };
+        if (local.explained[stepKey]) {
+          local.pr2VerifyAnimStage = 2;
+          finalizeStepDone(6);
+          render();
+        } else {
+          startVerify(false);
+        }
+      } else {
+        audio.gentleWrong();
+        recordFirstAttempt(6, false);
+        local.feedback = { ok: false, head: '再数一数', msg: '八分之五表示8个一样大的区域中取5个，请数一数已点亮的区域。' };
+        render();
+      }
+    };
+
+    bindVoiceControls(mainEl);
+    renderMinimalFooter(footerEl, {
+      stepKey,
+      ready: selSet.size > 0,
+      missingMsg: '请点击圆环上的灯区点亮',
+      onCheck: doCheck,
+      onContinue: () => session.advanceNext(),
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     STEP 7 — 做练习 3/3｜藏起来的分数 ★★★ (§11)
+     ========================================================================== */
+  function renderStep7(mainEl, footerEl) {
+    const stepKey = 'pr3';
+    const locked = Boolean(local.feedback?.ok);
+    const checked = Boolean(local.feedback);
+    const vStage = local.pr3VerifyAnimStage;
+
+    // Exact 4u x 2u, u=48 -> W=192, H=96 at x0=64, y0=20
+    const x0 = 64, y0 = 20, u = 48;
+
+    mainEl.innerHTML = `
+      <p class="duo-q-text">蓝色部分占整个长方形的几分之几？</p>
+
+      <div class="f1-ans-card">
+        <div class="f1-ans-row-center">
+          ${renderFracInput('pr3Num', 'pr3Den', local.pr3Num, local.pr3Den, {
+            activeKey: local.activeBlankKey,
+            locked,
+            checked,
+            numOk: parsePosInt(local.pr3Num) === 1,
+            denOk: parsePosInt(local.pr3Den) === 8
+          })}
+        </div>
+      </div>
+
+      <div class="f1-stage-card">
+        <div class="cr-canvas-plain">
+          <svg class="f1-svg" viewBox="0 0 320 144" role="img" aria-label="藏起来的分数长方形图">
+            <!-- Base whole rectangle -->
+            <rect x="${x0}" y="${y0}" width="${4 * u}" height="${2 * u}" fill="#F8F3E6" stroke="#1E3557" stroke-width="2"/>
+            <!-- Blue cell: bottom-right-left [2u,3u]x[u,2u] -->
+            <rect x="${x0 + 2 * u}" y="${y0 + u}" width="${u}" height="${u}" fill="#3B82F6"/>
+
+            <!-- Post-check P3B: split left 2u x 2u into 4 equal u x u squares -->
+            ${locked && vStage >= 2 ? `
+              <g stroke="#2563EB" stroke-width="1.5">
+                <line x1="${x0 + u}" y1="${y0}" x2="${x0 + u}" y2="${y0 + 2 * u}"/>
+                <line x1="${x0}" y1="${y0 + u}" x2="${x0 + 2 * u}" y2="${y0 + u}"/>
+              </g>
+            ` : ''}
+
+            <!-- Post-check P3C: split top-right 2u x u into 2 equal u x u squares -->
+            ${locked && vStage >= 3 ? `
+              <line x1="${x0 + 3 * u}" y1="${y0}" x2="${x0 + 3 * u}" y2="${y0 + u}" stroke="#2563EB" stroke-width="1.5"/>
+            ` : ''}
+
+            <!-- Original 3 solid lines ALWAYS thicker & preserved -->
+            <line x1="${x0 + 2 * u}" y1="${y0}" x2="${x0 + 2 * u}" y2="${y0 + 2 * u}" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="2"/>
+            <line x1="${x0 + 2 * u}" y1="${y0 + u}" x2="${x0 + 4 * u}" y2="${y0 + u}" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="2"/>
+            <line x1="${x0 + 3 * u}" y1="${y0 + u}" x2="${x0 + 3 * u}" y2="${y0 + 2 * u}" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="2"/>
+            <rect x="${x0}" y="${y0}" width="${4 * u}" height="${2 * u}" fill="none" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="2"/>
+
+            <!-- P3D: 8 equal cells counted (outline only, non-blue stay unfilled!) + 1/8 conclusion -->
+            ${locked && vStage >= 4 ? `
+              <g>
+                ${[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => {
+                  const r = Math.floor(idx / 4), c = idx % 4;
+                  const isBlue = r === 1 && c === 2;
+                  return `<text x="${x0 + c * u + u / 2}" y="${y0 + r * u + u / 2}" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="800" fill="${isBlue ? '#FFFFFF' : '#475569'}">${idx + 1}</text>`;
+                }).join('')}
+                <rect x="${x0 + 2 * u}" y="${y0 + u}" width="${u}" height="${u}" fill="none" stroke="#F59E0B" stroke-width="2.6"/>
+                <text x="160" y="134" text-anchor="middle" font-size="12" font-weight="900" fill="#1E4E8C">共 8 个一样大的小正方形，蓝色占 1 份 → 1/8</text>
+              </g>
+            ` : ''}
+          </svg>
+        </div>
+
+        ${renderSubtitleStripHtml('')}
+      </div>
+
+      ${!locked ? renderCollapsibleHint(Boolean(local.hintsOpen[7]), '先看蓝色小正方形的大小，想一想左边的正方形和右上角的长方形里，各能装下几个这样的小正方形？') : ''}
+
+      ${renderInFlowFeedbackHtml(stepKey)}
+    `;
+
+    mainEl.querySelector('#btn-step-hint')?.addEventListener('click', () => {
+      audio.tap();
+      local.hintsOpen[7] = true;
+      render();
+    });
+
+    const startVerify = (isReplay = false) => {
+      local.pr3VerifyAnimStage = 1;
+      render();
+      runMandatoryVerification({
+        stepIdx: 7,
+        stepKey,
+        isReplay,
+        cues: [
+          cueObj('pr3_a', { postHoldMs: 550, onEnter: () => { local.pr3VerifyAnimStage = 1; render(); } }),
+          cueObj('pr3_b', { postHoldMs: 650, onEnter: () => { local.pr3VerifyAnimStage = 2; render(); } }),
+          cueObj('pr3_c', { postHoldMs: 650, onEnter: () => { local.pr3VerifyAnimStage = 3; render(); } }),
+          cueObj('pr3_d', { postHoldMs: 750, onEnter: () => { local.pr3VerifyAnimStage = 4; render(); } })
+        ]
+      });
+    };
+    replayFn = startVerify;
+
+    const doCheck = () => {
+      keypad.close();
+      local.activeBlankKey = null;
+      const n = parsePosInt(local.pr3Num);
+      const d = parsePosInt(local.pr3Den);
+      if (n === 1 && d === 8) {
+        audio.correct();
+        recordFirstAttempt(7, true);
+        local.feedback = { ok: true, head: '回答正确！', msg: '先平均分成相同大小的份，再数整体有几份、涂色占几份。' };
+        if (local.explained[stepKey]) {
+          local.pr3VerifyAnimStage = 4;
+          finalizeStepDone(7);
+          render();
+        } else {
+          startVerify(false);
+        }
+      } else {
+        audio.gentleWrong();
+        recordFirstAttempt(7, false);
+        const msg = (n === 1 && d === 4)
+          ? '虽然看见4块，但它们并不一样大。试着想想，整个图形可以分成几个和蓝色部分一样大的小块？'
+          : '找出与蓝色小正方形一样大的份，再数整个长方形一共有几份。';
+        local.feedback = { ok: false, head: '再仔细想想', msg };
+        render();
+      }
+    };
+
+    bindFractionInputs(mainEl, 'pr3Num', 'pr3Den',
+      () => local.pr3Num, (v) => { local.pr3Num = v; },
+      () => local.pr3Den, (v) => { local.pr3Den = v; },
+      { locked, onCheck: doCheck }
+    );
+    bindVoiceControls(mainEl);
+
+    const ready = parsePosInt(local.pr3Num) !== null && parsePosInt(local.pr3Den) !== null;
+    renderMinimalFooter(footerEl, {
+      stepKey,
+      ready,
+      missingMsg: '填写分子和分母后点击检查',
+      onCheck: doCheck,
+      onContinue: () => session.advanceNext(), // triggers onVictory -> enterOutro()
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     OUTRO — 课后｜阿尔忒弥斯神祇独白与局部知识脉络 (§12)
+     ========================================================================== */
+  function renderOutroScene() {
+    if (outroCtrl) {
+      outroCtrl.destroy();
+      outroCtrl = null;
+    }
+    const name = state.studentName || 'Melody';
+    outroCtrl = mountLessonOutro(container, {
+      god: 'artemis',
+      unitLabel: '第六单元 · 第1课',
+      lessonTitle: '分一分（一）',
+      sceneTitle: '今天的数学发现',
+      studentName: name,
+      soundEnabled: Boolean(state.soundEnabled),
+      alreadyCompletedOnce: Boolean(local.outroCompletedOnce),
+      graph: {
+        centerTitle: '分一分（一）',
+        centerSub: '新的计数单位',
+        pastLeft: '整数除法',
+        pastLeftEdge: '平均分',
+        pastRight: '长度与面积',
+        pastRightEdge: '计量单位',
+        futures: ['小数', '分数运算', '比与比例']
+      },
+      cues: [
+        {
+          id: 'outro_e1',
+          text: `${name}，你有没有发现，今天的分数其实和我们以前学过的知识有着密切的联系？`,
+          audioUrl: T07_L1_AUDIO.outro_e1?.url || '',
+          dur: T07_L1_AUDIO.outro_e1?.dur || 5.2
+        },
+        {
+          id: 'outro_e2',
+          text: '整数3表示3个一，而四分之三表示3个四分之一。我们只是换了一种计数单位。',
+          audioUrl: T07_L1_AUDIO.outro_e2?.url || '',
+          dur: T07_L1_AUDIO.outro_e2?.dur || 6.0
+        },
+        {
+          id: 'outro_e3',
+          text: '以前的除法教会了我们平均分，长度和面积教会了我们用统一的单位进行测量。',
+          audioUrl: T07_L1_AUDIO.outro_e3?.url || '',
+          dur: T07_L1_AUDIO.outro_e3?.dur || 5.6
+        },
+        {
+          id: 'outro_e4',
+          text: '将来学习小数、分数运算和比例时，我们还会用到今天的发现。',
+          audioUrl: T07_L1_AUDIO.outro_e4?.url || '',
+          dur: T07_L1_AUDIO.outro_e4?.dur || 4.8
+        },
+        {
+          id: 'outro_e5',
+          text: '你又为自己的数学知识世界增添了一块重要的基石！',
+          audioUrl: T07_L1_AUDIO.outro_e5?.url || '',
+          dur: T07_L1_AUDIO.outro_e5?.dur || 3.8
+        }
+      ],
+      onCompletedOnce: () => {
+        local.outroCompletedOnce = true;
+        session.persist();
+      },
+      onBack: () => {
+        session.leave();
+      },
+      onFinish: () => {
+        finishLesson();
+      }
+    });
+  }
+
+  /* ==========================================================================
+     MAIN RENDER ROUTER
+     ========================================================================== */
+  function render() {
+    replayFn = null;
+
+    if (local.phase === 'victory' || local.step >= TOTAL_STEPS) {
+      renderVictoryScreen(container, {
+        badgeKey: 'pie',
+        kickerText: '分割神殿 · 阿尔忒弥斯新月勋章',
+        studentName: state.studentName,
+        subText: '你用平均分与新的计数单位，成功点亮了《分一分（一）》！',
+        correctCount: local.correctCount,
+        totalSteps: TOTAL_STEPS,
+        earnedStars: 3,
+        earnedEnergy: 30,
+        animState,
+        onHome: () => { cleanupActive(); onBack(); },
+        onNotes: openNotes
+      });
+      return;
+    }
+
+    if (local.phase === 'outro') {
+      renderOutroScene();
+      return;
+    }
+
+    const { mainEl, footerEl } = renderLessonShell(container, {
+      unitHeader: '第六单元 · 认识分数',
+      lessonSub: '第1课 · 分一分（一）',
+      kpBanner: STEP_KP_BANNERS[local.step] || STEP_KP_BANNERS[0],
+      step: local.step,
+      totalSteps: TOTAL_STEPS,
+      phaseCounts: [4, 1, 3],
+      session,
+      onBack: () => session.leave(),
+      onNotes: openNotes
+    });
+
+    mainEl.classList.add('f1-main');
+
+    switch (local.step) {
+      case 0: renderStep0(mainEl, footerEl); break;
+      case 1: renderStep1(mainEl, footerEl); break;
+      case 2: renderStep2(mainEl, footerEl); break;
+      case 3: renderStep3(mainEl, footerEl); break;
+      case 4: renderStep4(mainEl, footerEl); break;
+      case 5: renderStep5(mainEl, footerEl); break;
+      case 6: renderStep6(mainEl, footerEl); break;
+      case 7: renderStep7(mainEl, footerEl); break;
+      default: renderStep0(mainEl, footerEl); break;
+    }
+  }
+
+  render();
+
+  return {
+    destroy() {
+      cleanupActive();
+      session.destroy();
+      keypad.close();
+    }
+  };
+}

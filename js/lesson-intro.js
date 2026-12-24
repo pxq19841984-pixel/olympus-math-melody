@@ -5,15 +5,15 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=199';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=199';
+import { audio } from './audio.js?v=200';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=200';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=199',
+    godImg: './assets/processed/god_01_zeus.webp?v=200',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -21,7 +21,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=199',
+    godImg: './assets/processed/god_02_athena.webp?v=200',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -29,7 +29,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=199',
+    godImg: './assets/processed/god_03_hermes.webp?v=200',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -37,7 +37,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=199',
+    godImg: './assets/processed/god_04_themis.webp?v=200',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -45,7 +45,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=199',
+    godImg: './assets/processed/god_05_urania.webp?v=200',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -53,7 +53,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=199',
+    godImg: './assets/processed/god_06_demeter.webp?v=200',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -61,7 +61,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=199',
+    godImg: './assets/processed/god_07_artemis.webp?v=200',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '清亮 · 干净 · 年轻灵动'
@@ -69,7 +69,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=199',
+    godImg: './assets/processed/god_08_poseidon.webp?v=200',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -77,7 +77,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=199',
+    godImg: './assets/processed/god_09_apollo.webp?v=200',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -370,6 +370,19 @@ const LESSON_INTROS = {
       '{NAME}，你知道吗？给房间铺地板、制作美术印章，甚至在屋顶安装太阳能板，都需要知道一个面有多大。',
       '如果两个图形的形状不同，我们又该怎样比较它们的大小呢？',
       '今天，就让我们动手拼一拼、数一数，认识面积。'
+    ]
+  },
+  't07-l1': {
+    god: 'artemis',
+    unitLabel: '第六单元 · 第 1 课',
+    lessonTitle: '分一分（一）',
+    propType: 'artemis_fraction_intro',
+    dur: 21.63,
+    starts: [0.1, 7.17, 15.47],
+    lines: [
+      '{NAME}，以前我们学过除法，把4个苹果平均分给2个人，每人得到2个。',
+      '可是，只有一块巧克力，要平均分给4个人，每个人得到的还不到一整块，该用什么数表示呢？',
+      '今天，我们来认识一种新的数，让不足一整块的数量也能被准确地表达出来。'
     ]
   }
 };
@@ -903,6 +916,55 @@ function renderScenePropSVG(propType) {
         </div>
       `;
 
+    case 'artemis_fraction_intro':
+      // 第六单元第1课 分一分（一）: O1(stage 0) 4苹果左、右、左、右依次分入2盘得2 -> O2(stage 1) 1块巧克力3条线切4等份移入4盘显「?」 -> O3(stage 2) 静置保留不循环
+      return `
+        <div class="intro-micro-svg-card" aria-hidden="true">
+          <svg viewBox="0 0 156 122">
+            <defs>
+              <linearGradient id="afChoc" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#9A5D38"/>
+                <stop offset="100%" stop-color="#613318"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Stage 0 (O1): 4 identical apples transferring Left -> Right -> Left -> Right into 2 plates showing 2 -->
+            <g class="af-scene-apples">
+              <ellipse cx="48" cy="84" rx="26" ry="9" fill="rgba(255,244,218,0.16)" stroke="#C8B082" stroke-width="1.2"/>
+              <ellipse cx="108" cy="84" rx="26" ry="9" fill="rgba(255,244,218,0.16)" stroke="#C8B082" stroke-width="1.2"/>
+              <!-- 4 apples start at top row (y=28) and glide sequentially to plates -->
+              <g class="af-ap af-ap-1"><circle cx="42" cy="28" r="8" fill="#E05248" stroke="#FFB3AA" stroke-width="1"/><path d="M42 20 Q45 15 48 18" fill="none" stroke="#8AD89E" stroke-width="1.6" stroke-linecap="round"/></g>
+              <g class="af-ap af-ap-2"><circle cx="66" cy="28" r="8" fill="#E05248" stroke="#FFB3AA" stroke-width="1"/><path d="M66 20 Q69 15 72 18" fill="none" stroke="#8AD89E" stroke-width="1.6" stroke-linecap="round"/></g>
+              <g class="af-ap af-ap-3"><circle cx="90" cy="28" r="8" fill="#E05248" stroke="#FFB3AA" stroke-width="1"/><path d="M90 20 Q93 15 96 18" fill="none" stroke="#8AD89E" stroke-width="1.6" stroke-linecap="round"/></g>
+              <g class="af-ap af-ap-4"><circle cx="114" cy="28" r="8" fill="#E05248" stroke="#FFB3AA" stroke-width="1"/><path d="M114 20 Q117 15 120 18" fill="none" stroke="#8AD89E" stroke-width="1.6" stroke-linecap="round"/></g>
+              <text class="af-ap-num" x="48" y="106" text-anchor="middle" font-size="13" font-weight="900" fill="#FFE6A3">2</text>
+              <text class="af-ap-num" x="108" y="106" text-anchor="middle" font-size="13" font-weight="900" fill="#FFE6A3">2</text>
+            </g>
+
+            <!-- Stage 1 & 2 (O2 & O3): 1 chocolate bar cut into 4 equal quarters into 4 plates showing "?" (NEVER 1/4!) -->
+            <g class="af-scene-choc">
+              <!-- Original whole outline stays visible -->
+              <rect x="38" y="18" width="80" height="32" rx="2.5" fill="rgba(255,255,255,0.05)" stroke="rgba(217,194,138,0.45)" stroke-width="1"/>
+              <!-- 4 plates -->
+              <ellipse cx="26" cy="84" rx="15" ry="7" fill="rgba(255,244,218,0.16)" stroke="#C8B082" stroke-width="1.1"/>
+              <ellipse cx="61" cy="84" rx="15" ry="7" fill="rgba(255,244,218,0.16)" stroke="#C8B082" stroke-width="1.1"/>
+              <ellipse cx="95" cy="84" rx="15" ry="7" fill="rgba(255,244,218,0.16)" stroke="#C8B082" stroke-width="1.1"/>
+              <ellipse cx="130" cy="84" rx="15" ry="7" fill="rgba(255,244,218,0.16)" stroke="#C8B082" stroke-width="1.1"/>
+              <!-- 4 equal 20x32 pieces gliding cleanly into 4 plates -->
+              <rect class="af-ch af-ch-1" x="38" y="18" width="20" height="32" rx="1.8" fill="url(#afChoc)" stroke="#E3C096" stroke-width="1.1"/>
+              <rect class="af-ch af-ch-2" x="58" y="18" width="20" height="32" rx="1.8" fill="url(#afChoc)" stroke="#E3C096" stroke-width="1.1"/>
+              <rect class="af-ch af-ch-3" x="78" y="18" width="20" height="32" rx="1.8" fill="url(#afChoc)" stroke="#E3C096" stroke-width="1.1"/>
+              <rect class="af-ch af-ch-4" x="98" y="18" width="20" height="32" rx="1.8" fill="url(#afChoc)" stroke="#E3C096" stroke-width="1.1"/>
+              <!-- Question marks only -->
+              <text class="af-ch-q" x="26" y="108" text-anchor="middle" font-size="13" font-weight="900" fill="#BFD6F2">?</text>
+              <text class="af-ch-q" x="61" y="108" text-anchor="middle" font-size="13" font-weight="900" fill="#BFD6F2">?</text>
+              <text class="af-ch-q" x="95" y="108" text-anchor="middle" font-size="13" font-weight="900" fill="#BFD6F2">?</text>
+              <text class="af-ch-q" x="130" y="108" text-anchor="middle" font-size="13" font-weight="900" fill="#BFD6F2">?</text>
+            </g>
+          </svg>
+        </div>
+      `;
+
     default:
       // Glowing Olympus emblem card tailored cleanly for other lessons
       return `
@@ -1112,10 +1174,15 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
     lit: false
   }));
 
-  // Sync visual micro-demo stages cleanly to narration progress (4 stages for quad_rails, 3 stages for others!)
+  // Sync visual micro-demo stages cleanly to narration progress (4 stages for quad_rails, exact line starts for artemis_fraction_intro, 3 stages for others!)
   const isFourStage = cfg.propType === 'quad_rails';
-  const stageT1 = isFourStage ? totalDur * 0.22 : Math.max(1.8, Math.min(totalDur * 0.34, (cfg.starts && cfg.starts[1]) ? cfg.starts[1] * 0.72 : totalDur * 0.25));
-  const stageT2 = isFourStage ? totalDur * 0.48 : Math.max(stageT1 + 2.0, Math.min(totalDur * 0.68, (cfg.starts && cfg.starts[2]) ? cfg.starts[2] * 0.85 : totalDur * 0.56));
+  const isExactLineStage = cfg.propType === 'artemis_fraction_intro' && Array.isArray(cfg.starts) && cfg.starts.length >= 3;
+  const stageT1 = isExactLineStage
+    ? cfg.starts[1]
+    : (isFourStage ? totalDur * 0.22 : Math.max(1.8, Math.min(totalDur * 0.34, (cfg.starts && cfg.starts[1]) ? cfg.starts[1] * 0.72 : totalDur * 0.25)));
+  const stageT2 = isExactLineStage
+    ? cfg.starts[2]
+    : (isFourStage ? totalDur * 0.48 : Math.max(stageT1 + 2.0, Math.min(totalDur * 0.68, (cfg.starts && cfg.starts[2]) ? cfg.starts[2] * 0.85 : totalDur * 0.56)));
   const stageT3 = totalDur * 0.74;
   let curStage = -1;
 
