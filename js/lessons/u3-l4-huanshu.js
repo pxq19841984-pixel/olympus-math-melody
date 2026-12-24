@@ -1,31 +1,41 @@
 // Unit 3 Lesson 4: 换数游戏（第三单元 · 等量代换）
-// Strictly follows the user's finalized 8-screen specification:
-// 0: ① 学例题 1/4 — 手工材料重新分配（和不变的规律：368 + 127 = [338] + 157，Melody & 乐乐卡通头像对话）
-// 1: ① 学例题 2/4 — 减法换数游戏（差不变的规律：368 − 127 = [348] − 107，含可展开提示）
-// 2: ① 学例题 3/4 — 印刷店的排版方案（积不变的规律：36 × 12 = [144] × 3，含默认收起「查看排版图示」）
-// 3: ① 学例题 4/4 — 文具店里的价格（商不变的规律：36 ÷ 12 = [9] ÷ 3，极简无冗余卡片）
-// 4: ② 理知识     — 归纳四种换数规律（4 组单选：加/减/乘/除，答案：A/B/A/B）
-// 5: ③ 做练习 1/3 — ★☆☆ 补全等式（基础巩固：382、520、15、768）
-// 6: ③ 做练习 2/3 — ★★☆ 运动会队列调整（生活应用：2 排、3 排，无冗余原队列卡片，含可展开提示）
-// 7: ③ 做练习 3/3 — ★★★ 神秘算式挑战（思维挑战必做：179、32、3、99，含可展开提示）
+// 11-step interactive edition (4 学例题 + 4 理知识动画归纳 + 3 做练习):
+// 0: ① 学例题 1/4 — 手工材料重新分配（和不变：368 + 127 = [338] + 157）
+// 1: ① 学例题 2/4 — 减法换数游戏（差不变：368 − 127 = [348] − 107）
+// 2: ① 学例题 3/4 — 印刷店的排版方案（积不变：36 × 12 = [144] × 3 + 答对后自动播放 1张12券 -> 4张同比例3券 动画）
+// 3: ① 学例题 4/4 — 文具店里的价格（商不变：36 ÷ 12 = [9] ÷ 3）
+// 4: ② 理知识 1/4 — 和不变（8+4=12 -> 10+2=12 真实圆珠移动变色动画）
+// 5: ② 理知识 2/4 — 差不变（8−3=5 -> 10−5=5 双条同步延长 + 绿色差值标尺刚性平移）
+// 6: ② 理知识 3/4 — 积不变（2×6=12 -> 4×3=12 12颗圆珠真实移动重排）
+// 7: ② 理知识 4/4 — 商不变（12÷3=4 -> 24÷6=4 4组每组同步+3颗）
+// 8: ③ 做练习 1/3 — ★☆☆ 补全等式（382、520、15、768）
+// 9: ③ 做练习 2/3 — ★★☆ 运动会队列调整（2排、3排 + 答对后自动依次播放 60 名学生真实队列移动动画）
+// 10: ③ 做练习 3/3 — ★★★ 神秘算式挑战（179、32、3、99）
 
-import { audio } from '../audio.js?v=198';
-import { createLessonSession } from '../lesson-session.js?v=198';
-import { keypad } from '../keypad.js?v=198';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=198';
+import { audio } from '../audio.js?v=199';
+import { createLessonSession } from '../lesson-session.js?v=199';
+import { keypad } from '../keypad.js?v=199';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=199';
 
-const TOTAL_STEPS = 8;
+const TOTAL_STEPS = 11;
+const SCHEMA_VER = 2;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">和不变的规律</span>',
   '★ 知识点 2：<span class="kp-text-gold">差不变的规律</span>',
   '★ 知识点 3：<span class="kp-text-gold">积不变的规律</span>',
   '★ 知识点 4：<span class="kp-text-gold">商不变的规律</span>',
-  '★ 理知识：归纳<span class="kp-text-gold">四种换数规律</span>',
+  '★ 理知识 1/4：<span class="kp-text-gold">和不变的规律</span>',
+  '★ 理知识 2/4：<span class="kp-text-gold">差不变的规律</span>',
+  '★ 理知识 3/4：<span class="kp-text-gold">积不变的规律</span>',
+  '★ 理知识 4/4：<span class="kp-text-gold">商不变的规律</span>',
   '★ 做练习 · ★☆☆ 补全等式（<span class="kp-text-gold">基础巩固</span>）',
   '★ 做练习 · ★★☆ 运动会队列调整（<span class="kp-text-gold">生活应用</span>）',
   '★ 做练习 · ★★★ 神秘算式挑战（<span class="kp-text-gold">思维挑战</span>）'
 ];
+
+const clamp01 = (v) => (v < 0 ? 0 : (v > 1 ? 1 : v));
+const easeIO = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 /* ============================================================================
    CARTOON CHIBI AVATARS — Melody (Girl) & 乐乐 (Boy)
@@ -34,26 +44,19 @@ function renderMelodyAvatarSVG() {
   return `
     <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" style="flex-shrink:0;border-radius:50%;box-shadow:0 2px 6px rgba(20,40,70,0.12);">
       <circle cx="32" cy="32" r="31" fill="#FDEBD2" stroke="#E5B96B" stroke-width="2"/>
-      <!-- Cute twin buns -->
       <circle cx="15" cy="21" r="7.5" fill="#4A3228"/>
       <circle cx="49" cy="21" r="7.5" fill="#4A3228"/>
       <circle cx="15.5" cy="22" r="3" fill="#E67E66"/>
       <circle cx="48.5" cy="22" r="3" fill="#E67E66"/>
-      <!-- Shoulders / dress -->
       <path d="M14 60 C16 48 23 44 32 44 C41 44 48 48 50 60 Z" fill="#E8846B"/>
       <path d="M25 45 Q32 51 39 45 L36 52 H28 Z" fill="#FFF7EB"/>
-      <!-- Hair back & bangs -->
       <ellipse cx="32" cy="31" rx="18" ry="17" fill="#4A3228"/>
-      <!-- Face -->
       <circle cx="32" cy="34" r="14" fill="#FFE0C2"/>
-      <!-- Soft bangs -->
       <path d="M18 30 C20 20 26 17 32 17 C38 17 44 20 46 30 C42 25 37 24 32 25 C27 24 22 25 18 30 Z" fill="#4A3228"/>
-      <!-- Eyes + sparkles -->
       <circle cx="26.5" cy="34.5" r="2.2" fill="#231F20"/>
       <circle cx="37.5" cy="34.5" r="2.2" fill="#231F20"/>
       <circle cx="25.8" cy="33.7" r="0.8" fill="#FFFFFF"/>
       <circle cx="36.8" cy="33.7" r="0.8" fill="#FFFFFF"/>
-      <!-- Rosy cheeks & happy smile -->
       <ellipse cx="22.5" cy="37.8" rx="2.7" ry="1.6" fill="#F59B92" opacity="0.65"/>
       <ellipse cx="41.5" cy="37.8" rx="2.7" ry="1.6" fill="#F59B92" opacity="0.65"/>
       <path d="M28.5 39.2 Q32 42.5 35.5 39.2" fill="none" stroke="#9C4E3A" stroke-width="1.8" stroke-linecap="round"/>
@@ -65,23 +68,17 @@ function renderLeleAvatarSVG() {
   return `
     <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" style="flex-shrink:0;border-radius:50%;box-shadow:0 2px 6px rgba(20,40,70,0.12);">
       <circle cx="32" cy="32" r="31" fill="#E3F0FB" stroke="#7BAED9" stroke-width="2"/>
-      <!-- Shoulders / hoodie -->
       <path d="M14 60 C16 48 23 44 32 44 C41 44 48 48 50 60 Z" fill="#4A85BD"/>
       <path d="M26 45 Q32 50 38 45" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-      <!-- Ears -->
       <circle cx="17.5" cy="34.5" r="3.2" fill="#FAD7B8"/>
       <circle cx="46.5" cy="34.5" r="3.2" fill="#FAD7B8"/>
-      <!-- Face -->
       <circle cx="32" cy="34" r="14" fill="#FFE0C2"/>
-      <!-- Playful spiky boy hair -->
       <path d="M17 32 C17 20 23 14 33 14 C42 14 48 20 47 32 C45 26 42 24 38 25 C36 22 31 21 28 24 C24 23 20 26 17 32 Z" fill="#2E3B4E"/>
       <path d="M27 15 L31 10 L35 15" fill="#2E3B4E"/>
-      <!-- Eyes + sparkles -->
       <circle cx="26.5" cy="34.5" r="2.2" fill="#231F20"/>
       <circle cx="37.5" cy="34.5" r="2.2" fill="#231F20"/>
       <circle cx="25.8" cy="33.7" r="0.8" fill="#FFFFFF"/>
       <circle cx="36.8" cy="33.7" r="0.8" fill="#FFFFFF"/>
-      <!-- Rosy cheeks & cheerful grin -->
       <ellipse cx="22.5" cy="37.8" rx="2.6" ry="1.5" fill="#F49B8E" opacity="0.58"/>
       <ellipse cx="41.5" cy="37.8" rx="2.6" ry="1.5" fill="#F49B8E" opacity="0.58"/>
       <path d="M28 38.8 Q32 43 36 38.8" fill="none" stroke="#8C4A36" stroke-width="1.8" stroke-linecap="round"/>
@@ -89,69 +86,29 @@ function renderLeleAvatarSVG() {
   `;
 }
 
-/* ============================================================================
-   COLLAPSIBLE PRINT LAYOUT VISUAL (Step 2 — 积不变的规律)
-   Shows 1 original sheet (12 tickets) = 4 new sheets (3 tickets each)
-   ============================================================================ */
-function renderPrintLayoutSVG(revealed = false) {
-  const smallCells = [];
-  for (let r = 0; r < 3; r += 1) {
-    for (let c = 0; c < 4; c += 1) {
-      smallCells.push(`<rect x="${12 + c * 26}" y="${10 + r * 20}" width="22" height="16" rx="3.5" fill="#DCEBFB" stroke="#7AAAD6" stroke-width="1.2"/>`);
-    }
-  }
-  const oneNewSheet = `
-    <svg viewBox="0 0 116 68" width="100%" style="display:block;" aria-hidden="true">
-      <rect x="2" y="2" width="112" height="64" rx="7" fill="#FFFDF7" stroke="#C8A054" stroke-width="1.5"/>
-      <rect x="8" y="8" width="100" height="15" rx="3.5" fill="#F2D9A2" stroke="#C89E4C" stroke-width="1.1"/>
-      <rect x="8" y="26.5" width="100" height="15" rx="3.5" fill="#F2D9A2" stroke="#C89E4C" stroke-width="1.1"/>
-      <rect x="8" y="45" width="100" height="15" rx="3.5" fill="#F2D9A2" stroke="#C89E4C" stroke-width="1.1"/>
-    </svg>
-  `;
+// Reusable miniature ticket icon (with stub perforation line & subtle notch accent)
+function svgTicketShape(x, y, w, h, { id = '' } = {}) {
+  const stubX = x + w * 0.75;
+  const r = Math.max(1.4, Math.min(2.4, h * 0.16));
+  const dotR = Math.max(0.8, Math.min(1.6, h * 0.1));
   return `
-    <div style="background:#FFFDF8;border:1.5px solid #E3D6BE;border-radius:14px;padding:12px 12px 10px;display:flex;flex-direction:column;align-items:center;gap:8px;">
-      <div style="font-size:13px;font-weight:800;color:#285580;">原方案：1 张纸，印 12 张入场券</div>
-      <svg viewBox="0 0 124 76" width="124" height="76" style="display:block;" aria-label="原方案1张纸印12张入场券">
-        <rect x="2" y="2" width="120" height="72" rx="8" fill="#F5F9FD" stroke="#8EB3D6" stroke-width="1.5"/>
-        ${smallCells.join('')}
-      </svg>
-
-      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;color:#B94A34;font-weight:800;">
-        <span style="font-size:14px;line-height:1;">↓</span>
-        <span style="font-size:12.5px;">同样印 12 张入场券</span>
-      </div>
-
-      <div style="font-size:13px;font-weight:800;color:#9A6616;">新方案：需要 4 张纸，每张印 3 张</div>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,118px));gap:8px;width:100%;justify-content:center;" aria-label="新方案需要4张纸每张印3张">
-        ${oneNewSheet}${oneNewSheet}${oneNewSheet}${oneNewSheet}
-      </div>
-
-      <div style="width:100%;height:1px;background:#EFE7D8;margin-top:2px;"></div>
-      <div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
-        <div>
-          <div style="font-size:11.5px;color:#5D6A7D;margin-bottom:2px;">每张纸印的入场券数量</div>
-          <div class="num-font" style="font-size:14px;font-weight:900;color:#B94A34;">12 ÷ 4 = 3</div>
-        </div>
-        <div>
-          <div style="font-size:11.5px;color:#5D6A7D;margin-bottom:2px;">需要的纸张数量</div>
-          <div class="num-font" style="font-size:14px;font-weight:900;color:#9A6616;">${revealed ? '36 × 4 = 144' : '36 × 4 = ？'}</div>
-        </div>
-      </div>
-    </div>
+    <g ${id ? `id="${id}"` : ''}>
+      <rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${r.toFixed(1)}" fill="#B6D7EA" stroke="#648FA8" stroke-width="0.85"/>
+      <line x1="${stubX.toFixed(2)}" y1="${(y + 1.4).toFixed(2)}" x2="${stubX.toFixed(2)}" y2="${(y + h - 1.4).toFixed(2)}" stroke="#5A85A0" stroke-width="0.75" stroke-dasharray="1.8 1.1"/>
+      <line x1="${(x + w * 0.14).toFixed(2)}" y1="${(y + h * 0.5).toFixed(2)}" x2="${(x + w * 0.58).toFixed(2)}" y2="${(y + h * 0.5).toFixed(2)}" stroke="#5A85A0" stroke-width="${Math.max(0.7, h * 0.08).toFixed(2)}" stroke-linecap="round" opacity="0.55"/>
+      <circle cx="${(x + w * 0.88).toFixed(2)}" cy="${(y + h * 0.5).toFixed(2)}" r="${dotR.toFixed(2)}" fill="#D4AA52" opacity="0.85"/>
+    </g>
   `;
 }
 
-/* ============================================================================
-   MAIN LESSON MOUNTER
-   ============================================================================ */
-export function mountUnit3Lesson4Huanshu(container, ctx) {
-  const { state, onBack, onComplete } = ctx;
+// Reusable top-down uniform student icon (identical scale across all 3 formations!)
+function svgStudentInner() {
+  return `<rect x="-3" y="3" width="6" height="6" rx="2" fill="#648CB6"/><circle cy="1" r="2.8" fill="#E3B696" stroke="#735F48" stroke-width="0.35"/>`;
+}
 
-  document.body.classList.remove('olympus-dark-body');
-  audio.leaveHomeForStudy();
-  audio.preloadCelebration();
-
-  const local = {
+function makeInitialLocal() {
+  return {
+    schemaVer: SCHEMA_VER,
     step: 0,
     feedback: null,
     correctCount: 0,
@@ -166,32 +123,62 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
     s1Ans: '',
     s1HintOpen: false,
 
-    // Step 2: 36 * 12 = [144] * 3
+    // Step 2: 36 * 12 = [144] * 3 (auto ticket animation on correct)
     s2Ans: '',
-    s2ShowDiagram: false,
+    s2AnimDone: false,
 
     // Step 3: 36 / 12 = [9] / 3
     s3Ans: '',
 
-    // Step 4: ② 理知识 (4 radio groups: add, sub, mul, div -> A, B, A, B)
-    s4Picks: { add: null, sub: null, mul: null, div: null },
+    // Steps 4–7: ② 理知识 1/4 ~ 4/4 (animated rule discovery)
+    k1Pick: '',
+    k1AnimDone: false,
+    k2Pick: '',
+    k2AnimDone: false,
+    k3Pick: '',
+    k3AnimDone: false,
+    k4Pick: '',
+    k4AnimDone: false,
 
-    // Step 5: ③ 做练习 1/3 (4 blanks: 382, 520, 15, 768)
+    // Step 8: ③ 做练习 1/3 (4 blanks: 382, 520, 15, 768)
     s5Inputs: { q1: '', q2: '', q3: '', q4: '' },
 
-    // Step 6: ③ 做练习 2/3 (2 plans: 2, 3)
+    // Step 9: ③ 做练习 2/3 (2 plans: 2, 3 + auto 60-student formation animation on correct)
     s6Inputs: { p1: '', p2: '' },
     s6HintOpen: false,
+    s6AnimDone: false,
 
-    // Step 7: ③ 做练习 3/3 (4 mystery symbol blanks: 179, 32, 3, 99)
+    // Step 10: ③ 做练习 3/3 (4 mystery symbol blanks: 179, 32, 3, 99)
     s7Inputs: { m1: '', m2: '', m3: '', m4: '' },
     s7HintOpen: false
   };
+}
+
+/* ============================================================================
+   MAIN LESSON MOUNTER
+   ============================================================================ */
+export function mountUnit3Lesson4Huanshu(container, ctx) {
+  const { state, onBack, onComplete } = ctx;
+
+  document.body.classList.remove('olympus-dark-body');
+  audio.leaveHomeForStudy();
+  audio.preloadCelebration();
+
+  const local = makeInitialLocal();
 
   let animRafId = null;
+  let stepAnimRafId = null;
   let animTimers = [];
 
+  function stopStepAnim() {
+    if (stepAnimRafId) {
+      cancelAnimationFrame(stepAnimRafId);
+      stepAnimRafId = null;
+    }
+  }
+
   function stopCelebrationAnim() {
+    stopStepAnim();
     if (animRafId) {
       cancelAnimationFrame(animRafId);
       animRafId = null;
@@ -293,14 +280,14 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
         <div style="display:flex;flex-direction:column;gap:9px;font-size:13.5px;color:#273447;line-height:1.6;">
           <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:10px 12px;">
             <div style="font-weight:800;color:#142845;margin-bottom:4px;">反向变化（一个变大，另一个变小）</div>
-            <div>• <strong>和不变（加法）：</strong>一个加数加上几，另一个加数减去相同的数，和不变（<span class="num-font">368 + 127 = 338 + 157</span>）。</div>
-            <div>• <strong>积不变（乘法）：</strong>一个乘数乘非零数，另一个乘数除以同一个数，积不变（<span class="num-font">36 × 12 = 144 × 3</span>）。</div>
+            <div>• <strong>和不变（加法）：</strong>一个加数增加几，另一个加数减少相同的数，和不变（<span class="num-font">368 + 127 = 338 + 157</span>）。</div>
+            <div>• <strong>积不变（乘法）：</strong>一个乘数乘一个非零数，另一个乘数除以相同的数，积不变（<span class="num-font">36 × 12 = 144 × 3</span>）。</div>
           </div>
 
           <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:10px 12px;">
             <div style="font-weight:800;color:#142845;margin-bottom:4px;">同向变化（两个数同时变大或变小）</div>
-            <div>• <strong>差不变（减法）：</strong>被减数和减数同时加上或减去相同的数，差不变（<span class="num-font">368 − 127 = 348 − 107</span>）。</div>
-            <div>• <strong>商不变（除法）：</strong>被除数和除数同时乘或除以同一个非零数，商不变（<span class="num-font">36 ÷ 12 = 9 ÷ 3</span>）。</div>
+            <div>• <strong>差不变（减法）：</strong>被减数和减数同时增加或减少相同的数，差不变（<span class="num-font">368 − 127 = 348 − 107</span>）。</div>
+            <div>• <strong>商不变（除法）：</strong>被除数和除数同时乘或除以相同的非零数，商不变（<span class="num-font">36 ÷ 12 = 9 ÷ 3</span>）。</div>
           </div>
 
           <div style="background:#F7F1E4;border:1px solid #D9C192;border-radius:12px;padding:9px 12px;">
@@ -328,6 +315,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
   }
 
   function goNextStep() {
+    stopStepAnim();
     session.advanceNext();
   }
 
@@ -338,17 +326,22 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
 
   function renderPhaseTabs() {
     const s = local.step;
-    const p1State = s > 3 ? 'is-done' : 'is-active';
-    const p2State = s > 4 ? 'is-done' : (s === 4 ? 'is-active' : '');
-    const p3State = s >= 5 ? 'is-active' : '';
-    const p1Cnt = s < 4 ? `<span class="duo-phase-cnt">${s + 1}/4</span>` : '';
-    const p3Total = TOTAL_STEPS - 5;
-    const p3Cnt = s >= 5 && s < TOTAL_STEPS ? `<span class="duo-phase-cnt">${s - 4}/${p3Total}</span>` : '';
+    const p1Total = 4;
+    const p2Total = 4;
+    const p3Total = 3;
+    const p2Start = p1Total;
+    const p3Start = p1Total + p2Total;
+    const p1State = s >= p2Start ? 'is-done' : 'is-active';
+    const p2State = s >= p3Start ? 'is-done' : (s >= p2Start ? 'is-active' : '');
+    const p3State = s >= p3Start ? 'is-active' : '';
+    const p1Cnt = s < p2Start ? `<span class="duo-phase-cnt">${s + 1}/${p1Total}</span>` : '';
+    const p2Cnt = s >= p2Start && s < p3Start ? `<span class="duo-phase-cnt">${s - p2Start + 1}/${p2Total}</span>` : '';
+    const p3Cnt = s >= p3Start && s < TOTAL_STEPS ? `<span class="duo-phase-cnt">${s - p3Start + 1}/${p3Total}</span>` : '';
     return `
       <nav class="duo-phase-strip" aria-label="三步预习阶段">
         <div class="duo-phase-tabs">
           <div class="duo-phase-tab ${p1State}">① 学例题${p1Cnt}</div>
-          <div class="duo-phase-tab ${p2State}">② 理知识</div>
+          <div class="duo-phase-tab ${p2State}">② 理知识${p2Cnt}</div>
           <div class="duo-phase-tab ${p3State}">③ 做练习${p3Cnt}</div>
         </div>
       </nav>
@@ -439,7 +432,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
   }
 
   /* ==========================================================================
-     STEP 1 (index 0): 知识点 1 · 和不变的规律（手工材料重新分配）
+     STEP 0: 知识点 1 · 和不变的规律（手工材料重新分配）
      ========================================================================== */
   function renderStep0SumInvariant(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
@@ -513,7 +506,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
   }
 
   /* ==========================================================================
-     STEP 2 (index 1): 知识点 2 · 差不变的规律（减法换数游戏）
+     STEP 1: 知识点 2 · 差不变的规律（减法换数游戏）
      ========================================================================== */
   function renderStep1DiffInvariant(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
@@ -578,40 +571,182 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
   }
 
   /* ==========================================================================
-     STEP 3 (index 2): 知识点 3 · 积不变的规律（印刷店的排版方案）
+     STEP 2: 知识点 3 · 积不变的规律（印刷店的排版方案）
+     删除「查看排版图示」按钮；答对后自动在算式下方播放 1张纸(12张小票) -> 4张同比例纸(各3张大票) 动画
      ========================================================================== */
   function renderStep2ProdInvariant(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const isNext = !checked && !locked && !local.activeBlankKey && !local.s2Ans;
+    const animDone = locked && local.s2AnimDone;
+
+    // Exact 1:1 identical paper sheet dimensions for original (1 sheet) & new (4 sheets): W=58, H=68!
+    const SW = 58, SH = 68;
+    const origX = 24, origY = 42;
+    const newSheets = [
+      { x: 148, y: 16 },
+      { x: 220, y: 16 },
+      { x: 148, y: 90 },
+      { x: 220, y: 90 }
+    ];
+
+    // 12 small tickets on original sheet (2 cols × 6 rows): w=22.5, h=8.5
+    const smW = 22.5, smH = 8.5;
+    const lgW = 48, lgH = 18;
+    const tickets = [];
+    for (let g = 0; g < 4; g += 1) {
+      const col = g % 2;
+      const rowBase = g < 2 ? 0 : 3;
+      for (let i = 0; i < 3; i += 1) {
+        const r = rowBase + i;
+        const sx = origX + 4.5 + col * 26.5;
+        const sy = origY + 4 + r * 10.2;
+        const tx = newSheets[g].x + 5;
+        const ty = newSheets[g].y + 4.5 + i * 20.5;
+        tickets.push({ idx: g * 3 + i, g, i, sx, sy, tx, ty });
+      }
+    }
+
+    const groupBoxes = [
+      { x: origX + 3, y: origY + 2.6, w: 25.5, h: 31.8 },
+      { x: origX + 29.5, y: origY + 2.6, w: 25.5, h: 31.8 },
+      { x: origX + 3, y: origY + 33.4, w: 25.5, h: 31.8 },
+      { x: origX + 29.5, y: origY + 33.4, w: 25.5, h: 31.8 }
+    ];
+
+    const demoHtml = locked ? `
+      <div class="duo-method-card" style="gap:6px;padding:8px 9px 8px;background:#FFFDF8;">
+        <svg class="cr-svg" viewBox="0 0 306 174" role="img" aria-label="入场券由1张纸12张券放大重排到4张同比例纸的动画">
+          <text x="${origX + SW / 2}" y="11" font-size="11" font-weight="800" text-anchor="middle" fill="#4E7391">原排版</text>
+          <text id="s2-new-title" x="213" y="11" font-size="11" font-weight="800" text-anchor="middle" fill="#4E7391" opacity="${animDone ? 1 : 0}">放大后的排版</text>
+
+          <!-- Original 1 paper sheet (58×68) with 12 small tickets (always retained!) -->
+          <rect x="${origX}" y="${origY}" width="${SW}" height="${SH}" rx="4" fill="#F2F7FB" stroke="#91A9BB" stroke-width="1.2"/>
+          ${tickets.map((t) => svgTicketShape(t.sx, t.sy, smW, smH)).join('')}
+
+          <!-- Stage 2 subtle grouping frames (4 groups × 3 tickets) -->
+          <g id="s2-groups" opacity="0">
+            ${groupBoxes.map((b) => `<rect x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w}" height="${b.h}" rx="3" fill="none" stroke="#C89336" stroke-width="1.3" stroke-dasharray="3 2"/>`).join('')}
+          </g>
+
+          <!-- Transition arrow -->
+          <path id="s2-arrow" d="M100 76 H130 M123 70 L130 76 L123 82" fill="none" stroke="#B48A3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="${animDone ? 1 : 0}"/>
+
+          <!-- 4 IDENTICAL-SCALE new paper sheets (each 58×68!) -->
+          <g id="s2-new-sheets" opacity="${animDone ? 1 : 0}">
+            ${newSheets.map((s) => `<rect x="${s.x}" y="${s.y}" width="${SW}" height="${SH}" rx="4" fill="#F2F7FB" stroke="#91A9BB" stroke-width="1.2"/>`).join('')}
+          </g>
+
+          <!-- 12 animated enlarging tickets moving from original sheet into 4 new sheets -->
+          <g id="s2-moving-tickets" opacity="${animDone ? 1 : 0}">
+            ${tickets.map((t) => {
+              const x = animDone ? t.tx : t.sx;
+              const y = animDone ? t.ty : t.sy;
+              const scX = animDone ? (lgW / smW) : 1;
+              const scY = animDone ? (lgH / smH) : 1;
+              return `
+                <g id="s2-tk-${t.idx}" transform="translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${scX.toFixed(3)},${scY.toFixed(3)})">
+                  ${svgTicketShape(0, 0, smW, smH)}
+                </g>
+              `;
+            }).join('')}
+          </g>
+
+          <text x="${origX + SW / 2}" y="${origY + SH + 14}" font-size="10.5" font-weight="700" fill="#3B4C62" text-anchor="middle">1张纸 · 12张券</text>
+          <text id="s2-new-sub" x="213" y="170" font-size="10.5" font-weight="700" fill="#3B4C62" text-anchor="middle" opacity="${animDone ? 1 : 0}">4张纸 · 共12张券（每张印3张）</text>
+        </svg>
+
+        <!-- Stage 4 Compact Summary: Paper ×4 / Tickets ÷4 + Total 432 unchanged -->
+        <div id="s2-summary" style="opacity:${animDone ? 1 : 0};transition:opacity 0.35s ease;border-top:1px solid #EDE2CE;padding-top:6px;display:flex;flex-direction:column;gap:5px;">
+          <svg viewBox="0 0 320 68" style="width:100%;max-width:300px;display:block;margin:0 auto;" aria-label="纸张数乘4与每张印刷数除以4反比关系">
+            <text x="68" y="11" font-size="10.5" font-weight="700" text-anchor="middle" fill="#B48A3A">纸张数</text>
+            <text x="252" y="11" font-size="10.5" font-weight="700" text-anchor="middle" fill="#397FA8">每张纸印刷数量</text>
+            <text x="68" y="30" font-size="17" font-weight="800" text-anchor="middle" fill="#B48A3A" class="num-font">36</text>
+            <text x="160" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="#334155">×</text>
+            <text x="252" y="30" font-size="17" font-weight="800" text-anchor="middle" fill="#397FA8" class="num-font">12</text>
+            <path d="M68 34 V48 M64 44 L68 48 L72 44" fill="none" stroke="#B48A3A" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M252 34 V48 M248 44 L252 48 L256 44" fill="none" stroke="#397FA8" stroke-width="1.5" stroke-linecap="round"/>
+            <text x="84" y="44" font-size="11" font-weight="800" fill="#B48A3A" class="num-font">×4</text>
+            <text x="236" y="44" font-size="11" font-weight="800" text-anchor="end" fill="#397FA8" class="num-font">÷4</text>
+            <text x="68" y="65" font-size="17" font-weight="800" text-anchor="middle" fill="#B48A3A" class="num-font">144</text>
+            <text x="160" y="64" font-size="15" font-weight="700" text-anchor="middle" fill="#334155">×</text>
+            <text x="252" y="65" font-size="17" font-weight="800" text-anchor="middle" fill="#397FA8" class="num-font">3</text>
+          </svg>
+          <div style="background:#E4F3EB;color:#21704E;border-radius:8px;padding:4px 8px;text-align:center;font-size:12px;font-weight:800;" class="num-font">
+            36 × 12 = 144 × 3 = 432（入场券总数始终不变）
+          </div>
+        </div>
+      </div>
+    ` : '';
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">印刷店要制作一批活动入场券。原计划每张纸印 12 张入场券，需要 36 张纸。现在要把入场券的尺寸放大，每张纸只能印 3 张。入场券的总数不变，需要多少张纸？</h1>
+      <h1 class="duo-prompt-stem" style="${locked ? 'font-size:14.5px;line-height:1.4;margin-bottom:4px;' : ''}">印刷店要制作一批活动入场券。原计划每张纸印 12 张入场券，需要 36 张纸。现在要把入场券的尺寸放大，每张纸只能印 3 张。入场券的总数不变，需要多少张纸？</h1>
 
-      <div class="duo-stage" style="gap:10px;">
-        <div class="duo-method-card" style="gap:9px;align-items:center;">
-          <div style="font-size:13.5px;font-weight:700;color:#3A4A60;">根据入场券总数不变的条件，补全等式。</div>
-          <div class="num-font" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:18px;font-weight:900;color:#142845;padding:4px 0;">
+      <div class="duo-stage" style="gap:7px;padding-bottom:${locked ? '156px' : '0'};">
+        <div class="duo-method-card" style="gap:6px;align-items:center;padding:${locked ? '6px 12px' : '10px 12px'};">
+          ${!locked ? `<div style="font-size:13px;font-weight:700;color:#3A4A60;">根据入场券总数不变的条件，补全等式。</div>` : ''}
+          <div class="num-font" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:17.5px;font-weight:900;color:#142845;padding:1px 0;">
             <span>36 × 12 =</span>
-            ${blankBtnHtml('s2a', local.s2Ans, { locked, checked, isOk: local.s2Ans.trim() === '144', isNext, minW: 66 })}
+            ${blankBtnHtml('s2a', local.s2Ans, { locked, checked, isOk: local.s2Ans.trim() === '144', isNext, minW: 64 })}
             <span>× 3</span>
           </div>
         </div>
-
-        <div style="text-align:center;">
-          <button id="btn-s2-diag" type="button" style="font-size:13px;font-weight:700;color:#8D601A;padding:5px 14px;border-radius:999px;background:#FAF3E4;border:1px solid #DFCCA4;">
-            ${local.s2ShowDiagram ? '▲ 收起排版图示' : '📐 查看排版图示'}
-          </button>
-        </div>
-        ${local.s2ShowDiagram ? renderPrintLayoutSVG(locked) : ''}
+        ${demoHtml}
       </div>
     `;
 
-    mainEl.querySelector('#btn-s2-diag')?.addEventListener('click', () => {
-      audio.tap();
-      local.s2ShowDiagram = !local.s2ShowDiagram;
-      render();
-    });
+    if (locked && !local.s2AnimDone) {
+      stopStepAnim();
+      const grpEl = mainEl.querySelector('#s2-groups');
+      const arrEl = mainEl.querySelector('#s2-arrow');
+      const sheetsEl = mainEl.querySelector('#s2-new-sheets');
+      const titleEl = mainEl.querySelector('#s2-new-title');
+      const subEl = mainEl.querySelector('#s2-new-sub');
+      const movingWrap = mainEl.querySelector('#s2-moving-tickets');
+      const sumEl = mainEl.querySelector('#s2-summary');
+      const tkEls = tickets.map((t) => mainEl.querySelector(`#s2-tk-${t.idx}`));
+      const sxTarget = lgW / smW;
+      const syTarget = lgH / smH;
+      const t0 = performance.now();
+
+      const tick = (now) => {
+        const s = (now - t0) / 1000;
+        // Stage 2 (0.55-1.25s): highlight 4 groups of 3 tickets + fade in 4 identical blank sheets
+        const grpOp = s < 0.55 ? 0 : (s < 1.25 ? clamp01((s - 0.55) / 0.3) : Math.max(0, 1 - (s - 1.25) / 0.45));
+        grpEl?.setAttribute('opacity', grpOp.toFixed(3));
+        const sheetOp = clamp01((s - 0.85) / 0.4);
+        arrEl?.setAttribute('opacity', sheetOp.toFixed(3));
+        sheetsEl?.setAttribute('opacity', sheetOp.toFixed(3));
+        titleEl?.setAttribute('opacity', sheetOp.toFixed(3));
+
+        // Stage 3 (1.2-2.7s): 12 tickets smoothly glide & enlarge into the 4 sheets (staggered by group!)
+        if (s >= 1.15) movingWrap?.setAttribute('opacity', '1');
+        tickets.forEach((t, idx) => {
+          const el = tkEls[idx];
+          if (!el) return;
+          const start = 1.2 + t.g * 0.22 + t.i * 0.05;
+          const p = easeIO(clamp01((s - start) / 0.78));
+          const x = t.sx + (t.tx - t.sx) * p;
+          const y = t.sy + (t.ty - t.sy) * p;
+          const scX = 1 + (sxTarget - 1) * p;
+          const scY = 1 + (syTarget - 1) * p;
+          el.setAttribute('transform', `translate(${x.toFixed(2)},${y.toFixed(2)}) scale(${scX.toFixed(3)},${scY.toFixed(3)})`);
+        });
+
+        // Stage 4 (2.75-3.2s): reveal final caption + 36×12 = 144×3 = 432 breakdown
+        const doneOp = clamp01((s - 2.75) / 0.38);
+        subEl?.setAttribute('opacity', doneOp.toFixed(3));
+        if (sumEl) sumEl.style.opacity = doneOp.toFixed(3);
+
+        if (s < 3.25) {
+          stepAnimRafId = requestAnimationFrame(tick);
+        } else {
+          stepAnimRafId = null;
+          local.s2AnimDone = true;
+        }
+      };
+      stepAnimRafId = requestAnimationFrame(tick);
+    }
 
     const isReady = () => Boolean(local.s2Ans.trim());
     const doCheck = () => {
@@ -621,10 +756,11 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
       recordStepResult(2, ok);
       if (ok) {
         audio.correct();
+        local.s2AnimDone = false;
         local.feedback = {
           ok: true,
           head: '✦ 太聪明了！36 × 12 = 144 × 3',
-          msg: '积不变的规律：每张纸印的张数从 12 除以 4 变成 3，总数不变，纸张数就要乘 4：36 × 4 = 144（张），总数都是 432 张！'
+          msg: '每张纸印的入场券从 12 张变成 3 张（除以 4），总数不变，纸张数量就需要乘 4，变成 144 张！'
         };
       } else {
         audio.gentleWrong();
@@ -632,7 +768,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
           ok: false,
           canRetry: true,
           head: '再想想 12 变成 3 缩小了几倍哦',
-          msg: '12 除以几等于 3？每张纸印的变少了，需要的纸张数要变多还是变少？（可以点「查看排版图示」直观理解）'
+          msg: '12 除以几等于 3？每张纸印的入场券变少了，总数不变，需要的纸张数应该变多还是变少？'
         };
       }
       render();
@@ -643,7 +779,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
   }
 
   /* ==========================================================================
-     STEP 4 (index 3): 知识点 4 · 商不变的规律（文具店里的价格，无冗余图片卡片）
+     STEP 3: 知识点 4 · 商不变的规律（文具店里的价格）
      ========================================================================== */
   function renderStep3QuotInvariant(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
@@ -695,109 +831,135 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
   }
 
   /* ==========================================================================
-     STEP 5 (index 4): ② 理知识 · 归纳四种换数规律（4 组单选，答案 A / B / A / B）
+     STEP 4: ② 理知识 1/4 · 和不变（8 + 4 = 12 -> 10 + 2 = 12）
+     初次只显示初始 8+4=12；答对后自动播放 2 颗圆珠移动并变为金色，保留前后对比
      ========================================================================== */
-  function renderStep4RulesSummary(mainEl, footerEl) {
+  function renderStep4K1Sum(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const p = local.s4Picks;
-
-    const groups = [
-      {
-        key: 'add',
-        q: '在加法换数游戏中，要使和不变，两个加数应该怎样变化？',
-        expected: 'A',
-        opts: [
-          { id: 'A', text: '一个加数加上几，另一个加数减去相同的数。' },
-          { id: 'B', text: '两个加数同时加上或同时减去相同的数。' }
-        ]
-      },
-      {
-        key: 'sub',
-        q: '在减法换数游戏中，要使差不变，被减数和减数应该怎样变化？',
-        expected: 'B',
-        opts: [
-          { id: 'A', text: '一个数增加几，另一个数减少相同的数。' },
-          { id: 'B', text: '被减数和减数同时加上或同时减去相同的数。' }
-        ]
-      },
-      {
-        key: 'mul',
-        q: '在乘法换数游戏中，要使积不变，两个乘数应该怎样变化？',
-        expected: 'A',
-        opts: [
-          { id: 'A', text: '一个乘数乘一个非零数，另一个乘数除以这个数。' },
-          { id: 'B', text: '两个乘数同时乘或同时除以同一个非零数。' }
-        ]
-      },
-      {
-        key: 'div',
-        q: '在除法换数游戏中，要使商不变，被除数和除数应该怎样变化？',
-        expected: 'B',
-        opts: [
-          { id: 'A', text: '一个数乘一个非零数，另一个数除以这个数。' },
-          { id: 'B', text: '被除数和除数同时乘或同时除以同一个非零数。' }
-        ]
-      }
-    ];
-
-    const radioCls = (cur, id, expected) => {
-      if (checked) {
-        if (id === expected && cur === expected) return 'correct';
-        if (id === cur && id !== expected) return 'wrong';
-      } else if (cur === id) return 'selected';
-      return '';
-    };
+    const done = locked && local.k1AnimDone;
+    const xs = Array.from({ length: 12 }, (_, i) => 27 + i * 24);
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">选择正确的换数规律。</h1>
+      <div class="duo-stage" style="gap:10px;margin-top:2px;">
+        <div class="cr-shell is-minimal">
+          <div class="cr-canvas-plain">
+            <svg class="cr-svg" viewBox="0 0 320 ${locked ? 150 : 72}" role="img" aria-label="和不变的规律圆珠演示">
+              <!-- Initial state: 8 + 4 = 12 (always retained) -->
+              <text x="160" y="21" font-size="18" font-weight="800" text-anchor="middle" fill="#172B46" class="num-font">8 + 4 = 12</text>
+              ${xs.map((cx, i) => `<circle cx="${cx}" cy="46" r="8.5" fill="${i < 8 ? '#D4AB55' : '#5794C0'}"/>`).join('')}
 
-      <div class="duo-stage" style="gap:9px;">
-        ${groups.map((g) => `
-          <div class="duo-method-card" style="gap:8px;padding:11px 13px;">
-            <div style="font-size:13.5px;font-weight:800;color:#172B46;line-height:1.45;">${g.q}</div>
-            <div style="display:flex;flex-direction:column;gap:6px;">
-              ${g.opts.map((o) => `
-                <button class="u3-radio-opt ${radioCls(p[g.key], o.id, g.expected)}" data-s4="${g.key}:${o.id}" type="button" style="width:100%;border-radius:11px;padding:8px 11px;text-align:left;line-height:1.4;font-size:13px;" ${locked ? 'disabled' : ''}>
-                  <span class="u3-radio-dot"></span><span>${o.text}</span>
-                </button>
-              `).join('')}
-            </div>
+              ${locked ? `
+                <!-- Highlight box around the 2 moving beads (#8 & #9) -->
+                <rect id="k1-box" x="208" y="32" width="48" height="28" rx="4" stroke="#B08A3B" stroke-width="1.3" fill="none" opacity="${done ? 1 : 0}"/>
+                <!-- Middle arrow +2 / -2 -->
+                <g id="k1-mid" opacity="${done ? 1 : 0}">
+                  <path d="M160 63 V86 M155 81 L160 86 L165 81" fill="none" stroke="#8C939B" stroke-width="1.6" stroke-linecap="round"/>
+                  <text x="100" y="79" font-size="12" font-weight="800" fill="#B48A3A" text-anchor="middle" class="num-font">+2</text>
+                  <text x="270" y="79" font-size="12" font-weight="800" fill="#397FA8" text-anchor="middle" class="num-font">−2</text>
+                </g>
+                <!-- Bottom row: exact same 12 beads moving down, #8 & #9 transition blue -> gold! -->
+                ${xs.map((cx, i) => {
+                  const initY = done ? 104 : 46;
+                  const fill = i < 8 ? '#D4AB55' : (i < 10 ? (done ? '#D4AB55' : '#5794C0') : '#5794C0');
+                  return `<circle id="k1-b-${i}" cx="${cx}" cy="${initY}" r="8.5" fill="${fill}" opacity="${done ? 1 : 0}"/>`;
+                }).join('')}
+                <text id="k1-eq2" x="160" y="140" font-size="18" font-weight="800" text-anchor="middle" fill="#172B46" class="num-font" opacity="${done ? 1 : 0}">10 + 2 = 12</text>
+              ` : ''}
+            </svg>
           </div>
-        `).join('')}
+        </div>
+
+        <div class="duo-method-card" style="gap:9px;padding:11px 12px;">
+          <div style="font-size:14.5px;font-weight:900;color:#172B46;line-height:1.45;">要让和不变，第一个加数加 2，第二个加数应该怎样变化？</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+            ${['加 2', '减 2'].map((v) => {
+              let cls = local.k1Pick === v ? 'selected' : '';
+              if (checked && local.k1Pick === v) cls = v === '减 2' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-k1="${v}" type="button" style="min-height:42px;font-size:15px;" ${locked ? 'disabled' : ''}>${v}</button>`;
+            }).join('')}
+          </div>
+        </div>
       </div>
     `;
 
-    mainEl.querySelectorAll('[data-s4]').forEach((b) => {
+    if (locked && !local.k1AnimDone) {
+      stopStepAnim();
+      const box = mainEl.querySelector('#k1-box');
+      const mid = mainEl.querySelector('#k1-mid');
+      const eq2 = mainEl.querySelector('#k1-eq2');
+      const beads = xs.map((_, i) => mainEl.querySelector(`#k1-b-${i}`));
+      const lerpHex = (p) => {
+        const r = Math.round(0x57 + (0xD4 - 0x57) * p);
+        const g = Math.round(0x94 + (0xAB - 0x94) * p);
+        const b = Math.round(0xC0 + (0x55 - 0xC0) * p);
+        return `rgb(${r},${g},${b})`;
+      };
+      const t0 = performance.now();
+      const tick = (now) => {
+        const s = (now - t0) / 1000;
+        box?.setAttribute('opacity', clamp01(s / 0.35).toFixed(3));
+        mid?.setAttribute('opacity', clamp01((s - 0.35) / 0.4).toFixed(3));
+
+        // Phase 1: static beads glide straight down; Phase 2: boxed 2 beads arc down & join gold group!
+        const dropP = easeIO(clamp01((s - 0.35) / 0.85));
+        const xferP = easeIO(clamp01((s - 0.85) / 1.1));
+        beads.forEach((el, i) => {
+          if (!el) return;
+          if (i === 8 || i === 9) {
+            el.setAttribute('opacity', s >= 0.35 ? '1' : '0');
+            const y = 46 + (104 - 46) * xferP;
+            const sway = -10 * Math.sin(xferP * Math.PI);
+            el.setAttribute('cx', (xs[i] + sway).toFixed(2));
+            el.setAttribute('cy', y.toFixed(2));
+            el.setAttribute('fill', lerpHex(clamp01((xferP - 0.25) / 0.75)));
+          } else {
+            el.setAttribute('opacity', clamp01((s - 0.3) / 0.25).toFixed(3));
+            el.setAttribute('cy', (46 + (104 - 46) * dropP).toFixed(2));
+          }
+        });
+        eq2?.setAttribute('opacity', clamp01((s - 1.95) / 0.35).toFixed(3));
+
+        if (s < 2.35) {
+          stepAnimRafId = requestAnimationFrame(tick);
+        } else {
+          stepAnimRafId = null;
+          local.k1AnimDone = true;
+        }
+      };
+      stepAnimRafId = requestAnimationFrame(tick);
+    }
+
+    mainEl.querySelectorAll('[data-k1]').forEach((b) => {
       b.addEventListener('click', () => {
+        if (locked) return;
         audio.tap();
-        const [k, v] = b.dataset.s4.split(':');
-        local.s4Picks[k] = v;
+        local.k1Pick = b.dataset.k1;
         local.feedback = null;
         render();
       });
     });
 
-    const ready = Boolean(p.add && p.sub && p.mul && p.div);
     renderFooter(footerEl, {
-      ready,
+      ready: Boolean(local.k1Pick),
       onCheck: () => {
-        const ok = p.add === 'A' && p.sub === 'B' && p.mul === 'A' && p.div === 'B';
+        const ok = local.k1Pick === '减 2';
         recordStepResult(4, ok);
         if (ok) {
           audio.correct();
+          local.k1AnimDone = false;
           local.feedback = {
             ok: true,
-            head: '✦ 四大换数规律全部打通！已收录进笔记',
-            msg: '加法和乘法是“反向变”（一增一减和不变、一乘一除积不变）；减法和除法是“同向变”（同增同减差不变、同乘同除商不变）！'
+            head: '✦ 和不变的规律',
+            msg: '一个加数增加几，另一个加数减少相同的数，和不变。'
           };
         } else {
           audio.gentleWrong();
           local.feedback = {
             ok: false,
             canRetry: true,
-            head: '再区分一下“反向变”和“同向变”哦',
-            msg: '可以代入刚才例题里的算式验算一下：368+127=338+157、368−127=348−107、36×12=144×3、36÷12=9÷3！'
+            head: '再想一想总数量怎样保持 12 颗不变',
+            msg: '第一组多了 2 颗圆珠，总数还是 12 颗，第二组应该多 2 颗还是少 2 颗？'
           };
         }
         render();
@@ -806,9 +968,378 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
   }
 
   /* ==========================================================================
-     STEP 6 (index 5): ③ 做练习 1/3 — ★☆☆ 补全等式（基础巩固）
+     STEP 5: ② 理知识 2/4 · 差不变（8 − 3 = 5 -> 10 − 5 = 5）
+     初次只显示 8−3=5；答对后两条线段同步右延 2 格，绿色差值标尺刚性右移长度不变
      ========================================================================== */
-  function renderStep5FillEquations(mainEl, footerEl) {
+  function renderStep5K2Diff(mainEl, footerEl) {
+    const locked = Boolean(local.feedback?.ok);
+    const checked = Boolean(local.feedback);
+    const done = locked && local.k2AnimDone;
+
+    mainEl.innerHTML = `
+      <div class="duo-stage" style="gap:10px;margin-top:2px;">
+        <div class="cr-shell is-minimal">
+          <div class="cr-canvas-plain">
+            <svg class="cr-svg" viewBox="0 0 320 ${locked ? 196 : 112}" role="img" aria-label="差不变的规律线段演示">
+              <!-- Initial state: 8 - 3 = 5 (unit = 25px) -->
+              <text x="160" y="19" text-anchor="middle" font-size="17" font-weight="800" fill="#172B46" class="num-font">8 − 3 = 5</text>
+              <rect x="24" y="30" width="200" height="19" rx="3" fill="#5794C0"/>
+              <text x="32" y="43.5" font-size="11.5" font-weight="800" fill="#FFFFFF" class="num-font">8</text>
+              <rect x="24" y="55" width="75" height="19" rx="3" fill="#D4AB55"/>
+              <text x="32" y="68.5" font-size="11.5" font-weight="800" fill="#FFFFFF" class="num-font">3</text>
+              <path d="M99 81 V87 H224 V81" stroke="#27916A" fill="none" stroke-width="1.6"/>
+              <text x="161.5" y="101" font-size="12" font-weight="800" fill="#27815F" text-anchor="middle">相差 5</text>
+
+              ${locked ? `
+                <!-- Bottom comparison: both bars extend right by +2 units (+50px) together! -->
+                <text id="k2-eq2" x="160" y="124" text-anchor="middle" font-size="17" font-weight="800" fill="#172B46" class="num-font" opacity="${done ? 1 : 0}">10 − 5 = 5</text>
+                <rect id="k2-bar1" x="24" y="134" width="${done ? 250 : 200}" height="16" rx="3" fill="#5794C0"/>
+                <text id="k2-t1" x="32" y="145.5" font-size="11" font-weight="800" fill="#FFFFFF" class="num-font">${done ? '10' : '8'}</text>
+                <rect id="k2-bar2" x="24" y="155" width="${done ? 125 : 75}" height="16" rx="3" fill="#D4AB55"/>
+                <text id="k2-t2" x="32" y="166.5" font-size="11" font-weight="800" fill="#FFFFFF" class="num-font">${done ? '5' : '3'}</text>
+                <!-- Rigid green difference marker (always width = 125px!) glides right by +50px -->
+                <g id="k2-diff" transform="translate(${done ? 50 : 0},0)">
+                  <path d="M99 175 V181 H224 V175" stroke="#27916A" fill="none" stroke-width="1.6"/>
+                  <text id="k2-diff-lbl" x="161.5" y="193" font-size="12" font-weight="800" fill="#27815F" text-anchor="middle">${done ? '仍然相差 5' : '相差 5'}</text>
+                </g>
+              ` : ''}
+            </svg>
+          </div>
+        </div>
+
+        <div class="duo-method-card" style="gap:9px;padding:11px 12px;">
+          <div style="font-size:14.5px;font-weight:900;color:#172B46;line-height:1.45;">要让差不变，被减数加 2，减数应该怎样变化？</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+            ${['加 2', '减 2'].map((v) => {
+              let cls = local.k2Pick === v ? 'selected' : '';
+              if (checked && local.k2Pick === v) cls = v === '加 2' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-k2="${v}" type="button" style="min-height:42px;font-size:15px;" ${locked ? 'disabled' : ''}>${v}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (locked && !local.k2AnimDone) {
+      stopStepAnim();
+      const bar1 = mainEl.querySelector('#k2-bar1');
+      const bar2 = mainEl.querySelector('#k2-bar2');
+      const t1 = mainEl.querySelector('#k2-t1');
+      const t2 = mainEl.querySelector('#k2-t2');
+      const diff = mainEl.querySelector('#k2-diff');
+      const diffLbl = mainEl.querySelector('#k2-diff-lbl');
+      const eq2 = mainEl.querySelector('#k2-eq2');
+      const t0 = performance.now();
+      const tick = (now) => {
+        const s = (now - t0) / 1000;
+        const p = easeIO(clamp01((s - 0.35) / 1.45));
+        const dx = 50 * p;
+        bar1?.setAttribute('width', (200 + dx).toFixed(2));
+        bar2?.setAttribute('width', (75 + dx).toFixed(2));
+        diff?.setAttribute('transform', `translate(${dx.toFixed(2)},0)`);
+        if (t1) t1.textContent = p > 0.65 ? '10' : '8';
+        if (t2) t2.textContent = p > 0.65 ? '5' : '3';
+        if (diffLbl) diffLbl.textContent = p > 0.85 ? '仍然相差 5' : '相差 5';
+        eq2?.setAttribute('opacity', clamp01((s - 1.75) / 0.35).toFixed(3));
+
+        if (s < 2.2) {
+          stepAnimRafId = requestAnimationFrame(tick);
+        } else {
+          stepAnimRafId = null;
+          local.k2AnimDone = true;
+        }
+      };
+      stepAnimRafId = requestAnimationFrame(tick);
+    }
+
+    mainEl.querySelectorAll('[data-k2]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked) return;
+        audio.tap();
+        local.k2Pick = b.dataset.k2;
+        local.feedback = null;
+        render();
+      });
+    });
+
+    renderFooter(footerEl, {
+      ready: Boolean(local.k2Pick),
+      onCheck: () => {
+        const ok = local.k2Pick === '加 2';
+        recordStepResult(5, ok);
+        if (ok) {
+          audio.correct();
+          local.k2AnimDone = false;
+          local.feedback = {
+            ok: true,
+            head: '✦ 差不变的规律',
+            msg: '被减数和减数同时增加或减少相同的数，差不变。'
+          };
+        } else {
+          audio.gentleWrong();
+          local.feedback = {
+            ok: false,
+            canRetry: true,
+            head: '观察两条线段相差的那一段',
+            msg: '上面的蓝色线段向右拉长了 2 格，下面的金色线段要怎样变，绿色相差的那一段长度才不变？'
+          };
+        }
+        render();
+      }
+    });
+  }
+
+  /* ==========================================================================
+     STEP 6: ② 理知识 3/4 · 积不变（2 × 6 = 12 -> 4 × 3 = 12）
+     初次只显示 2排每排6个；答对后 12 颗圆珠真实移动重排为 4排每排3个，保留左右对比
+     ========================================================================== */
+  function renderStep6K3Prod(mainEl, footerEl) {
+    const locked = Boolean(local.feedback?.ok);
+    const checked = Boolean(local.feedback);
+    const done = locked && local.k3AnimDone;
+
+    // 12 beads: original 2×6 positions (on left when locked, centered when initial)
+    const initBeads = [];
+    for (let r = 0; r < 2; r += 1) {
+      for (let c = 0; c < 6; c += 1) {
+        const sx = (locked ? 25 : 110) + c * 20;
+        const sy = 52 + r * 22;
+        // Split each 6-bead row into two 3-bead rows on the right (x=225,245,265; y=36,58,80,102)
+        const tr = r * 2 + (c >= 3 ? 1 : 0);
+        const tc = c % 3;
+        const tx = 225 + tc * 20;
+        const ty = 36 + tr * 22;
+        initBeads.push({ i: r * 6 + c, sx, sy, tx, ty });
+      }
+    }
+
+    mainEl.innerHTML = `
+      <div class="duo-stage" style="gap:10px;margin-top:2px;">
+        <div class="cr-shell is-minimal">
+          <div class="cr-canvas-plain">
+            <svg class="cr-svg" viewBox="0 0 320 ${locked ? 142 : 116}" role="img" aria-label="积不变的规律圆珠重排演示">
+              <text x="${locked ? 75 : 160}" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#3B4C62">2排，每排6个</text>
+              ${initBeads.map((b) => `<circle cx="${b.sx}" cy="${b.sy}" r="7.5" fill="#5794C0"/>`).join('')}
+              <text x="${locked ? 75 : 160}" y="${locked ? 132 : 104}" text-anchor="middle" font-size="16" font-weight="800" fill="#172B46" class="num-font">2 × 6 = 12</text>
+
+              ${locked ? `
+                <path id="k3-arrow" d="M148 64 H184 M177 58 L184 64 L177 70" fill="none" stroke="#B48A3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="${done ? 1 : 0}"/>
+                <text id="k3-rtitle" x="245" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#3B4C62" opacity="${done ? 1 : 0}">4排，每排3个</text>
+                ${initBeads.map((b) => `<circle id="k3-m-${b.i}" cx="${done ? b.tx : b.sx}" cy="${done ? b.ty : b.sy}" r="7.5" fill="#5794C0"/>`).join('')}
+                <text id="k3-req" x="245" y="132" text-anchor="middle" font-size="16" font-weight="800" fill="#172B46" class="num-font" opacity="${done ? 1 : 0}">4 × 3 = 12</text>
+              ` : ''}
+            </svg>
+          </div>
+        </div>
+
+        <div class="duo-method-card" style="gap:9px;padding:11px 12px;">
+          <div style="font-size:14.5px;font-weight:900;color:#172B46;line-height:1.45;">要让积不变，第一个乘数乘 2，第二个乘数应该怎样变化？</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+            ${['乘 2', '除以 2'].map((v) => {
+              let cls = local.k3Pick === v ? 'selected' : '';
+              if (checked && local.k3Pick === v) cls = v === '除以 2' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-k3="${v}" type="button" style="min-height:42px;font-size:15px;" ${locked ? 'disabled' : ''}>${v}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (locked && !local.k3AnimDone) {
+      stopStepAnim();
+      const arrow = mainEl.querySelector('#k3-arrow');
+      const rtitle = mainEl.querySelector('#k3-rtitle');
+      const req = mainEl.querySelector('#k3-req');
+      const mEls = initBeads.map((b) => mainEl.querySelector(`#k3-m-${b.i}`));
+      const t0 = performance.now();
+      const tick = (now) => {
+        const s = (now - t0) / 1000;
+        arrow?.setAttribute('opacity', clamp01((s - 0.15) / 0.35).toFixed(3));
+        initBeads.forEach((b, idx) => {
+          const el = mEls[idx];
+          if (!el) return;
+          // Stagger right-half splits slightly after left-half moves so splitting 6 -> 3+3 is super clear!
+          const delay = 0.25 + (idx % 6 >= 3 ? 0.25 : 0) + Math.floor(idx / 6) * 0.15;
+          const p = easeIO(clamp01((s - delay) / 1.25));
+          el.setAttribute('cx', (b.sx + (b.tx - b.sx) * p).toFixed(2));
+          el.setAttribute('cy', (b.sy + (b.ty - b.sy) * p).toFixed(2));
+        });
+        const doneOp = clamp01((s - 1.9) / 0.38);
+        rtitle?.setAttribute('opacity', doneOp.toFixed(3));
+        req?.setAttribute('opacity', doneOp.toFixed(3));
+
+        if (s < 2.35) {
+          stepAnimRafId = requestAnimationFrame(tick);
+        } else {
+          stepAnimRafId = null;
+          local.k3AnimDone = true;
+        }
+      };
+      stepAnimRafId = requestAnimationFrame(tick);
+    }
+
+    mainEl.querySelectorAll('[data-k3]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked) return;
+        audio.tap();
+        local.k3Pick = b.dataset.k3;
+        local.feedback = null;
+        render();
+      });
+    });
+
+    renderFooter(footerEl, {
+      ready: Boolean(local.k3Pick),
+      onCheck: () => {
+        const ok = local.k3Pick === '除以 2';
+        recordStepResult(6, ok);
+        if (ok) {
+          audio.correct();
+          local.k3AnimDone = false;
+          local.feedback = {
+            ok: true,
+            head: '✦ 积不变的规律',
+            msg: '一个乘数乘一个非零数，另一个乘数除以相同的数，积不变。'
+          };
+        } else {
+          audio.gentleWrong();
+          local.feedback = {
+            ok: false,
+            canRetry: true,
+            head: '想一想排数变多后每排要放几个',
+            msg: '总共还是 12 颗圆珠，排数从 2 排乘 2 变成 4 排，每排的个数应该乘 2 还是除以 2？'
+          };
+        }
+        render();
+      }
+    });
+  }
+
+  /* ==========================================================================
+     STEP 7: ② 理知识 4/4 · 商不变（12 ÷ 3 = 4 -> 24 ÷ 6 = 4）
+     初次只显示 12÷3=4（4组每组3颗）；答对后每组同步新增 3 颗成每组 6 颗、仍为 4 组
+     ========================================================================== */
+  function renderStep7K4Quot(mainEl, footerEl) {
+    const locked = Boolean(local.feedback?.ok);
+    const checked = Boolean(local.feedback);
+    const done = locked && local.k4AnimDone;
+    const grpXs = [9, 88, 167, 246];
+
+    mainEl.innerHTML = `
+      <div class="duo-stage" style="gap:10px;margin-top:2px;">
+        <div class="cr-shell is-minimal">
+          <div class="cr-canvas-plain">
+            <svg class="cr-svg" viewBox="0 0 320 ${locked ? 146 : 68}" role="img" aria-label="商不变的规律分组演示">
+              <!-- Initial state: 12 ÷ 3 = 4 (4 groups of 3) -->
+              <text x="160" y="18" font-size="17" font-weight="800" text-anchor="middle" fill="#172B46" class="num-font">12 ÷ 3 = 4</text>
+              ${grpXs.map((gx) => `
+                <rect x="${gx}" y="28" width="65" height="31" rx="5" fill="rgba(87,148,192,0.08)" stroke="#8DAEC4" stroke-width="1.1"/>
+                <circle cx="${gx + 14}" cy="43.5" r="6.2" fill="#5794C0"/>
+                <circle cx="${gx + 32}" cy="43.5" r="6.2" fill="#5794C0"/>
+                <circle cx="${gx + 50}" cy="43.5" r="6.2" fill="#5794C0"/>
+              `).join('')}
+
+              ${locked ? `
+                <!-- Bottom state: 24 ÷ 6 = 4 (same 4 groups, +3 beads simultaneously added to each!) -->
+                <text id="k4-eq2" x="160" y="83" font-size="17" font-weight="800" text-anchor="middle" fill="#172B46" class="num-font" opacity="${done ? 1 : 0}">24 ÷ 6 = 4</text>
+                ${grpXs.map((gx, gi) => `
+                  <rect id="k4-box-${gi}" x="${gx}" y="94" width="65" height="${done ? 42 : 31}" rx="5" fill="rgba(87,148,192,0.08)" stroke="#8DAEC4" stroke-width="1.1"/>
+                  <circle cx="${gx + 14}" cy="106" r="6.2" fill="#5794C0"/>
+                  <circle cx="${gx + 32}" cy="106" r="6.2" fill="#5794C0"/>
+                  <circle cx="${gx + 50}" cy="106" r="6.2" fill="#5794C0"/>
+                  <g id="k4-add-${gi}" transform="translate(0,${done ? 0 : -14})" opacity="${done ? 1 : 0}">
+                    <circle cx="${gx + 14}" cy="123" r="6.2" fill="#5794C0"/>
+                    <circle cx="${gx + 32}" cy="123" r="6.2" fill="#5794C0"/>
+                    <circle cx="${gx + 50}" cy="123" r="6.2" fill="#5794C0"/>
+                  </g>
+                `).join('')}
+              ` : ''}
+            </svg>
+          </div>
+        </div>
+
+        <div class="duo-method-card" style="gap:9px;padding:11px 12px;">
+          <div style="font-size:14.5px;font-weight:900;color:#172B46;line-height:1.45;">要让商不变，被除数乘 2，除数应该怎样变化？</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+            ${['乘 2', '除以 2'].map((v) => {
+              let cls = local.k4Pick === v ? 'selected' : '';
+              if (checked && local.k4Pick === v) cls = v === '乘 2' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-k4="${v}" type="button" style="min-height:42px;font-size:15px;" ${locked ? 'disabled' : ''}>${v}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+
+    if (locked && !local.k4AnimDone) {
+      stopStepAnim();
+      const boxes = grpXs.map((_, gi) => mainEl.querySelector(`#k4-box-${gi}`));
+      const adds = grpXs.map((_, gi) => mainEl.querySelector(`#k4-add-${gi}`));
+      const eq2 = mainEl.querySelector('#k4-eq2');
+      const t0 = performance.now();
+      const tick = (now) => {
+        const s = (now - t0) / 1000;
+        const growP = easeIO(clamp01((s - 0.3) / 0.55));
+        boxes.forEach((b) => b?.setAttribute('height', (31 + 11 * growP).toFixed(2)));
+
+        const addP = easeIO(clamp01((s - 0.7) / 0.95));
+        adds.forEach((g) => {
+          g?.setAttribute('opacity', clamp01(addP * 1.4).toFixed(3));
+          g?.setAttribute('transform', `translate(0,${(-14 * (1 - addP)).toFixed(2)})`);
+        });
+        eq2?.setAttribute('opacity', clamp01((s - 1.65) / 0.38).toFixed(3));
+
+        if (s < 2.15) {
+          stepAnimRafId = requestAnimationFrame(tick);
+        } else {
+          stepAnimRafId = null;
+          local.k4AnimDone = true;
+        }
+      };
+      stepAnimRafId = requestAnimationFrame(tick);
+    }
+
+    mainEl.querySelectorAll('[data-k4]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked) return;
+        audio.tap();
+        local.k4Pick = b.dataset.k4;
+        local.feedback = null;
+        render();
+      });
+    });
+
+    renderFooter(footerEl, {
+      ready: Boolean(local.k4Pick),
+      onCheck: () => {
+        const ok = local.k4Pick === '乘 2';
+        recordStepResult(7, ok);
+        if (ok) {
+          audio.correct();
+          local.k4AnimDone = false;
+          local.feedback = {
+            ok: true,
+            head: '✦ 商不变的规律',
+            msg: '被除数和除数同时乘或除以相同的非零数，商不变。'
+          };
+        } else {
+          audio.gentleWrong();
+          local.feedback = {
+            ok: false,
+            canRetry: true,
+            head: '想一想怎样还是正好分成 4 组',
+            msg: '总数从 12 颗乘 2 变成 24 颗，仍要分成 4 组，每组的颗数应该乘 2 还是除以 2？'
+          };
+        }
+        render();
+      }
+    });
+  }
+
+  /* ==========================================================================
+     STEP 8: ③ 做练习 1/3 — ★☆☆ 补全等式（基础巩固）
+     ========================================================================== */
+  function renderStep8FillEquations(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const inp = local.s5Inputs;
@@ -866,7 +1397,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
         && inp.q2.trim() === '520'
         && inp.q3.trim() === '15'
         && inp.q4.trim() === '768';
-      recordStepResult(5, ok);
+      recordStepResult(8, ok);
       if (ok) {
         audio.correct();
         local.feedback = {
@@ -895,11 +1426,13 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
   }
 
   /* ==========================================================================
-     STEP 7 (index 6): ③ 做练习 2/3 — ★★☆ 运动会队列调整（生活应用，无原队列卡片）
+     STEP 9: ③ 做练习 2/3 — ★★☆ 运动会队列调整（答对后自动依次播放 60 名学生队列移动动画）
+     严格绘制 60 名学生、统一服装色与同比例间距；最终保留 原队列 + 方案一 + 方案二 三组完整对比
      ========================================================================== */
-  function renderStep6Formation(mainEl, footerEl) {
+  function renderStep9Formation(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
+    const done = locked && local.s6AnimDone;
     const inp = local.s6Inputs;
 
     let nextKey = null;
@@ -908,35 +1441,122 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
       else if (!inp.p2) nextKey = 's6p2';
     }
 
+    // Exact 60-student positions for all 3 formations (identical step=10.6px, rowStep=12.5px, identical icon scale!)
+    const STEP_X = 10.6;
+    const origX0 = 170 - (14 * STEP_X) / 2; // 95.8..244.2
+    const p1X0 = 170 - (29 * STEP_X) / 2;   // 16.3..323.7 (clean left/right margin!)
+    const p2X0 = 170 - (19 * STEP_X) / 2;   // 69.3..270.7
+
+    const origPos = [];
+    const p1Start = [];
+    const p1End = [];
+    const p2Start = [];
+    const p2End = [];
+
+    for (let r = 0; r < 4; r += 1) {
+      for (let c = 0; c < 15; c += 1) {
+        // Original: 4 rows × 15
+        origPos.push({ x: origX0 + c * STEP_X, y: 50 + r * 12.5 });
+
+        // Plan 1 starts as exact 4×15 in middle zone -> merges to 2×30!
+        p1Start.push({ x: origX0 + c * STEP_X, y: 129 + r * 11.5 });
+        const p1Row = r < 2 ? 0 : 1;
+        const p1Col = (r % 2 === 0) ? c : (15 + c);
+        p1End.push({ x: p1X0 + p1Col * STEP_X, y: 136 + p1Row * 12.5 });
+
+        // Plan 2 starts fresh from original 4×15 in bottom zone -> splits Row 3 into 3 groups of 5 -> 3×20!
+        p2Start.push({ x: origX0 + c * STEP_X, y: 204 + r * 11.5 });
+        let p2Row = r;
+        let p2Col = c;
+        if (r === 3) {
+          p2Row = Math.floor(c / 5);
+          p2Col = 15 + (c % 5);
+        }
+        p2End.push({ x: p2X0 + p2Col * STEP_X, y: 206 + p2Row * 12.5 });
+      }
+    }
+
+    const iconInner = svgStudentInner();
+    const formationSvgHtml = locked ? `
+      <div class="duo-method-card" style="padding:6px 7px;background:#FFFDF8;">
+        <svg class="cr-svg" viewBox="0 0 340 274" role="img" aria-label="60名学生队列调整动画对比">
+          <rect x="2" y="2" width="336" height="270" rx="9" fill="#E7EEE2" stroke="#BACAAF" stroke-width="1.2"/>
+          <text x="170" y="20" font-size="12.5" font-weight="800" fill="#3C5944" text-anchor="middle">运动会表演队列</text>
+
+          <!-- Original formation (always retained): 4 rows × 15 = 60 -->
+          <text x="170" y="38" font-size="11" font-weight="700" fill="#3C5944" text-anchor="middle">原队列：4排，每排15人</text>
+          ${origPos.map((p) => `<g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">${iconInner}</g>`).join('')}
+
+          <line x1="18" y1="103" x2="322" y2="103" stroke="#BACAAF" stroke-width="1"/>
+
+          <!-- Plan 1: 2 rows × 30 = 60 -->
+          <text id="s6-p1-lbl" x="170" y="120" font-size="11" font-weight="700" fill="#3C5944" text-anchor="middle">
+            ${done ? '方案一：2排，每排30人（15 × 4 = 30 × 2 = 60）' : '方案一：调整为 2 排…'}
+          </text>
+          <g id="s6-p1-group">
+            ${p1Start.map((st, i) => {
+              const p = done ? p1End[i] : st;
+              return `<g id="s6-p1-${i}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">${iconInner}</g>`;
+            }).join('')}
+          </g>
+
+          <line x1="18" y1="172" x2="322" y2="172" stroke="#BACAAF" stroke-width="1"/>
+
+          <!-- Plan 2: 3 rows × 20 = 60 (starts fresh from 4×15!) -->
+          <text id="s6-p2-lbl" x="170" y="189" font-size="11" font-weight="700" fill="#3C5944" text-anchor="middle" opacity="${done ? 1 : 0}">
+            ${done ? '方案二：3排，每排20人（15 × 4 = 20 × 3 = 60）' : '方案二：从原队列调整为 3 排…'}
+          </text>
+          <g id="s6-p2-group" opacity="${done ? 1 : 0}">
+            ${p2Start.map((st, i) => {
+              const p = done ? p2End[i] : st;
+              return `<g id="s6-p2-${i}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">${iconInner}</g>`;
+            }).join('')}
+          </g>
+
+          <text id="s6-foot" x="170" y="262" font-size="12" font-weight="800" fill="#27815F" text-anchor="middle" opacity="${done ? 1 : 0}">参加表演的总人数始终是 60 人</text>
+        </svg>
+      </div>
+    ` : '';
+
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">学校举行运动会，参加表演的同学原来站成 4 排，每排 15 人。老师需要根据场地大小调整队列，参加表演的总人数不变。</h1>
+      <h1 class="duo-prompt-stem" style="${locked ? 'font-size:14.5px;line-height:1.4;margin-bottom:4px;' : ''}">学校举行运动会，参加表演的同学原来站成 4 排，每排 15 人。老师需要根据场地大小调整队列，参加表演的总人数不变。</h1>
 
-      <div class="duo-stage" style="gap:10px;">
-        <div class="duo-method-card" style="gap:12px;">
-          <div style="display:flex;flex-direction:column;gap:7px;">
-            <div style="font-size:14px;font-weight:700;color:#1E314B;">
-              <strong style="color:#9A6616;">方案一：</strong>如果每排站 30 人，需要站几排？
+      <div class="duo-stage" style="gap:7px;padding-bottom:${locked ? '156px' : '0'};">
+        ${locked ? `
+          <div class="duo-method-card" style="flex-direction:row;align-items:center;justify-content:space-around;gap:8px;padding:7px 10px;flex-wrap:wrap;">
+            <span class="num-font" style="font-size:13.5px;font-weight:800;color:#142845;"><strong style="color:#9A6616;">方案一：</strong>30 × <span style="color:#237A4B;">2</span> 排</span>
+            <span style="color:#DFCFAF;">|</span>
+            <span class="num-font" style="font-size:13.5px;font-weight:800;color:#142845;"><strong style="color:#9A6616;">方案二：</strong>20 × <span style="color:#237A4B;">3</span> 排</span>
+          </div>
+        ` : `
+          <div class="duo-method-card" style="gap:12px;padding:12px;">
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <div style="font-size:13.5px;font-weight:700;color:#1E314B;">
+                <strong style="color:#9A6616;">方案一：</strong>如果每排站 30 人，需要站几排？
+              </div>
+              <div class="num-font" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:17px;font-weight:900;color:#142845;">
+                <span>15 × 4 = 30 ×</span>
+                ${blankBtnHtml('s6p1', inp.p1, { locked, checked, isOk: inp.p1.trim() === '2', isNext: nextKey === 's6p1', minW: 52 })}
+                <span style="font-size:14px;font-weight:700;color:#516278;">排</span>
+              </div>
             </div>
-            <div class="num-font" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:17.5px;font-weight:900;color:#142845;">
-              <span>15 × 4 = 30 ×</span>
-              ${blankBtnHtml('s6p1', inp.p1, { locked, checked, isOk: inp.p1.trim() === '2', isNext: nextKey === 's6p1', minW: 54 })}
-              <span style="font-size:14px;font-weight:700;color:#516278;">排</span>
+
+            <div style="height:1px;background:#EFE7D8;"></div>
+
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              <div style="font-size:13.5px;font-weight:700;color:#1E314B;">
+                <strong style="color:#9A6616;">方案二：</strong>如果每排站 20 人，需要站几排？
+              </div>
+              <div class="num-font" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:17px;font-weight:900;color:#142845;">
+                <span>15 × 4 = 20 ×</span>
+                ${blankBtnHtml('s6p2', inp.p2, { locked, checked, isOk: inp.p2.trim() === '3', isNext: nextKey === 's6p2', minW: 52 })}
+                <span style="font-size:14px;font-weight:700;color:#516278;">排</span>
+              </div>
             </div>
           </div>
+        `}
 
-          <div style="height:1px;background:#EFE7D8;"></div>
-
-          <div style="display:flex;flex-direction:column;gap:7px;">
-            <div style="font-size:14px;font-weight:700;color:#1E314B;">
-              <strong style="color:#9A6616;">方案二：</strong>如果每排站 20 人，需要站几排？
-            </div>
-            <div class="num-font" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;font-size:17.5px;font-weight:900;color:#142845;">
-              <span>15 × 4 = 20 ×</span>
-              ${blankBtnHtml('s6p2', inp.p2, { locked, checked, isOk: inp.p2.trim() === '3', isNext: nextKey === 's6p2', minW: 54 })}
-              <span style="font-size:14px;font-weight:700;color:#516278;">排</span>
-            </div>
-          </div>
-        </div>
+        ${formationSvgHtml}
 
         ${!locked ? `
           <div style="text-align:center;">
@@ -947,6 +1567,69 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
         ` : ''}
       </div>
     `;
+
+    if (locked && !local.s6AnimDone) {
+      stopStepAnim();
+      const p1Els = Array.from({ length: 60 }, (_, i) => mainEl.querySelector(`#s6-p1-${i}`));
+      const p2Els = Array.from({ length: 60 }, (_, i) => mainEl.querySelector(`#s6-p2-${i}`));
+      const p1Lbl = mainEl.querySelector('#s6-p1-lbl');
+      const p2Grp = mainEl.querySelector('#s6-p2-group');
+      const p2Lbl = mainEl.querySelector('#s6-p2-lbl');
+      const foot = mainEl.querySelector('#s6-foot');
+      const t0 = performance.now();
+
+      const tick = (now) => {
+        const s = (now - t0) / 1000;
+
+        // Animation 1 (0.45s - 2.25s): Row 1 -> right of Row 0, Row 3 -> right of Row 2 -> 2×30!
+        const a1Move = easeIO(clamp01((s - 0.45) / 1.45));
+        for (let i = 0; i < 60; i += 1) {
+          const el = p1Els[i];
+          if (!el) continue;
+          const r = Math.floor(i / 15);
+          // Slight stagger: odd rows (moving to right) lift subtly as they glide into place
+          const p = (r % 2 === 1) ? easeIO(clamp01((s - 0.45) / 1.35)) : easeIO(clamp01((s - 0.75) / 1.2));
+          const x = p1Start[i].x + (p1End[i].x - p1Start[i].x) * p;
+          const y = p1Start[i].y + (p1End[i].y - p1Start[i].y) * p;
+          el.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+        }
+        if (p1Lbl && s >= 2.0) {
+          p1Lbl.textContent = '方案一：2排，每排30人（15 × 4 = 30 × 2 = 60）';
+        }
+
+        // Animation 2 (2.4s - 4.7s): starts fresh from 4×15 -> Row 3 splits into 3 groups of 5 -> 3×20!
+        const p2Vis = clamp01((s - 2.3) / 0.35);
+        p2Grp?.setAttribute('opacity', p2Vis.toFixed(3));
+        p2Lbl?.setAttribute('opacity', p2Vis.toFixed(3));
+        if (s >= 2.3) {
+          for (let i = 0; i < 60; i += 1) {
+            const el = p2Els[i];
+            if (!el) continue;
+            const r = Math.floor(i / 15);
+            const c = i % 15;
+            // Row 3 splits cleanly into 3 groups of 5 (group 0, 1, 2 staggered slightly!)
+            const grpDelay = r === 3 ? (2.85 + Math.floor(c / 5) * 0.24) : 2.95;
+            const p = easeIO(clamp01((s - grpDelay) / 1.15));
+            const x = p2Start[i].x + (p2End[i].x - p2Start[i].x) * p;
+            const y = p2Start[i].y + (p2End[i].y - p2Start[i].y) * p;
+            el.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+          }
+          if (p2Lbl && s >= 4.45) {
+            p2Lbl.textContent = '方案二：3排，每排20人（15 × 4 = 20 × 3 = 60）';
+          }
+        }
+
+        foot?.setAttribute('opacity', clamp01((s - 4.55) / 0.35).toFixed(3));
+
+        if (s < 4.95) {
+          stepAnimRafId = requestAnimationFrame(tick);
+        } else {
+          stepAnimRafId = null;
+          local.s6AnimDone = true;
+        }
+      };
+      stepAnimRafId = requestAnimationFrame(tick);
+    }
 
     mainEl.querySelector('#btn-s6-hint')?.addEventListener('click', () => {
       audio.tap();
@@ -959,13 +1642,14 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
       if (!isReady()) return;
       keypad.close();
       const ok = inp.p1.trim() === '2' && inp.p2.trim() === '3';
-      recordStepResult(6, ok);
+      recordStepResult(9, ok);
       if (ok) {
         audio.correct();
+        local.s6AnimDone = false;
         local.feedback = {
           ok: true,
           head: '✦ 队列调整完美！2 排与 3 排',
-          msg: '总人数不变（15 × 4 = 60 人）：方案一 30 × 2 = 60（每排人数 × 2，排数 ÷ 2）；方案二 20 × 3 = 60！'
+          msg: '总人数不变（15 × 4 = 60 人）：方案一 30 × 2 = 60；方案二 20 × 3 = 60！'
         };
       } else {
         audio.gentleWrong();
@@ -986,9 +1670,9 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
   }
 
   /* ==========================================================================
-     STEP 8 (index 7): ③ 做练习 3/3 — ★★★ 神秘算式挑战（思维挑战，必做）
+     STEP 10: ③ 做练习 3/3 — ★★★ 神秘算式挑战（思维挑战，必做）
      ========================================================================== */
-  function renderStep7MysteryChallenge(mainEl, footerEl) {
+  function renderStep10MysteryChallenge(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
     const inp = local.s7Inputs;
@@ -1066,7 +1750,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
         && inp.m2.trim() === '32'
         && inp.m3.trim() === '3'
         && inp.m4.trim() === '99';
-      recordStepResult(7, ok);
+      recordStepResult(10, ok);
       local.challengeSolved = ok;
       if (ok) {
         audio.correct();
@@ -1099,6 +1783,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
      VICTORY SCREEN — Dark Mount Olympus Backdrop + 3D Spinning Swap Medal
      ========================================================================== */
   function finishLessonVictory() {
+    stopStepAnim();
     local.step = TOTAL_STEPS;
     audio.playConfettiCelebration();
     onComplete?.({
@@ -1117,7 +1802,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=198');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=199');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">
@@ -1126,7 +1811,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
           </div>
           <div style="font-size:12px;letter-spacing:0.12em;color:#F3D282;margin-bottom:4px;">第三单元第 04 课通关 · 《换数游戏》勋章已点亮</div>
           <h2 class="victory-title">太棒了 ${state.studentName}！</h2>
-          <p style="margin:0;font-size:13.5px;color:rgba(250,242,227,0.88);">《换数游戏》8 关全通，第三单元「等量代换」完美收官！</p>
+          <p style="margin:0;font-size:13.5px;color:rgba(250,242,227,0.88);">《换数游戏》11 关全通，第三单元「等量代换」完美收官！</p>
 
           <div class="victory-stats">
             <div class="v-stat-box" style="background:rgba(255,255,255,0.08);">
@@ -1164,6 +1849,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
      MAIN RENDER & SESSION INIT
      ========================================================================== */
   function render() {
+    stopStepAnim();
     if (local.step >= TOTAL_STEPS) {
       renderVictory();
       return;
@@ -1210,10 +1896,13 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
       case 1: renderStep1DiffInvariant(mainEl, footerEl); break;
       case 2: renderStep2ProdInvariant(mainEl, footerEl); break;
       case 3: renderStep3QuotInvariant(mainEl, footerEl); break;
-      case 4: renderStep4RulesSummary(mainEl, footerEl); break;
-      case 5: renderStep5FillEquations(mainEl, footerEl); break;
-      case 6: renderStep6Formation(mainEl, footerEl); break;
-      case 7: renderStep7MysteryChallenge(mainEl, footerEl); break;
+      case 4: renderStep4K1Sum(mainEl, footerEl); break;
+      case 5: renderStep5K2Diff(mainEl, footerEl); break;
+      case 6: renderStep6K3Prod(mainEl, footerEl); break;
+      case 7: renderStep7K4Quot(mainEl, footerEl); break;
+      case 8: renderStep8FillEquations(mainEl, footerEl); break;
+      case 9: renderStep9Formation(mainEl, footerEl); break;
+      case 10: renderStep10MysteryChallenge(mainEl, footerEl); break;
     }
 
     session.mountProgressNav(mainEl);
@@ -1225,15 +1914,28 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
   const session = createLessonSession({
     lessonId: 't03-l4',
     templeId: 't03',
+    lessonTitle: '换数游戏',
     totalSteps: TOTAL_STEPS,
+    stepLabels: [
+      '手工材料重新分配', '减法换数游戏', '印刷店入场券排版', '文具店里的价格',
+      '理知识：和不变', '理知识：差不变', '理知识：积不变', '理知识：商不变',
+      '补全等式', '运动会队列调整', '神秘算式挑战'
+    ],
     local,
-    onRender: render,
+    onRender: () => { stopStepAnim(); render(); },
     onVictory: finishLessonVictory,
     onLeave: () => {
+      stopCelebrationAnim();
       document.body.classList.add('olympus-dark-body');
       onBack?.();
     }
   });
+
+  if (local.schemaVer !== SCHEMA_VER) {
+    const fresh = makeInitialLocal();
+    const keepStep = Math.min(local.step || 0, TOTAL_STEPS - 1);
+    Object.assign(local, fresh, { step: keepStep });
+  }
 
   if (ctx.previewVictory) {
     local.step = TOTAL_STEPS;
