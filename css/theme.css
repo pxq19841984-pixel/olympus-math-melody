@@ -10198,8 +10198,8 @@ body.keypad-is-open .duo-main {
 }
 
 .f1-ex2-radio {
-  width: 19px;
-  height: 19px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   border: 2px solid #B5A890;
   background: #FFFFFF;
@@ -10217,8 +10217,8 @@ body.keypad-is-open .duo-main {
 
 .f1-ex2-card.is-selected .f1-ex2-radio::after {
   content: '';
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #FFFFFF;
 }
@@ -10230,8 +10230,8 @@ body.keypad-is-open .duo-main {
 
 .f1-ex2-card.is-correct-anim .f1-ex2-radio::after {
   content: '';
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #FFFFFF;
 }
@@ -10243,8 +10243,8 @@ body.keypad-is-open .duo-main {
 
 .f1-ex2-card.is-wrong-anim .f1-ex2-radio::after {
   content: '';
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #FFFFFF;
 }

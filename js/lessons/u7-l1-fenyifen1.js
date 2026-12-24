@@ -2,22 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=206';
-import { createLessonSession } from '../lesson-session.js?v=206';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=206';
-import { keypad } from '../keypad.js?v=206';
+import { audio } from '../audio.js?v=207';
+import { createLessonSession } from '../lesson-session.js?v=207';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=207';
+import { keypad } from '../keypad.js?v=207';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=206';
-import { renderCanvasTip } from '../u4-ui.js?v=206';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=206';
-import { narrationSync } from '../narration-sync.js?v=206';
-import { mountLessonOutro } from '../lesson-outro.js?v=206';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=206';
+} from '../lesson-kit.js?v=207';
+import { renderCanvasTip } from '../u4-ui.js?v=207';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=207';
+import { narrationSync } from '../narration-sync.js?v=207';
+import { mountLessonOutro } from '../lesson-outro.js?v=207';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=207';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -1154,7 +1154,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     ].filter(Boolean).join(' ');
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">哪种分法是把彩纸平均分成3份？</h1>
+      <h1 class="duo-prompt-stem">美术课上，哪种分法是把彩纸平均分成3份？</h1>
 
       <div class="f1-ex2-wrap">
         <div class="f1-stage-mini-bar" id="ex2-top-bar" style="display:${showVoiceBar ? 'flex' : 'none'};">
@@ -1195,7 +1195,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             <div class="f1-ex2-status-slot" id="ex2-slot-a">
               ${aStage >= 2
                 ? `<span class="f1-ex2-badge is-bad f1-fade-in">三份不一样大</span>`
-                : `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span><span>甲的分法</span></div>`}
+                : `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span></div>`}
             </div>
           </div>
 
@@ -1236,7 +1236,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
                       </span>
                     </div>
                   `
-                  : `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span><span>乙的分法</span></div>`)}
+                  : `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span></div>`)}
             </div>
           </div>
         </div>
@@ -1278,7 +1278,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       if (slotA) {
         slotA.innerHTML = aS >= 2
           ? `<span class="f1-ex2-badge is-bad f1-fade-in">三份不一样大</span>`
-          : `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span><span>甲的分法</span></div>`;
+          : `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span></div>`;
       }
 
       const bp1 = mainEl.querySelector('#ex2-b-p1');
@@ -1310,7 +1310,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             </div>
           `;
         } else {
-          slotB.innerHTML = `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span><span>乙的分法</span></div>`;
+          slotB.innerHTML = `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span></div>`;
         }
       }
 
