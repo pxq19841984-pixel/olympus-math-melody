@@ -5,15 +5,15 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=202';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=202';
+import { audio } from './audio.js?v=203';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=203';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=202',
+    godImg: './assets/processed/god_01_zeus.webp?v=203',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -21,7 +21,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=202',
+    godImg: './assets/processed/god_02_athena.webp?v=203',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -29,7 +29,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=202',
+    godImg: './assets/processed/god_03_hermes.webp?v=203',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -37,7 +37,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=202',
+    godImg: './assets/processed/god_04_themis.webp?v=203',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -45,7 +45,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=202',
+    godImg: './assets/processed/god_05_urania.webp?v=203',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -53,7 +53,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=202',
+    godImg: './assets/processed/god_06_demeter.webp?v=203',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -61,7 +61,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=202',
+    godImg: './assets/processed/god_07_artemis.webp?v=203',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '明朗 · 干练 · 清晰自然'
@@ -69,7 +69,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=202',
+    godImg: './assets/processed/god_08_poseidon.webp?v=203',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -77,7 +77,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=202',
+    godImg: './assets/processed/god_09_apollo.webp?v=203',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -286,8 +286,8 @@ const LESSON_INTROS = {
     unitLabel: '综合实践',
     lessonTitle: '度量衡的故事',
     propType: 'themis_measure',
-    dur: 17.66,
-    starts: [0.1, 5.95, 11.77],
+    dur: 19.9,
+    starts: [0.09, 6.51, 13.23],
     lines: [
       '{NAME}，买水果要称重，做衣服要量长度，买饮料还要看容量。',
       '你有没有想过，如果每家商店使用的尺子和秤都不一样，会发生什么？',
@@ -364,8 +364,8 @@ const LESSON_INTROS = {
     unitLabel: '第五单元 · 第 1 课',
     lessonTitle: '什么是面积',
     propType: 'demeter_area_cutpaste',
-    dur: 18.62,
-    starts: [0.1, 9.43, 14.13],
+    dur: 18.58,
+    starts: [0.09, 9.06, 13.87],
     lines: [
       '{NAME}，你知道吗？给房间铺地板、制作美术印章，甚至在屋顶安装太阳能板，都需要知道一个面有多大。',
       '如果两个图形的形状不同，我们又该怎样比较它们的大小呢？',
@@ -986,11 +986,13 @@ function renderScenePropSVG(propType) {
    - Plays from RAM blob: ObjectURL (< 20ms start!) while preserving iOS tap gesture.
    ============================================================================ */
 const AUDIO_REV = {
+  't04-l1': 2,
   't05-l1': 4,
   't05-l2': 5,
   't05-l3': 4,
   't05-l4': 4,
   't05-l5': 4,
+  't06-l1': 2,
   't07-l1': 2
 };
 

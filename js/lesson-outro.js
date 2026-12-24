@@ -7,9 +7,9 @@
 // - First-time mandatory lock: CTA shows "正在回顾，请观察…" until final cue finishes, then unlocks "完成本节"
 // - Silent/audio-error fallback ensures completion never deadlocks; replay never re-locks CTA
 
-import { audio } from './audio.js?v=202';
-import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=202';
-import { narrationSync } from './narration-sync.js?v=202';
+import { audio } from './audio.js?v=203';
+import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=203';
+import { narrationSync } from './narration-sync.js?v=203';
 
 /**
  * Mount a reusable post-lesson God Monologue + Knowledge Web screen.
