@@ -1,9 +1,9 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=194';
-import { createLessonSession } from '../lesson-session.js?v=194';
-import { keypad } from '../keypad.js?v=194';
+import { audio } from '../audio.js?v=195';
+import { createLessonSession } from '../lesson-session.js?v=195';
+import { keypad } from '../keypad.js?v=195';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,8 +14,8 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=194';
-import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=194';
+} from '../lesson-kit.js?v=195';
+import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=195';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -106,16 +106,16 @@ function svgWoodStamp(cx, cy, { type = 'circle', label = '甲', active = false, 
     <g class="${active ? 'b2-pill-breathe' : ''}" opacity="${stamped ? 0.72 : 1}">
       <!-- Soft shadow under stamp -->
       <ellipse cx="${cx}" cy="${cy + 14}" rx="${padW / 2 + 2}" ry="5.5" fill="rgba(23,43,70,0.12)"/>
-      <!-- Wooden knob handle (3D warm walnut gradient feel) -->
-      <path d="M ${cx - 8} ${cy - 4} L ${cx - 6} ${cy - 22} C ${cx - 14} ${cy - 25} ${cx - 14} ${cy - 39} ${cx} ${cy - 39} C ${cx + 14} ${cy - 39} ${cx + 14} ${cy - 25} ${cx + 6} ${cy - 22} L ${cx + 8} ${cy - 4} Z"
+      <!-- Wooden knob handle (true circular top knob + tapered neck) -->
+      <path d="M ${cx - 7.8} ${cy - 4} L ${cx - 5.2} ${cy - 22.9} A 10.5 10.5 0 1 1 ${cx + 5.2} ${cy - 22.9} L ${cx + 7.8} ${cy - 4} Z"
         fill="#B67C46" stroke="#7A4C22" stroke-width="1.4" stroke-linejoin="round"/>
       <!-- Wooden rectangular base block -->
       <rect x="${x0}" y="${cy - 6}" width="${padW}" height="11" rx="3" fill="#C9925B" stroke="#7A4C22" stroke-width="1.3"/>
       <line x1="${x0 + 3}" y1="${cy - 3.5}" x2="${x0 + padW - 3}" y2="${cy - 3.5}" stroke="rgba(255,244,218,0.45)" stroke-width="1.4" stroke-linecap="round"/>
       <!-- Colored rubber stamp pad (exact width = 56 for 甲 circle, 76 for 乙 square!) -->
       <rect x="${x0}" y="${cy + 5}" width="${padW}" height="7.5" rx="2" fill="${padColor}" stroke="${padDark}" stroke-width="1.2"/>
-      <!-- Clean white stamp label directly on wooden knob -->
-      <text x="${cx}" y="${cy - 31}" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-weight="800" fill="#FFFFFF">${label}</text>
+      <!-- Clean white stamp label centered on round wooden knob -->
+      <text x="${cx}" y="${cy - 32}" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-weight="800" fill="#FFFFFF">${label}</text>
     </g>
   `;
 }
@@ -303,7 +303,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
     const demeterBubbleHtml = locked ? `
       <div class="mj-demeter-bubble" role="status">
-        <img src="./assets/processed/god_06_demeter.webp?v=194" alt="德墨忒尔" class="mj-god-mini"/>
+        <img src="./assets/processed/god_06_demeter.webp?v=195" alt="德墨忒尔" class="mj-god-mini"/>
         <div class="mj-demeter-bubble-text">
           <strong style="color:#8C5B12;">德墨忒尔：</strong>物体表面或封闭平面图形的大小，就是它的<strong>面积</strong>！
         </div>
@@ -1589,7 +1589,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
   }
 
   /* ==========================================================================
-     Step 7: 做练习 3/3 · 像素图案设计师 (4×5 ref + 10×10 swipe canvas + 4 flat inspirations)
+     Step 7: 做练习 3/3 · 像素图案设计师 (20 cells target + top inspiration bar + 10×10 swipe canvas)
      ========================================================================== */
   function renderStep7(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
@@ -1597,51 +1597,9 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     const count = cellSet.size;
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">用与参考图相同数量的小方格，设计一个形状不同的像素图案。你可以参考下面的图形，也可以自由创作。</h1>
+      <h1 class="duo-prompt-stem">用 20 个小方格，设计一个你喜欢的像素图案。你可以参考下面的图形，也可以自由创作。</h1>
       <div class="duo-stage" style="gap:7px;">
-        <!-- Compact Reference (4×5, NO number 20 shown!) + Live Counter -->
-        <div class="duo-method-card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;">
-          <div style="display:flex;align-items:center;gap:9px;">
-            <svg width="70" height="56" viewBox="0 0 70 56" aria-label="4行5列参考长方形">
-              ${Array.from({ length: 4 }, (_, r) =>
-                Array.from({ length: 5 }, (_, c) =>
-                  `<rect x="${c * 14}" y="${r * 14}" width="14" height="14" fill="#E8B84B" stroke="#A67419" stroke-width="1"/>`
-                ).join('')
-              ).join('')}
-            </svg>
-            <div style="font-size:12.5px;font-weight:800;color:#8C5B12;line-height:1.35;">参考图<br/><span style="font-weight:600;color:#64748B;">数一数有几格</span></div>
-          </div>
-          <div style="text-align:right;">
-            <div style="font-size:12px;font-weight:700;color:#64748B;">当前已涂色</div>
-            <div style="font-size:18px;font-weight:900;color:${count === 20 ? '#237A4B' : '#1D4ED8'};" class="num-font">${count} <span style="font-size:13px;">格</span></div>
-          </div>
-        </div>
-
-        <!-- 10×10 Pixel Creation Canvas (tap or smooth swipe!) -->
-        <div class="cr-shell is-minimal">
-          <div class="cr-canvas-plain" style="display:flex;flex-direction:column;align-items:center;padding:8px 6px 4px;">
-            <div id="s7-grid" class="mj-pixel-grid ${locked ? 'is-artwork' : ''}" role="grid" aria-label="10乘10像素创作画布">
-              ${Array.from({ length: 10 }, (_, r) =>
-                Array.from({ length: 10 }, (_, c) => {
-                  const k = `${r},${c}`;
-                  const on = cellSet.has(k);
-                  return `<div class="mj-px-cell ${on ? 'is-on' : ''}" data-px="${k}"></div>`;
-                }).join('')
-              ).join('')}
-            </div>
-            ${locked ? `<div style="margin-top:6px;font-size:12.5px;font-weight:900;color:#237A4B;">✦ ${state.studentName} 的 20 格像素作品</div>` : ''}
-          </div>
-          ${!locked ? `
-            <div class="cr-bottom-bar">
-              <div class="cr-util-group">
-                <button class="cr-util-btn" id="s7-undo" type="button" ${local.s7History.length === 0 ? 'disabled' : ''}>撤销</button>
-                <button class="cr-util-btn" id="s7-reset" type="button" ${count === 0 ? 'disabled' : ''}>重画</button>
-              </div>
-            </div>
-          ` : ''}
-        </div>
-
-        <!-- Static non-clickable flat geometric inspiration strip (NO grid lines, NO area numbers, NOT buttons!) -->
+        <!-- Static non-clickable flat geometric inspiration strip moved to top (NO grid lines, NO counter) -->
         <div class="mj-insp-bar" aria-label="图案灵感参考">
           <div class="mj-insp-label">图案灵感</div>
           <div class="mj-insp-row">
@@ -1679,7 +1637,31 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
             </div>
           </div>
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[7], '先数一数参考长方形有多少个小方格，再在 10×10 方格中涂出同样多的格子，只要不画成一模一样的 4×5 长方形就可以！') : ''}
+
+        <!-- 10×10 Pixel Creation Canvas (tap or smooth swipe!) -->
+        <div class="cr-shell is-minimal">
+          <div class="cr-canvas-plain" style="display:flex;flex-direction:column;align-items:center;padding:8px 6px 4px;">
+            <div id="s7-grid" class="mj-pixel-grid ${locked ? 'is-artwork' : ''}" role="grid" aria-label="10乘10像素创作画布">
+              ${Array.from({ length: 10 }, (_, r) =>
+                Array.from({ length: 10 }, (_, c) => {
+                  const k = `${r},${c}`;
+                  const on = cellSet.has(k);
+                  return `<div class="mj-px-cell ${on ? 'is-on' : ''}" data-px="${k}"></div>`;
+                }).join('')
+              ).join('')}
+            </div>
+            ${locked ? `<div style="margin-top:6px;font-size:12.5px;font-weight:900;color:#237A4B;">✦ ${state.studentName} 的 20 格像素作品</div>` : ''}
+          </div>
+          ${!locked ? `
+            <div class="cr-bottom-bar">
+              <div class="cr-util-group">
+                <button class="cr-util-btn" id="s7-undo" type="button" ${local.s7History.length === 0 ? 'disabled' : ''}>撤销</button>
+                <button class="cr-util-btn" id="s7-reset" type="button" ${count === 0 ? 'disabled' : ''}>重画</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[7], '一边涂一边数，在 10×10 方格中正好涂满 20 个小方格，拼出你喜欢的形状就可以！') : ''}
       </div>
     `;
 
@@ -1704,13 +1686,6 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
           local.s7Cells.splice(idx, 1);
           cellEl.classList.remove('is-on');
           audio.tap();
-        }
-        // Live update counter & check button without full re-render mid-stroke!
-        const cntEl = mainEl.querySelector('.num-font');
-        if (cntEl) {
-          const n = local.s7Cells.length;
-          cntEl.style.color = n === 20 ? '#237A4B' : '#1D4ED8';
-          cntEl.innerHTML = `${n} <span style="font-size:13px;">格</span>`;
         }
       };
 
@@ -1767,33 +1742,15 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready: count > 0,
-      missingMsg: '请点击或滑动涂色，创作你的像素图案',
+      missingMsg: '请点击或滑动涂色，用 20 个小方格创作你的像素图案',
       onCheck: () => {
         if (count !== 20) {
           recordResult(7, false);
           audio.gentleWrong();
           local.feedback = {
             ok: false,
-            head: `当前涂了 ${count} 格，数量还不对哦`,
-            msg: '数一数参考图的方格，再调整你的图案。'
-          };
-          render();
-          return;
-        }
-        // Check if congruent to 4×5 or 5×4 solid rectangle (bounding box 4×5 or 5×4 with 20 cells => solid rectangle!)
-        const coords = local.s7Cells.map((k) => k.split(',').map(Number));
-        const rs = coords.map(([r]) => r);
-        const cs = coords.map(([, c]) => c);
-        const h = Math.max(...rs) - Math.min(...rs) + 1;
-        const w = Math.max(...cs) - Math.min(...cs) + 1;
-        const isSameRect = (w === 5 && h === 4) || (w === 4 && h === 5);
-        if (isSameRect) {
-          recordResult(7, false);
-          audio.gentleWrong();
-          local.feedback = {
-            ok: false,
-            head: '形状和参考图一模一样啦',
-            msg: '面积已经一样了，试着改变一下形状。'
+            head: `当前涂了 ${count} 格，还不是 20 格哦`,
+            msg: '再数一数涂色的小方格，调整到正好 20 个小方格吧。'
           };
           render();
           return;
@@ -1802,8 +1759,8 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
         audio.correct();
         local.feedback = {
           ok: true,
-          head: '✦ 太棒了！你的像素作品完成啦！',
-          msg: '你用相同数量的小方格设计了不同的图案，形状变了，面积没有变。计算机也可以用一个个像素来表达形状。'
+          head: '✦ 太棒了！你的 20 格像素作品完成啦！',
+          msg: '你正好用了 20 个同样大小的小方格！不管拼成什么形状，面积都是 20 个小方格的大小。计算机也可以用一个个像素来表达形状。'
         };
         render();
       },

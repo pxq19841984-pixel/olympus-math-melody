@@ -2,8 +2,8 @@
 // Redesigned per final curriculum plan:
 // 认识真实的尺规 → 亲手画直线、圆弧和圆 → 改变圆规开口观察变化 → 理解尺规作图规律 → 独立创作几何图案
 
-import { audio } from '../audio.js?v=194';
-import { createLessonSession } from '../lesson-session.js?v=194';
+import { audio } from '../audio.js?v=195';
+import { createLessonSession } from '../lesson-session.js?v=195';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -12,7 +12,7 @@ import {
   hasArcCoveringSpan,
   hasLineThrough,
   intervalCoverage
-} from '../compass-ruler.js?v=194';
+} from '../compass-ruler.js?v=195';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -20,7 +20,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=194';
+} from '../lesson-kit.js?v=195';
 
 const TOTAL_STEPS = 8;
 
