@@ -7,9 +7,9 @@
 // - First-time mandatory lock: CTA shows "正在回顾，请观察…" until final cue finishes, then unlocks "完成本节"
 // - Silent/audio-error fallback ensures completion never deadlocks; replay never re-locks CTA
 
-import { audio } from './audio.js?v=203';
-import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=203';
-import { narrationSync } from './narration-sync.js?v=203';
+import { audio } from './audio.js?v=204';
+import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=204';
+import { narrationSync } from './narration-sync.js?v=204';
 
 /**
  * Mount a reusable post-lesson God Monologue + Knowledge Web screen.
@@ -35,13 +35,21 @@ export function mountLessonOutro(container, cfg) {
   let unlocked = Boolean(cfg.alreadyCompletedOnce);
   let destroyed = false;
 
+  // Preload all outro cues into RAM for seamless 0ms transitions
+  if (cfg.soundEnabled && Array.isArray(cfg.cues)) {
+    narrationSync.preload(cfg.cues.map((c) => c.audioUrl).filter(Boolean));
+  }
+
   // Cumulative visual reveal flags (once true, NEVER turn off during playthrough; reset only on explicit Replay)
   const vis = {
     center: unlocked,
     modelVisible: unlocked,
     onesLit: unlocked ? 3 : 0,
-    quartersVisible: unlocked,
+    onesConcl: unlocked,
+    quartersWhole: unlocked,
+    quartersCut: unlocked,
     quartersLit: unlocked ? 3 : 0,
+    quartersConcl: unlocked,
     centerSub: unlocked,
     pastLeft: unlocked,
     pastLeftEdge: unlocked,
@@ -86,7 +94,7 @@ export function mountLessonOutro(container, cfg) {
         </div>
 
         <div class="outro-web-card">
-          <svg class="outro-web-svg" id="outro-web-svg" viewBox="0 0 320 272" role="img" aria-label="本课知识脉络图">
+          <svg class="outro-web-svg" id="outro-web-svg" viewBox="0 0 320 332" role="img" aria-label="本课知识脉络图：从整数到分数">
             <defs>
               <linearGradient id="outroGoldGrad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#FCE4A3"/>
@@ -99,74 +107,106 @@ export function mountLessonOutro(container, cfg) {
             </defs>
 
             <!-- Subtle constellation guide rings -->
-            <circle cx="160" cy="116" r="102" fill="none" stroke="rgba(191,214,242,0.08)" stroke-width="1"/>
+            <circle cx="160" cy="156" r="118" fill="none" stroke="rgba(191,214,242,0.08)" stroke-width="1"/>
 
             <!-- Past -> Center edges -->
             <g id="ow-edge-left" class="ow-elem ${vis.pastLeftEdge ? 'is-on' : ''}">
-              <line x1="88" y1="48" x2="132" y2="90" stroke="#E5C06E" stroke-width="2.2" stroke-linecap="round" class="ow-draw-line"/>
-              <rect x="78" y="59" width="46" height="17" rx="8.5" fill="#132542" stroke="#D9B15E" stroke-width="1"/>
-              <text x="101" y="68" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="700" fill="#FCE5A8">${g.pastLeftEdge}</text>
+              <line x1="88" y1="46" x2="130" y2="82" stroke="#E5C06E" stroke-width="2.2" stroke-linecap="round" class="ow-draw-line"/>
+              <rect x="74" y="54" width="46" height="17" rx="8.5" fill="#132542" stroke="#D9B15E" stroke-width="1"/>
+              <text x="97" y="63" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="700" fill="#FCE5A8">${g.pastLeftEdge}</text>
             </g>
             <g id="ow-edge-right" class="ow-elem ${vis.pastRightEdge ? 'is-on' : ''}">
-              <line x1="232" y1="48" x2="188" y2="90" stroke="#E5C06E" stroke-width="2.2" stroke-linecap="round" class="ow-draw-line"/>
-              <rect x="192" y="59" width="54" height="17" rx="8.5" fill="#132542" stroke="#D9B15E" stroke-width="1"/>
-              <text x="219" y="68" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="700" fill="#FCE5A8">${g.pastRightEdge}</text>
+              <line x1="232" y1="46" x2="190" y2="82" stroke="#E5C06E" stroke-width="2.2" stroke-linecap="round" class="ow-draw-line"/>
+              <rect x="194" y="54" width="54" height="17" rx="8.5" fill="#132542" stroke="#D9B15E" stroke-width="1"/>
+              <text x="221" y="63" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="700" fill="#FCE5A8">${g.pastRightEdge}</text>
             </g>
 
             <!-- Center -> Future subtle edges (muted, non-interactive) -->
-            <line id="ow-fedge-1" class="ow-elem ${vis.future1 ? 'is-on' : ''}" x1="126" y1="204" x2="62" y2="232" stroke="rgba(168,194,228,0.42)" stroke-width="1.35" stroke-dasharray="3 3"/>
-            <line id="ow-fedge-2" class="ow-elem ${vis.future2 ? 'is-on' : ''}" x1="160" y1="204" x2="160" y2="232" stroke="rgba(168,194,228,0.42)" stroke-width="1.35" stroke-dasharray="3 3"/>
-            <line id="ow-fedge-3" class="ow-elem ${vis.future3 ? 'is-on' : ''}" x1="194" y1="204" x2="258" y2="232" stroke="rgba(168,194,228,0.42)" stroke-width="1.35" stroke-dasharray="3 3"/>
+            <line id="ow-fedge-1" class="ow-elem ${vis.future1 ? 'is-on' : ''}" x1="120" y1="264" x2="62" y2="292" stroke="rgba(168,194,228,0.42)" stroke-width="1.35" stroke-dasharray="3 3"/>
+            <line id="ow-fedge-2" class="ow-elem ${vis.future2 ? 'is-on' : ''}" x1="160" y1="264" x2="160" y2="292" stroke="rgba(168,194,228,0.42)" stroke-width="1.35" stroke-dasharray="3 3"/>
+            <line id="ow-fedge-3" class="ow-elem ${vis.future3 ? 'is-on' : ''}" x1="200" y1="264" x2="258" y2="292" stroke="rgba(168,194,228,0.42)" stroke-width="1.35" stroke-dasharray="3 3"/>
 
             <!-- Top Row: Past Nodes -->
             <g id="ow-past-left" class="ow-elem ${vis.pastLeft ? 'is-on' : ''}">
-              <rect x="26" y="16" width="114" height="34" rx="11" fill="rgba(22,45,80,0.92)" stroke="#E5C06E" stroke-width="1.5"/>
-              <text x="83" y="33" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="800" fill="#FDF3D7">${g.pastLeft}</text>
+              <rect x="26" y="14" width="114" height="32" rx="10" fill="rgba(22,45,80,0.92)" stroke="#E5C06E" stroke-width="1.5"/>
+              <text x="83" y="30" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="800" fill="#FDF3D7">${g.pastLeft}</text>
             </g>
             <g id="ow-past-right" class="ow-elem ${vis.pastRight ? 'is-on' : ''}">
-              <rect x="180" y="16" width="114" height="34" rx="11" fill="rgba(22,45,80,0.92)" stroke="#E5C06E" stroke-width="1.5"/>
-              <text x="237" y="33" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="800" fill="#FDF3D7">${g.pastRight}</text>
+              <rect x="180" y="14" width="114" height="32" rx="10" fill="rgba(22,45,80,0.92)" stroke="#E5C06E" stroke-width="1.5"/>
+              <text x="237" y="30" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="800" fill="#FDF3D7">${g.pastRight}</text>
             </g>
 
-            <!-- Center Node: Current Lesson + Integrated Counting-Unit Micro Model -->
+            <!-- Center Node: Current Lesson + "从整数到分数" Counting-Unit Visual Comparison (NO downward arrow!) -->
             <g id="ow-center" class="ow-elem ${vis.center ? 'is-on' : ''}">
-              <rect id="ow-center-box" x="34" y="88" width="252" height="116" rx="15" fill="rgba(18,39,72,0.96)" stroke="url(#outroGoldGrad)" stroke-width="2"/>
-              <text x="160" y="106" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="900" fill="#FFE8A8">${g.centerTitle}</text>
+              <rect id="ow-center-box" x="18" y="80" width="284" height="184" rx="16" fill="rgba(18,39,72,0.96)" stroke="url(#outroGoldGrad)" stroke-width="2"/>
+              <text x="160" y="99" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="900" fill="#FFE8A8">${g.centerTitle} · 从整数到分数</text>
               <g id="ow-center-sub" class="ow-elem ${vis.centerSub ? 'is-on' : ''}">
-                <rect x="108" y="117" width="104" height="18" rx="9" fill="rgba(245,205,112,0.18)" stroke="rgba(245,205,112,0.55)" stroke-width="1"/>
-                <text x="160" y="126.5" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="800" fill="#F9DC8E">${g.centerSub}</text>
+                <rect x="102" y="110" width="116" height="18" rx="9" fill="rgba(245,205,112,0.18)" stroke="rgba(245,205,112,0.6)" stroke-width="1"/>
+                <text x="160" y="119.5" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="800" fill="#F9DC8E">${g.centerSub}</text>
               </g>
 
-              <!-- E2 Counting-unit visual comparison: EXACT same whole-unit width (W=64) for each "1" and for the 4-quarter bar! -->
+              <!-- Counting-Unit Visual: Row 1 (3 identical whole units, EACH W=80, H=24) & Row 2 (1 identical whole unit W=80 split into 4 quarters of 20px each) -->
               <g id="ow-unit-model" class="ow-elem ${vis.modelVisible ? 'is-on' : ''}">
-                <!-- Row 1: 3 identical whole units, each W=64, H=18, gap=6 => x=52, 122, 192 -->
+                <!-- ROW 1: 3 golden whole units (x=34, 120, 206; each W=80, H=24; gap=6) -->
                 <g id="ow-one-0" class="ow-unit-cell ${vis.onesLit >= 1 ? 'is-lit' : ''}">
-                  <rect x="52" y="143" width="64" height="18" rx="3.5" fill="rgba(245,205,112,0.22)" stroke="#E5C06E" stroke-width="1.3"/>
-                  <text x="84" y="152.5" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="800" fill="#FFE8A8">1</text>
+                  <rect x="34" y="136" width="80" height="24" rx="5" fill="#D9A33A" stroke="#FCE5A8" stroke-width="1.3"/>
+                  <text x="74" y="148.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="#172A46">1</text>
+                  <text x="74" y="170" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="800" fill="#FCE5A8">1</text>
                 </g>
                 <g id="ow-one-1" class="ow-unit-cell ${vis.onesLit >= 2 ? 'is-lit' : ''}">
-                  <rect x="122" y="143" width="64" height="18" rx="3.5" fill="rgba(245,205,112,0.22)" stroke="#E5C06E" stroke-width="1.3"/>
-                  <text x="154" y="152.5" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="800" fill="#FFE8A8">1</text>
+                  <rect x="120" y="136" width="80" height="24" rx="5" fill="#D9A33A" stroke="#FCE5A8" stroke-width="1.3"/>
+                  <text x="160" y="148.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="#172A46">1</text>
+                  <text x="160" y="170" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="800" fill="#FCE5A8">2</text>
                 </g>
                 <g id="ow-one-2" class="ow-unit-cell ${vis.onesLit >= 3 ? 'is-lit' : ''}">
-                  <rect x="192" y="143" width="64" height="18" rx="3.5" fill="rgba(245,205,112,0.22)" stroke="#E5C06E" stroke-width="1.3"/>
-                  <text x="224" y="152.5" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="800" fill="#FFE8A8">1</text>
+                  <rect x="206" y="136" width="80" height="24" rx="5" fill="#D9A33A" stroke="#FCE5A8" stroke-width="1.3"/>
+                  <text x="246" y="148.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="#172A46">1</text>
+                  <text x="246" y="170" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="800" fill="#FCE5A8">3</text>
                 </g>
-                <text id="ow-lbl-3" class="ow-elem ${vis.onesLit >= 3 ? 'is-on' : ''}" x="269" y="152.5" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#FFE8A8">3</text>
+                <text id="ow-lbl-3" class="ow-elem ${vis.onesConcl ? 'is-on' : ''}" x="160" y="185" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="900" fill="#FFE8A8">3个一，就是 3</text>
 
-                <!-- Row 2: 1 whole unit (EXACT W=64, x=52..116) split into 4 equal quarters (16px each) -->
-                <g id="ow-q-group" class="ow-elem ${vis.quartersVisible ? 'is-on' : ''}">
-                  <rect x="52" y="169" width="64" height="22" rx="3" fill="rgba(255,255,255,0.08)" stroke="#9CC2EC" stroke-width="1.25"/>
-                  <rect id="ow-q-0" class="ow-q-cell ${vis.quartersLit >= 1 ? 'is-lit' : ''}" x="52" y="169" width="16" height="22" fill="#3B82F6" stroke="#CFE4FF" stroke-width="1"/>
-                  <rect id="ow-q-1" class="ow-q-cell ${vis.quartersLit >= 2 ? 'is-lit' : ''}" x="68" y="169" width="16" height="22" fill="#3B82F6" stroke="#CFE4FF" stroke-width="1"/>
-                  <rect id="ow-q-2" class="ow-q-cell ${vis.quartersLit >= 3 ? 'is-lit' : ''}" x="84" y="169" width="16" height="22" fill="#3B82F6" stroke="#CFE4FF" stroke-width="1"/>
-                  <rect x="100" y="169" width="16" height="22" fill="rgba(255,255,255,0.06)" stroke="#9CC2EC" stroke-width="1"/>
-                  <text x="128" y="180" text-anchor="start" dominant-baseline="central" font-size="10" font-weight="700" fill="#BFD8F8">3个四分之一 →</text>
-                  <!-- Vertical fraction 3/4 -->
-                  <g id="ow-lbl-34" class="ow-elem ${vis.quartersLit >= 3 ? 'is-on' : ''}">
-                    <text x="218" y="173" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#93C5FD">3</text>
-                    <line x1="210" y1="180" x2="226" y2="180" stroke="#93C5FD" stroke-width="1.3"/>
-                    <text x="218" y="187.5" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#93C5FD">4</text>
+                <!-- Subtle horizontal separator (NO downward arrow!) -->
+                <line x1="34" y1="198" x2="286" y2="198" stroke="rgba(191,214,242,0.16)" stroke-width="1" stroke-dasharray="3 3"/>
+
+                <!-- ROW 2: 1 whole bar of EXACT SAME WIDTH W=80 (x=34..114, H=30), aligned directly under Block 1! -->
+                <g id="ow-q-whole" class="ow-elem ${vis.quartersWhole ? 'is-on' : ''}">
+                  <rect x="34" y="207" width="80" height="30" rx="5" fill="rgba(147,197,253,0.14)" stroke="#93C5FD" stroke-width="1.5"/>
+
+                  <!-- 3 equal quarter highlights (20px each) + 4th unlit quarter -->
+                  <g id="ow-q-0" class="ow-q-cell ${vis.quartersLit >= 1 ? 'is-lit' : ''}">
+                    <rect x="34" y="207" width="20" height="30" rx="2" fill="#2563EB"/>
+                    <text x="44" y="246" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="800" fill="#93C5FD">1</text>
+                  </g>
+                  <g id="ow-q-1" class="ow-q-cell ${vis.quartersLit >= 2 ? 'is-lit' : ''}">
+                    <rect x="54" y="207" width="20" height="30" fill="#2563EB"/>
+                    <text x="64" y="246" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="800" fill="#93C5FD">2</text>
+                  </g>
+                  <g id="ow-q-2" class="ow-q-cell ${vis.quartersLit >= 3 ? 'is-lit' : ''}">
+                    <rect x="74" y="207" width="20" height="30" fill="#2563EB"/>
+                    <text x="84" y="246" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="800" fill="#93C5FD">3</text>
+                  </g>
+
+                  <!-- 3 cut lines + vertical 1/4 labels inside all 4 equal quarters (appear when split into 4!) -->
+                  <g id="ow-q-cuts" class="ow-cut-line ${vis.quartersCut ? 'is-on' : ''}">
+                    <line x1="54" y1="207" x2="54" y2="237" stroke="#DBEAFE" stroke-width="1.3"/>
+                    <line x1="74" y1="207" x2="74" y2="237" stroke="#DBEAFE" stroke-width="1.3"/>
+                    <line x1="94" y1="207" x2="94" y2="237" stroke="#DBEAFE" stroke-width="1.3"/>
+                    <rect x="34" y="207" width="80" height="30" rx="5" fill="none" stroke="#93C5FD" stroke-width="1.5"/>
+                    ${[44, 64, 84, 104].map((cx) => `
+                      <text x="${cx}" y="215.5" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="900" fill="#F0F7FF">1</text>
+                      <line x1="${cx - 4.5}" y1="221.5" x2="${cx + 4.5}" y2="221.5" stroke="#F0F7FF" stroke-width="1"/>
+                      <text x="${cx}" y="228.5" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="900" fill="#F0F7FF">4</text>
+                    `).join('')}
+                  </g>
+
+                  <!-- Right-side conclusion: 3个四分之一，就是 3/4 -->
+                  <g id="ow-lbl-34" class="ow-elem ${vis.quartersConcl ? 'is-on' : ''}">
+                    <text x="128" y="222" text-anchor="start" dominant-baseline="central" font-size="11.5" font-weight="900" fill="#CFE4FF">3个四分之一，就是</text>
+                    <g transform="translate(262, 222)">
+                      <text x="0" y="-8.5" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="#93C5FD">3</text>
+                      <line x1="-9" y1="0" x2="9" y2="0" stroke="#93C5FD" stroke-width="1.8"/>
+                      <text x="0" y="9" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="#93C5FD">4</text>
+                    </g>
                   </g>
                 </g>
               </g>
@@ -174,16 +214,16 @@ export function mountLessonOutro(container, cfg) {
 
             <!-- Bottom Row: Future Nodes (muted, unmastered, non-clickable) -->
             <g id="ow-future-1" class="ow-elem ${vis.future1 ? 'is-on' : ''}">
-              <rect x="20" y="232" width="84" height="30" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(168,194,228,0.34)" stroke-width="1.15"/>
-              <text x="62" y="247" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="rgba(205,221,242,0.72)">${g.futures[0]}</text>
+              <rect x="20" y="292" width="84" height="30" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(168,194,228,0.34)" stroke-width="1.15"/>
+              <text x="62" y="307" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="rgba(205,221,242,0.72)">${g.futures[0]}</text>
             </g>
             <g id="ow-future-2" class="ow-elem ${vis.future2 ? 'is-on' : ''}">
-              <rect x="118" y="232" width="84" height="30" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(168,194,228,0.34)" stroke-width="1.15"/>
-              <text x="160" y="247" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="rgba(205,221,242,0.72)">${g.futures[1]}</text>
+              <rect x="118" y="292" width="84" height="30" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(168,194,228,0.34)" stroke-width="1.15"/>
+              <text x="160" y="307" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="rgba(205,221,242,0.72)">${g.futures[1]}</text>
             </g>
             <g id="ow-future-3" class="ow-elem ${vis.future3 ? 'is-on' : ''}">
-              <rect x="216" y="232" width="84" height="30" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(168,194,228,0.34)" stroke-width="1.15"/>
-              <text x="258" y="247" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="rgba(205,221,242,0.72)">${g.futures[2]}</text>
+              <rect x="216" y="292" width="84" height="30" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(168,194,228,0.34)" stroke-width="1.15"/>
+              <text x="258" y="307" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="rgba(205,221,242,0.72)">${g.futures[2]}</text>
             </g>
           </svg>
         </div>
@@ -228,12 +268,13 @@ export function mountLessonOutro(container, cfg) {
     setLit('ow-one-0', vis.onesLit >= 1);
     setLit('ow-one-1', vis.onesLit >= 2);
     setLit('ow-one-2', vis.onesLit >= 3);
-    setOn('ow-lbl-3', vis.onesLit >= 3);
-    setOn('ow-q-group', vis.quartersVisible);
+    setOn('ow-lbl-3', vis.onesConcl);
+    setOn('ow-q-whole', vis.quartersWhole);
+    setOn('ow-q-cuts', vis.quartersCut);
     setLit('ow-q-0', vis.quartersLit >= 1);
     setLit('ow-q-1', vis.quartersLit >= 2);
     setLit('ow-q-2', vis.quartersLit >= 3);
-    setOn('ow-lbl-34', vis.quartersLit >= 3);
+    setOn('ow-lbl-34', vis.quartersConcl);
     setOn('ow-center-sub', vis.centerSub);
     setOn('ow-past-left', vis.pastLeft);
     setOn('ow-edge-left', vis.pastLeftEdge);
@@ -288,8 +329,11 @@ export function mountLessonOutro(container, cfg) {
     vis.center = false;
     vis.modelVisible = false;
     vis.onesLit = 0;
-    vis.quartersVisible = false;
+    vis.onesConcl = false;
+    vis.quartersWhole = false;
+    vis.quartersCut = false;
     vis.quartersLit = 0;
+    vis.quartersConcl = false;
     vis.centerSub = false;
     vis.pastLeft = false;
     vis.pastLeftEdge = false;
@@ -304,40 +348,117 @@ export function mountLessonOutro(container, cfg) {
 
   function buildCues() {
     const raw = cfg.cues;
+    // Supports the 6-cue "从整数到分数" sequence (e1, e2a, e2b, e3, e4, e5) with exact WordBoundary sync
+    if (raw.length >= 6) {
+      return [
+        {
+          ...raw[0],
+          postHoldMs: 320,
+          onEnter: () => {
+            vis.center = true;
+            applyVis();
+          }
+        },
+        {
+          ...raw[1],
+          postHoldMs: 380,
+          onEnter: () => {
+            vis.modelVisible = true;
+            vis.onesLit = 1;
+            applyVis();
+          },
+          subCues: [
+            { atSec: 0.50, fn: () => { vis.onesLit = 2; applyVis(); } },
+            { atSec: 1.04, fn: () => { vis.onesLit = 3; applyVis(); } },
+            { atSec: 1.75, fn: () => { vis.onesConcl = true; applyVis(); } }
+          ]
+        },
+        {
+          ...raw[2],
+          text: '把同样大的一个整体平均分成4份，1个、2个、3个四分之一…',
+          postHoldMs: 420,
+          onEnter: () => {
+            vis.quartersWhole = true;
+            applyVis();
+          },
+          subCues: [
+            { atSec: 1.50, fn: () => { vis.quartersCut = true; applyVis(); } },
+            { atSec: 2.86, fn: () => { vis.quartersLit = 1; applyVis(); } },
+            { atSec: 3.96, fn: () => { vis.quartersLit = 2; applyVis(); } },
+            { atSec: 5.22, fn: () => { vis.quartersLit = 3; applyVis(); } },
+            {
+              atSec: 6.62,
+              fn: () => {
+                vis.quartersConcl = true;
+                if (subTextEl) subTextEl.textContent = '3个四分之一，就是四分之三。我们数数的方法没有变，只是换了一种计数单位。';
+                applyVis();
+              }
+            },
+            { atSec: 11.10, fn: () => { vis.centerSub = true; applyVis(); } }
+          ]
+        },
+        {
+          ...raw[3],
+          postHoldMs: 380,
+          onEnter: () => {
+            vis.pastLeft = true;
+            applyVis();
+          },
+          subCues: [
+            { atSec: 2.48, fn: () => { vis.pastLeftEdge = true; applyVis(); } },
+            { atSec: 5.45, fn: () => { vis.pastRight = true; vis.pastRightEdge = true; applyVis(); } }
+          ]
+        },
+        {
+          ...raw[4],
+          postHoldMs: 380,
+          onEnter: () => {
+            vis.future1 = true;
+            applyVis();
+          },
+          subCues: [
+            { atSec: 1.50, fn: () => { vis.future2 = true; applyVis(); } },
+            { atSec: 2.48, fn: () => { vis.future3 = true; applyVis(); } }
+          ]
+        },
+        {
+          ...raw[5],
+          postHoldMs: 550,
+          onEnter: () => {
+            vis.finalGlow = true;
+            applyVis();
+          },
+          onEnd: () => {
+            vis.finalGlow = false;
+            applyVis();
+          }
+        }
+      ];
+    }
     return [
       {
         ...raw[0],
-        postHoldMs: 600,
-        onEnter: () => {
-          vis.center = true;
-          applyVis();
-        }
+        postHoldMs: 450,
+        onEnter: () => { vis.center = true; applyVis(); }
       },
       {
         ...raw[1],
-        postHoldMs: 650,
-        onEnter: () => {
-          vis.modelVisible = true;
-          vis.onesLit = 1;
-          applyVis();
-        },
+        postHoldMs: 500,
+        onEnter: () => { vis.modelVisible = true; vis.onesLit = 1; applyVis(); },
         subCues: [
           { ratio: 0.14, fn: () => { vis.onesLit = 2; applyVis(); } },
-          { ratio: 0.27, fn: () => { vis.onesLit = 3; applyVis(); } },
-          { ratio: 0.42, fn: () => { vis.quartersVisible = true; applyVis(); } },
+          { ratio: 0.27, fn: () => { vis.onesLit = 3; vis.onesConcl = true; applyVis(); } },
+          { ratio: 0.42, fn: () => { vis.quartersWhole = true; vis.quartersCut = true; applyVis(); } },
           { ratio: 0.52, fn: () => { vis.quartersLit = 1; applyVis(); } },
           { ratio: 0.62, fn: () => { vis.quartersLit = 2; applyVis(); } },
-          { ratio: 0.72, fn: () => { vis.quartersLit = 3; applyVis(); } },
+          { ratio: 0.72, fn: () => { vis.quartersLit = 3; vis.quartersConcl = true; applyVis(); } },
           { ratio: 0.86, fn: () => { vis.centerSub = true; applyVis(); } }
         ]
       },
       {
         ...raw[2],
-        postHoldMs: 600,
-        onEnter: () => {
-          vis.pastLeft = true;
-          applyVis();
-        },
+        postHoldMs: 450,
+        onEnter: () => { vis.pastLeft = true; applyVis(); },
         subCues: [
           { ratio: 0.24, fn: () => { vis.pastLeftEdge = true; applyVis(); } },
           { ratio: 0.52, fn: () => { vis.pastRight = true; applyVis(); } },
@@ -346,11 +467,8 @@ export function mountLessonOutro(container, cfg) {
       },
       {
         ...raw[3],
-        postHoldMs: 600,
-        onEnter: () => {
-          vis.future1 = true;
-          applyVis();
-        },
+        postHoldMs: 450,
+        onEnter: () => { vis.future1 = true; applyVis(); },
         subCues: [
           { ratio: 0.34, fn: () => { vis.future2 = true; applyVis(); } },
           { ratio: 0.64, fn: () => { vis.future3 = true; applyVis(); } }
@@ -358,15 +476,9 @@ export function mountLessonOutro(container, cfg) {
       },
       {
         ...raw[4],
-        postHoldMs: 700,
-        onEnter: () => {
-          vis.finalGlow = true;
-          applyVis();
-        },
-        onEnd: () => {
-          vis.finalGlow = false;
-          applyVis();
-        }
+        postHoldMs: 600,
+        onEnter: () => { vis.finalGlow = true; applyVis(); },
+        onEnd: () => { vis.finalGlow = false; applyVis(); }
       }
     ];
   }

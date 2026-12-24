@@ -9869,33 +9869,246 @@ body.keypad-is-open .duo-main {
    ========================================================================== */
 .f1-main {
   padding-top: 6px !important;
-  gap: 7px !important;
-  padding-bottom: calc(82px + var(--safe-bottom)) !important;
-}
-
-.f1-main .duo-q-text {
-  margin: 0 0 1px !important;
-  line-height: 1.38;
-  font-size: 15.5px;
+  gap: 8px !important;
+  padding-bottom: calc(84px + var(--safe-bottom)) !important;
 }
 
 .f1-ex1-stage {
-  padding: 7px 10px 6px;
+  padding: 10px 10px 12px;
+  gap: 8px;
+}
+
+/* Step 0: Side-by-side Chocolate Comparison (strictly identical 1:1 chocolate dimensions!) */
+.f1-ex1-compare {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  align-items: start;
+}
+
+.f1-ex1-compare::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  width: 0;
+  border-left: 1px dashed rgba(184, 158, 116, 0.38);
+  pointer-events: none;
+}
+
+.f1-ex1-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.f1-ex1-col + .f1-ex1-col {
+  padding: 0 8px;
+}
+
+.f1-ex1-col-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #162338;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.f1-ex1-choc-wrap {
+  width: 100%;
+  max-width: 158px;
+  position: relative;
+}
+
+.f1-ex1-choc-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.f1-ex1-tap-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(25, 16, 8, 0.62);
+  border: 1px solid rgba(255, 232, 180, 0.55);
+  color: #FFF7E4;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.f1-ex1-people {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 100%;
+  max-width: 146px;
+  min-height: 28px;
+}
+
+.f1-ex1-person {
+  width: 24px;
+  height: 26px;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+.f1-ex1-person.is-hl {
+  transform: translateY(-2px) scale(1.06);
+}
+
+.f1-ex1-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 98px;
+  width: 100%;
+}
+
+.f1-ex1-sub-lbl {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #1E3557;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.f1-ex1-frac-static {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.f1-ex1-frac-static.is-hl {
+  background: rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 1.5px rgba(59, 130, 246, 0.3);
+}
+
+.f1-ex1-num {
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #2563EB;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.f1-ex1-bar {
+  width: 34px;
+  height: 3.5px;
+  border-radius: 2px;
+  background: #2C5282;
+  transition: opacity 0.25s ease, background 0.25s ease;
+}
+
+.f1-ex1-den {
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 1.05;
+  color: #237994;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.f1-ex1-frac-static .is-hidden {
+  opacity: 0;
+  transform: scale(0.8);
+}
+
+/* Inline fraction input directly underneath the right chocolate */
+.f1-ex1-inline-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
   gap: 5px;
 }
 
-.f1-ex1-ans {
-  padding: 7px 12px 8px;
-  gap: 5px;
+.f1-ex1-inline-bar {
+  width: 56px;
+  height: 3px;
+  border-radius: 2px;
+  background: #162338;
 }
 
-.f1-ex1-ans .f1-frac-box {
-  height: 40px;
-  font-size: 19px;
+.f1-ex1-inline-box {
+  width: 48px;
+  height: 38px;
+  border-radius: 10px;
+  border: 2px solid #94A3B8;
+  background: #FFFFFF;
+  color: #162338;
+  font-size: 20px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
 }
 
-.f1-ex1-ans .f1-frac-input-col {
-  gap: 4px;
+.f1-ex1-inline-box.is-active {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+}
+
+@keyframes f1GoldPulse {
+  0%, 100% {
+    border-color: #C4923A;
+    background: #FFF9EB;
+    box-shadow: 0 0 0 1px rgba(196, 146, 58, 0.2);
+  }
+  50% {
+    border-color: #D97706;
+    background: #FEF3C7;
+    box-shadow: 0 0 0 5px rgba(217, 119, 6, 0.24);
+  }
+}
+
+.f1-ex1-inline-box.is-den-pulse {
+  animation: f1GoldPulse 1.2s ease-in-out infinite;
+}
+
+.f1-ex1-inline-box.is-num-pulse {
+  animation: f1FracPulse 1.2s ease-in-out infinite;
+}
+
+.f1-ex1-inline-box.is-correct {
+  border-color: #237A52;
+  background: #E8F7EF;
+  color: #165638;
+}
+
+.f1-ex1-inline-box.is-wrong {
+  border-color: #C44D3C;
+  background: #FCEEEB;
+  color: #A63626;
+}
+
+@media (max-width: 380px) {
+  .f1-ex1-col { padding: 0 6px 0 2px; }
+  .f1-ex1-col + .f1-ex1-col { padding: 0 2px 0 6px; }
+  .f1-ex1-col-title { font-size: 13.5px; }
+  .f1-ex1-sub-lbl { font-size: 12.5px; }
+  .f1-ex1-num, .f1-ex1-den { font-size: 24px; }
 }
 
 .f1-stage-mini-bar {
@@ -10599,18 +10812,18 @@ body.keypad-is-open .duo-main {
   max-width: 520px;
   width: 100%;
   margin: 0 auto;
-  padding: 10px 14px calc(24px + var(--safe-bottom));
+  padding: 8px 14px calc(78px + var(--safe-bottom));
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .outro-god-strip {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
-  border-radius: 13px;
+  gap: 9px;
+  padding: 5px 10px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(227, 193, 120, 0.24);
 }
@@ -10687,10 +10900,19 @@ body.keypad-is-open .duo-main {
 
 .ow-q-cell {
   opacity: 0.14;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.35s ease, fill 0.35s ease;
 }
 
 .ow-q-cell.is-lit {
+  opacity: 1;
+}
+
+.ow-cut-line {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.ow-cut-line.is-on {
   opacity: 1;
 }
 
