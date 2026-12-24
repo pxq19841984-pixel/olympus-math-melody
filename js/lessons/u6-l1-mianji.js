@@ -1,9 +1,9 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=197';
-import { createLessonSession } from '../lesson-session.js?v=197';
-import { keypad } from '../keypad.js?v=197';
+import { audio } from '../audio.js?v=198';
+import { createLessonSession } from '../lesson-session.js?v=198';
+import { keypad } from '../keypad.js?v=198';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,8 +14,8 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=197';
-import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=197';
+} from '../lesson-kit.js?v=198';
+import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=198';
 
 const TOTAL_STEPS = 10;
 const SCHEMA_VER = 3;
@@ -262,10 +262,28 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     });
   }
 
+  function renderStep0VoiceBtnInner(voiceState) {
+    if (voiceState === 'playing') {
+      return '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>';
+    }
+    if (voiceState === 'blocked') {
+      return '<span>▶ 听解说</span>';
+    }
+    return '<span>↺ 重听</span>';
+  }
+
+  function syncStep0VoiceBtn() {
+    const btn = container.querySelector('#s0-voice-btn');
+    if (!btn) return;
+    btn.classList.toggle('is-playing', local.s0VoiceState === 'playing');
+    btn.innerHTML = renderStep0VoiceBtnInner(local.s0VoiceState);
+  }
+
   function playStep0DemeterVoice() {
     stopStep0Voice();
     if (!state.soundEnabled) {
       local.s0VoiceState = 'blocked';
+      syncStep0VoiceBtn();
       return;
     }
     const el = new Audio('./assets/audio/intros/step_t06-l1_s0.mp3?ar=1');
@@ -273,20 +291,17 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     step0VoiceEl = el;
     el.addEventListener('playing', () => {
       local.s0VoiceState = 'playing';
-      const btn = container.querySelector('#s0-voice-btn');
-      if (btn) btn.textContent = '🔊 解说中';
+      syncStep0VoiceBtn();
     });
     el.addEventListener('ended', () => {
       local.s0VoiceState = 'ended';
-      const btn = container.querySelector('#s0-voice-btn');
-      if (btn) btn.textContent = '↻ 重听';
+      syncStep0VoiceBtn();
     });
     const p = el.play();
     if (p && typeof p.catch === 'function') {
       p.catch(() => {
         local.s0VoiceState = 'blocked';
-        const btn = container.querySelector('#s0-voice-btn');
-        if (btn) btn.textContent = '▶ 听解说';
+        syncStep0VoiceBtn();
       });
     }
   }
@@ -310,12 +325,12 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
     const demeterBubbleHtml = locked ? `
       <div class="mj-demeter-bubble" role="status">
-        <img src="./assets/processed/god_06_demeter.webp?v=197" alt="德墨忒尔" class="mj-god-mini"/>
+        <img src="./assets/processed/god_06_demeter.webp?v=198" alt="德墨忒尔" class="mj-god-mini"/>
         <div class="mj-demeter-bubble-text">
           <strong style="color:#8C5B12;">德墨忒尔：</strong>物体表面或封闭平面图形的大小，就是它的<strong>面积</strong>！
         </div>
-        <button type="button" class="mj-demeter-bubble-btn" id="s0-voice-btn">
-          ${local.s0VoiceState === 'playing' ? '🔊 解说中' : (local.s0VoiceState === 'blocked' ? '▶ 听解说' : '↻ 重听')}
+        <button type="button" class="mj-demeter-bubble-btn ${local.s0VoiceState === 'playing' ? 'is-playing' : ''}" id="s0-voice-btn">
+          ${renderStep0VoiceBtnInner(local.s0VoiceState)}
         </button>
       </div>
     ` : '';
@@ -341,9 +356,9 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
         <div class="cr-shell is-minimal">
           ${demeterBubbleHtml}
-          <div class="cr-canvas-plain">
+          <div class="cr-canvas-plain" style="${locked ? 'padding-top:0;' : ''}">
             ${canvasTip}
-            <svg class="cr-svg" viewBox="0 0 320 206" role="img" aria-label="美术课盖印章画布">
+            <svg class="cr-svg" viewBox="${locked ? '0 22 320 180' : '0 0 320 206'}" role="img" aria-label="美术课盖印章画布">
               <!-- Blank white drawing paper below -->
               <rect x="20" y="96" width="280" height="102" rx="10" fill="#FFFFFF" stroke="#DDD1B8" stroke-width="1.6"/>
               <text x="96" y="191.5" text-anchor="middle" font-size="9" font-weight="700" fill="#172B46">甲印迹</text>
@@ -2009,7 +2024,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
   }
 
   /* ==========================================================================
-     Step 7: 做练习 3/3 · 像素图案设计师 (20 cells target + top inspiration bar + 10×10 swipe canvas)
+     Step 9: 做练习 3/3 · 像素图案设计师 (free creative pixel art, tap-only so scrolling never paints!)
      ========================================================================== */
   function renderStep7(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
@@ -2017,7 +2032,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     const count = cellSet.size;
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">用 20 个小方格，设计一个你喜欢的像素图案。你可以参考下面的图形，也可以自由创作。</h1>
+      <h1 class="duo-prompt-stem">点击小方格涂色，设计一个你喜欢的像素图案。你可以参考下面的图形，也可以自由创作。</h1>
       <div class="duo-stage" style="gap:7px;">
         <!-- Static non-clickable flat geometric inspiration strip moved to top (NO grid lines, NO counter) -->
         <div class="mj-insp-bar" aria-label="图案灵感参考">
@@ -2058,7 +2073,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
           </div>
         </div>
 
-        <!-- 10×10 Pixel Creation Canvas (tap or smooth swipe!) -->
+        <!-- 10×10 Pixel Creation Canvas (tap-only toggle; vertical page scrolling never triggers accidental coloring!) -->
         <div class="cr-shell is-minimal">
           <div class="cr-canvas-plain" style="display:flex;flex-direction:column;align-items:center;padding:8px 6px 4px;">
             <div id="s7-grid" class="mj-pixel-grid ${locked ? 'is-artwork' : ''}" role="grid" aria-label="10乘10像素创作画布">
@@ -2070,7 +2085,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
                 }).join('')
               ).join('')}
             </div>
-            ${locked ? `<div style="margin-top:6px;font-size:12.5px;font-weight:900;color:#237A4B;">✦ ${state.studentName} 的 20 格像素作品</div>` : ''}
+            ${locked ? `<div style="margin-top:6px;font-size:12.5px;font-weight:900;color:#237A4B;">✦ ${state.studentName} 的 ${count} 格像素作品</div>` : ''}
           </div>
           ${!locked ? `
             <div class="cr-bottom-bar">
@@ -2081,65 +2096,37 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
             </div>
           ` : ''}
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[9], '一边涂一边数，在 10×10 方格中正好涂满 20 个小方格，拼出你喜欢的形状就可以！') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[9], '点一下小方格涂色，再点一次可以取消；上下滑动屏幕不会误画，自由拼出你喜欢的图形就可以！') : ''}
       </div>
     `;
 
-    // Interactive click + continuous swipe painting (1 change per cell per stroke!)
+    // Strictly tap-only toggling (scroll/drag gestures NEVER color cells!)
     const gridEl = mainEl.querySelector('#s7-grid');
     if (gridEl && !locked) {
-      let stroking = false;
-      let paintMode = true; // true = add, false = erase
-      const strokeVisited = new Set();
-      let strokeSnapshot = null;
-
-      const toggleEl = (cellEl) => {
-        const k = cellEl?.dataset?.px;
-        if (!k || strokeVisited.has(k)) return;
-        strokeVisited.add(k);
-        const idx = local.s7Cells.indexOf(k);
-        if (paintMode && idx < 0) {
-          local.s7Cells.push(k);
-          cellEl.classList.add('is-on');
-          audio.tap();
-        } else if (!paintMode && idx >= 0) {
-          local.s7Cells.splice(idx, 1);
-          cellEl.classList.remove('is-on');
-          audio.tap();
-        }
-      };
-
+      let downPt = null;
+      let moved = false;
       gridEl.addEventListener('pointerdown', (e) => {
-        const cell = e.target.closest?.('[data-px]');
-        if (!cell) return;
-        e.preventDefault();
-        gridEl.setPointerCapture?.(e.pointerId);
-        stroking = true;
-        strokeVisited.clear();
-        strokeSnapshot = [...local.s7Cells];
-        paintMode = !local.s7Cells.includes(cell.dataset.px);
-        toggleEl(cell);
-      });
-
+        downPt = { x: e.clientX, y: e.clientY };
+        moved = false;
+      }, { passive: true });
       gridEl.addEventListener('pointermove', (e) => {
-        if (!stroking) return;
-        e.preventDefault();
-        const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-px]');
-        if (hit && gridEl.contains(hit)) toggleEl(hit);
-      });
-
-      const finishStroke = () => {
-        if (!stroking) return;
-        stroking = false;
-        if (strokeSnapshot && strokeSnapshot.length !== local.s7Cells.length) {
-          local.s7History.push(strokeSnapshot);
-          if (local.s7History.length > 25) local.s7History.shift();
-        }
+        if (!downPt || moved) return;
+        if (Math.hypot(e.clientX - downPt.x, e.clientY - downPt.y) > 8) moved = true;
+      }, { passive: true });
+      gridEl.addEventListener('click', (e) => {
+        if (moved) { moved = false; return; }
+        const cell = e.target.closest?.('[data-px]');
+        const k = cell?.dataset?.px;
+        if (!k) return;
+        local.s7History.push([...local.s7Cells]);
+        if (local.s7History.length > 30) local.s7History.shift();
+        const idx = local.s7Cells.indexOf(k);
+        if (idx >= 0) local.s7Cells.splice(idx, 1);
+        else local.s7Cells.push(k);
+        audio.tap();
         local.feedback = null;
         render();
-      };
-      gridEl.addEventListener('pointerup', finishStroke);
-      gridEl.addEventListener('pointercancel', finishStroke);
+      });
     }
 
     mainEl.querySelector('#s7-undo')?.addEventListener('click', () => {
@@ -2162,25 +2149,14 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     renderFooterBar(footerEl, {
       feedback: local.feedback,
       ready: count > 0,
-      missingMsg: '请点击或滑动涂色，用 20 个小方格创作你的像素图案',
+      missingMsg: '请点击小方格涂色，创作你的像素图案',
       onCheck: () => {
-        if (count !== 20) {
-          recordResult(9, false);
-          audio.gentleWrong();
-          local.feedback = {
-            ok: false,
-            head: `当前涂了 ${count} 格，还不是 20 格哦`,
-            msg: '再数一数涂色的小方格，调整到正好 20 个小方格吧。'
-          };
-          render();
-          return;
-        }
         recordResult(9, true);
         audio.correct();
         local.feedback = {
           ok: true,
-          head: '✦ 太棒了！你的 20 格像素作品完成啦！',
-          msg: '你正好用了 20 个同样大小的小方格！不管拼成什么形状，面积都是 20 个小方格的大小。计算机也可以用一个个像素来表达形状。'
+          head: '✦ 太棒了！你的像素作品完成啦！',
+          msg: `你的像素图案一共用了 ${count} 个同样大小的小方格，它的面积就是 ${count} 个小方格的大小。形状可以自由变化，计算机也能用一个个像素表达图形。`
         };
         render();
       },

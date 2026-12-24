@@ -8125,7 +8125,7 @@ body.keypad-is-open .duo-main {
 /* Compact floating Demeter speech bubble docked right above the stamp canvas */
 .mj-demeter-bubble {
   position: relative;
-  margin: 0 auto 6px;
+  margin: 0 auto 2px;
   padding: 7px 10px;
   border-radius: 13px;
   background: linear-gradient(145deg, rgba(255, 252, 242, 0.98) 0%, rgba(255, 245, 219, 0.96) 100%);
@@ -8139,9 +8139,9 @@ body.keypad-is-open .duo-main {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: -7px;
-  width: 11px;
-  height: 11px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
   transform: translateX(-50%) rotate(45deg);
   background: #FFF6DF;
   border-right: 1.4px solid #D9B568;
@@ -8161,15 +8161,33 @@ body.keypad-is-open .duo-main {
 }
 .mj-demeter-bubble-btn {
   flex-shrink: 0;
-  padding: 4px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
   border-radius: 999px;
-  border: 1px solid #C89B42;
-  background: #FFFDF8;
+  border: 1px solid rgba(196, 150, 62, 0.72);
+  background: rgba(255, 253, 248, 0.92);
   color: #8C5B12;
-  font-size: 11.5px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+}
+.mj-demeter-bubble-btn.is-playing {
+  background: rgba(217, 173, 87, 0.18);
+  border-color: #C89B42;
+  color: #7A4D0D;
+}
+.mj-demeter-bubble-btn.is-playing .intro-eq-bars i:nth-child(1) {
+  animation: introEq 0.65s ease-in-out infinite;
+}
+.mj-demeter-bubble-btn.is-playing .intro-eq-bars i:nth-child(2) {
+  animation: introEq 0.52s ease-in-out 0.14s infinite;
+}
+.mj-demeter-bubble-btn.is-playing .intro-eq-bars i:nth-child(3) {
+  animation: introEq 0.72s ease-in-out 0.28s infinite;
 }
 @keyframes mjHiPulse {
   0%, 100% { filter: drop-shadow(0 0 0 rgba(245, 158, 11, 0)); }
@@ -8249,7 +8267,7 @@ body.keypad-is-open .duo-main {
   animation: dlhTailWag 0.55s ease-in-out infinite;
 }
 
-/* 10×10 Pixel Designer Grid */
+/* 10×10 Pixel Designer Grid (tap-only painting; allows smooth vertical page scrolling!) */
 .mj-pixel-grid {
   width: min(250px, 100%);
   aspect-ratio: 1 / 1;
@@ -8261,7 +8279,7 @@ body.keypad-is-open .duo-main {
   padding: 1px;
   border-radius: 10px;
   border: 1.5px solid #C8BDA6;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
   transition: background-color 0.55s ease, border-color 0.55s ease;
@@ -8269,6 +8287,7 @@ body.keypad-is-open .duo-main {
 .mj-px-cell {
   background: #FFFFFF;
   cursor: pointer;
+  touch-action: pan-y;
   transition: background-color 0.14s ease, opacity 0.55s ease, transform 0.12s ease;
 }
 .mj-px-cell.is-on {
