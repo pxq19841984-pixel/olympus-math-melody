@@ -1,9 +1,9 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=196';
-import { createLessonSession } from '../lesson-session.js?v=196';
-import { keypad } from '../keypad.js?v=196';
+import { audio } from '../audio.js?v=197';
+import { createLessonSession } from '../lesson-session.js?v=197';
+import { keypad } from '../keypad.js?v=197';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,18 +14,20 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=196';
-import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=196';
+} from '../lesson-kit.js?v=197';
+import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=197';
 
-const TOTAL_STEPS = 8;
-const SCHEMA_VER = 2;
+const TOTAL_STEPS = 10;
+const SCHEMA_VER = 3;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">认识面积（面积就是面的大小）</span>',
   '★ 知识点 2：<span class="kp-text-gold">用重叠与剪拼比较面积大小</span>',
   '★ 知识点 3：<span class="kp-text-gold">用相同大小的小正方形比较面积</span>',
   '★ 知识点 4：<span class="kp-text-gold">两个半格拼成一个整格</span>',
-  '★ 理知识：<span class="kp-text-gold">面积的含义与比较方法</span>',
+  '★ 理知识 1/3：<span class="kp-text-gold">形状不同，面积可能相同吗？</span>',
+  '★ 理知识 2/3：<span class="kp-text-gold">剪开重新拼，面积会改变吗？</span>',
+  '★ 理知识 3/3：<span class="kp-text-gold">格子数量越多，面积就越大吗？</span>',
   '★ 做练习 · 宠物活动区（<span class="kp-text-gold">区分周长与面积</span>）',
   '★ 做练习 · 游戏地图建造区域（<span class="kp-text-gold">不同形状比面积</span>）',
   '★ 做练习 · 像素图案设计师（<span class="kp-text-gold">同面积不同形状</span>）'
@@ -78,18 +80,23 @@ function makeInitialLocal() {
     s3AnsHalf: '',
     s3AnsTotal: '',
 
-    // Step 4: 理知识 3 道判断题 ('正确' | '错误')
-    s4Picks: ['', '', ''],
+    // Steps 4–6: 理知识 1/3 ~ 3/3（先看动画，再判断）
+    k1Played: false,
+    k1Pick: '',
+    k2Played: false,
+    k2Pick: '',
+    k3Played: false,
+    k3Pick: '',
 
-    // Step 5: 做练习 1/3 宠物活动区
+    // Step 7: 做练习 1/3 宠物活动区
     s5Pick: '',
     s5AnimStage: 0, // 0=idle, 1=fence lit, 2=cells lit + puppy runs!
 
-    // Step 6: 做练习 2/3 游戏地图建造区域
+    // Step 8: 做练习 2/3 游戏地图建造区域
     s6Q1: '',
     s6Q2: [],
 
-    // Step 7: 做练习 3/3 像素图案设计师 (10x10, target 20 cells)
+    // Step 9: 做练习 3/3 像素图案设计师 (10x10, target 20 cells)
     s7Cells: [], // array of 'r,c'
     s7History: [] // stack of previous s7Cells snapshots for Undo
   };
@@ -182,10 +189,11 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     totalSteps: TOTAL_STEPS,
     stepLabels: [
       '美术课盖印章', '哪张彩纸面积大', '屋顶装太阳能板', '设计飞船徽章',
-      '理知识：面积的含义', '宠物活动区', '游戏地图建造区', '像素图案设计师'
+      '理知识：形状不同比面积', '理知识：剪拼面积不变', '理知识：统一方格大小',
+      '宠物活动区', '游戏地图建造区', '像素图案设计师'
     ],
     local,
-    onRender: () => { stopStep0Voice(); render(); },
+    onRender: () => { stopStep0Voice(); stopAnimState(animState); render(); },
     onLeave: () => { stopStep0Voice(); stopAnimState(animState); keypad.close(); onBack(); },
     onVictory: () => finishLesson()
   });
@@ -198,7 +206,6 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
   if (!Array.isArray(local.s2SolarA)) local.s2SolarA = [];
   if (!Array.isArray(local.s2SolarB)) local.s2SolarB = [];
   if (!Array.isArray(local.s3Pairs)) local.s3Pairs = [];
-  if (!Array.isArray(local.s4Picks)) local.s4Picks = ['', '', ''];
   if (!Array.isArray(local.s6Q2)) local.s6Q2 = [];
   if (!Array.isArray(local.s7Cells)) local.s7Cells = [];
   if (!Array.isArray(local.s7History)) local.s7History = [];
@@ -303,7 +310,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
     const demeterBubbleHtml = locked ? `
       <div class="mj-demeter-bubble" role="status">
-        <img src="./assets/processed/god_06_demeter.webp?v=196" alt="德墨忒尔" class="mj-god-mini"/>
+        <img src="./assets/processed/god_06_demeter.webp?v=197" alt="德墨忒尔" class="mj-god-mini"/>
         <div class="mj-demeter-bubble-text">
           <strong style="color:#8C5B12;">德墨忒尔：</strong>物体表面或封闭平面图形的大小，就是它的<strong>面积</strong>！
         </div>
@@ -1211,71 +1218,155 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
     });
   }
 
+  const clamp01 = (v) => (v < 0 ? 0 : (v > 1 ? 1 : v));
+  const easeIO = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
   /* ==========================================================================
-     Step 4: 理知识｜面积的含义与比较 (3 summary points + 3 T/F + Q3 visual proof on wrong)
+     Step 4: 理知识 1/3｜形状不同，面积可能相同吗？
+     金色 3×1 长方形不动；右侧统一蓝色平行四边形左端半格平移至右端拼成第 3 个整格，保留白色对角线
+     自动播放一次，停留最终对比态（无虚线/箭头/呼吸/拖拽提示），顶部小按钮可重播
      ========================================================================== */
-  function renderStep4(mainEl, footerEl) {
+  function renderStep4K1(mainEl, footerEl) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const qs = [
-      { stem: '1. 两个形状不同的图形，面积可能相同。', ans: '正确' },
-      { stem: '2. 把一个图形剪开后重新拼好，只要没有重叠和缺失，面积就不会改变。', ans: '正确' },
-      { stem: '3. 用大小不同的方格测量两个图形，只看方格数量就能比较面积。', ans: '错误' }
-    ];
-    const q3Wrong = checked && local.s4Picks[2] !== '错误';
+    const alreadyDone = local.k1Played;
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">梳理面积的核心知识，并判断下面的说法是否正确。</h1>
-      <div class="duo-stage" style="gap:8px;">
-        <div class="duo-method-card" style="gap:5px;padding:10px 12px;background:#FFFBF0;border-color:#DFC896;">
-          <div style="font-size:13px;font-weight:900;color:#8C5B12;">✦ 知识要点</div>
-          <div style="font-size:13px;color:#172B46;line-height:1.55;">
-            <div>• 物体表面或封闭平面图形的大小，就是它的面积。</div>
-            <div>• 可以用观察、重叠、剪拼、数相同大小的方格等方法比较面积。</div>
-            <div>• 两个半格可以拼成一个整格。</div>
+      <div class="duo-stage" style="gap:9px;margin-top:2px;">
+        <div class="cr-shell is-minimal">
+          <div class="cr-canvas-plain">
+            <button id="k1-replay" type="button" style="position:absolute;top:7px;right:8px;z-index:4;background:rgba(255,253,248,0.92);border:1px solid #DECFA8;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#6D5420;cursor:pointer;">↺ 重播</button>
+            <svg class="cr-svg" viewBox="0 0 320 122" role="img" aria-label="金色长方形与蓝色平行四边形等面积演示">
+              <!-- Left gold 3×1 rectangle (u=34: x=18..120, y=42..76) — always stationary -->
+              <rect x="18" y="42" width="102" height="34" fill="#D4AD57" stroke="#B48C3D" stroke-width="1.6"/>
+              <!-- Gold cell highlight overlays (staggered) -->
+              <rect id="k1-g0" x="18.8" y="42.8" width="32.4" height="32.4" fill="rgba(255,248,214,0.38)" opacity="0"/>
+              <rect id="k1-g1" x="52.8" y="42.8" width="32.4" height="32.4" fill="rgba(255,248,214,0.38)" opacity="0"/>
+              <rect id="k1-g2" x="86.8" y="42.8" width="32.4" height="32.4" fill="rgba(255,248,214,0.38)" opacity="0"/>
+              <g id="k1-gold-grid" opacity="${alreadyDone ? 1 : 0}" stroke="#FFF1CC" stroke-width="1.5">
+                <line x1="52" y1="42" x2="52" y2="76"/>
+                <line x1="86" y1="42" x2="86" y2="76"/>
+              </g>
+
+              <!-- Right blue shape (uniform #5496BE): stationary middle 2 full cells + right half-cell -->
+              <path d="M192 42 H294 L260 76 H192 Z" fill="#5496BE" stroke="#377CA6" stroke-width="1.5" stroke-linejoin="round"/>
+              <!-- Blue middle full-cell highlight overlays -->
+              <rect id="k1-b0" x="192.8" y="42.8" width="32.4" height="32.4" fill="rgba(220,242,255,0.34)" opacity="0"/>
+              <rect id="k1-b1" x="226.8" y="42.8" width="32.4" height="32.4" fill="rgba(220,242,255,0.34)" opacity="0"/>
+
+              <!-- Seamless seam cover at x=192 before triangle detaches, so parallelogram starts as 1 solid shape -->
+              <line id="k1-para-seam" x1="192" y1="43" x2="192" y2="75" stroke="#5496BE" stroke-width="2.4" opacity="${alreadyDone ? 0 : 1}"/>
+
+              <!-- Clean internal grid lines for blue shape -->
+              <g id="k1-blue-grid" opacity="${alreadyDone ? 1 : 0}" stroke="#D6ECF7" stroke-width="1.5">
+                <line id="k1-blue-g192" x1="192" y1="42" x2="192" y2="76" opacity="${alreadyDone ? 0 : 1}"/>
+                <line x1="226" y1="42" x2="226" y2="76"/>
+                <line x1="260" y1="42" x2="260" y2="76"/>
+              </g>
+
+              <!-- Left blue half-cell triangle: lifts smoothly over middle cells and translates dx: 0 -> +102px into 3rd square -->
+              <g id="k1-tri-move" transform="translate(${alreadyDone ? 102 : 0},0)">
+                <polygon points="192,42 192,76 158,76" fill="#5496BE" stroke="#377CA6" stroke-width="1.4" stroke-linejoin="round"/>
+              </g>
+
+              <!-- Crisp assembled outer frame + preserved white diagonal inside 3rd cell -->
+              <g id="k1-assembled" opacity="${alreadyDone ? 1 : 0}">
+                <rect x="192" y="42" width="102" height="34" fill="none" stroke="#377CA6" stroke-width="1.6"/>
+                <line x1="260" y1="76" x2="294" y2="42" stroke="#DCECF7" stroke-width="1.6"/>
+              </g>
+
+              <!-- Bottom comparison captions -->
+              <text id="k1-lbl-left" x="69" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="${alreadyDone ? 1 : 0}">3个整格</text>
+              <text id="k1-lbl-right-init" x="226" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="0">2个整格＋2个半格</text>
+              <text id="k1-lbl-right-done" x="243" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="${alreadyDone ? 1 : 0}">3个整格</text>
+            </svg>
           </div>
         </div>
 
-        ${qs.map((q, i) => {
-          const cur = local.s4Picks[i];
-          const rowCls = checked ? (cur === q.ans ? 'is-ok' : 'is-err') : '';
-          return `
-            <div class="duo-method-card ${rowCls}" style="gap:7px;padding:9px 11px;">
-              <div style="font-size:13.5px;font-weight:800;color:#172B46;line-height:1.45;">${q.stem}</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                ${['正确', '错误'].map((v) => {
-                  let cls = cur === v ? 'is-sel' : '';
-                  if (checked && cur === v) cls = v === q.ans ? 'is-ok' : 'is-err';
-                  return `<button class="b1-pill ${cls}" data-s4="${i}:${v}" type="button" style="min-height:36px;" ${locked ? 'disabled' : ''}>${v}</button>`;
-                }).join('')}
-              </div>
-              ${i === 2 && q3Wrong ? `
-                <div style="margin-top:4px;padding:8px 10px;border-radius:10px;background:#FFFDF8;border:1px solid #F2B5AE;">
-                  <div style="font-size:12px;font-weight:800;color:#B94133;margin-bottom:4px;">看一看：同样大的正方形，格子大小不同，格数也不同！</div>
-                  <svg viewBox="0 0 260 66" style="width:100%;max-width:240px;display:block;margin:0 auto;">
-                    <rect x="28" y="8" width="44" height="44" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6"/>
-                    <line x1="50" y1="8" x2="50" y2="52" stroke="#2563EB" stroke-width="1.2"/>
-                    <line x1="28" y1="30" x2="72" y2="30" stroke="#2563EB" stroke-width="1.2"/>
-                    <text x="50" y="63" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1D4ED8">4 个小方格</text>
-                    <text x="130" y="34" text-anchor="middle" font-size="13" font-weight="900" fill="#64748B">面积一样大</text>
-                    <rect x="188" y="8" width="44" height="44" fill="#FEF3C7" stroke="#C88D2A" stroke-width="1.6"/>
-                    <text x="210" y="63" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9A6212">1 个大方格</text>
-                  </svg>
-                </div>
-              ` : ''}
-            </div>
-          `;
-        }).join('')}
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[4], '比较格数时，先看看方格是否一样大。') : ''}
+        <div class="duo-method-card" style="gap:9px;padding:11px 12px;">
+          <div style="font-size:14.5px;font-weight:900;color:#172B46;line-height:1.45;">两个形状不同的图形，面积可能相同。</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+            ${['正确', '错误'].map((v) => {
+              let cls = local.k1Pick === v ? 'selected' : '';
+              if (checked && local.k1Pick === v) cls = v === '正确' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-k1="${v}" type="button" style="min-height:42px;font-size:15px;" ${locked ? 'disabled' : ''}>${v}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[4], '看一看蓝色图形两端的两个半格拼合后，和金色长方形分别占了几个整格。') : ''}
       </div>
     `;
 
-    mainEl.querySelectorAll('[data-s4]').forEach((b) => {
+    const playK1Anim = () => {
+      stopAnimState(animState);
+      const goldGrid = mainEl.querySelector('#k1-gold-grid');
+      const blueGrid = mainEl.querySelector('#k1-blue-grid');
+      const blueG192 = mainEl.querySelector('#k1-blue-g192');
+      const paraSeam = mainEl.querySelector('#k1-para-seam');
+      const triMove = mainEl.querySelector('#k1-tri-move');
+      const assembled = mainEl.querySelector('#k1-assembled');
+      const lblLeft = mainEl.querySelector('#k1-lbl-left');
+      const lblRInit = mainEl.querySelector('#k1-lbl-right-init');
+      const lblRDone = mainEl.querySelector('#k1-lbl-right-done');
+      const gCells = [0, 1, 2].map((i) => mainEl.querySelector(`#k1-g${i}`));
+      const bCells = [0, 1].map((i) => mainEl.querySelector(`#k1-b${i}`));
+      if (!triMove) return;
+
+      const t0 = performance.now();
+      const pulse = (s, start, dur) => {
+        if (s < start || s > start + dur) return 0;
+        const p = (s - start) / dur;
+        return Math.sin(p * Math.PI);
+      };
+      const tick = (now) => {
+        const s = (now - t0) / 1000;
+        const gridOp = clamp01((s - 0.45) / 0.45);
+        goldGrid?.setAttribute('opacity', gridOp.toFixed(3));
+        blueGrid?.setAttribute('opacity', gridOp.toFixed(3));
+        paraSeam?.setAttribute('opacity', (1 - clamp01((s - 1.95) / 0.15)).toFixed(3));
+        blueG192?.setAttribute('opacity', (1 - clamp01((s - 2.02) / 0.12)).toFixed(3));
+        lblLeft?.setAttribute('opacity', gridOp.toFixed(3));
+
+        // Gently light up 3 gold full squares, then 2 blue full squares
+        gCells.forEach((el, i) => el?.setAttribute('opacity', (pulse(s, 0.9 + i * 0.22, 0.45) * 0.95).toFixed(3)));
+        bCells.forEach((el, i) => el?.setAttribute('opacity', (pulse(s, 1.55 + i * 0.22, 0.45) * 0.95).toFixed(3)));
+
+        // Translate left blue triangle over the middle squares via gentle lift arc into 3rd square
+        const moveP = easeIO(clamp01((s - 2.0) / 1.0));
+        const arcLift = -14 * Math.sin(moveP * Math.PI);
+        triMove.setAttribute('transform', `translate(${(102 * moveP).toFixed(2)},${arcLift.toFixed(2)})`);
+        triMove.style.filter = (moveP > 0.02 && moveP < 0.98) ? 'drop-shadow(0 3px 4px rgba(23,43,70,0.22))' : 'none';
+
+        const doneOp = clamp01((s - 3.0) / 0.28);
+        assembled?.setAttribute('opacity', doneOp.toFixed(3));
+
+        // Right caption switches smoothly from "2个整格＋2个半格" -> "3个整格"
+        const initLblOp = gridOp * (1 - doneOp);
+        lblRInit?.setAttribute('opacity', initLblOp.toFixed(3));
+        lblRDone?.setAttribute('opacity', doneOp.toFixed(3));
+
+        if (s < 3.35) {
+          animState.rafId = requestAnimationFrame(tick);
+        } else {
+          animState.rafId = null;
+          local.k1Played = true;
+        }
+      };
+      animState.rafId = requestAnimationFrame(tick);
+    };
+
+    if (!alreadyDone) playK1Anim();
+
+    mainEl.querySelector('#k1-replay')?.addEventListener('click', () => {
+      audio.tap();
+      playK1Anim();
+    });
+    mainEl.querySelectorAll('[data-k1]').forEach((b) => {
       b.addEventListener('click', () => {
         if (locked) return;
         audio.tap();
-        const [i, v] = b.dataset.s4.split(':');
-        local.s4Picks[Number(i)] = v;
+        local.k1Played = true;
+        local.k1Pick = b.dataset.k1;
         local.feedback = null;
         render();
       });
@@ -1284,26 +1375,355 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
     renderFooterBar(footerEl, {
       feedback: local.feedback,
-      ready: local.s4Picks.every(Boolean),
-      missingMsg: '请完成全部 3 道判断题',
+      ready: Boolean(local.k1Pick),
+      missingMsg: '请先判断这句话是否正确',
       onCheck: () => {
-        const ok = qs.every((q, i) => local.s4Picks[i] === q.ans);
+        local.k1Played = true;
+        const ok = local.k1Pick === '正确';
         recordResult(4, ok);
         if (ok) {
           audio.correct();
           local.feedback = {
             ok: true,
-            head: '✦ 核心概念全部掌握！',
-            msg: '比较面积时，必须用同样大小的方格才能直接比较格数；这正是下一课学习统一「面积单位」的原因。'
+            head: '✦ 判断正确！',
+            msg: '形状虽然不同，但都占了 3 个同样大的方格，所以面积相同。两个半格可以拼成一个整格。'
           };
         } else {
           audio.gentleWrong();
           local.feedback = {
             ok: false,
-            head: '再检查标红的那一题',
-            msg: local.s4Picks[2] !== '错误'
-              ? '格子大小不同，格数多不代表面积大，必须使用同样大小的方格来比较。'
-              : '回想一下剪拼彩纸和拼半格的规律，再仔细判断。'
+            head: '再看一看上面拼好的结果',
+            msg: '把蓝色平行四边形两端的两个半格拼成一个整格后，它和金色长方形都占了 3 个同样大的方格，面积一样大。'
+          };
+        }
+        render();
+      },
+      onContinue: () => session.advanceNext(),
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     Step 5: 理知识 2/3｜剪开重新拼，面积会改变吗？
+     左侧正方形沿对角线分为金、蓝两块三角形并保留原图；复制后蓝色三角形精准旋转 90° 与金色拼成大三角形
+     ========================================================================== */
+  function renderStep5K2(mainEl, footerEl) {
+    const locked = Boolean(local.feedback?.ok);
+    const checked = Boolean(local.feedback);
+    const alreadyDone = local.k2Played;
+
+    mainEl.innerHTML = `
+      <div class="duo-stage" style="gap:9px;margin-top:2px;">
+        <div class="cr-shell is-minimal">
+          <div class="cr-canvas-plain">
+            <button id="k2-replay" type="button" style="position:absolute;top:7px;right:8px;z-index:4;background:rgba(255,253,248,0.92);border:1px solid #DECFA8;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#6D5420;cursor:pointer;">↺ 重播</button>
+            <svg class="cr-svg" viewBox="0 0 320 134" role="img" aria-label="正方形沿对角线剪开重拼成大三角形演示">
+              <!-- Left original square (x=24..98, y=20..94, S=74) always kept on left -->
+              <rect x="24" y="20" width="74" height="74" fill="#D6AD55" stroke="#B88F38" stroke-width="1.5"/>
+              <path d="M24 20 L24 94 H98 Z" fill="#D6AD55" stroke="#B88F38" stroke-width="1.4" stroke-linejoin="round"/>
+              <path id="k2-orig-blue" d="M24 20 H98 V94 Z" fill="#5293C2" stroke="#377B9F" stroke-width="1.4" stroke-linejoin="round" opacity="${alreadyDone ? 1 : 0}"/>
+              <line id="k2-orig-cut" x1="24" y1="20" x2="${alreadyDone ? 98 : 24}" y2="${alreadyDone ? 94 : 20}" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 3" opacity="${alreadyDone ? 1 : 0}"/>
+              <text x="61" y="116" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46">原图</text>
+
+              <!-- Middle transition arrow -->
+              <path id="k2-arrow" d="M111 57 H132 M125 51 L132 57 L125 63" stroke="#9F8B67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="${alreadyDone ? 1 : 0}"/>
+
+              <!-- Copied gold triangle: pure rigid translation dx: 0 -> +198px -> (222,20),(222,94),(296,94) -->
+              <g id="k2-copy-gold" transform="translate(${alreadyDone ? 198 : 0},0)" opacity="${alreadyDone ? 1 : 0}">
+                <path d="M24 20 L24 94 H98 Z" fill="#D6AD55" stroke="#B88F38" stroke-width="1.5" stroke-linejoin="round"/>
+              </g>
+
+              <!-- Copied blue triangle: rigid rotation +90° around (98,20) + translate(+124,+74) -> exact (222,20),(222,94),(148,94) -->
+              <g id="k2-copy-blue" transform="${alreadyDone ? 'translate(124,74) rotate(90,98,20)' : 'translate(0,0) rotate(0,98,20)'}" opacity="${alreadyDone ? 1 : 0}">
+                <path d="M24 20 H98 V94 Z" fill="#5293C2" stroke="#377B9F" stroke-width="1.5" stroke-linejoin="round"/>
+              </g>
+
+              <!-- Crisp center seam + final caption -->
+              <line id="k2-seam" x1="222" y1="20" x2="222" y2="94" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 3" opacity="${alreadyDone ? 1 : 0}"/>
+              <text id="k2-lbl-new" x="222" y="116" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="${alreadyDone ? 1 : 0}">重新拼成的图形</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="duo-method-card" style="gap:9px;padding:11px 12px;">
+          <div style="font-size:14.5px;font-weight:900;color:#172B46;line-height:1.45;">把一个图形剪开后重新拼好，只要没有重叠和缺失，面积就不会改变。</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+            ${['正确', '错误'].map((v) => {
+              let cls = local.k2Pick === v ? 'selected' : '';
+              if (checked && local.k2Pick === v) cls = v === '正确' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-k2="${v}" type="button" style="min-height:42px;font-size:15px;" ${locked ? 'disabled' : ''}>${v}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[5], '看看右边拼成的大三角形，是不是刚好由左边剪出来的金色和蓝色两块组成。') : ''}
+      </div>
+    `;
+
+    const playK2Anim = () => {
+      stopAnimState(animState);
+      const origBlue = mainEl.querySelector('#k2-orig-blue');
+      const origCut = mainEl.querySelector('#k2-orig-cut');
+      const arrow = mainEl.querySelector('#k2-arrow');
+      const copyGold = mainEl.querySelector('#k2-copy-gold');
+      const copyBlue = mainEl.querySelector('#k2-copy-blue');
+      const seam = mainEl.querySelector('#k2-seam');
+      const lblNew = mainEl.querySelector('#k2-lbl-new');
+      if (!copyBlue) return;
+
+      const t0 = performance.now();
+      const tick = (now) => {
+        const s = (now - t0) / 1000;
+        // Phase 1 (0.45-1.05s): diagonal cut line draws & blue half distinguishes clearly
+        const cutP = clamp01((s - 0.45) / 0.55);
+        origCut?.setAttribute('opacity', cutP > 0 ? '1' : '0');
+        origCut?.setAttribute('x2', (24 + 74 * cutP).toFixed(2));
+        origCut?.setAttribute('y2', (20 + 74 * cutP).toFixed(2));
+        origBlue?.setAttribute('opacity', clamp01((s - 0.6) / 0.45).toFixed(3));
+
+        // Phase 2 (1.15-2.0s): arrow appears, copied gold glides right to (222,20..94)
+        const arrowOp = clamp01((s - 1.1) / 0.3);
+        arrow?.setAttribute('opacity', arrowOp.toFixed(3));
+        const copyVis = s >= 1.15 ? 1 : 0;
+        copyGold?.setAttribute('opacity', String(copyVis));
+        copyBlue?.setAttribute('opacity', String(copyVis));
+
+        const goldP = easeIO(clamp01((s - 1.2) / 0.85));
+        copyGold?.setAttribute('transform', `translate(${(198 * goldP).toFixed(2)},0)`);
+
+        // Phase 3 (1.85-3.05s): copied blue rotates +90° and glides flush against gold
+        const blueP = easeIO(clamp01((s - 1.85) / 1.15));
+        const bx = 124 * blueP;
+        const by = 74 * blueP;
+        const deg = 90 * blueP;
+        copyBlue?.setAttribute('transform', `translate(${bx.toFixed(2)},${by.toFixed(2)}) rotate(${deg.toFixed(2)},98,20)`);
+
+        const doneOp = clamp01((s - 3.0) / 0.3);
+        seam?.setAttribute('opacity', doneOp.toFixed(3));
+        lblNew?.setAttribute('opacity', doneOp.toFixed(3));
+
+        if (s < 3.35) {
+          animState.rafId = requestAnimationFrame(tick);
+        } else {
+          animState.rafId = null;
+          local.k2Played = true;
+        }
+      };
+      animState.rafId = requestAnimationFrame(tick);
+    };
+
+    if (!alreadyDone) playK2Anim();
+
+    mainEl.querySelector('#k2-replay')?.addEventListener('click', () => {
+      audio.tap();
+      playK2Anim();
+    });
+    mainEl.querySelectorAll('[data-k2]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked) return;
+        audio.tap();
+        local.k2Played = true;
+        local.k2Pick = b.dataset.k2;
+        local.feedback = null;
+        render();
+      });
+    });
+    bindHint(mainEl, 5);
+
+    renderFooterBar(footerEl, {
+      feedback: local.feedback,
+      ready: Boolean(local.k2Pick),
+      missingMsg: '请先判断这句话是否正确',
+      onCheck: () => {
+        local.k2Played = true;
+        const ok = local.k2Pick === '正确';
+        recordResult(5, ok);
+        if (ok) {
+          audio.correct();
+          local.feedback = {
+            ok: true,
+            head: '✦ 判断正确！',
+            msg: '剪拼改变了图形的形状，但没有增加或减少任何一部分，所以面积不变。'
+          };
+        } else {
+          audio.gentleWrong();
+          local.feedback = {
+            ok: false,
+            head: '再看看剪开和拼合的两块图形',
+            msg: '右边的大三角形正是用左边正方形剪下来的金色和蓝色两块拼成的，没有重叠也没有缺失，面积没有改变。'
+          };
+        }
+        render();
+      },
+      onContinue: () => session.advanceNext(),
+      onRetry: () => { local.feedback = null; render(); }
+    });
+  }
+
+  /* ==========================================================================
+     Step 6: 理知识 3/3｜格子数量越多，面积就越大吗？
+     金色 4 大格(104×104) vs 蓝色 9 小格(78×78) -> 蓝色左上对齐重叠露金色 -> 恢复左右 -> 金色细分为 16 小格
+     ========================================================================== */
+  function renderStep6K3(mainEl, footerEl) {
+    const locked = Boolean(local.feedback?.ok);
+    const checked = Boolean(local.feedback);
+    const alreadyDone = local.k3Played;
+
+    mainEl.innerHTML = `
+      <div class="duo-stage" style="gap:9px;margin-top:2px;">
+        <div class="cr-shell is-minimal">
+          <div class="cr-canvas-plain">
+            <button id="k3-replay" type="button" style="position:absolute;top:7px;right:8px;z-index:4;background:rgba(255,253,248,0.92);border:1px solid #DECFA8;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#6D5420;cursor:pointer;">↺ 重播</button>
+            <svg class="cr-svg" viewBox="0 0 320 148" role="img" aria-label="不同大小方格重叠对比与统一方格演示">
+              <!-- Left gold square (4u × 4u = 104×104, u=26: x=34..138, y=14..118); centers to x=108 during overlap -->
+              <g id="k3-gold-sq" transform="translate(0,0)">
+                <rect x="34" y="14" width="104" height="104" fill="#D6AD55" stroke="#BA9038" stroke-width="1.6"/>
+                <!-- Initial 2×2 big-grid lines (always visible) -->
+                <path d="M86 14 V118 M34 66 H138" stroke="#FFF0CE" stroke-width="1.5"/>
+                <!-- Subdivided 4×4 fine-grid lines (emerge when unifying cell size!) -->
+                <path id="k3-gold-fine" d="M60 14 V118 M112 14 V118 M34 40 H138 M34 92 H138" stroke="#FFF0CE" stroke-width="1.4" opacity="${alreadyDone ? 1 : 0}"/>
+              </g>
+
+              <!-- Right blue square (3u × 3u = 78×78, u=26: x=198..276, y=40..118); centers onto gold top-left (108,14) via translate(-90,-26) -->
+              <g id="k3-blue-sq" transform="translate(0,0)">
+                <rect x="198" y="40" width="78" height="78" fill="#5396C2" stroke="#387DA8" stroke-width="1.5"/>
+                <path d="M224 40 V118 M250 40 V118 M198 66 H276 M198 92 H276" stroke="#D6EDF8" stroke-width="1.4"/>
+              </g>
+
+              <!-- Captions for each phase -->
+              <text id="k3-lbl-g-init" x="86" y="138" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="0">4个大方格</text>
+              <text id="k3-lbl-g-done" x="86" y="138" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="${alreadyDone ? 1 : 0}">16个小方格</text>
+              <text id="k3-lbl-b" x="237" y="138" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="${alreadyDone ? 1 : 0}">9个小方格</text>
+              <text id="k3-lbl-overlap" x="160" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="#8C5B12" opacity="0">方格更多的蓝色图形，面积反而更小</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="duo-method-card" style="gap:9px;padding:11px 12px;">
+          <div style="font-size:14.5px;font-weight:900;color:#172B46;line-height:1.45;">用大小不同的方格测量两个图形，只看方格数量就能比较面积。</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;">
+            ${['正确', '错误'].map((v) => {
+              let cls = local.k3Pick === v ? 'selected' : '';
+              if (checked && local.k3Pick === v) cls = v === '错误' ? 'correct' : 'wrong';
+              return `<button class="duo-seg-btn ${cls}" data-k3="${v}" type="button" style="min-height:42px;font-size:15px;" ${locked ? 'disabled' : ''}>${v}</button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[6], '先看看重叠时哪块图形更大，再看看统一成同样大的小方格后各有几格。') : ''}
+      </div>
+    `;
+
+    const playK3Anim = () => {
+      stopAnimState(animState);
+      const goldSq = mainEl.querySelector('#k3-gold-sq');
+      const blueSq = mainEl.querySelector('#k3-blue-sq');
+      const goldFine = mainEl.querySelector('#k3-gold-fine');
+      const lblGInit = mainEl.querySelector('#k3-lbl-g-init');
+      const lblGDone = mainEl.querySelector('#k3-lbl-g-done');
+      const lblB = mainEl.querySelector('#k3-lbl-b');
+      const lblOverlap = mainEl.querySelector('#k3-lbl-overlap');
+      if (!blueSq || !goldSq) return;
+
+      const t0 = performance.now();
+      const tick = (now) => {
+        const s = (now - t0) / 1000;
+        let gx = 0, tx = 0, ty = 0;
+        if (s < 0.85) {
+          // Stage 1: side-by-side (4 big vs 9 small)
+          lblGInit?.setAttribute('opacity', '1');
+          lblB?.setAttribute('opacity', '1');
+          lblGDone?.setAttribute('opacity', '0');
+          lblOverlap?.setAttribute('opacity', '0');
+          goldFine?.setAttribute('opacity', '0');
+        } else if (s < 1.65) {
+          // Stage 2: both glide smoothly to horizontal center (x=108) with blue aligned top-left on gold!
+          const p = easeIO((s - 0.85) / 0.8);
+          gx = 74 * p; tx = -90 * p; ty = -26 * p;
+          const fadeOut = 1 - clamp01(p * 1.6);
+          lblGInit?.setAttribute('opacity', fadeOut.toFixed(3));
+          lblB?.setAttribute('opacity', fadeOut.toFixed(3));
+          lblOverlap?.setAttribute('opacity', clamp01((p - 0.65) / 0.35).toFixed(3));
+          lblGDone?.setAttribute('opacity', '0');
+          goldFine?.setAttribute('opacity', '0');
+        } else if (s < 2.95) {
+          // Stage 3: hold centered overlapped so gold margin is unmistakable
+          gx = 74; tx = -90; ty = -26;
+          lblGInit?.setAttribute('opacity', '0');
+          lblB?.setAttribute('opacity', '0');
+          lblGDone?.setAttribute('opacity', '0');
+          lblOverlap?.setAttribute('opacity', '1');
+          goldFine?.setAttribute('opacity', '0');
+        } else if (s < 3.75) {
+          // Stage 4: both glide smoothly back to left/right side-by-side
+          const p = easeIO((s - 2.95) / 0.8);
+          gx = 74 * (1 - p); tx = -90 * (1 - p); ty = -26 * (1 - p);
+          lblOverlap?.setAttribute('opacity', (1 - clamp01(p * 1.8)).toFixed(3));
+          const fadeIn = clamp01((p - 0.5) / 0.5);
+          lblGInit?.setAttribute('opacity', fadeIn.toFixed(3));
+          lblB?.setAttribute('opacity', fadeIn.toFixed(3));
+          lblGDone?.setAttribute('opacity', '0');
+          goldFine?.setAttribute('opacity', '0');
+        } else {
+          // Stage 5: gold subdivides 2×2 -> 4×4 (16 small cells) & stays cleanly
+          const subP = clamp01((s - 3.85) / 0.75);
+          goldFine?.setAttribute('opacity', subP.toFixed(3));
+          lblOverlap?.setAttribute('opacity', '0');
+          lblGInit?.setAttribute('opacity', (1 - subP).toFixed(3));
+          lblGDone?.setAttribute('opacity', subP.toFixed(3));
+          lblB?.setAttribute('opacity', '1');
+        }
+        goldSq.setAttribute('transform', `translate(${gx.toFixed(2)},0)`);
+        blueSq.setAttribute('transform', `translate(${tx.toFixed(2)},${ty.toFixed(2)})`);
+
+        if (s < 4.7) {
+          animState.rafId = requestAnimationFrame(tick);
+        } else {
+          animState.rafId = null;
+          local.k3Played = true;
+        }
+      };
+      animState.rafId = requestAnimationFrame(tick);
+    };
+
+    if (!alreadyDone) playK3Anim();
+
+    mainEl.querySelector('#k3-replay')?.addEventListener('click', () => {
+      audio.tap();
+      playK3Anim();
+    });
+    mainEl.querySelectorAll('[data-k3]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked) return;
+        audio.tap();
+        local.k3Played = true;
+        local.k3Pick = b.dataset.k3;
+        local.feedback = null;
+        render();
+      });
+    });
+    bindHint(mainEl, 6);
+
+    renderFooterBar(footerEl, {
+      feedback: local.feedback,
+      ready: Boolean(local.k3Pick),
+      missingMsg: '请先判断这句话是否正确',
+      onCheck: () => {
+        local.k3Played = true;
+        const ok = local.k3Pick === '错误';
+        recordResult(6, ok);
+        if (ok) {
+          audio.correct();
+          local.feedback = {
+            ok: true,
+            head: '✦ 判断正确！',
+            msg: '方格大小不同时，格数多不代表面积大。只有用同样大小的方格，才能通过格数比较面积。<div style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(35,122,75,0.22);font-size:12px;line-height:1.5;"><strong>✦ 本节小结：</strong>形状不同面积可相等 · 剪拼不重叠不缺失面积不变 · 统一小方格才能比格数。</div>'
+          };
+        } else {
+          audio.gentleWrong();
+          local.feedback = {
+            ok: false,
+            head: '再看看方格大小不同时的对比',
+            msg: '方格大小不同时，格数多不代表面积大。统一成同样大的小方格后，金色有 16 格、蓝色只有 9 格。'
           };
         }
         render();
@@ -1394,7 +1814,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
             </svg>
           </div>
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[5], '围栏同样长，数一数围栏里面的小方格。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[7], '围栏同样长，数一数围栏里面的小方格。') : ''}
       </div>
     `;
 
@@ -1407,7 +1827,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
         render();
       });
     });
-    bindHint(mainEl, 5);
+    bindHint(mainEl, 7);
 
     renderFooterBar(footerEl, {
       feedback: local.feedback,
@@ -1415,7 +1835,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
       missingMsg: '请先选择活动空间更大的方案',
       onCheck: () => {
         const ok = local.s5Pick === '乙';
-        recordResult(5, ok);
+        recordResult(7, ok);
         if (ok) {
           audio.correct();
           local.s5AnimStage = 1;
@@ -1528,7 +1948,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
             </svg>
           </div>
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[6], '完整小方格直接数，两个半格拼成一个整格。') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[8], '完整小方格直接数，两个半格拼成一个整格。') : ''}
       </div>
     `;
 
@@ -1554,7 +1974,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
         render();
       });
     });
-    bindHint(mainEl, 6);
+    bindHint(mainEl, 8);
 
     const ready = Boolean(local.s6Q1) && local.s6Q2.length === 2;
     renderFooterBar(footerEl, {
@@ -1565,7 +1985,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
         const q1Ok = local.s6Q1 === '丙';
         const q2Ok = local.s6Q2.length === 2 && local.s6Q2.includes('甲') && local.s6Q2.includes('乙');
         const ok = q1Ok && q2Ok;
-        recordResult(6, ok);
+        recordResult(8, ok);
         if (ok) {
           audio.correct();
           local.feedback = {
@@ -1661,7 +2081,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
             </div>
           ` : ''}
         </div>
-        ${!locked ? renderCollapsibleHint(local.hintsOpen[7], '一边涂一边数，在 10×10 方格中正好涂满 20 个小方格，拼出你喜欢的形状就可以！') : ''}
+        ${!locked ? renderCollapsibleHint(local.hintsOpen[9], '一边涂一边数，在 10×10 方格中正好涂满 20 个小方格，拼出你喜欢的形状就可以！') : ''}
       </div>
     `;
 
@@ -1737,7 +2157,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
       local.feedback = null;
       render();
     });
-    bindHint(mainEl, 7);
+    bindHint(mainEl, 9);
 
     renderFooterBar(footerEl, {
       feedback: local.feedback,
@@ -1745,7 +2165,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
       missingMsg: '请点击或滑动涂色，用 20 个小方格创作你的像素图案',
       onCheck: () => {
         if (count !== 20) {
-          recordResult(7, false);
+          recordResult(9, false);
           audio.gentleWrong();
           local.feedback = {
             ok: false,
@@ -1755,7 +2175,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
           render();
           return;
         }
-        recordResult(7, true);
+        recordResult(9, true);
         audio.correct();
         local.feedback = {
           ok: true,
@@ -1776,7 +2196,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
         badgeKey: 'rhombus',
         kickerText: '第五单元第 01 课通关 · 《什么是面积》勋章已点亮',
         studentName: state.studentName,
-        subText: '《什么是面积》学例题 · 理知识 · 做练习 8 关全通！',
+        subText: '《什么是面积》学例题 · 理知识 · 做练习 10 关全通！',
         correctCount: local.correctCount,
         totalSteps: TOTAL_STEPS,
         earnedStars: 3,
@@ -1794,11 +2214,12 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
       kpBanner: STEP_KP_BANNERS[local.step] || STEP_KP_BANNERS[0],
       step: local.step,
       totalSteps: TOTAL_STEPS,
+      phaseCounts: [4, 3, 3],
       session,
       onBack: () => session.leave(),
       onNotes: openNotes
     });
-    [renderStep0, renderStep1, renderStep2, renderStep3, renderStep4, renderStep5, renderStep6, renderStep7][local.step](mainEl, footerEl);
+    [renderStep0, renderStep1, renderStep2, renderStep3, renderStep4K1, renderStep5K2, renderStep6K3, renderStep5, renderStep6, renderStep7][local.step](mainEl, footerEl);
   }
 
   render();
