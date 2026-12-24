@@ -33,6 +33,8 @@ class NarrationSyncController {
     this._cueSubFired = new Set();
     this._blockedCueIdx = -1;
     this._blockedTriedOnce = false;
+    this._blobCache = new Map();
+    this._blobInflight = new Map();
     this._onVisibilityChange = this._handleVisibility.bind(this);
 
     if (typeof document !== 'undefined') {
@@ -50,6 +52,30 @@ class NarrationSyncController {
 
   getRunId() {
     return this._runId;
+  }
+
+  // Zero-wait RAM Blob preloader: fetches upcoming MP3s ahead of time so consecutive cues have ZERO network gap!
+  preload(urls = []) {
+    if (typeof fetch !== 'function' || typeof URL === 'undefined' || !Array.isArray(urls)) return;
+    urls.forEach((url) => {
+      if (!url || this._blobCache.has(url) || this._blobInflight.has(url)) return;
+      const p = fetch(url, { credentials: 'same-origin' })
+        .then((res) => (res.ok ? res.blob() : null))
+        .then((blob) => {
+          this._blobInflight.delete(url);
+          if (blob) {
+            const objUrl = URL.createObjectURL(blob);
+            this._blobCache.set(url, objUrl);
+            return objUrl;
+          }
+          return null;
+        })
+        .catch(() => {
+          this._blobInflight.delete(url);
+          return null;
+        });
+      this._blobInflight.set(url, p);
+    });
   }
 
   _clearTimers() {
@@ -153,6 +179,10 @@ class NarrationSyncController {
     this._cueIdx = 0;
     this._blockedTriedOnce = false;
 
+    if (soundEnabled) {
+      this.preload(cues.map((c) => c?.audioUrl).filter(Boolean));
+    }
+
     this._playCue(myRunId, 0);
     return myRunId;
   }
@@ -211,7 +241,8 @@ class NarrationSyncController {
     const el = new Audio();
     el.preload = 'auto';
     el.playsInline = true;
-    el.src = cue.audioUrl;
+    const cachedBlob = this._blobCache.get(cue.audioUrl);
+    el.src = cachedBlob || cue.audioUrl;
     this._audio = el;
 
     let settled = false;
@@ -241,7 +272,7 @@ class NarrationSyncController {
       clearTimeout(loadWatchdog);
       this._fireRemainingSubCues(idx);
       cue.onEnd?.({ cueIdx: idx });
-      const holdMs = Math.max(0, cue.postHoldMs ?? 550);
+      const holdMs = Math.max(0, cue.postHoldMs ?? 140);
       if (holdMs === 0) {
         this._playCue(myRunId, idx + 1);
       } else {
@@ -349,7 +380,7 @@ class NarrationSyncController {
         this._rafId = null;
         this._fireRemainingSubCues(idx);
         cue.onEnd?.({ cueIdx: idx });
-        const holdMs = Math.max(0, cue.postHoldMs ?? 550);
+        const holdMs = Math.max(0, cue.postHoldMs ?? 140);
         this._timers.push(setTimeout(() => {
           if (this._runId !== myRunId || this._paused) return;
           this._playCue(myRunId, idx + 1);

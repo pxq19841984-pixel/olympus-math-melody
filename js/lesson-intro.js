@@ -5,15 +5,15 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=200';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=200';
+import { audio } from './audio.js?v=201';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=201';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=200',
+    godImg: './assets/processed/god_01_zeus.webp?v=201',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -21,7 +21,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=200',
+    godImg: './assets/processed/god_02_athena.webp?v=201',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -29,7 +29,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=200',
+    godImg: './assets/processed/god_03_hermes.webp?v=201',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -37,7 +37,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=200',
+    godImg: './assets/processed/god_04_themis.webp?v=201',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -45,7 +45,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=200',
+    godImg: './assets/processed/god_05_urania.webp?v=201',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -53,7 +53,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=200',
+    godImg: './assets/processed/god_06_demeter.webp?v=201',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -61,15 +61,15 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=200',
+    godImg: './assets/processed/god_07_artemis.webp?v=201',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
-    voiceDesc: '清亮 · 干净 · 年轻灵动'
+    voiceDesc: '明朗 · 干练 · 清晰自然'
   },
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=200',
+    godImg: './assets/processed/god_08_poseidon.webp?v=201',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -77,7 +77,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=200',
+    godImg: './assets/processed/god_09_apollo.webp?v=201',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -377,8 +377,8 @@ const LESSON_INTROS = {
     unitLabel: '第六单元 · 第 1 课',
     lessonTitle: '分一分（一）',
     propType: 'artemis_fraction_intro',
-    dur: 21.63,
-    starts: [0.1, 7.17, 15.47],
+    dur: 19.25,
+    starts: [0.07, 6.14, 13.42],
     lines: [
       '{NAME}，以前我们学过除法，把4个苹果平均分给2个人，每人得到2个。',
       '可是，只有一块巧克力，要平均分给4个人，每个人得到的还不到一整块，该用什么数表示呢？',
@@ -990,7 +990,8 @@ const AUDIO_REV = {
   't05-l2': 5,
   't05-l3': 4,
   't05-l4': 4,
-  't05-l5': 4
+  't05-l5': 4,
+  't07-l1': 2
 };
 
 // 44-byte valid silent PCM WAV to unlock iOS Safari Audio element synchronously inside a user tap

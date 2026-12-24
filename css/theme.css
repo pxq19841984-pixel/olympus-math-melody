@@ -9868,7 +9868,73 @@ body.keypad-is-open .duo-main {
    Unit 6 Lesson 1 (t07-l1) 《分一分（一）》 & Reusable Lesson Outro Styles
    ========================================================================== */
 .f1-main {
-  padding-bottom: calc(96px + var(--safe-bottom)) !important;
+  padding-top: 6px !important;
+  gap: 7px !important;
+  padding-bottom: calc(82px + var(--safe-bottom)) !important;
+}
+
+.f1-main .duo-q-text {
+  margin: 0 0 1px !important;
+  line-height: 1.38;
+  font-size: 15.5px;
+}
+
+.f1-ex1-stage {
+  padding: 7px 10px 6px;
+  gap: 5px;
+}
+
+.f1-ex1-ans {
+  padding: 7px 12px 8px;
+  gap: 5px;
+}
+
+.f1-ex1-ans .f1-frac-box {
+  height: 40px;
+  font-size: 19px;
+}
+
+.f1-ex1-ans .f1-frac-input-col {
+  gap: 4px;
+}
+
+.f1-stage-mini-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+}
+
+.f1-ok-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #E4F5EC;
+  border: 1px solid #77C9A0;
+  color: #166534;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.f1-stage-hint-chip {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6B7788;
+}
+
+.f1-silent-caption {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1E3557;
+  text-align: center;
+  background: #F7F1E2;
+  border: 1px solid #DFCCA8;
+  border-radius: 10px;
+  padding: 6px 10px;
+  line-height: 1.4;
 }
 
 .f1-minimal-footer {
@@ -9981,12 +10047,39 @@ body.keypad-is-open .duo-main {
 .f1-frac-box.is-active {
   border-color: #2563EB;
   background: #EFF6FF;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+  position: relative;
 }
 
 .f1-frac-box.is-next-hint {
-  border-color: #C89B42;
-  background: #FFF9EB;
+  border-color: #2563EB;
+  background: #F0F6FF;
+}
+
+@keyframes f1FracPulse {
+  0%, 100% {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.14);
+    background: #F5F9FF;
+  }
+  50% {
+    border-color: #1D4ED8;
+    box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.26);
+    background: #E6F0FF;
+  }
+}
+
+.f1-frac-box.is-frac-pulse {
+  animation: f1FracPulse 1.15s ease-in-out infinite;
+}
+
+@keyframes f1SplitDrop {
+  0% { opacity: 0.2; transform: translateY(-34px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.f1-split-drop {
+  animation: f1SplitDrop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .f1-frac-box.is-correct {

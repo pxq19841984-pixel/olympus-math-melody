@@ -2,21 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=200';
-import { createLessonSession } from '../lesson-session.js?v=200';
-import { keypad } from '../keypad.js?v=200';
+import { audio } from '../audio.js?v=201';
+import { createLessonSession } from '../lesson-session.js?v=201';
+import { clearLessonDraft } from '../storage.js?v=201';
+import { keypad } from '../keypad.js?v=201';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=200';
-import { renderCanvasTip } from '../u4-ui.js?v=200';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=200';
-import { narrationSync } from '../narration-sync.js?v=200';
-import { mountLessonOutro } from '../lesson-outro.js?v=200';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=200';
+} from '../lesson-kit.js?v=201';
+import { renderCanvasTip } from '../u4-ui.js?v=201';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=201';
+import { narrationSync } from '../narration-sync.js?v=201';
+import { mountLessonOutro } from '../lesson-outro.js?v=201';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=201';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -34,6 +35,8 @@ const STEP_KP_BANNERS = [
 ];
 
 const CUE_TEXT = {
+  ex1_s2: '把一块巧克力平均分成2份，每一份就是这块巧克力的二分之一。',
+  ex1_verify: '看，右边一整块平均分成4份，每个人得到其中1份，就是四分之一。即使不足一整块，我们也能用分数准确表示。',
   ex1_s2a: '把一块巧克力平均分成2份。',
   ex1_s2b: '每一份就是这块巧克力的二分之一。',
   ex1_1a: '看，右边一整块平均分成4份。',
@@ -169,8 +172,15 @@ function renderFracDisplay(num, den, { hlNum = false, hlDen = false, hlBar = fal
 }
 
 function renderFracInput(numKey, denKey, numVal, denVal, { activeKey, locked, checked, numOk, denOk } = {}) {
-  const numCls = checked ? (numOk ? 'is-correct' : 'is-wrong') : (activeKey === numKey ? 'is-active' : (!numVal ? 'is-next-hint' : ''));
-  const denCls = checked ? (denOk ? 'is-correct' : 'is-wrong') : (activeKey === denKey ? 'is-active' : (numVal && !denVal ? 'is-next-hint' : ''));
+  // Teach writing order: 分母 first (blinking/breathing focus), then auto-advance to 分子!
+  const denNext = !locked && !checked && !denVal && activeKey !== denKey && activeKey !== numKey;
+  const numNext = !locked && !checked && Boolean(denVal) && !numVal && activeKey !== numKey && activeKey !== denKey;
+  const numCls = checked
+    ? (numOk ? 'is-correct' : 'is-wrong')
+    : (activeKey === numKey ? 'is-active' : (numNext ? 'is-next-hint is-frac-pulse' : ''));
+  const denCls = checked
+    ? (denOk ? 'is-correct' : 'is-wrong')
+    : (activeKey === denKey ? 'is-active' : (denNext ? 'is-next-hint is-frac-pulse' : ''));
   return `
     <div class="f1-frac-input-wrap">
       <div class="f1-frac-input-col">
@@ -371,6 +381,18 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     render();
   }
 
+  function restartLesson() {
+    cleanupActive();
+    keypad.close();
+    clearLessonDraft('t07-l1');
+    const fresh = makeInitialLocal();
+    Object.keys(local).forEach((k) => { delete local[k]; });
+    Object.assign(local, fresh);
+    session.persist();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    render();
+  }
+
   function scrollCanvasIntoFocus() {
     requestAnimationFrame(() => {
       const el = container.querySelector('.f1-stage-card') || container.querySelector('.f1-sub-bar');
@@ -532,7 +554,9 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     });
   }
 
-  function bindFractionInputs(mainEl, numKey, denKey, getNum, setNum, getDen, setDen, { locked, onCheck }) {
+  function bindFractionInputs(mainEl, numKey, denKey, getNum, setNum, getDen, setDen, { locked, onCheck, autoJumpDen = true } = {}) {
+    if (locked) return;
+    let jumpTimer = null;
     const syncReady = () => {
       const okReady = parsePosInt(getNum()) !== null && parsePosInt(getDen()) !== null;
       const btn = container.querySelector('#btn-duo-check');
@@ -542,40 +566,69 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         btn.onclick = okReady ? onCheck : null;
       }
     };
-    const bindOne = (key, getVal, setVal) => {
-      if (locked) return;
+    const openBox = (key) => {
+      if (jumpTimer) { clearTimeout(jumpTimer); jumpTimer = null; }
+      const isDen = key === denKey;
+      const getVal = isDen ? getDen : getNum;
+      const setVal = isDen ? setDen : setNum;
+      local.activeBlankKey = key;
+      local.feedback = null;
+      render();
+      const fresh = container.querySelector(`[data-kb="${key}"]`);
+      keypad.open({
+        value: getVal(),
+        maxLen: 2,
+        allowX: false,
+        anchorEl: fresh,
+        onChange: (val) => {
+          setVal(val);
+          const cur = container.querySelector(`[data-kb="${key}"]`);
+          if (cur) {
+            cur.textContent = val || '?';
+            cur.classList.toggle('is-next-hint', !val);
+            cur.classList.remove('is-frac-pulse');
+          }
+          syncReady();
+          // Smoothly auto-jump cursor from 分母 -> 分子 once denominator digit is entered!
+          if (isDen && autoJumpDen && val.length >= 1 && !getNum()) {
+            if (jumpTimer) clearTimeout(jumpTimer);
+            jumpTimer = setTimeout(() => {
+              jumpTimer = null;
+              if (local.activeBlankKey === denKey && getDen() && !getNum()) {
+                openBox(numKey);
+              }
+            }, 170);
+          }
+        },
+        onSubmit: () => {
+          if (jumpTimer) { clearTimeout(jumpTimer); jumpTimer = null; }
+          if (isDen && getDen() && !getNum()) {
+            openBox(numKey);
+            return;
+          }
+          local.activeBlankKey = null;
+          keypad.close();
+          render();
+        },
+        onClose: () => {
+          if (jumpTimer) { clearTimeout(jumpTimer); jumpTimer = null; }
+          if (local.activeBlankKey === key) {
+            local.activeBlankKey = null;
+            render();
+          }
+        }
+      });
+    };
+    const bindClick = (key) => {
       const el = mainEl.querySelector(`[data-kb="${key}"]`);
       if (!el) return;
       el.addEventListener('click', () => {
         audio.tap();
-        local.activeBlankKey = key;
-        local.feedback = null;
-        render();
-        const fresh = container.querySelector(`[data-kb="${key}"]`);
-        keypad.open({
-          value: getVal(),
-          maxLen: 2,
-          allowX: false,
-          anchorEl: fresh,
-          onChange: (val) => {
-            setVal(val);
-            const cur = container.querySelector(`[data-kb="${key}"]`);
-            if (cur) {
-              cur.textContent = val || '?';
-              cur.classList.toggle('is-next-hint', !val);
-            }
-            syncReady();
-          },
-          onSubmit: () => {
-            local.activeBlankKey = null;
-            keypad.close();
-            render();
-          }
-        });
+        openBox(key);
       });
     };
-    bindOne(numKey, getNum, setNum);
-    bindOne(denKey, getDen, setDen);
+    bindClick(denKey);
+    bindClick(numKey);
   }
 
   // Run mandatory post-answer verification cue sequence
@@ -610,7 +663,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   }
 
   /* ==========================================================================
-     STEP 0 — 学例题 1/4｜分享巧克力 (§4)
+     STEP 0 — 学例题 1/4｜分享巧克力（精简聚焦布局 + 零停顿语音 + 先分母后分子）
      ========================================================================== */
   function renderStep0(mainEl, footerEl) {
     const stepKey = 'ex1';
@@ -621,30 +674,128 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const rightDone = local.ex1Phase >= 5;
     const vStage = local.ex1VerifyAnimStage;
 
-    let canvasTip = '';
-    if (!locked) {
-      if (local.ex1Phase === 0) {
-        canvasTip = renderCanvasTip('第一步', '点击左边的巧克力，平均分给2个人。', { xPct: 46, yPct: -4, arrowPct: 24 });
-      } else if (local.ex1Phase === 3) {
-        canvasTip = renderCanvasTip('第二步', '点击右边的巧克力，平均分给4个人。', { xPct: 54, yPct: -4, arrowPct: 74 });
-      }
+    // Preload Step 0's two continuous fluid MP3s right away so voice starts with 0ms delay!
+    if (state.soundEnabled) {
+      narrationSync.preload([T07_L1_AUDIO.ex1_s2?.url, T07_L1_AUDIO.ex1_verify?.url]);
     }
 
     const ready = rightDone && parsePosInt(local.ex1Num) !== null && parsePosInt(local.ex1Den) !== null;
+    const showRightFrac = locked && vStage >= 3;
+    const showVoiceStrip = locked || local.ex1Phase === 2 || local.narrationMode === 'blocked';
+    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
-    // Exact 1:1 chocolate coordinates: W=112, H=56
-    // Left whole: x=22..134, y=28..84. Plates hold 56x56 pieces at x=20, x=80, y=112..168
-    // Right whole: x=179..291, y=28..84. Plates hold 28x56 pieces at x=171, 205, 239, 273, y=112..168
-    // Post-check baseline comparison row: y=194..250 (left 56x56 at x=50, right 28x56 at x=221 — identical 1:1 scale!)
-    const showBaseline = locked && vStage >= 3;
-    const svgH = showBaseline ? 268 : 196;
+    const voicePillInner = local.narrationMode === 'playing'
+      ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
+      : (local.narrationMode === 'blocked'
+        ? '<span>▶ 点击播放讲解</span>'
+        : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
+          ? '<span>图示讲解中</span>'
+          : '<span>↺ 重听</span>'));
 
+    // Exact strict 1 : 1/2 : 1/4 chocolate dimensions:
+    // Whole bar: W=128, H=54 (Left x=18..146, Right x=174..302, y=10..64)
+    // Left split (directly below):  2 pieces of EXACT W=64, H=54 (x=16, 84, gap=4, y=82..136)
+    // Right split (directly below): 4 pieces of EXACT W=32, H=54 (x=169, 204, 239, 274, gap=3, y=82..136)
     mainEl.innerHTML = `
       <p class="duo-q-text">把一块巧克力平均分给2个人，再试试把同样大的一块巧克力平均分给4个人。每个人分别能得到多少块巧克力？</p>
 
+      <div class="f1-stage-card f1-ex1-stage">
+        ${showVoiceStrip ? `
+          <div class="f1-stage-mini-bar">
+            ${locked ? `<span class="f1-ok-chip">✓ 回答正确</span>` : `<span class="f1-stage-hint-chip">阿尔忒弥斯讲解</span>`}
+            <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''} ${local.narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制">
+              ${voicePillInner}
+            </button>
+          </div>
+        ` : ''}
+
+        <div class="cr-canvas-plain" style="position:relative;padding-top:0;">
+          <svg id="ex1-svg" class="f1-svg" viewBox="0 0 320 154" role="img" aria-label="分享巧克力示意图">
+            <defs>
+              <linearGradient id="f1ChocGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8B5232"/>
+                <stop offset="55%" stop-color="#6B3A1E"/>
+                <stop offset="100%" stop-color="#532B14"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Center divider -->
+            <line x1="160" y1="6" x2="160" y2="148" stroke="rgba(184,158,116,0.34)" stroke-width="1" stroke-dasharray="3 3"/>
+
+            <!-- LEFT WHOLE CHOCOLATE (ALWAYS stays visible on top!) -->
+            <g id="ex1-left-whole" data-hit="left" style="cursor:${local.ex1Phase === 0 ? 'pointer' : 'default'};">
+              ${svgChocolatePiece(18, 6, 128, 46, { breathe: local.ex1Phase === 0, clickable: local.ex1Phase === 0 })}
+              ${!leftDone ? `
+                <text x="82" y="25" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFF8EB" style="pointer-events:none;">点击这块巧克力</text>
+                <text x="82" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FBE3AF" style="pointer-events:none;">平均分给2个人</text>
+              ` : `
+                <text x="82" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="rgba(255,244,226,0.84)">原来 1 块</text>
+              `}
+              <line id="ex1-cut-l" x1="82" y1="6" x2="82" y2="52" stroke="#FFF4D6" stroke-width="2.4" opacity="0"/>
+            </g>
+
+            <!-- LEFT SPLIT: 2 exact 64x46 pieces directly underneath -->
+            ${leftDone ? `
+              <g class="${local._ex1JustSplitL ? 'f1-split-drop' : ''}">
+                <g id="ex1-l-p0">${svgChocolatePiece(16, 66, 64, 46, { highlight: (local.ex1Phase === 2 && local._ex1HlLeft >= 1) || vStage === 4 })}</g>
+                <g id="ex1-l-p1">${svgChocolatePiece(84, 66, 64, 46, { highlight: local.ex1Phase === 2 && local._ex1HlLeft === 2 })}</g>
+              </g>
+            ` : `
+              <rect x="16" y="66" width="132" height="46" rx="8" fill="rgba(184,158,116,0.06)" stroke="rgba(184,158,116,0.34)" stroke-width="1" stroke-dasharray="4 3"/>
+            `}
+
+            <!-- Left clean fraction 1/2 (no redundant prefix text) -->
+            ${(local.ex1Phase >= 2 && (leftTaught || local._ex1ShowHalf)) ? `
+              <g id="ex1-half-badge" transform="translate(82, 120)">
+                <text x="0" y="9" text-anchor="middle" font-size="13" font-weight="900" fill="#1E4E8C" opacity="${leftTaught || local._ex1HalfPart >= 3 ? 1 : 0}">1</text>
+                <line x1="-10" y1="14" x2="10" y2="14" stroke="${vStage === 4 ? '#D97706' : '#1E4E8C'}" stroke-width="${vStage === 4 ? 2.4 : 1.8}" opacity="${leftTaught || local._ex1HalfPart >= 1 ? 1 : 0}"/>
+                <text x="0" y="27" text-anchor="middle" font-size="13" font-weight="900" fill="#1E4E8C" opacity="${leftTaught || local._ex1HalfPart >= 2 ? 1 : 0}">2</text>
+              </g>
+            ` : ''}
+
+            <!-- RIGHT WHOLE CHOCOLATE (ALWAYS stays visible on top!) -->
+            <g id="ex1-right-whole" data-hit="right" style="cursor:${local.ex1Phase === 3 ? 'pointer' : 'default'};">
+              ${svgChocolatePiece(174, 6, 128, 46, { highlight: vStage === 1, breathe: local.ex1Phase === 3, clickable: local.ex1Phase === 3 })}
+              ${!rightDone ? `
+                <text x="238" y="25" text-anchor="middle" font-size="11.5" font-weight="800" fill="${local.ex1Phase === 3 ? '#FFF8EB' : 'rgba(255,248,235,0.68)'}" style="pointer-events:none;">点击这块巧克力</text>
+                <text x="238" y="41" text-anchor="middle" font-size="11.5" font-weight="800" fill="${local.ex1Phase === 3 ? '#FBE3AF' : 'rgba(251,227,175,0.65)'}" style="pointer-events:none;">平均分给4个人</text>
+              ` : `
+                <text x="238" y="33" text-anchor="middle" font-size="11" font-weight="700" fill="rgba(255,244,226,0.84)">原来 1 块</text>
+              `}
+              <line id="ex1-cut-r1" x1="206" y1="6" x2="206" y2="52" stroke="#FFF4D6" stroke-width="2.2" opacity="0"/>
+              <line id="ex1-cut-r2" x1="238" y1="6" x2="238" y2="52" stroke="#FFF4D6" stroke-width="2.2" opacity="0"/>
+              <line id="ex1-cut-r3" x1="270" y1="6" x2="270" y2="52" stroke="#FFF4D6" stroke-width="2.2" opacity="0"/>
+            </g>
+
+            <!-- RIGHT SPLIT: 4 exact 32x46 pieces directly underneath -->
+            ${rightDone ? `
+              <g class="${local.ex1Phase === 5 && !checked && local._ex1JustSplitR ? 'f1-split-drop' : ''}">
+                <g id="ex1-r-p0">${svgChocolatePiece(169, 66, 32, 46, { highlight: vStage === 2 || vStage === 3 || vStage === 4 })}</g>
+                <g id="ex1-r-p1">${svgChocolatePiece(204, 66, 32, 46, { highlight: vStage === 2 })}</g>
+                <g id="ex1-r-p2">${svgChocolatePiece(239, 66, 32, 46, { highlight: vStage === 2 })}</g>
+                <g id="ex1-r-p3">${svgChocolatePiece(274, 66, 32, 46, { highlight: vStage === 2 })}</g>
+              </g>
+            ` : `
+              <rect x="169" y="66" width="137" height="46" rx="8" fill="rgba(184,158,116,0.06)" stroke="rgba(184,158,116,0.34)" stroke-width="1" stroke-dasharray="4 3"/>
+            `}
+
+            <!-- Right clean fraction 1/4 (shown after answering right, synced with voice) -->
+            ${showRightFrac ? `
+              <g id="ex1-quarter-badge" transform="translate(238, 120)">
+                <text x="0" y="9" text-anchor="middle" font-size="13" font-weight="900" fill="#1E4E8C">1</text>
+                <line x1="-10" y1="14" x2="10" y2="14" stroke="${vStage === 4 ? '#D97706' : '#1E4E8C'}" stroke-width="${vStage === 4 ? 2.4 : 1.8}"/>
+                <text x="0" y="27" text-anchor="middle" font-size="13" font-weight="900" fill="#1E4E8C">4</text>
+              </g>
+            ` : ''}
+          </svg>
+        </div>
+
+        ${showSilentFallback ? `<div class="f1-silent-caption" id="f1-sub-text">${local.narrationSubtitle}</div>` : ''}
+      </div>
+
       ${rightDone ? `
-        <div class="f1-ans-card">
-          <div class="f1-ans-title"><span class="b2-float-tag">第三步</span> 用分数表示右边每个人分到多少块。</div>
+        <div class="f1-ans-card f1-ex1-ans">
+          <div class="f1-ans-title">用分数表示右边每个人分到多少块</div>
           <div class="f1-ans-row-center">
             ${renderFracInput('ex1Num', 'ex1Den', local.ex1Num, local.ex1Den, {
               activeKey: local.activeBlankKey,
@@ -658,154 +809,46 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         </div>
       ` : ''}
 
-      <div class="f1-stage-card">
-        <div class="cr-canvas-plain" style="position:relative;padding-top:12px;">
-          ${canvasTip}
-          <svg id="ex1-svg" class="f1-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="分享巧克力示意图">
-            <defs>
-              <linearGradient id="f1ChocGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#8B5232"/>
-                <stop offset="55%" stop-color="#6B3A1E"/>
-                <stop offset="100%" stop-color="#532B14"/>
-              </linearGradient>
-            </defs>
-
-            <!-- Divider between Left & Right plans -->
-            <line x1="158" y1="12" x2="158" y2="${showBaseline ? 186 : 188}" stroke="rgba(184,158,116,0.35)" stroke-width="1" stroke-dasharray="3 3"/>
-
-            <!-- Plan Titles -->
-            <text x="78" y="16" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E3557">平均分给2个人</text>
-            <text x="235" y="16" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E3557">平均分给4个人</text>
-
-            <!-- LEFT PLAN: Original 112x56 outline (always preserved) -->
-            <rect x="22" y="28" width="112" height="56" rx="3" fill="rgba(139,82,50,0.06)" stroke="#B89E78" stroke-width="1.2"/>
-            ${leftDone ? `<text x="78" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="#9A8567">原来 1 块</text>` : ''}
-
-            <!-- Left Plates (non-interactive) -->
-            <ellipse cx="48" cy="144" rx="31" ry="26" fill="#F6F2E9" stroke="#D5C7AE" stroke-width="1.3"/>
-            <ellipse cx="108" cy="144" rx="31" ry="26" fill="#F6F2E9" stroke="#D5C7AE" stroke-width="1.3"/>
-
-            <!-- Left Chocolate (whole or 2 equal 56x56 pieces) -->
-            ${!leftDone ? `
-              <g id="ex1-left-whole" data-hit="left" style="cursor:${local.ex1Phase === 0 ? 'pointer' : 'default'};">
-                ${svgChocolatePiece(22, 28, 112, 56, { breathe: local.ex1Phase === 0, clickable: local.ex1Phase === 0 })}
-                <line id="ex1-cut-l" x1="78" y1="28" x2="78" y2="84" stroke="#FFF4D6" stroke-width="2.2" opacity="0"/>
-              </g>
-            ` : `
-              <g id="ex1-l-p0">${svgChocolatePiece(20, 112, 56, 56, { highlight: local.ex1Phase === 2 && local._ex1HlLeft >= 1 })}</g>
-              <g id="ex1-l-p1">${svgChocolatePiece(80, 112, 56, 56, { highlight: local.ex1Phase === 2 && local._ex1HlLeft === 2 })}</g>
-            `}
-
-            <!-- Left taught 1/2 label (permanent after S2) -->
-            ${(local.ex1Phase >= 2 && (leftTaught || local._ex1ShowHalf)) ? `
-              <g id="ex1-half-badge">
-                <text x="58" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="#1E4E8C">每人分到</text>
-                <g transform="translate(92,167)">
-                  <text x="10" y="9" text-anchor="middle" font-size="11" font-weight="900" fill="#1E4E8C" opacity="${leftTaught || local._ex1HalfPart >= 3 ? 1 : 0}">1</text>
-                  <line x1="2" y1="13" x2="18" y2="13" stroke="#1E4E8C" stroke-width="1.6" opacity="${leftTaught || local._ex1HalfPart >= 1 ? 1 : 0}"/>
-                  <text x="10" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#1E4E8C" opacity="${leftTaught || local._ex1HalfPart >= 2 ? 1 : 0}">2</text>
-                </g>
-              </g>
-            ` : ''}
-
-            <!-- RIGHT PLAN: Original 112x56 outline (always preserved) -->
-            <rect id="ex1-r-outline" x="179" y="28" width="112" height="56" rx="3" fill="rgba(139,82,50,0.06)" stroke="${vStage === 1 ? '#F59E0B' : '#B89E78'}" stroke-width="${vStage === 1 ? 2.6 : 1.2}"/>
-            ${rightDone ? `<text x="235" y="59" text-anchor="middle" font-size="10" font-weight="700" fill="#9A8567">原来 1 块</text>` : ''}
-
-            <!-- Right 4 Plates (non-interactive) -->
-            <ellipse cx="185" cy="144" rx="16" ry="26" fill="#F6F2E9" stroke="#D5C7AE" stroke-width="1.2"/>
-            <ellipse cx="219" cy="144" rx="16" ry="26" fill="#F6F2E9" stroke="#D5C7AE" stroke-width="1.2"/>
-            <ellipse cx="253" cy="144" rx="16" ry="26" fill="#F6F2E9" stroke="#D5C7AE" stroke-width="1.2"/>
-            <ellipse cx="287" cy="144" rx="16" ry="26" fill="#F6F2E9" stroke="#D5C7AE" stroke-width="1.2"/>
-
-            <!-- Right Chocolate (whole or 4 equal 28x56 pieces) -->
-            ${!rightDone ? `
-              <g id="ex1-right-whole" data-hit="right" style="cursor:${local.ex1Phase === 3 ? 'pointer' : 'default'};">
-                ${svgChocolatePiece(179, 28, 112, 56, { breathe: local.ex1Phase === 3, clickable: local.ex1Phase === 3 })}
-                <line id="ex1-cut-r1" x1="207" y1="28" x2="207" y2="84" stroke="#FFF4D6" stroke-width="2" opacity="0"/>
-                <line id="ex1-cut-r2" x1="235" y1="28" x2="235" y2="84" stroke="#FFF4D6" stroke-width="2" opacity="0"/>
-                <line id="ex1-cut-r3" x1="263" y1="28" x2="263" y2="84" stroke="#FFF4D6" stroke-width="2" opacity="0"/>
-              </g>
-            ` : `
-              <g id="ex1-r-p0">${svgChocolatePiece(171, 112, 28, 56, { highlight: vStage === 2 || vStage === 3 })}</g>
-              <g id="ex1-r-p1">${svgChocolatePiece(205, 112, 28, 56, { highlight: vStage === 2 })}</g>
-              <g id="ex1-r-p2">${svgChocolatePiece(239, 112, 28, 56, { highlight: vStage === 2 })}</g>
-              <g id="ex1-r-p3">${svgChocolatePiece(273, 112, 28, 56, { highlight: vStage === 2 })}</g>
-            `}
-
-            <!-- Right fraction shown ONLY after check is correct -->
-            ${showBaseline ? `
-              <g>
-                <text x="218" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="#1E4E8C">每人分到</text>
-                <g transform="translate(250,167)">
-                  <text x="10" y="9" text-anchor="middle" font-size="11" font-weight="900" fill="#1E4E8C">1</text>
-                  <line x1="2" y1="13" x2="18" y2="13" stroke="${vStage === 4 ? '#D97706' : '#1E4E8C'}" stroke-width="${vStage === 4 ? 2.4 : 1.6}"/>
-                  <text x="10" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#1E4E8C">4</text>
-                </g>
-              </g>
-            ` : ''}
-
-            <!-- Post-check Baseline Comparison Row (1:1 exact display copies, clearly labeled) -->
-            ${showBaseline ? `
-              <g class="f1-fade-in">
-                <rect x="14" y="196" width="292" height="66" rx="10" fill="#FBF8F1" stroke="#DFD2B7" stroke-width="1.1"/>
-                <text x="160" y="209" text-anchor="middle" font-size="10" font-weight="700" fill="#6E5A3E">每人分到的份量（示意 · 同比例对齐）</text>
-                <!-- Common baseline y=252 -->
-                <line x1="36" y1="252" x2="284" y2="252" stroke="#CBB792" stroke-width="1" stroke-dasharray="3 2"/>
-                <!-- Left copy: exact 56x56 scaled 0.62 -> both copies use SAME 0.62 scale so 34.72x34.72 vs 17.36x34.72 -->
-                <g transform="translate(70, 217)">
-                  ${svgChocolatePiece(0, 0, 34.72, 34.72, {})}
-                  <text x="48" y="20" font-size="11" font-weight="800" fill="#1E4E8C">1/2 块</text>
-                </g>
-                <g transform="translate(194, 217)">
-                  ${svgChocolatePiece(0, 0, 17.36, 34.72, { highlight: vStage === 3 })}
-                  <text x="28" y="20" font-size="11" font-weight="800" fill="#1E4E8C">1/4 块</text>
-                </g>
-              </g>
-            ` : ''}
-          </svg>
+      ${local.feedback && !local.feedback.ok ? `
+        <div class="f1-fb-card is-wrong" role="status">
+          <div class="f1-fb-msg"><strong>${local.feedback.head}：</strong>${local.feedback.msg}</div>
         </div>
-
-        ${leftTaught ? `<div class="f1-inline-note">示例：左图每人分到 ${renderFracDisplay(1, 2, { size: 'sm' })} 块（读作：二分之一）</div>` : ''}
-        ${renderSubtitleStripHtml('')}
-      </div>
-
-      ${renderInFlowFeedbackHtml(stepKey)}
+      ` : ''}
     `;
 
-    // Bind left chocolate tap (S1 -> S2 auto teach)
+    // Bind left chocolate tap (S1 -> S2 fluid single-MP3 narration, ZERO pause!)
     if (local.ex1Phase === 0) {
       mainEl.querySelector('#ex1-left-whole')?.addEventListener('click', () => {
         if (local.ex1Phase !== 0) return;
         audio.tap();
         local.ex1Phase = 1;
-        // Animate center cut line, then move pieces into left plates
         const cut = mainEl.querySelector('#ex1-cut-l');
         const whole = mainEl.querySelector('#ex1-left-whole');
         if (whole) whole.classList.remove('f1-breathe-target');
         animState.timers.push(setTimeout(() => {
           if (cut) cut.setAttribute('opacity', '1');
-        }, 420));
+        }, 120));
         animState.timers.push(setTimeout(() => {
           local.ex1Phase = 2;
+          local._ex1JustSplitL = true;
           local._ex1HlLeft = 2;
           local._ex1ShowHalf = false;
           local._ex1HalfPart = 0;
-          render();
-          // Start S2 mandatory teaching narration before unlocking S3!
           local.narrationActive = true;
+          render();
+          animState.timers.push(setTimeout(() => { local._ex1JustSplitL = false; }, 420));
+          // Single continuous MP3: "把一块巧克力平均分成2份，每一份就是这块巧克力的二分之一。"
           narrationSync.run({
             cues: [
-              cueObj('ex1_s2a', {
-                postHoldMs: 450,
-                onEnter: () => { local._ex1HlLeft = 2; render(); }
-              }),
-              cueObj('ex1_s2b', {
-                postHoldMs: 650,
-                onEnter: () => { local._ex1HlLeft = 1; local._ex1ShowHalf = true; local._ex1HalfPart = 1; render(); },
+              cueObj('ex1_s2', {
+                postHoldMs: 180,
+                onEnter: () => {
+                  local._ex1HlLeft = 2;
+                },
                 subCues: [
-                  { ratio: 0.35, fn: () => { local._ex1HalfPart = 2; render(); } },
-                  { ratio: 0.65, fn: () => { local._ex1HalfPart = 3; render(); } }
+                  { atSec: 2.50, fn: () => { local._ex1HlLeft = 1; local._ex1ShowHalf = true; local._ex1HalfPart = 1; render(); } },
+                  { atSec: 3.45, fn: () => { local._ex1HalfPart = 2; render(); } },
+                  { atSec: 4.05, fn: () => { local._ex1HalfPart = 3; render(); } }
                 ]
               })
             ],
@@ -815,22 +858,22 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               local.narrationNotice = notice || '';
               if (cue) local.narrationSubtitle = cue.text;
               syncNarrationDOM();
-              if (mode === 'blocked') render();
+              if (mode === 'blocked' || mode === 'silent' || mode === 'fallback') render();
             },
             onComplete: () => {
               local.narrationActive = false;
               local.narrationMode = 'ended';
               local._ex1HlLeft = 0;
-              local.ex1Phase = 3; // Now unlock S3 (right chocolate)
+              local.ex1Phase = 3; // Immediately unlock right chocolate!
               session.persist();
               render();
             }
           });
-        }, 900));
+        }, 460));
       });
     }
 
-    // Bind right chocolate tap (S3 -> S4)
+    // Bind right chocolate tap (S3 -> S4 snappy split + reveal fraction input below!)
     if (local.ex1Phase === 3) {
       mainEl.querySelector('#ex1-right-whole')?.addEventListener('click', () => {
         if (local.ex1Phase !== 3) return;
@@ -839,38 +882,37 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         const c1 = mainEl.querySelector('#ex1-cut-r1');
         const c2 = mainEl.querySelector('#ex1-cut-r2');
         const c3 = mainEl.querySelector('#ex1-cut-r3');
-        animState.timers.push(setTimeout(() => { if (c1) c1.setAttribute('opacity', '1'); }, 350));
-        animState.timers.push(setTimeout(() => { if (c2) c2.setAttribute('opacity', '1'); }, 600));
-        animState.timers.push(setTimeout(() => { if (c3) c3.setAttribute('opacity', '1'); }, 850));
+        animState.timers.push(setTimeout(() => { if (c1) c1.setAttribute('opacity', '1'); }, 110));
+        animState.timers.push(setTimeout(() => { if (c2) c2.setAttribute('opacity', '1'); }, 230));
+        animState.timers.push(setTimeout(() => { if (c3) c3.setAttribute('opacity', '1'); }, 350));
         animState.timers.push(setTimeout(() => {
           local.ex1Phase = 5;
+          local._ex1JustSplitR = true;
           local.narrationSubtitle = '';
           session.persist();
           render();
-        }, 1350));
+          animState.timers.push(setTimeout(() => { local._ex1JustSplitR = false; }, 420));
+        }, 620));
       });
     }
 
     const startVerify = (isReplay = false) => {
       local.ex1VerifyAnimStage = 1;
       render();
+      // Single continuous MP3: "看，右边一整块平均分成4份，每个人得到其中1份，就是四分之一。即使不足一整块，我们也能用分数准确表示。"
       runMandatoryVerification({
         stepIdx: 0,
         stepKey,
         isReplay,
         cues: [
-          cueObj('ex1_1a', {
-            postHoldMs: 500,
-            onEnter: () => { local.ex1VerifyAnimStage = 1; render(); },
-            subCues: [{ ratio: 0.45, fn: () => { local.ex1VerifyAnimStage = 2; render(); } }]
-          }),
-          cueObj('ex1_1b', {
-            postHoldMs: 750,
-            onEnter: () => { local.ex1VerifyAnimStage = 3; render(); }
-          }),
-          cueObj('ex1_1c', {
-            postHoldMs: 600,
-            onEnter: () => { local.ex1VerifyAnimStage = 4; render(); }
+          cueObj('ex1_verify', {
+            postHoldMs: 200,
+            onEnter: () => { local.ex1VerifyAnimStage = 1; },
+            subCues: [
+              { atSec: 1.55, fn: () => { local.ex1VerifyAnimStage = 2; render(); } },
+              { atSec: 2.95, fn: () => { local.ex1VerifyAnimStage = 3; render(); } },
+              { atSec: 6.25, fn: () => { local.ex1VerifyAnimStage = 4; render(); } }
+            ]
           })
         ]
       });
@@ -907,14 +949,14 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     bindFractionInputs(mainEl, 'ex1Num', 'ex1Den',
       () => local.ex1Num, (v) => { local.ex1Num = v; },
       () => local.ex1Den, (v) => { local.ex1Den = v; },
-      { locked, onCheck: doCheck }
+      { locked, onCheck: doCheck, autoJumpDen: true }
     );
     bindVoiceControls(mainEl);
 
     renderMinimalFooter(footerEl, {
       stepKey,
       ready,
-      missingMsg: !rightDone ? '先完成上面的分巧克力体验' : '填写分子和分母后点击检查',
+      missingMsg: '',
       onCheck: doCheck,
       onContinue: () => session.advanceNext(),
       onRetry: () => { local.feedback = null; render(); }
@@ -2341,6 +2383,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         earnedEnergy: 30,
         animState,
         onHome: () => { cleanupActive(); onBack(); },
+        onRestart: restartLesson,
         onNotes: openNotes
       });
       return;

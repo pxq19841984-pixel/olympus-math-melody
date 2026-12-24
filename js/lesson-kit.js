@@ -2,9 +2,9 @@
 // Keeps topbar, phase strip, keypad blank auto-advance, collapsible hints, notes modal,
 // and unflattened 3D victory medal celebration 100% consistent across all lessons.
 
-import { audio } from './audio.js?v=200';
-import { keypad } from './keypad.js?v=200';
-import { renderOrnateVictoryMedalSVG } from './olympus-svgs.js?v=200';
+import { audio } from './audio.js?v=201';
+import { keypad } from './keypad.js?v=201';
+import { renderOrnateVictoryMedalSVG } from './olympus-svgs.js?v=201';
 
 export function startVictoryConfetti(canvas, animState) {
   if (!canvas) return;
@@ -275,10 +275,11 @@ export function renderVictoryScreen(container, {
   earnedEnergy = 30,
   animState,
   onHome,
+  onRestart = null,
   onNotes
 }) {
   container.innerHTML = `
-    <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=200');background-size:cover;background-position:center;overflow:hidden;">
+    <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=201');background-size:cover;background-position:center;overflow:hidden;">
       <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
       <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">
@@ -306,6 +307,7 @@ export function renderVictoryScreen(container, {
 
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;">
           <button class="btn-gold btn-full-width" id="btn-v-home" type="button">返回奥林匹斯圣山</button>
+          ${typeof onRestart === 'function' ? `<button class="icon-pill" id="btn-v-restart" type="button" style="height:40px;justify-content:center;width:100%;">↺ 重新做本节</button>` : ''}
           <button class="icon-pill" id="btn-v-notes" type="button" style="height:40px;justify-content:center;width:100%;">📖 回看本课笔记</button>
         </div>
       </section>
@@ -316,5 +318,11 @@ export function renderVictoryScreen(container, {
     audio.tap();
     onHome();
   });
+  if (typeof onRestart === 'function') {
+    container.querySelector('#btn-v-restart')?.addEventListener('click', () => {
+      audio.tap();
+      onRestart();
+    });
+  }
   container.querySelector('#btn-v-notes')?.addEventListener('click', onNotes);
 }
