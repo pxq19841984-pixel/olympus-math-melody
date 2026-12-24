@@ -1,7 +1,7 @@
 // Built-in Classical Floating Numeric Keypad Controller
 // Prevents iPhone/iPad native keyboard from popping up and obscuring math visuals.
 
-import { audio } from './audio.js?v=207';
+import { audio } from './audio.js?v=208';
 
 class ClassicalKeypad {
   constructor() {
@@ -58,7 +58,7 @@ class ClassicalKeypad {
   _findNextBlank() {
     if (!this.anchorEl) return null;
     const allBlanks = Array.from(
-      document.querySelectorAll('button.duo-inline-blank:not(:disabled), button.duo-vdiv-blank:not(:disabled)')
+      document.querySelectorAll('button.duo-inline-blank:not(:disabled), button.duo-vdiv-blank:not(:disabled), button.f1-ex1-inline-box:not(:disabled), button.f1-frac-box:not(:disabled)')
     ).filter((el) => el.offsetParent !== null);
     if (allBlanks.length <= 1) return null;
 
@@ -123,7 +123,7 @@ class ClassicalKeypad {
       requestAnimationFrame(() => {
         const keypadH = this.el.offsetHeight || 295;
         const visibleBottom = window.innerHeight - keypadH - 18;
-        const focusCard = anchorEl.closest('.duo-dual-card, .duo-adjust-item, .duo-method-card, .duo-pattern-card, .duo-vdiv-card') || anchorEl;
+        const focusCard = anchorEl.closest('.duo-dual-card, .duo-adjust-item, .duo-method-card, .duo-pattern-card, .duo-vdiv-card, .f1-ex1-compare, .f1-frac-input-card') || anchorEl;
         const cardRect = focusCard.getBoundingClientRect();
         const btnRect = anchorEl.getBoundingClientRect();
 

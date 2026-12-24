@@ -2,22 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=207';
-import { createLessonSession } from '../lesson-session.js?v=207';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=207';
-import { keypad } from '../keypad.js?v=207';
+import { audio } from '../audio.js?v=208';
+import { createLessonSession } from '../lesson-session.js?v=208';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=208';
+import { keypad } from '../keypad.js?v=208';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=207';
-import { renderCanvasTip } from '../u4-ui.js?v=207';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=207';
-import { narrationSync } from '../narration-sync.js?v=207';
-import { mountLessonOutro } from '../lesson-outro.js?v=207';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=207';
+} from '../lesson-kit.js?v=208';
+import { renderCanvasTip } from '../u4-ui.js?v=208';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=208';
+import { narrationSync } from '../narration-sync.js?v=208';
+import { mountLessonOutro } from '../lesson-outro.js?v=208';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=208';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -578,9 +578,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     });
   }
 
-  function bindFractionInputs(mainEl, numKey, denKey, getNum, setNum, getDen, setDen, { locked, onCheck, autoJumpDen = true, emptyPlaceholder = '?' } = {}) {
+  function bindFractionInputs(mainEl, numKey, denKey, getNum, setNum, getDen, setDen, { locked, onCheck, emptyPlaceholder = '?' } = {}) {
     if (locked) return;
-    let jumpTimer = null;
     const syncReady = () => {
       const okReady = parsePosInt(getNum()) !== null && parsePosInt(getDen()) !== null;
       const btn = container.querySelector('#btn-duo-check');
@@ -591,7 +590,6 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       }
     };
     const openBox = (key) => {
-      if (jumpTimer) { clearTimeout(jumpTimer); jumpTimer = null; }
       const isDen = key === denKey;
       const getVal = isDen ? getDen : getNum;
       const setVal = isDen ? setDen : setNum;
@@ -613,29 +611,20 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             cur.classList.remove('is-frac-pulse', 'is-den-pulse', 'is-num-pulse');
           }
           syncReady();
-          // Smoothly auto-jump cursor from 分母 -> 分子 once denominator digit is entered!
-          if (isDen && autoJumpDen && val.length >= 1 && !getNum()) {
-            if (jumpTimer) clearTimeout(jumpTimer);
-            jumpTimer = setTimeout(() => {
-              jumpTimer = null;
-              if (local.activeBlankKey === denKey && getDen() && !getNum()) {
-                openBox(numKey);
-              }
-            }, 170);
-          }
         },
         onSubmit: () => {
-          if (jumpTimer) { clearTimeout(jumpTimer); jumpTimer = null; }
           if (isDen && getDen() && !getNum()) {
             openBox(numKey);
             return;
           }
+          if (!isDen && getNum() && !getDen()) {
+            openBox(denKey);
+            return;
+          }
           local.activeBlankKey = null;
-          keypad.close();
           render();
         },
         onClose: () => {
-          if (jumpTimer) { clearTimeout(jumpTimer); jumpTimer = null; }
           if (local.activeBlankKey === key) {
             local.activeBlankKey = null;
             render();
