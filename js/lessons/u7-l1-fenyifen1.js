@@ -2,22 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=205';
-import { createLessonSession } from '../lesson-session.js?v=205';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=205';
-import { keypad } from '../keypad.js?v=205';
+import { audio } from '../audio.js?v=206';
+import { createLessonSession } from '../lesson-session.js?v=206';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=206';
+import { keypad } from '../keypad.js?v=206';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=205';
-import { renderCanvasTip } from '../u4-ui.js?v=205';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=205';
-import { narrationSync } from '../narration-sync.js?v=205';
-import { mountLessonOutro } from '../lesson-outro.js?v=205';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=205';
+} from '../lesson-kit.js?v=206';
+import { renderCanvasTip } from '../u4-ui.js?v=206';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=206';
+import { narrationSync } from '../narration-sync.js?v=206';
+import { mountLessonOutro } from '../lesson-outro.js?v=206';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=206';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -944,8 +944,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             postHoldMs: 120,
             onEnter: () => { local._ex1CutL = 0; local._ex1LeftHl = 'none'; render(); },
             subCues: [
-              { atSec: 0.55, fn: () => { local._ex1CutL = 1; render(); } },
-              { atSec: 1.22, fn: () => { local._ex1CutL = 1; local._ex1LeftHl = 'all'; render(); } },
+              { atSec: 0.65, fn: () => { local._ex1CutL = 1; render(); } },
+              { atSec: 1.34, fn: () => { local._ex1CutL = 1; local._ex1LeftHl = 'all'; render(); } },
               { atSec: 2.70, fn: () => { local._ex1CutL = 1; local._ex1LeftHl = 'one'; local._ex1ShowHalfLbl = true; render(); } }
             ]
           }),
@@ -953,9 +953,9 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             postHoldMs: 220,
             onEnter: () => { local._ex1CutL = 1; local._ex1LeftHl = 'one'; local._ex1ShowHalfLbl = true; local._ex1HalfPart = 1; render(); },
             subCues: [
-              { atSec: 1.40, fn: () => { local._ex1HalfPart = 2; render(); } },
-              { atSec: 3.85, fn: () => { local._ex1HalfPart = 3; render(); } },
-              { atSec: 5.20, fn: () => { local._ex1HalfPart = 4; render(); } }
+              { atSec: 1.52, fn: () => { local._ex1HalfPart = 2; render(); } },
+              { atSec: 3.64, fn: () => { local._ex1HalfPart = 3; render(); } },
+              { atSec: 5.04, fn: () => { local._ex1HalfPart = 4; render(); } }
             ]
           })
         ],
@@ -1002,10 +1002,10 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             onEnter: () => { local._ex1CutR = 0; local._ex1RightHl = 'none'; render(); },
             subCues: [
               { atSec: 0.45, fn: () => { local._ex1CutR = 1; render(); } },
-              { atSec: 0.85, fn: () => { local._ex1CutR = 2; render(); } },
-              { atSec: 1.25, fn: () => { local._ex1CutR = 3; render(); } },
-              { atSec: 1.92, fn: () => { local._ex1CutR = 3; local._ex1RightHl = 'all'; render(); } },
-              { atSec: 3.45, fn: () => { local._ex1CutR = 3; local._ex1RightHl = 'one'; render(); } }
+              { atSec: 0.88, fn: () => { local._ex1CutR = 2; render(); } },
+              { atSec: 1.30, fn: () => { local._ex1CutR = 3; render(); } },
+              { atSec: 1.94, fn: () => { local._ex1CutR = 3; local._ex1RightHl = 'all'; render(); } },
+              { atSec: 3.36, fn: () => { local._ex1CutR = 3; local._ex1RightHl = 'one'; render(); } }
             ]
           })
         ],
@@ -1049,7 +1049,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             postHoldMs: 240,
             onEnter: () => { local.ex1VerifyAnimStage = 1; render(); },
             subCues: [
-              { atSec: 5.30, fn: () => { local.ex1VerifyAnimStage = 2; render(); } }
+              { atSec: 5.32, fn: () => { local.ex1VerifyAnimStage = 2; render(); } }
             ]
           })
         ]
@@ -1427,8 +1427,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             },
             subCues: [
               { atSec: 0.58, fn: () => { local.ex2AnimB = 2; syncEx2InPlace(); } },
-              { atSec: 3.42, fn: () => { local.ex2AnimB = 3; syncEx2InPlace(); } },
-              { atSec: 5.88, fn: () => { local.ex2AnimB = 4; syncEx2InPlace(); } }
+              { atSec: 3.22, fn: () => { local.ex2AnimB = 3; syncEx2InPlace(); } },
+              { atSec: 5.72, fn: () => { local.ex2AnimB = 4; syncEx2InPlace(); } }
             ]
           })
         ],

@@ -7,9 +7,9 @@
 // - First-time mandatory lock: CTA shows "正在回顾，请观察…" until final cue finishes, then unlocks "完成本节"
 // - Silent/audio-error fallback ensures completion never deadlocks; replay never re-locks CTA
 
-import { audio } from './audio.js?v=205';
-import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=205';
-import { narrationSync } from './narration-sync.js?v=205';
+import { audio } from './audio.js?v=206';
+import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=206';
+import { narrationSync } from './narration-sync.js?v=206';
 
 /**
  * Mount a reusable post-lesson God Monologue + Knowledge Web screen.
@@ -368,9 +368,9 @@ export function mountLessonOutro(container, cfg) {
             applyVis();
           },
           subCues: [
-            { atSec: 0.50, fn: () => { vis.onesLit = 2; applyVis(); } },
-            { atSec: 1.04, fn: () => { vis.onesLit = 3; applyVis(); } },
-            { atSec: 1.75, fn: () => { vis.onesConcl = true; applyVis(); } }
+            { atSec: 0.56, fn: () => { vis.onesLit = 2; applyVis(); } },
+            { atSec: 1.07, fn: () => { vis.onesLit = 3; applyVis(); } },
+            { atSec: 1.62, fn: () => { vis.onesConcl = true; applyVis(); } }
           ]
         },
         {
@@ -382,19 +382,19 @@ export function mountLessonOutro(container, cfg) {
             applyVis();
           },
           subCues: [
-            { atSec: 1.50, fn: () => { vis.quartersCut = true; applyVis(); } },
-            { atSec: 2.86, fn: () => { vis.quartersLit = 1; applyVis(); } },
-            { atSec: 3.96, fn: () => { vis.quartersLit = 2; applyVis(); } },
-            { atSec: 5.22, fn: () => { vis.quartersLit = 3; applyVis(); } },
+            { atSec: 1.66, fn: () => { vis.quartersCut = true; applyVis(); } },
+            { atSec: 3.30, fn: () => { vis.quartersLit = 1; applyVis(); } },
+            { atSec: 4.52, fn: () => { vis.quartersLit = 2; applyVis(); } },
+            { atSec: 5.78, fn: () => { vis.quartersLit = 3; applyVis(); } },
             {
-              atSec: 6.62,
+              atSec: 7.30,
               fn: () => {
                 vis.quartersConcl = true;
                 if (subTextEl) subTextEl.textContent = '3个四分之一，就是四分之三。我们数数的方法没有变，只是换了一种计数单位。';
                 applyVis();
               }
             },
-            { atSec: 11.10, fn: () => { vis.centerSub = true; applyVis(); } }
+            { atSec: 11.95, fn: () => { vis.centerSub = true; applyVis(); } }
           ]
         },
         {
@@ -405,8 +405,8 @@ export function mountLessonOutro(container, cfg) {
             applyVis();
           },
           subCues: [
-            { atSec: 2.48, fn: () => { vis.pastLeftEdge = true; applyVis(); } },
-            { atSec: 5.45, fn: () => { vis.pastRight = true; vis.pastRightEdge = true; applyVis(); } }
+            { atSec: 2.30, fn: () => { vis.pastLeftEdge = true; applyVis(); } },
+            { atSec: 5.25, fn: () => { vis.pastRight = true; vis.pastRightEdge = true; applyVis(); } }
           ]
         },
         {
@@ -417,8 +417,8 @@ export function mountLessonOutro(container, cfg) {
             applyVis();
           },
           subCues: [
-            { atSec: 1.50, fn: () => { vis.future2 = true; applyVis(); } },
-            { atSec: 2.48, fn: () => { vis.future3 = true; applyVis(); } }
+            { atSec: 1.44, fn: () => { vis.future2 = true; applyVis(); } },
+            { atSec: 2.30, fn: () => { vis.future3 = true; applyVis(); } }
           ]
         },
         {
