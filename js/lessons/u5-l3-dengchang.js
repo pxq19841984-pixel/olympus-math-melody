@@ -2,15 +2,15 @@
 // V2.2 Upgrade: Zero mode-switch toolbars, bobbing target-anchored speech bubbles, auto-dismiss after drawing,
 // strong coral-red / cobalt-blue breathing cues, choices above canvas for 1-screen mobile visibility, 60fps glides!
 
-import { audio } from '../audio.js?v=204';
-import { createLessonSession } from '../lesson-session.js?v=204';
-import { keypad } from '../keypad.js?v=204';
+import { audio } from '../audio.js?v=205';
+import { createLessonSession } from '../lesson-session.js?v=205';
+import { keypad } from '../keypad.js?v=205';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=204';
+} from '../compass-ruler.js?v=205';
 import {
   svgArc,
   renderFloatTip,
@@ -22,7 +22,7 @@ import {
   animateCompassGlide,
   animateCompassSweep,
   animateStraightedgeDraw
-} from '../u4-ui.js?v=204';
+} from '../u4-ui.js?v=205';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -33,7 +33,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=204';
+} from '../lesson-kit.js?v=205';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;

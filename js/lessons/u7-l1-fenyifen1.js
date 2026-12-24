@@ -2,22 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=204';
-import { createLessonSession } from '../lesson-session.js?v=204';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=204';
-import { keypad } from '../keypad.js?v=204';
+import { audio } from '../audio.js?v=205';
+import { createLessonSession } from '../lesson-session.js?v=205';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=205';
+import { keypad } from '../keypad.js?v=205';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=204';
-import { renderCanvasTip } from '../u4-ui.js?v=204';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=204';
-import { narrationSync } from '../narration-sync.js?v=204';
-import { mountLessonOutro } from '../lesson-outro.js?v=204';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=204';
+} from '../lesson-kit.js?v=205';
+import { renderCanvasTip } from '../u4-ui.js?v=205';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=205';
+import { narrationSync } from '../narration-sync.js?v=205';
+import { mountLessonOutro } from '../lesson-outro.js?v=205';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=205';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -50,6 +50,8 @@ const CUE_TEXT = {
   ex1_1b: '每个人得到其中1份，就是四分之一。',
   ex1_1c: '即使不足一整块，我们也能用分数准确表示。',
 
+  ex2_wrong_a: '虽然分成了3份，但是每一份的大小不同，所以不是平均分。',
+  ex2_right_b: '这3份完全一样大，这才叫平均分。把一张彩纸平均分成3份，每一份就是这张彩纸的三分之一。',
   ex2_2a: '都分成3份，可甲的三张纸片大小不同。',
   ex2_2b: '乙的三张纸片完全重合，每份一样大，这才是平均分。',
   ex2_2c: '把一张纸平均分成3份，其中每一份就是整张纸的三分之一。',
@@ -122,12 +124,12 @@ function makeInitialLocal() {
     ex1VerifyAnimStage: 0, // 0=none, 1=both 1/2 & 1/4 hl, 2=final hold
     ex1EntrySpoken: false,
 
-    // EX2: 美术课分彩纸
-    ex2Compared: false,
-    ex2ComparingAnim: false,
-    ex2AnimStage: 0, // 0=init, 1..3=甲 pieces, 4..6=乙 pieces
+    // EX2: 美术课分彩纸（一次选择、一次检查 + 原位平移重叠自动验证）
     ex2Pick: '',
-    ex2VerifyAnimStage: 0, // 0=none, 1=甲 edges, 2=乙 overlap, 3=乙 1/3
+    ex2WrongAnim: false,
+    ex2AnimA: 0, // 0=normal, 1=p1 overlapped, 2=p1+p2 overlapped (staggered right edges), 3=badge shown
+    ex2AnimB: 0, // 0=normal, 1=p1 overlapped, 2=p1+p2 overlapped (exact match), 3=restored, 4=left piece hl + 1/3
+    ex2VerifyAnimStage: 0,
 
     // EX3: 奥林匹斯彩色玻璃窗
     ex3Installed: 0, // 0, 1, 2, 3
@@ -1109,184 +1111,375 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   }
 
   /* ==========================================================================
-     STEP 1 — 学例题 2/4｜美术课分彩纸 (§5)
+     STEP 1 — 学例题 2/4｜美术课分彩纸（一次选择、一次检查 + 原位平移重叠自动验证）
      ========================================================================== */
   function renderStep1(mainEl, footerEl) {
     const stepKey = 'ex2';
     const locked = Boolean(local.feedback?.ok);
-    const compared = local.ex2Compared;
-    const animSt = local.ex2AnimStage;
-    const vStage = local.ex2VerifyAnimStage;
+    const busy = Boolean(local.ex2WrongAnim || local.narrationActive);
 
-    // Exact 6u x 4u, u=21 -> 126x84
-    // 甲: x=20..146, cuts at +21 (41) and +63 (83) -> widths 21, 42, 63
-    // 乙: x=174..300, cuts at +42 (216) and +84 (258) -> widths 42, 42, 42
-    // Overlap zones: 甲 (20, 128), 乙 (174, 128)
-    const showA = compared || animSt >= 1;
-    const showB = compared || animSt >= 4;
-    const aPieces = compared ? 3 : Math.min(3, animSt);
-    const bPieces = compared ? 3 : Math.max(0, animSt - 3);
+    // Preload both Step 1 verification MP3s into RAM right away for 0ms start!
+    if (state.soundEnabled) {
+      narrationSync.preload([T07_L1_AUDIO.ex2_wrong_a?.url, T07_L1_AUDIO.ex2_right_b?.url]);
+    }
+
+    const showVoiceBar = locked || local.ex2WrongAnim || local.narrationMode === 'playing' || local.narrationMode === 'blocked';
+    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+    const voicePillInner = local.narrationMode === 'playing'
+      ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
+      : (local.narrationMode === 'blocked'
+        ? '<span>▶ 点击播放讲解</span>'
+        : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
+          ? '<span>图示讲解中</span>'
+          : '<span>↺ 重听</span>'));
+
+    // Exact 6u x 4u (126x84) in viewBox="0 0 132 90" (x=3..129, y=3..87)
+    // 甲 pieces: w=21 (x=3), w=42 (x=24, dx=-21), w=63 (x=66, dx=-63)
+    // 乙 pieces: w=42 (x=3), w=42 (x=45, dx=-42), w=42 (x=87, dx=-84)
+    const aStage = local.ex2AnimA || 0;
+    const bStage = locked && !local.narrationActive && local.ex2AnimB === 0 ? 4 : (local.ex2AnimB || 0);
+
+    const cardACls = [
+      'f1-ex2-card',
+      local.ex2Pick === '甲' && !local.ex2WrongAnim ? 'is-selected' : '',
+      local.ex2WrongAnim ? 'is-wrong-anim' : '',
+      (locked || busy) ? 'is-locked' : ''
+    ].filter(Boolean).join(' ');
+
+    const cardBCls = [
+      'f1-ex2-card',
+      local.ex2Pick === '乙' && !locked ? 'is-selected' : '',
+      locked ? 'is-correct-anim' : '',
+      (locked || busy) ? 'is-locked' : ''
+    ].filter(Boolean).join(' ');
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">两位同学都想把一张彩纸平均分成3份，看看谁的分法正确。</h1>
+      <h1 class="duo-prompt-stem">哪种分法是把彩纸平均分成3份？</h1>
 
-      ${compared ? `
-        <div class="f1-ans-card">
-          <div class="f1-ans-title"><span class="b2-float-tag">第二步</span> 哪种分法是平均分？</div>
-          <div class="f1-choice-row">
-            ${['甲', '乙'].map((opt) => `
-              <button class="f1-choice-btn ${local.ex2Pick === opt ? 'is-selected' : ''} ${locked && opt === '乙' ? 'is-correct' : ''}" data-pick="${opt}" type="button" ${locked ? 'disabled' : ''}>${opt}</button>
-            `).join('')}
-          </div>
-        </div>
-      ` : ''}
-
-      <div class="f1-stage-card">
-        <div class="cr-canvas-plain" style="position:relative;">
-          <svg class="f1-svg" viewBox="0 0 320 238" role="img" aria-label="甲乙分彩纸重叠比较图">
-            <!-- Titles -->
-            <text x="83" y="15" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3557">甲的分法</text>
-            <text x="237" y="15" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3557">乙的分法</text>
-
-            <!-- 甲 Original 6u x 4u (126x84) -->
-            <g>
-              <rect x="20" y="22" width="21" height="84" fill="#DBEAFE" stroke="#2B4C7E" stroke-width="1.3"/>
-              <rect x="41" y="22" width="42" height="84" fill="#F8F3E6" stroke="#2B4C7E" stroke-width="1.3"/>
-              <rect x="83" y="22" width="63" height="84" fill="#F8F3E6" stroke="#2B4C7E" stroke-width="1.3"/>
-              ${vStage === 1 ? `<rect x="20" y="22" width="126" height="84" fill="none" stroke="#F59E0B" stroke-width="2.5"/>` : ''}
-            </g>
-
-            <!-- 乙 Original 6u x 4u (126x84) -->
-            <g>
-              <rect x="174" y="22" width="42" height="84" fill="${vStage === 3 ? '#93C5FD' : '#DBEAFE'}" stroke="${vStage === 3 ? '#1D4ED8' : '#2B4C7E'}" stroke-width="${vStage === 3 ? 2.4 : 1.3}"/>
-              <rect x="216" y="22" width="42" height="84" fill="#F8F3E6" stroke="#2B4C7E" stroke-width="1.3"/>
-              <rect x="258" y="22" width="42" height="84" fill="#F8F3E6" stroke="#2B4C7E" stroke-width="1.3"/>
-              ${vStage === 3 ? `<rect x="174" y="22" width="126" height="84" fill="none" stroke="#1E4E8C" stroke-width="1.6"/>` : ''}
-            </g>
-
-            <!-- Comparison Labels -->
-            <text x="83" y="121" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">甲 · 左上对齐重叠</text>
-            <text x="237" y="121" text-anchor="middle" font-size="10" font-weight="700" fill="#64748B">乙 · 左上对齐重叠</text>
-
-            <!-- 甲 Comparison Box (reserved, translucent so all 3 right edges stay crisp!) -->
-            <rect x="20" y="128" width="126" height="84" rx="3" fill="#FCFBF7" stroke="#E2D9C8" stroke-width="1"/>
-            ${showA ? `
-              ${aPieces >= 3 ? `<rect x="20" y="128" width="63" height="84" fill="rgba(59,130,246,0.12)" stroke="#2563EB" stroke-width="1.4"/>` : ''}
-              ${aPieces >= 2 ? `<rect x="20" y="128" width="42" height="84" fill="rgba(59,130,246,0.14)" stroke="#2563EB" stroke-width="1.4"/>` : ''}
-              ${aPieces >= 1 ? `<rect x="20" y="128" width="21" height="84" fill="rgba(59,130,246,0.18)" stroke="#2563EB" stroke-width="1.5"/>` : ''}
-              ${aPieces >= 1 ? `<line x1="41" y1="128" x2="41" y2="212" stroke="${vStage === 1 ? '#DC2626' : '#1D4ED8'}" stroke-width="${vStage === 1 ? 2.4 : 1.6}"/><text x="41" y="224" text-anchor="middle" font-size="9" font-weight="800" fill="#1D4ED8">1</text>` : ''}
-              ${aPieces >= 2 ? `<line x1="62" y1="128" x2="62" y2="212" stroke="${vStage === 1 ? '#DC2626' : '#1D4ED8'}" stroke-width="${vStage === 1 ? 2.4 : 1.6}"/><text x="62" y="224" text-anchor="middle" font-size="9" font-weight="800" fill="#1D4ED8">2</text>` : ''}
-              ${aPieces >= 3 ? `<line x1="83" y1="128" x2="83" y2="212" stroke="${vStage === 1 ? '#DC2626' : '#1D4ED8'}" stroke-width="${vStage === 1 ? 2.4 : 1.6}"/><text x="83" y="224" text-anchor="middle" font-size="9" font-weight="800" fill="#1D4ED8">3</text>` : ''}
-              ${aPieces >= 3 ? `<text x="116" y="172" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">右边缘</text><text x="116" y="185" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748B">不重合</text>` : ''}
-            ` : ''}
-
-            <!-- 乙 Comparison Box (3 identical 42x84 pieces align 100% identically!) -->
-            <rect x="174" y="128" width="126" height="84" rx="3" fill="#FCFBF7" stroke="#E2D9C8" stroke-width="1"/>
-            ${showB ? `
-              <rect x="174" y="128" width="42" height="84" fill="rgba(59,130,246,${0.12 + bPieces * 0.08})" stroke="${vStage === 2 ? '#F59E0B' : '#2563EB'}" stroke-width="${vStage === 2 ? 2.6 : 1.8}"/>
-              <text x="256" y="168" text-anchor="middle" font-size="10" font-weight="800" fill="#1E4E8C">已对齐 ${bPieces} 片</text>
-              ${vStage >= 3 ? `
-                <g transform="translate(242, 180)">
-                  <text x="14" y="9" text-anchor="middle" font-size="12" font-weight="900" fill="#1E4E8C">1</text>
-                  <line x1="5" y1="14" x2="23" y2="14" stroke="#1E4E8C" stroke-width="1.6"/>
-                  <text x="14" y="26" text-anchor="middle" font-size="12" font-weight="900" fill="#1E4E8C">3</text>
-                </g>
-                <text x="256" y="226" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1E4E8C">读作：三分之一</text>
-              ` : ''}
-            ` : ''}
-          </svg>
-        </div>
-
-        <div class="f1-action-bar">
-          ${!compared && !local.ex2ComparingAnim ? `
-            <div class="f1-inline-bubble"><span class="b2-float-tag">第一步</span> 点击「重叠比较」，看看每份是不是一样大。</div>
-          ` : ''}
-          <button class="f1-tool-btn ${!compared && !local.ex2ComparingAnim ? 'b2-pill-breathe' : ''}" id="btn-ex2-compare" type="button" ${local.ex2ComparingAnim ? 'disabled' : ''}>
-            ${local.ex2ComparingAnim ? '正在重叠比较…' : (compared ? '↺ 重播比较' : '重叠比较')}
+      <div class="f1-ex2-wrap">
+        <div class="f1-stage-mini-bar" id="ex2-top-bar" style="display:${showVoiceBar ? 'flex' : 'none'};">
+          ${locked
+            ? `<span class="f1-ok-chip">✓ 回答正确</span>`
+            : `<span class="f1-stage-hint-chip" id="ex2-bar-hint">${local.ex2WrongAnim ? '观察重叠后的边缘' : '阿尔忒弥斯验证'}</span>`}
+          <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''} ${local.narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制">
+            ${voicePillInner}
           </button>
         </div>
 
-        ${renderSubtitleStripHtml('')}
-      </div>
+        <div class="f1-ex2-grid">
+          <!-- CARD A: 甲的分法 (21 + 42 + 63 = 126, unequal) -->
+          <div class="${cardACls}" id="ex2-card-a" data-pick="甲" role="radio" aria-checked="${local.ex2Pick === '甲'}" tabindex="0">
+            <div class="f1-ex2-card-title">甲的分法</div>
+            <svg class="f1-ex2-svg" viewBox="0 0 132 92" role="img" aria-label="甲的分法：宽窄不同的3份彩纸">
+              <!-- Subtle ghost frame of original paper outline during overlap -->
+              <rect x="3" y="4" width="126" height="84" rx="3" fill="rgba(184,158,116,0.08)" stroke="rgba(148,163,184,0.4)" stroke-width="1" stroke-dasharray="3 3"/>
+              <!-- Piece 2 (widest, w=63, x=66) rendered behind so Piece 1 & Piece 0 sit cleanly on top when overlapped -->
+              <g id="ex2-a-p2" class="f1-ex2-piece" style="transform:translateX(${aStage >= 2 ? -63 : 0}px);">
+                <rect x="66" y="4" width="63" height="84" fill="${aStage >= 2 ? 'rgba(186,214,247,0.68)' : '#D9E9FA'}" stroke="#2C4F7C" stroke-width="1.6"/>
+              </g>
+              <!-- Piece 1 (medium, w=42, x=24) -->
+              <g id="ex2-a-p1" class="f1-ex2-piece" style="transform:translateX(${aStage >= 1 ? -21 : 0}px);">
+                <rect x="24" y="4" width="42" height="84" fill="${aStage >= 1 ? 'rgba(147,197,253,0.68)' : '#D9E9FA'}" stroke="#2C4F7C" stroke-width="1.6"/>
+              </g>
+              <!-- Piece 0 (narrowest, w=21, x=3) stays anchored at left edge -->
+              <g id="ex2-a-p0" class="f1-ex2-piece">
+                <rect x="3" y="4" width="21" height="84" fill="${aStage >= 1 ? 'rgba(96,165,250,0.72)' : '#D9E9FA'}" stroke="#2C4F7C" stroke-width="1.6"/>
+              </g>
+              <!-- Crisp red staggered right-edge indicators when overlapped (x=24, 45, 66) -->
+              <g id="ex2-a-edges" style="opacity:${aStage >= 2 ? 1 : 0};transition:opacity 0.25s ease;">
+                <line x1="24" y1="3" x2="24" y2="89" stroke="#DC2626" stroke-width="2.2"/>
+                <line x1="45" y1="3" x2="45" y2="89" stroke="#DC2626" stroke-width="2.2"/>
+                <line x1="66" y1="3" x2="66" y2="89" stroke="#DC2626" stroke-width="2.2"/>
+              </g>
+            </svg>
+            <div class="f1-ex2-status-slot" id="ex2-slot-a">
+              ${aStage >= 2
+                ? `<span class="f1-ex2-badge is-bad f1-fade-in">三份不一样大</span>`
+                : `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span><span>甲的分法</span></div>`}
+            </div>
+          </div>
 
-      ${renderInFlowFeedbackHtml(stepKey)}
+          <!-- CARD B: 乙的分法 (42 + 42 + 42 = 126, strictly equal) -->
+          <div class="${cardBCls}" id="ex2-card-b" data-pick="乙" role="radio" aria-checked="${local.ex2Pick === '乙'}" tabindex="0">
+            <div class="f1-ex2-card-title">乙的分法</div>
+            <svg class="f1-ex2-svg" viewBox="0 0 132 92" role="img" aria-label="乙的分法：大小完全相等的3份彩纸">
+              <rect x="3" y="4" width="126" height="84" rx="3" fill="rgba(184,158,116,0.08)" stroke="rgba(148,163,184,0.4)" stroke-width="1" stroke-dasharray="3 3"/>
+              <!-- Piece 2 (w=42, x=87, dx=-84 when overlapped) -->
+              <g id="ex2-b-p2" class="f1-ex2-piece" style="transform:translateX(${bStage === 2 ? -84 : 0}px);">
+                <rect x="87" y="4" width="42" height="84" fill="#D9E9FA" stroke="#2C4F7C" stroke-width="1.6"/>
+              </g>
+              <!-- Piece 1 (w=42, x=45, dx=-42 when overlapped) -->
+              <g id="ex2-b-p1" class="f1-ex2-piece" style="transform:translateX(${bStage === 1 || bStage === 2 ? -42 : 0}px);">
+                <rect x="45" y="4" width="42" height="84" fill="#D9E9FA" stroke="#2C4F7C" stroke-width="1.6"/>
+              </g>
+              <!-- Piece 0 (w=42, x=3) stays anchored; highlights sky-blue on stage 4 -->
+              <g id="ex2-b-p0" class="f1-ex2-piece">
+                <rect id="ex2-b-p0-rect" x="3" y="4" width="42" height="84"
+                  fill="${bStage === 4 ? '#60A5FA' : (bStage === 2 ? 'rgba(59,130,246,0.42)' : '#D9E9FA')}"
+                  stroke="${bStage === 4 ? '#1D4ED8' : (bStage === 2 ? '#16A34A' : '#2C4F7C')}"
+                  stroke-width="${bStage === 4 || bStage === 2 ? 2.4 : 1.6}"/>
+              </g>
+              <!-- Green exact-overlap highlight frame on stage 2 -->
+              <rect id="ex2-b-match-ring" x="2" y="3" width="44" height="86" rx="3" fill="none" stroke="#16A34A" stroke-width="2.6" style="opacity:${bStage === 2 ? 1 : 0};transition:opacity 0.25s ease;"/>
+            </svg>
+            <div class="f1-ex2-status-slot" id="ex2-slot-b">
+              ${bStage === 2
+                ? `<span class="f1-ex2-badge is-good f1-fade-in">三份一样大</span>`
+                : (bStage === 4
+                  ? `
+                    <div class="f1-ex2-frac-res f1-fade-in" aria-label="每份是三分之一">
+                      <span class="f1-ex2-frac-lbl">每份是</span>
+                      <span class="f1-ex2-frac-stack">
+                        <span class="f1-ex2-frac-n num-font">1</span>
+                        <span class="f1-ex2-frac-b"></span>
+                        <span class="f1-ex2-frac-d num-font">3</span>
+                      </span>
+                    </div>
+                  `
+                  : `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span><span>乙的分法</span></div>`)}
+            </div>
+          </div>
+        </div>
+
+        ${showSilentFallback ? `<div class="f1-silent-caption" id="f1-sub-text">${local.narrationSubtitle}</div>` : ''}
+      </div>
     `;
 
-    const runCompareAnim = () => {
-      if (local.ex2ComparingAnim) return;
-      audio.tap();
-      stopAnimState(animState);
-      local.ex2ComparingAnim = true;
-      local.ex2Compared = false;
-      local.ex2AnimStage = 1;
-      render();
-      const delays = [520, 1050, 1750, 2280, 2800];
-      delays.forEach((ms, idx) => {
-        animState.timers.push(setTimeout(() => {
-          local.ex2AnimStage = idx + 2;
-          render();
-        }, ms));
-      });
-      animState.timers.push(setTimeout(() => {
-        local.ex2ComparingAnim = false;
-        local.ex2Compared = true;
-        session.persist();
-        render();
-      }, 3350));
+    // Smooth IN-PLACE DOM updater (preserves SVG nodes so CSS translateX glides cleanly at 60fps!)
+    const syncEx2InPlace = () => {
+      const aS = local.ex2AnimA || 0;
+      const bS = local.ex2AnimB || 0;
+
+      const cardA = mainEl.querySelector('#ex2-card-a');
+      const cardB = mainEl.querySelector('#ex2-card-b');
+      if (cardA) {
+        cardA.classList.toggle('is-wrong-anim', Boolean(local.ex2WrongAnim));
+        cardA.classList.toggle('is-locked', Boolean(local.ex2WrongAnim || local.feedback?.ok || local.narrationActive));
+      }
+      if (cardB) {
+        cardB.classList.toggle('is-correct-anim', Boolean(local.feedback?.ok));
+        cardB.classList.toggle('is-locked', Boolean(local.ex2WrongAnim || local.feedback?.ok || local.narrationActive));
+      }
+
+      const ap1 = mainEl.querySelector('#ex2-a-p1');
+      const ap2 = mainEl.querySelector('#ex2-a-p2');
+      const ap0r = mainEl.querySelector('#ex2-a-p0 rect');
+      const ap1r = mainEl.querySelector('#ex2-a-p1 rect');
+      const ap2r = mainEl.querySelector('#ex2-a-p2 rect');
+      const aEdges = mainEl.querySelector('#ex2-a-edges');
+      if (ap1) ap1.style.transform = `translateX(${aS >= 1 ? -21 : 0}px)`;
+      if (ap2) ap2.style.transform = `translateX(${aS >= 2 ? -63 : 0}px)`;
+      if (ap0r) ap0r.setAttribute('fill', aS >= 1 ? 'rgba(96,165,250,0.72)' : '#D9E9FA');
+      if (ap1r) ap1r.setAttribute('fill', aS >= 1 ? 'rgba(147,197,253,0.68)' : '#D9E9FA');
+      if (ap2r) ap2r.setAttribute('fill', aS >= 2 ? 'rgba(186,214,247,0.68)' : '#D9E9FA');
+      if (aEdges) aEdges.style.opacity = aS >= 2 ? '1' : '0';
+
+      const slotA = mainEl.querySelector('#ex2-slot-a');
+      if (slotA) {
+        slotA.innerHTML = aS >= 2
+          ? `<span class="f1-ex2-badge is-bad f1-fade-in">三份不一样大</span>`
+          : `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span><span>甲的分法</span></div>`;
+      }
+
+      const bp1 = mainEl.querySelector('#ex2-b-p1');
+      const bp2 = mainEl.querySelector('#ex2-b-p2');
+      const bp0r = mainEl.querySelector('#ex2-b-p0-rect');
+      const bRing = mainEl.querySelector('#ex2-b-match-ring');
+      if (bp1) bp1.style.transform = `translateX(${bS === 1 || bS === 2 ? -42 : 0}px)`;
+      if (bp2) bp2.style.transform = `translateX(${bS === 2 ? -84 : 0}px)`;
+      if (bp0r) {
+        bp0r.setAttribute('fill', bS === 4 ? '#60A5FA' : (bS === 2 ? 'rgba(59,130,246,0.42)' : '#D9E9FA'));
+        bp0r.setAttribute('stroke', bS === 4 ? '#1D4ED8' : (bS === 2 ? '#16A34A' : '#2C4F7C'));
+        bp0r.setAttribute('stroke-width', bS === 4 || bS === 2 ? '2.4' : '1.6');
+      }
+      if (bRing) bRing.style.opacity = bS === 2 ? '1' : '0';
+
+      const slotB = mainEl.querySelector('#ex2-slot-b');
+      if (slotB) {
+        if (bS === 2) {
+          slotB.innerHTML = `<span class="f1-ex2-badge is-good f1-fade-in">三份一样大</span>`;
+        } else if (bS === 4) {
+          slotB.innerHTML = `
+            <div class="f1-ex2-frac-res f1-fade-in" aria-label="每份是三分之一">
+              <span class="f1-ex2-frac-lbl">每份是</span>
+              <span class="f1-ex2-frac-stack">
+                <span class="f1-ex2-frac-n num-font">1</span>
+                <span class="f1-ex2-frac-b"></span>
+                <span class="f1-ex2-frac-d num-font">3</span>
+              </span>
+            </div>
+          `;
+        } else {
+          slotB.innerHTML = `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span><span>乙的分法</span></div>`;
+        }
+      }
+
+      const topBar = mainEl.querySelector('#ex2-top-bar');
+      if (topBar) topBar.style.display = 'flex';
     };
 
-    mainEl.querySelector('#btn-ex2-compare')?.addEventListener('click', runCompareAnim);
-    mainEl.querySelectorAll('[data-pick]').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (locked) return;
+    // Clicking anywhere on card (paper OR radio) selects 甲 or 乙
+    mainEl.querySelectorAll('[data-pick]').forEach((card) => {
+      const selectOpt = () => {
+        if (locked || local.ex2WrongAnim || local.narrationActive) return;
         audio.tap();
-        local.ex2Pick = b.dataset.pick;
+        local.ex2Pick = card.dataset.pick;
         local.feedback = null;
         render();
+      };
+      card.addEventListener('click', selectOpt);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectOpt();
+        }
       });
     });
 
-    const startVerify = (isReplay = false) => {
-      local.ex2VerifyAnimStage = 1;
-      render();
-      runMandatoryVerification({
-        stepIdx: 1,
-        stepKey,
-        isReplay,
+    // Wrong pick (甲): in-place overlap animation + Artemis voice -> smoothly return pieces to original position -> re-select!
+    const runWrongAnimA = () => {
+      local.ex2WrongAnim = true;
+      local.ex2AnimA = 0;
+      local.narrationActive = true;
+      local.narrationMode = state.soundEnabled ? 'playing' : 'silent';
+      // Update top bar & lock cards immediately while keeping SVG nodes alive for smooth CSS glide!
+      const topBar = mainEl.querySelector('#ex2-top-bar');
+      if (topBar) topBar.style.display = 'flex';
+      const checkBtn = footerEl.querySelector('#btn-duo-check');
+      if (checkBtn) {
+        checkBtn.disabled = true;
+        checkBtn.className = 'duo-cta-btn is-disabled';
+        checkBtn.textContent = '观察重叠比较…';
+      }
+      syncEx2InPlace();
+      // Start audio SYNCHRONOUSLY inside click handler (iOS/WeChat safe!)
+      narrationSync.run({
         cues: [
-          cueObj('ex2_2a', { postHoldMs: 550, onEnter: () => { local.ex2VerifyAnimStage = 1; render(); } }),
-          cueObj('ex2_2b', { postHoldMs: 750, onEnter: () => { local.ex2VerifyAnimStage = 2; render(); } }),
-          cueObj('ex2_2c', { postHoldMs: 600, onEnter: () => { local.ex2VerifyAnimStage = 3; render(); } })
-        ]
+          cueObj('ex2_wrong_a', {
+            postHoldMs: 450,
+            onEnter: () => {
+              requestAnimationFrame(() => {
+                local.ex2AnimA = 1;
+                syncEx2InPlace();
+              });
+            },
+            subCues: [
+              { atSec: 0.70, fn: () => { local.ex2AnimA = 2; syncEx2InPlace(); } }
+            ]
+          })
+        ],
+        soundEnabled: Boolean(state.soundEnabled),
+        onStateChange: ({ mode, cue, notice }) => {
+          local.narrationMode = mode;
+          local.narrationNotice = notice || '';
+          if (cue) local.narrationSubtitle = cue.text;
+          syncNarrationDOM();
+          if (mode === 'blocked' || mode === 'silent' || mode === 'fallback') render();
+        },
+        onComplete: () => {
+          // Smoothly return 甲's pieces back to original positions, then allow re-selection!
+          local.ex2AnimA = 0;
+          syncEx2InPlace();
+          animState.timers.push(setTimeout(() => {
+            local.ex2WrongAnim = false;
+            local.narrationActive = false;
+            local.narrationMode = 'ended';
+            local.ex2Pick = '';
+            local.feedback = null;
+            render();
+          }, 580));
+        }
       });
     };
-    replayFn = startVerify;
+
+    // Correct pick (乙): in-place overlap animation -> hold >1s -> restore paper -> highlight 1 piece + 1/3 -> unlock 继续!
+    const startVerify = (isReplay = false) => {
+      local.ex2AnimB = 0;
+      local.narrationActive = true;
+      local.narrationMode = state.soundEnabled ? 'playing' : 'silent';
+      const topBar = mainEl.querySelector('#ex2-top-bar');
+      if (topBar) {
+        topBar.style.display = 'flex';
+        const hint = topBar.querySelector('#ex2-bar-hint');
+        if (hint) {
+          hint.className = 'f1-ok-chip';
+          hint.textContent = '✓ 回答正确';
+        }
+      }
+      if (!isReplay && !local.explained[stepKey]) {
+        footerEl.innerHTML = `
+          <div class="duo-footer-inner">
+            <button class="duo-cta-btn is-disabled" id="btn-duo-next" type="button" disabled>正在讲解，请观察动画…</button>
+          </div>
+        `;
+      }
+      syncEx2InPlace();
+      // Start audio SYNCHRONOUSLY inside click handler (100% iOS/WeChat safe!)
+      narrationSync.run({
+        cues: [
+          cueObj('ex2_right_b', {
+            postHoldMs: 260,
+            onEnter: () => {
+              requestAnimationFrame(() => {
+                local.ex2AnimB = 1;
+                syncEx2InPlace();
+              });
+            },
+            subCues: [
+              { atSec: 0.58, fn: () => { local.ex2AnimB = 2; syncEx2InPlace(); } },
+              { atSec: 3.42, fn: () => { local.ex2AnimB = 3; syncEx2InPlace(); } },
+              { atSec: 5.88, fn: () => { local.ex2AnimB = 4; syncEx2InPlace(); } }
+            ]
+          })
+        ],
+        soundEnabled: Boolean(state.soundEnabled),
+        onStateChange: ({ mode, cue, notice }) => {
+          local.narrationMode = mode;
+          local.narrationNotice = notice || '';
+          if (cue) local.narrationSubtitle = cue.text;
+          syncNarrationDOM();
+          if (mode === 'blocked' || mode === 'silent' || mode === 'fallback') render();
+        },
+        onComplete: () => {
+          local.ex2AnimB = 4;
+          local.narrationActive = false;
+          local.narrationMode = 'ended';
+          local.explained[stepKey] = true;
+          finalizeStepDone(1);
+          session.persist();
+          render();
+        }
+      });
+    };
+    replayFn = () => {
+      if (locked) startVerify(true);
+    };
 
     const doCheck = () => {
+      if (locked || local.ex2WrongAnim || local.narrationActive) return;
       if (local.ex2Pick === '乙') {
         audio.correct();
         recordFirstAttempt(1, true);
         local.feedback = { ok: true, head: '回答正确！', msg: '平均分：每一份一样大。' };
         if (local.explained[stepKey]) {
-          local.ex2VerifyAnimStage = 3;
+          local.ex2AnimB = 4;
           finalizeStepDone(1);
           render();
         } else {
           startVerify(false);
         }
-      } else {
+      } else if (local.ex2Pick === '甲') {
         audio.gentleWrong();
         recordFirstAttempt(1, false);
-        local.feedback = { ok: false, head: '再观察一下', msg: '再看看两组纸片对齐后的右边缘，哪一组的每份一样大？' };
-        render();
+        runWrongAnimA();
       }
     };
 
     bindVoiceControls(mainEl);
     renderMinimalFooter(footerEl, {
       stepKey,
-      ready: compared && Boolean(local.ex2Pick),
-      missingMsg: !compared ? '请先点击「重叠比较」' : '请选择甲或乙',
+      ready: Boolean(local.ex2Pick) && !local.ex2WrongAnim,
+      missingMsg: '',
       onCheck: doCheck,
       onContinue: () => session.advanceNext(),
       onRetry: () => { local.feedback = null; render(); }

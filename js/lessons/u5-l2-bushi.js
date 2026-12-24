@@ -5,15 +5,15 @@
 // - Unified realistic 2D school drafting compass, single-frame canvas + bottom 撤销/重画 + pan-y smooth scrolling
 // - Real character art (chameleon, mosquitoes, garden sprinkler, flowers) strictly sharing math coordinates
 
-import { audio } from '../audio.js?v=204';
-import { createLessonSession } from '../lesson-session.js?v=204';
+import { audio } from '../audio.js?v=205';
+import { createLessonSession } from '../lesson-session.js?v=205';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasFullCircle,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=204';
+} from '../compass-ruler.js?v=205';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=204';
+} from '../lesson-kit.js?v=205';
 
 const TOTAL_STEPS = 8;
 

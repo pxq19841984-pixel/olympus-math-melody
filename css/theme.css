@@ -10111,6 +10111,227 @@ body.keypad-is-open .duo-main {
   .f1-ex1-num, .f1-ex1-den { font-size: 24px; }
 }
 
+/* Step 1 (EX2): Clean Single-Step Paper-Split Selection & In-Place Overlap Verification */
+.f1-ex2-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.f1-ex2-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.f1-ex2-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px 12px;
+  border-radius: 16px;
+  background: #FFFDF8;
+  border: 2px solid #E2D6BF;
+  box-shadow: 0 4px 12px rgba(24, 42, 68, 0.05);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, transform 0.12s ease;
+  text-align: center;
+}
+
+.f1-ex2-card:active:not(.is-locked) {
+  transform: scale(0.985);
+}
+
+.f1-ex2-card.is-selected {
+  border-color: #2563EB;
+  background: #F6FAFF;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16), 0 6px 14px rgba(37, 99, 235, 0.08);
+}
+
+.f1-ex2-card.is-wrong-anim {
+  border-color: #DC2626;
+  background: #FEF6F5;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+}
+
+.f1-ex2-card.is-correct-anim {
+  border-color: #1D8054;
+  background: #F2FBF6;
+  box-shadow: 0 0 0 3px rgba(29, 128, 84, 0.16);
+}
+
+.f1-ex2-card.is-locked {
+  cursor: default;
+}
+
+.f1-ex2-card-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: #162338;
+  line-height: 1.2;
+}
+
+.f1-ex2-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.f1-ex2-piece {
+  transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.f1-ex2-radio-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 28px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #1E3557;
+}
+
+.f1-ex2-radio {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 2px solid #B5A890;
+  background: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.f1-ex2-card.is-selected .f1-ex2-radio {
+  border-color: #2563EB;
+  background: #2563EB;
+}
+
+.f1-ex2-card.is-selected .f1-ex2-radio::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+.f1-ex2-card.is-correct-anim .f1-ex2-radio {
+  border-color: #1D8054;
+  background: #1D8054;
+}
+
+.f1-ex2-card.is-correct-anim .f1-ex2-radio::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+.f1-ex2-card.is-wrong-anim .f1-ex2-radio {
+  border-color: #DC2626;
+  background: #DC2626;
+}
+
+.f1-ex2-card.is-wrong-anim .f1-ex2-radio::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+.f1-ex2-status-slot {
+  min-height: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.f1-ex2-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.f1-ex2-badge.is-bad {
+  background: #DC2626;
+  color: #FFFFFF;
+}
+
+.f1-ex2-badge.is-good {
+  background: #1D8054;
+  color: #FFFFFF;
+}
+
+.f1-ex2-frac-res {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1.2px solid rgba(59, 130, 246, 0.3);
+  margin-top: 2px;
+}
+
+.f1-ex2-frac-lbl {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1E4E8C;
+}
+
+.f1-ex2-frac-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+}
+
+.f1-ex2-frac-n {
+  font-size: 19px;
+  font-weight: 900;
+  color: #2563EB;
+}
+
+.f1-ex2-frac-b {
+  width: 24px;
+  height: 2.6px;
+  background: #1E4E8C;
+  border-radius: 2px;
+  margin: 2px 0;
+}
+
+.f1-ex2-frac-d {
+  font-size: 19px;
+  font-weight: 900;
+  color: #1E6B8A;
+}
+
+@media (max-width: 380px) {
+  .f1-ex2-grid { gap: 8px; }
+  .f1-ex2-card { padding: 10px 8px 10px; gap: 8px; }
+  .f1-ex2-card-title { font-size: 14px; }
+  .f1-ex2-radio-row { font-size: 13px; }
+}
+
 .f1-stage-mini-bar {
   display: flex;
   align-items: center;
