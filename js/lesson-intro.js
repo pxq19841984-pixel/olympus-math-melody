@@ -5,15 +5,15 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=193';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=193';
+import { audio } from './audio.js?v=194';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=194';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=193',
+    godImg: './assets/processed/god_01_zeus.webp?v=194',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -21,7 +21,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=193',
+    godImg: './assets/processed/god_02_athena.webp?v=194',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -29,7 +29,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=193',
+    godImg: './assets/processed/god_03_hermes.webp?v=194',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -37,7 +37,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=193',
+    godImg: './assets/processed/god_04_themis.webp?v=194',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -45,7 +45,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=193',
+    godImg: './assets/processed/god_05_urania.webp?v=194',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -53,7 +53,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=193',
+    godImg: './assets/processed/god_06_demeter.webp?v=194',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -61,7 +61,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=193',
+    godImg: './assets/processed/god_07_artemis.webp?v=194',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '清亮 · 干净 · 年轻灵动'
@@ -69,7 +69,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=193',
+    godImg: './assets/processed/god_08_poseidon.webp?v=194',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -77,7 +77,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=193',
+    godImg: './assets/processed/god_09_apollo.webp?v=194',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -363,7 +363,7 @@ const LESSON_INTROS = {
     god: 'demeter',
     unitLabel: '第五单元 · 第 1 课',
     lessonTitle: '什么是面积',
-    propType: 'demeter_area_grid',
+    propType: 'demeter_area_cutpaste',
     dur: 18.62,
     starts: [0.1, 9.43, 14.13],
     lines: [
@@ -853,31 +853,52 @@ function renderScenePropSVG(propType) {
         </div>
       `;
 
-    case 'demeter_area_grid':
-      // 第五单元第1课 什么是面积: 一个完整正方形 -> 浮现等大方格线 -> 小方格依次点亮
+    case 'demeter_area_cutpaste':
+      // 第五单元第1课 什么是面积: 金色长方形(4×2)与蓝色L形(等面积) 自动重叠 -> 虚线剪拼 -> 完全重合发光 -> 「面积一样大」
       return `
         <div class="intro-micro-svg-card" aria-hidden="true">
-          <svg viewBox="0 0 148 118">
-            <!-- Base full square (x=34..114, y=19..99 -> 80x80 = 4x4 of 20px cells) -->
-            <rect x="34" y="19" width="80" height="80" rx="4" fill="rgba(243,205,116,0.12)" stroke="#E9C77B" stroke-width="2"/>
-            <!-- 16 equal cells lighting up in gentle diagonal wave -->
-            ${Array.from({ length: 4 }, (_, r) =>
-              Array.from({ length: 4 }, (_, c) => {
-                const delay = ((r * 4 + c) * 0.14).toFixed(2);
-                return `<rect class="dem-cell-lit" style="animation-delay:${delay}s;" x="${34 + c * 20 + 1.2}" y="${19 + r * 20 + 1.2}" width="17.6" height="17.6" rx="2" fill="rgba(123,232,176,0.34)" stroke="rgba(123,232,176,0.55)" stroke-width="0.8"/>`;
-              }).join('')
-            ).join('')}
-            <!-- Equal grid lines emerging cleanly -->
-            <g class="dem-grid-lines" stroke="rgba(243,205,116,0.72)" stroke-width="1.2">
-              <line x1="54" y1="19" x2="54" y2="99"/>
-              <line x1="74" y1="19" x2="74" y2="99"/>
-              <line x1="94" y1="19" x2="94" y2="99"/>
-              <line x1="34" y1="39" x2="114" y2="39"/>
-              <line x1="34" y1="59" x2="114" y2="59"/>
-              <line x1="34" y1="79" x2="114" y2="79"/>
+          <svg viewBox="0 0 156 122">
+            <g class="dem-loop-stage">
+              <!-- Frame 1 top prompt -->
+              <text class="dem-title-top" x="78" y="15" text-anchor="middle" font-size="9.5" font-weight="700" fill="#EAD39A">形状不同，面积呢？</text>
+
+              <!-- Gold rectangle: 4u × 2u = 64 × 32 (initial x=15..79, y=58..90; centered x=46..110) -->
+              <g class="dem-gold-group">
+                <rect x="15" y="58" width="64" height="32" rx="1" fill="#D4AA52" stroke="#F2D692" stroke-width="1.5"/>
+              </g>
+
+              <!-- Curved golden arrow behind the moving piece, guiding it into the uncovered right gold strip -->
+              <g class="dem-guide-arrow" fill="none" stroke="#E4C380" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M 66 34 Q 105 28 102 52" stroke-dasharray="3.2 2.6"/>
+                <path d="M 98.5 47.5 L 102 52.8 L 105.5 47.5"/>
+              </g>
+
+              <!-- Blue L-shape: base 3u × 2u (48×32) + top arm 1u × 2u (16×32) = exact same area 64×32! -->
+              <g class="dem-blue-group">
+                <!-- Base 48×32 (initial x=93..141, y=58..90; overlapped x=46..94) -->
+                <rect x="93" y="58" width="48" height="32" rx="0.8" fill="#4D91C0" stroke="#B0D5EE" stroke-width="1.35"/>
+
+                <!-- Cuttable top protruding piece 16×32 (initial x=93..109, y=26..58; moves +48, +32 into x=94..110, y=58..90) -->
+                <g class="dem-cut-piece">
+                  <rect x="93" y="26" width="16" height="32" rx="0.8" fill="#4D91C0" stroke="#B0D5EE" stroke-width="1.35"/>
+                </g>
+
+                <!-- Seamless internal cover hides horizontal border before the cut so L reads as 1 solid paper -->
+                <line class="dem-seam-hide" x1="93.9" y1="58" x2="108.1" y2="58" stroke="#4D91C0" stroke-width="2.4"/>
+
+                <!-- Horizontal dashed cut line appearing right before the piece detaches -->
+                <line class="dem-cut-line" x1="93" y1="58" x2="109" y2="58" stroke="#EAF3F9" stroke-width="1.5" stroke-dasharray="3.2 2.2"/>
+              </g>
+
+              <!-- Verification overlay: merged clean seam + gently glowing golden border -->
+              <g class="dem-verify-overlay">
+                <rect x="46" y="58" width="64" height="32" rx="1" fill="#4D91C0" stroke="#F4D48B" stroke-width="2.2" class="dem-verify-glow"/>
+                <line x1="94" y1="58" x2="94" y2="90" stroke="#B0D5EE" stroke-width="1.35" stroke-dasharray="3.2 2.4"/>
+              </g>
+
+              <!-- Frame 3 bottom conclusion -->
+              <text class="dem-title-bottom" x="78" y="110" text-anchor="middle" font-size="11.5" font-weight="800" fill="#A3E3CA">面积一样大</text>
             </g>
-            <!-- Outer crisp golden frame -->
-            <rect x="34" y="19" width="80" height="80" rx="4" fill="none" stroke="#F3CD74" stroke-width="2"/>
           </svg>
         </div>
       `;
