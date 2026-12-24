@@ -2,22 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=208';
-import { createLessonSession } from '../lesson-session.js?v=208';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=208';
-import { keypad } from '../keypad.js?v=208';
+import { audio } from '../audio.js?v=209';
+import { createLessonSession } from '../lesson-session.js?v=209';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=209';
+import { keypad } from '../keypad.js?v=209';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=208';
-import { renderCanvasTip } from '../u4-ui.js?v=208';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=208';
-import { narrationSync } from '../narration-sync.js?v=208';
-import { mountLessonOutro } from '../lesson-outro.js?v=208';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=208';
+} from '../lesson-kit.js?v=209';
+import { renderCanvasTip } from '../u4-ui.js?v=209';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=209';
+import { narrationSync } from '../narration-sync.js?v=209';
+import { mountLessonOutro } from '../lesson-outro.js?v=209';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=209';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -26,8 +26,8 @@ const ARTEMIS = GOD_VOICE_PROFILES.artemis;
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">分享巧克力（认识几分之一）</span>',
   '★ 知识点 2：<span class="kp-text-gold">美术课分彩纸（理解平均分）</span>',
-  '★ 知识点 3：<span class="kp-text-gold">彩色玻璃窗（分数单位、分子与分母）</span>',
-  '★ 知识点 4：<span class="kp-text-gold">巡检机器人（发现共同的分数结构）</span>',
+  '★ 知识点 3：<span class="kp-text-gold">神殿玻璃窗（认识几分之几）</span>',
+  '★ 知识点 4：<span class="kp-text-gold">机器人巡检进度（共同的数学关系）</span>',
   '★ 理知识：<span class="kp-text-gold">分数到底在表达什么？</span>',
   '★ 做练习 1/3：<span class="kp-text-gold">小小分数鉴定师 ★</span>',
   '★ 做练习 2/3：<span class="kp-text-gold">舞台灯光设计师 ★★</span>',
@@ -56,18 +56,28 @@ const CUE_TEXT = {
   ex2_2b: '乙的三张纸片完全重合，每份一样大，这才是平均分。',
   ex2_2c: '把一张纸平均分成3份，其中每一份就是整张纸的三分之一。',
 
-  ex3_s0: '整个玻璃区域平均分成4份，安装1份，就是四分之一。',
-  ex3_s1: '现在有2个四分之一，就是四分之二。',
-  ex3_s2: '现在有3个四分之一，就是四分之三。',
-  ex3_s3: '写分数时，通常先写分数线，再写分母，最后写分子。读作四分之三。',
-  ex3_3a: '看，整个玻璃区域始终平均分成4份。',
-  ex3_3b: '安装的3片玻璃，就是3个四分之一。',
-  ex3_3c: '分母告诉我们平均分成几份，分子告诉我们取了几份。这个分数读作四分之三。',
-  ex3_3d: '计数的思想没有变，只是计数单位变了。',
+  ex3_enter: '这扇窗户的玻璃区域被平均分成了4份，我们来帮工匠安装玻璃吧！',
+  ex3_p1: '每个窗格一样大。装好一片玻璃，就是装好了整个玻璃区域的四分之一。',
+  ex3_p2: '又装好了一片，现在有两个四分之一。',
+  ex3_p3: '现在有三个四分之一了。你能用一个分数表示已经完成的部分吗？',
+  ex3_err_den: '仔细看看，整个玻璃区域被平均分成了几份？',
+  ex3_err_num: '再数一数，已经装好了其中几份？',
+  ex3_ok_den: '整个玻璃区域被平均分成了4份，所以分母是4。',
+  ex3_ok_num: '已经装好了其中3份，所以分子是3。',
+  ex3_ok_unit: '三个四分之一，就是四分之三。这个分数读作四分之三。',
+  ex3_bonus_1: '还剩最后一片玻璃，让我们帮工匠把它装好吧！',
+  ex3_bonus_2: '现在有四个四分之一，正好是一个完整的整体。神殿的窗户终于装好啦！',
 
-  ex4_4a: '全程平均分成4段，机器人走过3段，所以走过了全程的四分之三。',
-  ex4_4b: '刚才的玻璃窗也是平均分成4份，安装了3份。',
-  ex4_4c: '一个是长度，一个是面积，事情不同，却都有同样的数学关系：平均分4份，取3份。',
+  ex4_enter: '这次，我们来看看分数怎样帮助机器人记录巡检进度。',
+  ex4_paused: '机器人暂停下来，要记录一下自己的巡检进度。观察它走过的路线，你能用分数表示吗？',
+  ex4_err_den: '仔细看看，整条巡检路线被平均分成了几段？',
+  ex4_err_num: '再数一数，机器人已经走过了其中几段？',
+  ex4_ok_1: '机器人的整条路线被平均分成了4段。',
+  ex4_ok_2: '它已经走过了其中3段，也就是全程的四分之三。',
+  ex4_ok_3: '还记得刚才装好3片玻璃时的样子吗？',
+  ex4_ok_4: '一个表示走过的路程，一个表示装好的玻璃面积。',
+  ex4_ok_5: '虽然是不同的事情，但都是平均分成4份，取其中3份。',
+  ex4_ok_6: '原来，同一个分数，可以表示不同生活场景中的数量关系。',
 
   kn1: '分成4份还不够，必须是平均分成4份，每份才是四分之一。',
   kn2: '平均分成4份，取3份，就是四分之三。',
@@ -131,22 +141,33 @@ function makeInitialLocal() {
     ex2AnimB: 0, // 0=normal, 1=p1 overlapped, 2=p1+p2 overlapped (exact match), 3=restored, 4=left piece hl + 1/3
     ex2VerifyAnimStage: 0,
 
-    // EX3: 奥林匹斯彩色玻璃窗
-    ex3Installed: 0, // 0, 1, 2, 3
+    // EX3: 神殿玻璃窗（逐片安装 + 计数变化 + 填写分数 + 自动验证 + 第4片补齐惊喜）
+    ex3Installed: 0, // 0, 1, 2, 3 (4th pane is bonusInstalled only after correct!)
+    ex3EntrySpoken: false,
+    ex3ReadyToTap: false,
     ex3TeachingAnim: false,
-    ex3WriteDemoDone: false,
-    ex3WriteStageAnim: 0, // 0=none, 1=bar, 2=den4, 3=num3, 4=read
-    ex3Q1: '', // 'A' | 'B'
-    ex3Q2: '', // 'A' | 'B'
-    ex3VerifyAnimStage: 0, // 0=none, 1=3A, 2=3B, 3=3C, 4=3D
+    ex3ReadyForInput: false,
+    ex3Num: '',
+    ex3Den: '',
+    ex3WrongField: '', // '' | 'den' | 'num'
+    ex3HlPanesAnim: [], // e.g. [0], [0,1,2,3]
+    ex3JustInstalledAnim: -1,
+    ex3WindowGleamAnim: false,
+    ex3VerifyAnimStage: 0, // 0=none, 1=den4, 2=num3, 3=3x1/4=3/4, 4=bonus4th+4x1/4=1
+    ex3BonusInstalled: false,
 
-    // EX4: 巡检机器人
+    // EX4: 机器人巡检进度（点击机器人连续巡检 + 填写分数 + 与第3题3片玻璃对比）
+    ex4EntrySpoken: false,
     ex4Walked: false,
     ex4WalkingAnim: false,
-    ex4PosAnim: 32, // x from 32 -> 224
+    ex4PosAnim: 36, // x from 36 -> 222
     ex4Num: '',
     ex4Den: '',
-    ex4VerifyAnimStage: 0, // 0=none, 1=4A, 2=4B, 3=4C
+    ex4WrongField: '', // '' | 'den' | 'num'
+    ex4HlSegsAnim: [], // route segment indices 0..3
+    ex4HlWinPanesAnim: [], // comparison temple window pane indices 0..3
+    ex4GroupHlAnim: '', // '' | 'route' | 'window'
+    ex4VerifyAnimStage: 0, // 0=none, 1=4segs, 2=3segs+3/4, 3=showWindow, 4=groupCompare, 5=sharedStructure, 6=finalHold
 
     // KN: 理知识 1/3, 2/3, 3/3 (within step 4)
     knSub: 0, // 0, 1, 2
@@ -1143,7 +1164,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     ].filter(Boolean).join(' ');
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">美术课上，哪种分法是把彩纸平均分成3份？</h1>
+      <h1 class="duo-prompt-stem">两位同学都想把一张彩纸平均分成3份，看看谁的分法正确？</h1>
 
       <div class="f1-ex2-wrap">
         <div class="f1-stage-mini-bar" id="ex2-top-bar" style="display:${showVoiceBar ? 'flex' : 'none'};">
@@ -1476,261 +1497,632 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   }
 
   /* ==========================================================================
-     STEP 2 — 学例题 3/4｜奥林匹斯彩色玻璃窗 (§6 — CORE TEACHING MODEL)
+     SHARED LAYERED GREEK TEMPLE WINDOW SVG (Orthographic front view, 4 strictly equal vertical panes)
+     Used by Step 2 (EX3) and reused in its exact 3-pane state by Step 3 (EX4)!
+     ========================================================================== */
+  function renderTempleWindowSvg({
+    uid = 'tw',
+    installedCount = 0, // 0..4
+    clickableIdx = -1,  // 0, 1, 2 only (NEVER 3!)
+    breatheIdx = -1,    // 0, 1, 2 only (NEVER 3!)
+    hlPanes = [],       // array of 0..3 indices to highlight
+    justInstalledIdx = -1,
+    windowGleam = false,
+    compact = false
+  } = {}) {
+    // Inner glass aperture: x=64..256 (W=192 -> 4 panes x 48), y=30..142 (H=112), zero horizontal dividers!
+    const paneX0 = 64;
+    const paneY = 30;
+    const paneW = 48;
+    const paneH = 112;
+    const hlSet = new Set(Array.isArray(hlPanes) ? hlPanes : []);
+    const vb = compact ? '34 6 252 168' : '22 4 276 172';
+
+    return `
+      <svg class="f1-svg" viewBox="${vb}" role="img" aria-label="古希腊神殿蓝色玻璃窗（4个等大窗格）">
+        <defs>
+          <linearGradient id="${uid}_woodV" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#8A5833"/>
+            <stop offset="45%" stop-color="#6F4324"/>
+            <stop offset="100%" stop-color="#532F17"/>
+          </linearGradient>
+          <linearGradient id="${uid}_woodH" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#96633B"/>
+            <stop offset="50%" stop-color="#704324"/>
+            <stop offset="100%" stop-color="#4D2B14"/>
+          </linearGradient>
+          <linearGradient id="${uid}_gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F7E3A1"/>
+            <stop offset="48%" stop-color="#D7AB52"/>
+            <stop offset="100%" stop-color="#A67A28"/>
+          </linearGradient>
+          <linearGradient id="${uid}_stone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F5EFE0"/>
+            <stop offset="55%" stop-color="#E6DAC2"/>
+            <stop offset="100%" stop-color="#CFC0A1"/>
+          </linearGradient>
+          <linearGradient id="${uid}_empty" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F4F7FB"/>
+            <stop offset="100%" stop-color="#E3EBF4"/>
+          </linearGradient>
+          <linearGradient id="${uid}_glass" x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0%" stop-color="#64B9FA"/>
+            <stop offset="48%" stop-color="#2E83E3"/>
+            <stop offset="100%" stop-color="#1D59B0"/>
+          </linearGradient>
+          <linearGradient id="${uid}_sheen" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
+            <stop offset="50%" stop-color="rgba(255,255,255,0.68)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </linearGradient>
+          <clipPath id="${uid}_glassClip">
+            <rect x="${paneX0}" y="${paneY}" width="${paneW * 4}" height="${paneH}"/>
+          </clipPath>
+        </defs>
+
+        <!-- Layer 1: Subtle warm stone wall recess shadow behind outer frame -->
+        <rect x="44" y="14" width="232" height="142" rx="4" fill="#E9DFCA" opacity="0.55"/>
+
+        <!-- Layer 2: Classical outer pediment/cornice crown strictly outside the inner glass -->
+        <rect x="40" y="9" width="240" height="7" rx="2" fill="url(#${uid}_woodH)" stroke="#492812" stroke-width="1"/>
+        <line x1="44" y1="12.5" x2="276" y2="12.5" stroke="url(#${uid}_gold)" stroke-width="1.3"/>
+
+        <!-- Outer walnut wooden window frame -->
+        <rect x="48" y="16" width="224" height="138" rx="3" fill="url(#${uid}_woodV)" stroke="#472611" stroke-width="1.4"/>
+        <!-- Brushed gold outer decorative trim -->
+        <rect x="52.5" y="20.5" width="215" height="129" rx="2" fill="none" stroke="url(#${uid}_gold)" stroke-width="1.45"/>
+        <!-- Inner recessed timber reveal -->
+        <rect x="60.5" y="26.5" width="199" height="119" rx="1.5" fill="#4E2D16" stroke="#C99E48" stroke-width="1.1"/>
+
+        <!-- Layer 3: 4 Strictly Equal Vertical Panes (48 x 112 each, ZERO horizontal crossbars!) -->
+        ${[0, 1, 2, 3].map((i) => {
+          const px = paneX0 + i * paneW;
+          const isFilled = i < installedCount;
+          const isClick = i === clickableIdx && i < 3;
+          const isBreathe = i === breatheIdx && i < 3;
+          const isHl = hlSet.has(i);
+          const isJust = i === justInstalledIdx;
+          return `
+            <g class="f1-tw-pane-group" data-tw-pane="${i}" ${isClick ? `data-pane="${i}" style="cursor:pointer;"` : ''}>
+              <!-- Empty recessed pane base -->
+              <rect x="${px}" y="${paneY}" width="${paneW}" height="${paneH}"
+                fill="url(#${uid}_empty)"
+                stroke="${isBreathe ? '#D98A1B' : '#6C4223'}"
+                stroke-width="${isBreathe ? 2.2 : 1.1}"
+                class="${isBreathe ? 'f1-temple-pane-breathe' : ''}"/>
+              <!-- Subtle inner cavity shadow for empty pane -->
+              ${!isFilled ? `
+                <rect x="${px + 1.5}" y="${paneY + 1.5}" width="${paneW - 3}" height="${paneH - 3}" fill="none" stroke="rgba(68,90,118,0.16)" stroke-width="1.2"/>
+              ` : ''}
+
+              <!-- Installed translucent sapphire-blue glass layer -->
+              ${isFilled ? `
+                <g class="${isJust ? 'f1-glass-install' : ''}">
+                  <rect x="${px + 0.8}" y="${paneY + 0.8}" width="${paneW - 1.6}" height="${paneH - 1.6}" fill="url(#${uid}_glass)"/>
+                  <!-- Soft realistic diagonal reflection & depth bevel -->
+                  <polygon points="${px + 2},${paneY + 2} ${px + 30},${paneY + 2} ${px + 2},${paneY + 46}" fill="rgba(255,255,255,0.24)" pointer-events="none"/>
+                  <polygon points="${px + 8},${paneY + paneH - 2} ${px + paneW - 2},${paneY + 56} ${px + paneW - 2},${paneY + 74} ${px + 20},${paneY + paneH - 2}" fill="rgba(255,255,255,0.13)" pointer-events="none"/>
+                  <rect x="${px + 2.5}" y="${paneY + 2.5}" width="${paneW - 5}" height="${paneH - 5}" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.15" pointer-events="none"/>
+                  <line x1="${px + paneW - 2}" y1="${paneY + 2}" x2="${px + paneW - 2}" y2="${paneY + paneH - 2}" stroke="rgba(12,38,82,0.28)" stroke-width="1.4" pointer-events="none"/>
+                  <line x1="${px + 2}" y1="${paneY + paneH - 2}" x2="${px + paneW - 2}" y2="${paneY + paneH - 2}" stroke="rgba(12,38,82,0.28)" stroke-width="1.4" pointer-events="none"/>
+                  ${isJust ? `
+                    <rect x="${px}" y="${paneY}" width="26" height="${paneH}" fill="url(#${uid}_sheen)" class="f1-glass-gleam" clip-path="url(#${uid}_glassClip)"/>
+                  ` : ''}
+                </g>
+              ` : ''}
+
+              <!-- Independent highlight ring (keeps blue glass color unchanged!) -->
+              <rect class="f1-tw-hl-ring" data-hl-pane="${i}" x="${px + 1.5}" y="${paneY + 1.5}" width="${paneW - 3}" height="${paneH - 3}"
+                fill="${isHl && !isFilled ? 'rgba(251,191,36,0.16)' : 'none'}"
+                stroke="#F59E0B" stroke-width="3.2"
+                style="opacity:${isHl ? 1 : 0};transition:opacity 0.2s ease;" pointer-events="none"/>
+            </g>
+          `;
+        }).join('')}
+
+        <!-- Crisp vertical wooden-gold mullions strictly between the 4 panes -->
+        ${[1, 2, 3].map((k) => {
+          const mx = paneX0 + k * paneW;
+          return `
+            <line x1="${mx}" y1="${paneY}" x2="${mx}" y2="${paneY + paneH}" stroke="#593319" stroke-width="3" pointer-events="none"/>
+            <line x1="${mx}" y1="${paneY}" x2="${mx}" y2="${paneY + paneH}" stroke="#DFB660" stroke-width="0.9" pointer-events="none"/>
+          `;
+        }).join('')}
+
+        <!-- Outer crisp inner-aperture gold-brown border -->
+        <rect x="${paneX0}" y="${paneY}" width="${paneW * 4}" height="${paneH}" fill="none" stroke="#593319" stroke-width="2.2" pointer-events="none"/>
+
+        <!-- Full-window soft completion sheen (only when 4th glass completes the whole window!) -->
+        ${windowGleam ? `
+          <g clip-path="url(#${uid}_glassClip)" pointer-events="none">
+            <polygon points="30,26 88,26 56,146 -2,146" fill="url(#${uid}_sheen)" class="f1-window-gleam"/>
+          </g>
+        ` : ''}
+
+        <!-- Layer 4: Light Aegean travertine stone windowsill -->
+        <rect x="34" y="152" width="252" height="10" rx="2.5" fill="url(#${uid}_stone)" stroke="#B7A37E" stroke-width="1.2"/>
+        <rect x="42" y="162" width="236" height="6" rx="1.5" fill="#D5C6A8" stroke="#B39E79" stroke-width="1"/>
+        <line x1="37" y1="154.5" x2="283" y2="154.5" stroke="rgba(255,255,255,0.7)" stroke-width="1.2"/>
+      </svg>
+    `;
+  }
+
+  /* ==========================================================================
+     STEP 2 — 学例题 3/4｜神殿玻璃窗（认识几分之几）
+     Flow: Click 3 panes -> live counting unit (1/4 -> 2/4 -> 3/4) -> input 1 fraction ->
+           auto verify (den4 -> num3 -> 3x1/4=3/4 hold 1.5s) -> bonus 4th pane (4x1/4=1) -> 继续
      ========================================================================== */
   function renderStep2(mainEl, footerEl) {
     const stepKey = 'ex3';
     const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-    const cnt = local.ex3Installed; // 0..3
-    const denom = 4;
-    const readyForQ = cnt === 3 && local.ex3WriteDemoDone && !local.ex3TeachingAnim;
-    const vStage = local.ex3VerifyAnimStage;
+    const cnt = local.ex3Installed || 0; // 0..3 (student installs 3 panes; 4th is bonusInstalled)
+    const displayPanes = local.ex3BonusInstalled ? 4 : cnt;
+    const vStage = local.ex3VerifyAnimStage || 0;
+    const busy = Boolean(local.ex3TeachingAnim || (local.narrationActive && local.narrationMode !== 'blocked'));
 
-    // Bubble anchored strictly to the current active empty pane (0, 1, or 2)
-    let canvasTip = '';
-    if (!locked && !local.ex3TeachingAnim && cnt < 3) {
-      const tipMap = [
-        { tag: '第一步', txt: '点击闪动的空窗格，安装第1片玻璃。', xPct: 46, arrowPct: 26 },
-        { tag: '第二步', txt: '点击下一格，安装第2片玻璃。', xPct: 48, arrowPct: 42 },
-        { tag: '第三步', txt: '点击下一格，安装第3片玻璃。', xPct: 54, arrowPct: 58 }
-      ];
-      const t = tipMap[cnt];
-      canvasTip = renderCanvasTip(t.tag, t.txt, { xPct: t.xPct, yPct: -4, arrowPct: t.arrowPct });
+    // Preload Step 2 MP3s into RAM for zero-gap playback
+    if (state.soundEnabled) {
+      narrationSync.preload([
+        'ex3_enter', 'ex3_p1', 'ex3_p2', 'ex3_p3',
+        'ex3_err_den', 'ex3_err_num',
+        'ex3_ok_den', 'ex3_ok_num', 'ex3_ok_unit', 'ex3_bonus_1', 'ex3_bonus_2'
+      ].map((k) => T07_L1_AUDIO[k]?.url));
     }
 
-    // Glass region exact logic: x=72..248 (W=176), y=40..136 (H=96), 4 panes of 44x96
-    const showAbstractBar = locked && vStage >= 4;
-    const svgH = showAbstractBar ? 206 : 158;
+    const canTapPane = !locked && !local.ex3TeachingAnim && cnt < 3 && (local.ex3ReadyToTap || cnt > 0 || local.narrationMode === 'blocked');
+    const activePaneIdx = canTapPane ? cnt : -1;
+    const showInputArea = !locked && cnt === 3 && local.ex3ReadyForInput && !local.ex3TeachingAnim;
+    const showExprBar = cnt >= 1;
+
+    // Tooltip horizontal anchor aligned strictly over pane 0, 1, or 2 (viewBox 22..298, pane centers at 88, 136, 184)
+    const tipXPcts = ['24%', '41.5%', '58.5%'];
+    const showTip = activePaneIdx >= 0 && activePaneIdx <= 2 && !busy;
+
+    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+    const voicePillInner = local.narrationMode === 'playing'
+      ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
+      : (local.narrationMode === 'blocked'
+        ? '<span>▶ 点击播放讲解</span>'
+        : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
+          ? '<span>图示讲解中</span>'
+          : '<span>↺ 重听</span>'));
+
+    // Denominator / numerator box visual classes (same clean inline widget as Step 0!)
+    const denVal = local.ex3Den;
+    const numVal = local.ex3Num;
+    const denPulse = showInputArea && (
+      local.ex3WrongField === 'den' ||
+      (!local.ex3WrongField && !denVal && local.activeBlankKey !== 'ex3Den' && local.activeBlankKey !== 'ex3Num')
+    );
+    const numPulse = showInputArea && (
+      local.ex3WrongField === 'num' ||
+      (!local.ex3WrongField && Boolean(denVal) && !numVal && local.activeBlankKey !== 'ex3Num' && local.activeBlankKey !== 'ex3Den')
+    );
+    const denBoxCls = local.activeBlankKey === 'ex3Den'
+      ? 'is-active'
+      : (denPulse ? 'is-den-pulse' : (local.ex3WrongField === 'den' ? 'is-wrong' : ''));
+    const numBoxCls = local.activeBlankKey === 'ex3Num'
+      ? 'is-active'
+      : (numPulse ? 'is-num-pulse' : (local.ex3WrongField === 'num' ? 'is-wrong' : ''));
+
+    // Expression count digit: 1, 2, 3, or 4 (during bonus completion)
+    const exprCount = local.ex3BonusInstalled ? 4 : cnt;
+    const showResultEq = locked && vStage >= 3;
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">分割神殿有一扇玻璃窗，玻璃区域平均分成4格。请安装3片彩色玻璃，观察已安装的部分占整个玻璃区域的几分之几。</h1>
+      <h1 class="duo-prompt-stem">工匠正在给神殿安装蓝色玻璃。窗户有4个一样大的玻璃格，装好3片时，已经完成了全部安装任务的几分之几？</h1>
 
-      ${readyForQ ? `
-        <div class="f1-ans-card">
-          <div class="f1-ans-title"><span class="b2-float-tag">第四步</span> 说说这个分数表示什么。</div>
-          <div class="f1-subq-block">
-            <div class="f1-subq-lbl">（1）分母 4 表示：</div>
-            <div class="f1-choice-col">
-              <button class="f1-choice-btn is-left ${local.ex3Q1 === 'A' ? 'is-selected' : ''} ${locked ? 'is-correct' : ''}" data-q1="A" type="button" ${locked ? 'disabled' : ''}>A. 平均分成 4 份</button>
-              <button class="f1-choice-btn is-left ${local.ex3Q1 === 'B' ? 'is-selected' : ''} ${checked && !locked && local.ex3Q1 === 'B' ? 'is-wrong' : ''}" data-q1="B" type="button" ${locked ? 'disabled' : ''}>B. 已经安装 4 片玻璃</button>
-            </div>
-          </div>
-          <div class="f1-subq-block" style="margin-top:8px;">
-            <div class="f1-subq-lbl">（2）这个分数读作：</div>
-            <div class="f1-choice-row">
-              <button class="f1-choice-btn ${local.ex3Q2 === 'A' ? 'is-selected' : ''} ${checked && !locked && local.ex3Q2 === 'A' ? 'is-wrong' : ''}" data-q2="A" type="button" ${locked ? 'disabled' : ''}>A. 三分之四</button>
-              <button class="f1-choice-btn ${local.ex3Q2 === 'B' ? 'is-selected' : ''} ${locked ? 'is-correct' : ''}" data-q2="B" type="button" ${locked ? 'disabled' : ''}>B. 四分之三</button>
-            </div>
+      <div class="f1-stage-card f1-ex3-stage">
+        <div class="f1-stage-mini-bar">
+          ${locked
+            ? `<span class="f1-ok-chip">✓ 回答正确</span>`
+            : `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`}
+          <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''} ${local.narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制">
+            ${voicePillInner}
+          </button>
+        </div>
+
+        <div class="f1-ex3-window-wrap">
+          ${showTip ? `<div class="f1-ex3-tip f1-fade-in" id="ex3-pane-tip" style="--tip-x:${tipXPcts[activePaneIdx]};">点击窗格，安装玻璃。</div>` : ''}
+          <div id="ex3-window-host">
+            ${renderTempleWindowSvg({
+              uid: 'ex3tw',
+              installedCount: displayPanes,
+              clickableIdx: activePaneIdx,
+              breatheIdx: showTip ? activePaneIdx : -1,
+              hlPanes: local.ex3HlPanesAnim || [],
+              justInstalledIdx: local.ex3JustInstalledAnim,
+              windowGleam: Boolean(local.ex3WindowGleamAnim)
+            })}
           </div>
         </div>
-      ` : ''}
 
-      <div class="f1-stage-card">
-        <div class="cr-canvas-plain" style="position:relative;padding-top:12px;">
-          ${canvasTip}
-          <svg class="f1-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="分割神殿彩色玻璃窗">
-            <!-- Subtle Greek marble stone window frame strictly outside the glass region -->
-            <path d="M 44 144 L 44 22 Q 160 2 276 22 L 276 144 Z" fill="#F1ECE0" stroke="#CBB792" stroke-width="1.4"/>
-            <rect x="38" y="140" width="244" height="8" rx="2" fill="#E3D7C0" stroke="#BFA980" stroke-width="1.2"/>
-            <text x="160" y="31" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5D4B32">整个玻璃区域（平均分成 4 格）</text>
-
-            <!-- 4 exact 44x96 panes -->
-            ${[0, 1, 2, 3].map((i) => {
-              const px = 72 + i * 44;
-              const isFilled = i < cnt;
-              const isNextTarget = !locked && !local.ex3TeachingAnim && i === cnt && cnt < 3;
-              const isPulseVerify = (vStage === 2 && i < 3) || (vStage === 1);
-              return `
-                <g ${isNextTarget ? `data-pane="${i}" style="cursor:pointer;"` : ''}>
-                  <rect x="${px}" y="40" width="44" height="96"
-                    fill="${isFilled ? '#3B82F6' : '#E5EAF1'}"
-                    stroke="${isNextTarget ? '#D97706' : (isPulseVerify ? '#F59E0B' : '#334E68')}"
-                    stroke-width="${isNextTarget ? 2.4 : (isPulseVerify ? 2.2 : 1.4)}"
-                    class="${isNextTarget ? 'f1-pane-breathe' : ''}"/>
-                  ${isFilled ? `
-                    <rect x="${px + 3}" y="43" width="38" height="90" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.1"/>
-                    <polygon points="${px + 3},43 ${px + 26},43 ${px + 3},74" fill="rgba(255,255,255,0.16)" pointer-events="none"/>
-                  ` : ''}
-                  ${isFilled && vStage === 2 ? `<circle cx="${px + 22}" cy="88" r="10" fill="rgba(255,244,196,0.45)" stroke="#FDE68A" stroke-width="1.5"/>` : ''}
-                </g>
-              `;
-            }).join('')}
-
-            <!-- Crisp outer boundary of whole glass region -->
-            <rect x="72" y="40" width="176" height="96" fill="none"
-              stroke="${vStage === 1 ? '#2563EB' : '#1E3557'}"
-              stroke-width="${vStage === 1 ? 3 : 1.8}" pointer-events="none"/>
-
-            <!-- Cue 3D: Abstract 4-part counting-unit bar below the intact window -->
-            ${showAbstractBar ? `
-              <g>
-                <rect x="72" y="160" width="176" height="22" rx="3" fill="#EEF2F6" stroke="#475569" stroke-width="1.3"/>
-                <rect x="72" y="160" width="44" height="22" fill="#3B82F6" stroke="#1E3557" stroke-width="1.2"/>
-                <rect x="116" y="160" width="44" height="22" fill="#3B82F6" stroke="#1E3557" stroke-width="1.2"/>
-                <rect x="160" y="160" width="44" height="22" fill="#3B82F6" stroke="#1E3557" stroke-width="1.2"/>
-                <rect x="204" y="160" width="44" height="22" fill="#E5EAF1" stroke="#475569" stroke-width="1.2"/>
-                <text x="160" y="198" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E4E8C">3个四分之一，就是四分之三</text>
-              </g>
+        ${showExprBar ? `
+          <div class="f1-ex3-expr-bar" id="ex3-expr-bar">
+            <div class="f1-ex3-expr-line">
+              <span class="f1-ex3-count-digit num-font" id="ex3-count-digit">${exprCount}</span>
+              <span>个</span>
+              ${renderFracDisplay(1, 4, { size: 'md' })}
+              ${showResultEq && !local.ex3BonusInstalled ? `
+                <span class="f1-ex3-eq f1-fade-in">=</span>
+                <span class="f1-fade-in">${renderFracDisplay(3, 4, {
+                  size: 'lg',
+                  hlDen: vStage === 1 || vStage === 3,
+                  hlNum: vStage === 2 || vStage === 3
+                })}</span>
+                <span class="f1-ex3-read-badge f1-fade-in">读作：四分之三</span>
+              ` : ''}
+              ${local.ex3BonusInstalled ? `
+                <span class="f1-ex3-eq f1-fade-in">=</span>
+                <span class="f1-ex3-whole-one num-font f1-fade-in">1</span>
+              ` : ''}
+            </div>
+            ${local.ex3BonusInstalled ? `
+              <div class="f1-ex3-saved-ans f1-fade-in">
+                <span>装好3片时：</span>
+                ${renderFracDisplay(3, 4, { size: 'sm' })}
+              </div>
             ` : ''}
-          </svg>
-        </div>
-
-        <!-- Live Fraction Readout + S3 Writing Order Demo Copy -->
-        <div class="f1-ex3-readout">
-          <div class="f1-ex3-main-stat">
-            ${cnt === 0 ? `<span class="f1-ex3-zero">已安装 <strong>0</strong> 片</span>` : `
-              <span class="f1-ex3-unit-txt">${cnt} 个四分之一 =</span>
-              ${renderFracDisplay(cnt, denom, {
-                size: 'lg',
-                hlDen: vStage === 1 || vStage === 3,
-                hlNum: vStage === 2 || vStage === 3,
-                hlBar: vStage === 3
-              })}
-            `}
           </div>
+        ` : ''}
 
-          ${(local.ex3WriteStageAnim > 0 || local.ex3WriteDemoDone) ? `
-            <div class="f1-ex3-write-demo">
-              <div class="f1-ex3-write-lbl">书写顺序</div>
-              ${renderFracDisplay(3, 4, {
-                size: 'sm',
-                showBar: local.ex3WriteDemoDone || local.ex3WriteStageAnim >= 1,
-                showDen: local.ex3WriteDemoDone || local.ex3WriteStageAnim >= 2,
-                showNum: local.ex3WriteDemoDone || local.ex3WriteStageAnim >= 3,
-                hlBar: local.ex3WriteStageAnim === 1,
-                hlDen: local.ex3WriteStageAnim === 2 || local.ex3WriteStageAnim === 4,
-                hlNum: local.ex3WriteStageAnim === 3 || local.ex3WriteStageAnim === 4
-              })}
-              <span class="f1-ex3-read-txt">${local.ex3WriteDemoDone || local.ex3WriteStageAnim >= 4 ? '读作：四分之三' : '先线→分母→分子'}</span>
+        ${showInputArea ? `
+          <div class="f1-ex3-input-row f1-fade-in">
+            <div class="f1-ex3-input-prompt">用分数表示已经完成的部分。</div>
+            <div class="f1-ex1-inline-frac">
+              <button class="f1-ex1-inline-box num-font ${numBoxCls}" data-kb="ex3Num" type="button" aria-label="分子">${numVal || ''}</button>
+              <div class="f1-ex1-inline-bar" aria-hidden="true"></div>
+              <button class="f1-ex1-inline-box num-font ${denBoxCls}" data-kb="ex3Den" type="button" aria-label="分母">${denVal || ''}</button>
             </div>
-          ` : ''}
+          </div>
+        ` : ''}
 
-          ${cnt > 0 && !locked && !local.ex3TeachingAnim ? `
-            <button class="f1-mini-reset" id="btn-ex3-reset" type="button">重新安装</button>
-          ` : ''}
-        </div>
+        ${locked && vStage >= 1 && vStage < 3 ? `
+          <div class="f1-ex3-input-row">
+            <div class="f1-ex3-input-prompt">你的答案</div>
+            ${renderFracDisplay(3, 4, {
+              size: 'lg',
+              hlDen: vStage === 1,
+              hlNum: vStage === 2
+            })}
+          </div>
+        ` : ''}
 
-        ${renderSubtitleStripHtml('')}
+        ${showSilentFallback ? `<div class="f1-silent-caption" id="f1-sub-text">${local.narrationSubtitle}</div>` : ''}
       </div>
-
-      ${renderInFlowFeedbackHtml(stepKey)}
     `;
 
-    // Click handler for current active pane (strictly sequential 0 -> 1 -> 2, locks during animation & audio)
-    mainEl.querySelectorAll('[data-pane]').forEach((el) => {
-      el.addEventListener('click', () => {
-        const idx = Number(el.dataset.pane);
-        if (locked || local.ex3TeachingAnim || idx !== local.ex3Installed || idx >= 3) return;
-        audio.tap();
-        local.ex3TeachingAnim = true;
-        local.ex3Installed = idx + 1;
-        render();
-
-        const cuesToRun = [];
-        if (local.ex3Installed === 1) {
-          cuesToRun.push(cueObj('ex3_s0', { postHoldMs: 550 }));
-        } else if (local.ex3Installed === 2) {
-          cuesToRun.push(cueObj('ex3_s1', { postHoldMs: 550 }));
-        } else if (local.ex3Installed === 3) {
-          cuesToRun.push(cueObj('ex3_s2', { postHoldMs: 500 }));
-          cuesToRun.push(cueObj('ex3_s3', {
-            postHoldMs: 650,
-            onEnter: () => { local.ex3WriteStageAnim = 1; render(); },
-            subCues: [
-              { ratio: 0.28, fn: () => { local.ex3WriteStageAnim = 2; render(); } },
-              { ratio: 0.52, fn: () => { local.ex3WriteStageAnim = 3; render(); } },
-              { ratio: 0.74, fn: () => { local.ex3WriteStageAnim = 4; render(); } }
-            ]
-          }));
+    // Helper: update pane highlights in-place (zero SVG remount, silky smooth!)
+    const setPaneHl = (panes) => {
+      local.ex3HlPanesAnim = panes;
+      const set = new Set(panes);
+      mainEl.querySelectorAll('[data-hl-pane]').forEach((el) => {
+        const i = Number(el.getAttribute('data-hl-pane'));
+        el.style.opacity = set.has(i) ? '1' : '0';
+        if (i >= (local.ex3BonusInstalled ? 4 : (local.ex3Installed || 0))) {
+          el.setAttribute('fill', set.has(i) ? 'rgba(251,191,36,0.16)' : 'none');
         }
-
-        local.narrationActive = true;
-        narrationSync.run({
-          cues: cuesToRun,
-          soundEnabled: Boolean(state.soundEnabled),
-          onStateChange: ({ mode, cue, notice }) => {
-            local.narrationMode = mode;
-            local.narrationNotice = notice || '';
-            if (cue) local.narrationSubtitle = cue.text;
-            syncNarrationDOM();
-            if (mode === 'blocked') render();
-          },
-          onComplete: () => {
-            local.narrationActive = false;
-            local.narrationMode = 'ended';
-            local.ex3TeachingAnim = false;
-            if (local.ex3Installed === 3) {
-              local.ex3WriteDemoDone = true;
-              local.ex3WriteStageAnim = 4;
-            }
-            session.persist();
-            render();
-          }
-        });
       });
-    });
+    };
 
-    mainEl.querySelector('#btn-ex3-reset')?.addEventListener('click', () => {
-      if (locked || local.ex3TeachingAnim) return;
+    // Helper: sequential 0..N-1 pane highlight sub-cues inside a single voice cue
+    const makeSeqPaneSubCues = (count, startRatio, stepRatio) => {
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        list.push({ ratio: startRatio + i * stepRatio, fn: () => setPaneHl([i]) });
+      }
+      list.push({ ratio: Math.min(0.95, startRatio + count * stepRatio), fn: () => setPaneHl(Array.from({ length: count }, (_, idx) => idx)) });
+      return list;
+    };
+
+    // State 1: Play entry guidance on first arrival
+    const playEnterCue = () => {
+      local.narrationActive = true;
+      local.ex3JustInstalledAnim = -1;
+      narrationSync.run({
+        cues: [
+          cueObj('ex3_enter', {
+            postHoldMs: 140,
+            onEnter: () => setPaneHl([]),
+            subCues: [
+              { ratio: 0.28, fn: () => setPaneHl([0]) },
+              { ratio: 0.37, fn: () => setPaneHl([1]) },
+              { ratio: 0.46, fn: () => setPaneHl([2]) },
+              { ratio: 0.55, fn: () => setPaneHl([3]) },
+              { ratio: 0.68, fn: () => setPaneHl([]) }
+            ]
+          })
+        ],
+        soundEnabled: Boolean(state.soundEnabled),
+        onStateChange: ({ mode, cue, notice }) => {
+          local.narrationMode = mode;
+          local.narrationNotice = notice || '';
+          if (cue) local.narrationSubtitle = cue.text;
+          syncNarrationDOM();
+          if (mode === 'blocked' || mode === 'silent' || mode === 'fallback') render();
+        },
+        onComplete: () => {
+          local.narrationActive = false;
+          local.narrationMode = 'ended';
+          local.ex3ReadyToTap = true;
+          setPaneHl([]);
+          render();
+        }
+      });
+    };
+
+    if (!locked && cnt === 0 && !local.ex3EntrySpoken) {
+      local.ex3EntrySpoken = true;
+      playEnterCue();
+    }
+
+    // Install pane 0, 1, or 2 (strictly sequential, locks during audio+anim, in-place digit update for 1->2->3!)
+    const handlePaneInstall = (idx) => {
+      if (locked || local.ex3TeachingAnim || idx !== (local.ex3Installed || 0) || idx >= 3) return;
       audio.tap();
       narrationSync.stop();
-      local.ex3Installed = 0;
-      local.ex3WriteDemoDone = false;
-      local.ex3WriteStageAnim = 0;
-      local.ex3Q1 = '';
-      local.ex3Q2 = '';
-      local.feedback = null;
-      local.narrationSubtitle = '';
-      session.persist();
-      render();
+      stopAnimState(animState);
+      local.ex3TeachingAnim = true;
+      local.ex3ReadyToTap = true;
+      local.ex3Installed = idx + 1;
+      local.ex3JustInstalledAnim = idx;
+      local.ex3HlPanesAnim = [];
+      local.narrationActive = true;
+
+      // For pane 2 & 3 (idx 1 & 2), update the window SVG and ONLY the counting digit in-place so "个 1/4" NEVER disappears!
+      if (idx >= 1 && mainEl.querySelector('#ex3-count-digit')) {
+        const host = mainEl.querySelector('#ex3-window-host');
+        const tip = mainEl.querySelector('#ex3-pane-tip');
+        if (tip) tip.remove();
+        if (host) {
+          host.innerHTML = renderTempleWindowSvg({
+            uid: 'ex3tw',
+            installedCount: local.ex3Installed,
+            clickableIdx: -1,
+            breatheIdx: -1,
+            hlPanes: [],
+            justInstalledIdx: idx,
+            windowGleam: false
+          });
+        }
+        const digitEl = mainEl.querySelector('#ex3-count-digit');
+        if (digitEl) {
+          digitEl.textContent = String(local.ex3Installed);
+          digitEl.classList.remove('is-pop');
+          void digitEl.offsetWidth;
+          digitEl.classList.add('is-pop');
+        }
+      } else {
+        // Pane 0: keep expression hidden until "四分之一" is spoken, so re-render window now with pane 0 installed
+        const host = mainEl.querySelector('#ex3-window-host');
+        const tip = mainEl.querySelector('#ex3-pane-tip');
+        if (tip) tip.remove();
+        if (host) {
+          host.innerHTML = renderTempleWindowSvg({
+            uid: 'ex3tw',
+            installedCount: 1,
+            clickableIdx: -1,
+            breatheIdx: -1,
+            hlPanes: [],
+            justInstalledIdx: 0,
+            windowGleam: false
+          });
+        }
+      }
+
+      const installedNow = local.ex3Installed;
+      let cueSpec;
+      if (installedNow === 1) {
+        cueSpec = cueObj('ex3_p1', {
+          postHoldMs: 180,
+          subCues: [
+            {
+              ratio: 0.72,
+              fn: () => {
+                setPaneHl([0]);
+                // Reveal "1个 1/4" right on "四分之一"
+                if (!mainEl.querySelector('#ex3-expr-bar')) {
+                  const stage = mainEl.querySelector('.f1-ex3-stage');
+                  const winWrap = mainEl.querySelector('.f1-ex3-window-wrap');
+                  if (stage && winWrap) {
+                    const bar = document.createElement('div');
+                    bar.className = 'f1-ex3-expr-bar f1-fade-in';
+                    bar.id = 'ex3-expr-bar';
+                    bar.innerHTML = `
+                      <div class="f1-ex3-expr-line">
+                        <span class="f1-ex3-count-digit num-font is-pop" id="ex3-count-digit">1</span>
+                        <span>个</span>
+                        ${renderFracDisplay(1, 4, { size: 'md' })}
+                      </div>
+                    `;
+                    winWrap.insertAdjacentElement('afterend', bar);
+                  }
+                }
+              }
+            }
+          ]
+        });
+      } else if (installedNow === 2) {
+        cueSpec = cueObj('ex3_p2', {
+          postHoldMs: 180,
+          subCues: [
+            { ratio: 0.48, fn: () => setPaneHl([0]) },
+            { ratio: 0.66, fn: () => setPaneHl([1]) },
+            { ratio: 0.82, fn: () => setPaneHl([0, 1]) }
+          ]
+        });
+      } else {
+        cueSpec = cueObj('ex3_p3', {
+          postHoldMs: 180,
+          subCues: [
+            { ratio: 0.14, fn: () => setPaneHl([0]) },
+            { ratio: 0.25, fn: () => setPaneHl([1]) },
+            { ratio: 0.36, fn: () => setPaneHl([2]) },
+            { ratio: 0.48, fn: () => setPaneHl([0, 1, 2]) },
+            { ratio: 0.70, fn: () => setPaneHl([]) }
+          ]
+        });
+      }
+
+      narrationSync.run({
+        cues: [cueSpec],
+        soundEnabled: Boolean(state.soundEnabled),
+        onStateChange: ({ mode, cue, notice }) => {
+          local.narrationMode = mode;
+          local.narrationNotice = notice || '';
+          if (cue) local.narrationSubtitle = cue.text;
+          syncNarrationDOM();
+          if (mode === 'blocked' || mode === 'silent' || mode === 'fallback') render();
+        },
+        onComplete: () => {
+          local.narrationActive = false;
+          local.narrationMode = 'ended';
+          local.ex3TeachingAnim = false;
+          local.ex3JustInstalledAnim = -1;
+          local.ex3HlPanesAnim = [];
+          if (local.ex3Installed === 3) {
+            local.ex3ReadyForInput = true;
+          }
+          session.persist();
+          render();
+        }
+      });
+    };
+
+    mainEl.querySelectorAll('[data-pane]').forEach((el) => {
+      el.addEventListener('click', () => handlePaneInstall(Number(el.dataset.pane)));
     });
 
-    mainEl.querySelectorAll('[data-q1]').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (locked) return;
-        audio.tap();
-        local.ex3Q1 = b.dataset.q1;
-        local.feedback = null;
-        render();
-      });
-    });
-    mainEl.querySelectorAll('[data-q2]').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (locked) return;
-        audio.tap();
-        local.ex3Q2 = b.dataset.q2;
-        local.feedback = null;
-        render();
-      });
-    });
-
+    // Post-correct full automatic verification (Den -> Num -> Unit + 1.5s hold -> Bonus 4th pane -> Unlock 继续)
     const startVerify = (isReplay = false) => {
+      local.ex3BonusInstalled = false;
+      local.ex3WindowGleamAnim = false;
+      local.ex3JustInstalledAnim = -1;
       local.ex3VerifyAnimStage = 1;
+      local.ex3HlPanesAnim = [];
       render();
       runMandatoryVerification({
         stepIdx: 2,
         stepKey,
         isReplay,
         cues: [
-          cueObj('ex3_3a', { postHoldMs: 550, onEnter: () => { local.ex3VerifyAnimStage = 1; render(); } }),
-          cueObj('ex3_3b', { postHoldMs: 550, onEnter: () => { local.ex3VerifyAnimStage = 2; render(); } }),
-          cueObj('ex3_3c', { postHoldMs: 600, onEnter: () => { local.ex3VerifyAnimStage = 3; render(); } }),
-          cueObj('ex3_3d', { postHoldMs: 700, onEnter: () => { local.ex3VerifyAnimStage = 4; render(); } })
-        ]
+          cueObj('ex3_ok_den', {
+            postHoldMs: 220,
+            onEnter: () => { local.ex3VerifyAnimStage = 1; local.ex3HlPanesAnim = []; render(); },
+            subCues: makeSeqPaneSubCues(4, 0.16, 0.14)
+          }),
+          cueObj('ex3_ok_num', {
+            postHoldMs: 220,
+            onEnter: () => { local.ex3VerifyAnimStage = 2; local.ex3HlPanesAnim = []; render(); },
+            subCues: makeSeqPaneSubCues(3, 0.16, 0.16)
+          }),
+          cueObj('ex3_ok_unit', {
+            postHoldMs: 1500, // Explicit spec: hold final 3/4 result ~1.5s before 4th-pane bonus!
+            onEnter: () => { local.ex3VerifyAnimStage = 3; local.ex3HlPanesAnim = [0, 1, 2]; render(); },
+            subCues: [
+              { ratio: 0.55, fn: () => setPaneHl([]) }
+            ]
+          }),
+          cueObj('ex3_bonus_1', {
+            postHoldMs: 200,
+            onEnter: () => {
+              local.ex3VerifyAnimStage = 4;
+              local.ex3HlPanesAnim = [];
+              render();
+            },
+            subCues: [
+              {
+                ratio: 0.45,
+                fn: () => {
+                  local.ex3BonusInstalled = true;
+                  local.ex3JustInstalledAnim = 3;
+                  local.ex3WindowGleamAnim = true;
+                  render();
+                }
+              }
+            ]
+          }),
+          cueObj('ex3_bonus_2', {
+            postHoldMs: 260,
+            onEnter: () => {
+              local.ex3BonusInstalled = true;
+              local.ex3JustInstalledAnim = -1;
+              local.ex3WindowGleamAnim = false;
+              local.ex3HlPanesAnim = [];
+              render();
+            },
+            subCues: [
+              { ratio: 0.12, fn: () => setPaneHl([0]) },
+              { ratio: 0.22, fn: () => setPaneHl([1]) },
+              { ratio: 0.32, fn: () => setPaneHl([2]) },
+              { ratio: 0.42, fn: () => setPaneHl([3]) },
+              { ratio: 0.56, fn: () => setPaneHl([0, 1, 2, 3]) },
+              { ratio: 0.78, fn: () => setPaneHl([]) }
+            ]
+          })
+        ],
+        onVisualStep: (st) => {
+          if (st === 'done') {
+            local.ex3BonusInstalled = true;
+            local.ex3VerifyAnimStage = 4;
+            local.ex3JustInstalledAnim = -1;
+            local.ex3WindowGleamAnim = false;
+            local.ex3HlPanesAnim = [];
+          }
+        }
       });
     };
-    replayFn = startVerify;
+
+    replayFn = () => {
+      if (locked) startVerify(true);
+      else if (cnt === 0) playEnterCue();
+      else if (cnt === 1) narrationSync.run({ cues: [cueObj('ex3_p1')], soundEnabled: Boolean(state.soundEnabled), onStateChange: ({ mode, cue, notice }) => { local.narrationMode = mode; local.narrationNotice = notice || ''; if (cue) local.narrationSubtitle = cue.text; syncNarrationDOM(); } });
+      else if (cnt === 2) narrationSync.run({ cues: [cueObj('ex3_p2')], soundEnabled: Boolean(state.soundEnabled), onStateChange: ({ mode, cue, notice }) => { local.narrationMode = mode; local.narrationNotice = notice || ''; if (cue) local.narrationSubtitle = cue.text; syncNarrationDOM(); } });
+      else if (cnt === 3) narrationSync.run({ cues: [cueObj('ex3_p3')], soundEnabled: Boolean(state.soundEnabled), onStateChange: ({ mode, cue, notice }) => { local.narrationMode = mode; local.narrationNotice = notice || ''; if (cue) local.narrationSubtitle = cue.text; syncNarrationDOM(); } });
+    };
+
+    // Wrong-answer targeted guidance (no red popup, no reset of installed glass, never clears correct digit, never blocks editing/re-checking!)
+    const playWrongGuide = (field) => {
+      local.ex3WrongField = field;
+      local.narrationActive = false;
+      render();
+      const cueId = field === 'den' ? 'ex3_err_den' : 'ex3_err_num';
+      const subCues = field === 'den'
+        ? makeSeqPaneSubCues(4, 0.18, 0.15)
+        : makeSeqPaneSubCues(3, 0.18, 0.18);
+      narrationSync.run({
+        cues: [cueObj(cueId, { postHoldMs: 180, subCues })],
+        soundEnabled: Boolean(state.soundEnabled),
+        onStateChange: ({ mode, cue, notice }) => {
+          local.narrationMode = mode;
+          local.narrationNotice = notice || '';
+          if (cue) local.narrationSubtitle = cue.text;
+          syncNarrationDOM();
+          if (mode === 'blocked' || mode === 'silent' || mode === 'fallback') render();
+        },
+        onComplete: () => {
+          local.narrationMode = 'ended';
+          local.ex3HlPanesAnim = [];
+          render();
+        }
+      });
+    };
 
     const doCheck = () => {
-      const ok1 = local.ex3Q1 === 'A';
-      const ok2 = local.ex3Q2 === 'B';
-      if (ok1 && ok2) {
+      keypad.close();
+      narrationSync.stop();
+      local.narrationActive = false;
+      local.activeBlankKey = null;
+      const n = parsePosInt(local.ex3Num);
+      const d = parsePosInt(local.ex3Den);
+      if (n === 3 && d === 4) {
         audio.correct();
         recordFirstAttempt(2, true);
-        local.feedback = { ok: true, head: '回答正确！', msg: '分母表示平均分成的份数，分子表示取的份数。' };
+        local.ex3WrongField = '';
+        local.feedback = { ok: true, head: '回答正确！', msg: '' };
         if (local.explained[stepKey]) {
           local.ex3VerifyAnimStage = 4;
+          local.ex3BonusInstalled = true;
           finalizeStepDone(2);
           render();
         } else {
@@ -1739,19 +2131,29 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       } else {
         audio.gentleWrong();
         recordFirstAttempt(2, false);
-        const msg = !ok1
-          ? '看看整扇窗的玻璃区域一共有几个一样大的格子。'
-          : '读的时候先读下面的数，再读“分之”，最后读上面的数。';
-        local.feedback = { ok: false, head: '再检查一下', msg };
-        render();
+        // Guide denominator first if wrong (or both wrong); otherwise guide numerator
+        if (d !== 4) {
+          playWrongGuide('den');
+        } else {
+          playWrongGuide('num');
+        }
       }
     };
 
+    if (showInputArea) {
+      bindFractionInputs(mainEl, 'ex3Num', 'ex3Den',
+        () => local.ex3Num, (v) => { local.ex3Num = v; if (local.ex3WrongField === 'num') local.ex3WrongField = ''; },
+        () => local.ex3Den, (v) => { local.ex3Den = v; if (local.ex3WrongField === 'den') local.ex3WrongField = ''; },
+        { locked, onCheck: doCheck, emptyPlaceholder: '' }
+      );
+    }
+
     bindVoiceControls(mainEl);
+    const ready = showInputArea && parsePosInt(local.ex3Num) !== null && parsePosInt(local.ex3Den) !== null;
     renderMinimalFooter(footerEl, {
       stepKey,
-      ready: readyForQ && Boolean(local.ex3Q1) && Boolean(local.ex3Q2),
-      missingMsg: !readyForQ ? `请先依次安装 3 片彩色玻璃（当前已装 ${cnt}/3 片）` : '完成两道小题后点击检查',
+      ready,
+      missingMsg: '',
       onCheck: doCheck,
       onContinue: () => session.advanceNext(),
       onRetry: () => { local.feedback = null; render(); }
@@ -1759,129 +2161,254 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   }
 
   /* ==========================================================================
-     STEP 3 — 学例题 4/4｜巡检机器人 (§7)
+     STEP 3 — 学例题 4/4｜机器人巡检进度（共同的数学关系）
+     Flow: Click breathing robot -> continuous patrol 3/4 segments -> input fraction below ->
+           auto 6-cue comparison reusing Step 3's exact 3-pane temple window -> 继续
      ========================================================================== */
   function renderStep3(mainEl, footerEl) {
     const stepKey = 'ex4';
     const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-    const rx = local.ex4Walked && !local.ex4WalkingAnim ? 224 : local.ex4PosAnim;
-    const vStage = local.ex4VerifyAnimStage;
+    const walked = Boolean(local.ex4Walked);
+    const walking = Boolean(local.ex4WalkingAnim);
+    const rx = walked && !walking ? 222 : (local.ex4PosAnim || 36);
+    const vStage = local.ex4VerifyAnimStage || 0;
 
-    // Track: x=32, 96, 160, 224, 288 (4 equal 64u segments, NO numbers 0..4!)
-    const showGlass = locked && vStage >= 2;
-    const showAbstract = locked && vStage >= 3;
-    const svgH = showAbstract ? 250 : (showGlass ? 174 : 114);
+    if (state.soundEnabled) {
+      narrationSync.preload([
+        'ex4_enter', 'ex4_paused', 'ex4_err_den', 'ex4_err_num',
+        'ex4_ok_1', 'ex4_ok_2', 'ex4_ok_3', 'ex4_ok_4', 'ex4_ok_5', 'ex4_ok_6'
+      ].map((k) => T07_L1_AUDIO[k]?.url));
+    }
+
+    const canTapRobot = !locked && !walked && !walking;
+    const showInputArea = !locked && walked && !walking;
+    const showRouteFrac = locked && vStage >= 2;
+    const showCompareWin = locked && vStage >= 3;
+    const showRelationPill = locked && vStage >= 5;
+
+    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+    const voicePillInner = local.narrationMode === 'playing'
+      ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
+      : (local.narrationMode === 'blocked'
+        ? '<span>▶ 点击播放讲解</span>'
+        : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
+          ? '<span>图示讲解中</span>'
+          : '<span>↺ 重听</span>'));
+
+    const denVal = local.ex4Den;
+    const numVal = local.ex4Num;
+    const denPulse = showInputArea && (
+      local.ex4WrongField === 'den' ||
+      (!local.ex4WrongField && !denVal && local.activeBlankKey !== 'ex4Den' && local.activeBlankKey !== 'ex4Num')
+    );
+    const numPulse = showInputArea && (
+      local.ex4WrongField === 'num' ||
+      (!local.ex4WrongField && Boolean(denVal) && !numVal && local.activeBlankKey !== 'ex4Num' && local.activeBlankKey !== 'ex4Den')
+    );
+    const denBoxCls = local.activeBlankKey === 'ex4Den'
+      ? 'is-active'
+      : (denPulse ? 'is-den-pulse' : (local.ex4WrongField === 'den' ? 'is-wrong' : ''));
+    const numBoxCls = local.activeBlankKey === 'ex4Num'
+      ? 'is-active'
+      : (numPulse ? 'is-num-pulse' : (local.ex4WrongField === 'num' ? 'is-wrong' : ''));
+
+    // 5 nodes at x=36, 98, 160, 222, 284 (4 strictly equal 62u segments, NO numbers 0..4!)
+    const NODES = [36, 98, 160, 222, 284];
+    const hlSegSet = new Set(Array.isArray(local.ex4HlSegsAnim) ? local.ex4HlSegsAnim : []);
+
+    const routeSvgHtml = `
+      <svg id="ex4-svg" class="f1-svg" viewBox="0 0 320 98" role="img" aria-label="机器人巡检路线图">
+        <!-- Subtle corridor track deck -->
+        <rect x="16" y="46" width="288" height="28" rx="9" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.1"/>
+
+        <!-- Segment highlight overlays (0..3) -->
+        ${[0, 1, 2, 3].map((i) => {
+          const x1 = NODES[i];
+          const x2 = NODES[i + 1];
+          const isHl = hlSegSet.has(i);
+          return `
+            <line data-hl-seg="${i}" x1="${x1 + 2}" y1="60" x2="${x2 - 2}" y2="60"
+              stroke="#F59E0B" stroke-width="12" stroke-linecap="round"
+              style="opacity:${isHl ? 0.42 : 0};transition:opacity 0.2s ease;" pointer-events="none"/>
+          `;
+        }).join('')}
+
+        <!-- Full gray baseline track x=36..284 -->
+        <line x1="36" y1="60" x2="284" y2="60" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+
+        <!-- Continuous walked blue trail synced to robot rx -->
+        <line id="ex4-trail" x1="36" y1="60" x2="${rx.toFixed(1)}" y2="60" stroke="#2563EB" stroke-width="6.4" stroke-linecap="round"/>
+
+        <!-- 5 crisp equal-spacing nodes (NO numbers 0..4!) -->
+        ${NODES.map((bx, i) => `
+          <line x1="${bx}" y1="53" x2="${bx}" y2="67" stroke="#334155" stroke-width="1.8"/>
+          <circle cx="${bx}" cy="60" r="3.4" fill="${bx <= rx + 0.5 && (walked || walking) ? '#EFF6FF' : '#FFFFFF'}" stroke="${bx <= rx + 0.5 && (walked || walking) ? '#1D4ED8' : '#334155'}" stroke-width="1.6"/>
+        `).join('')}
+
+        <!-- Start / End labels only -->
+        <text x="36" y="88" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">起点</text>
+        <text x="284" y="88" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">终点</text>
+
+        <!-- Clickable Inspection Robot (breathes gently before patrol!) -->
+        <g id="ex4-bot" transform="translate(${rx.toFixed(1)}, 31)"
+           class="${canTapRobot ? 'f1-breathe-target' : ''}"
+           ${canTapRobot ? 'style="cursor:pointer;" role="button" tabindex="0" aria-label="点击机器人，开始巡检"' : ''}>
+          ${canTapRobot ? `<rect x="-22" y="-26" width="44" height="44" fill="transparent"/>` : ''}
+          <line x1="0" y1="-12" x2="0" y2="-18" stroke="#1E3557" stroke-width="1.7"/>
+          <circle cx="0" cy="-19.5" r="2.8" fill="#F59E0B"/>
+          <rect x="-13" y="-12" width="26" height="17" rx="5.5" fill="#1E3A5F" stroke="#0F172A" stroke-width="1.2"/>
+          <rect x="-8.5" y="-8.5" width="17" height="8.5" rx="2.5" fill="#93C5FD"/>
+          <circle cx="-4" cy="-4.3" r="1.5" fill="#0F172A"/>
+          <circle cx="4" cy="-4.3" r="1.5" fill="#0F172A"/>
+          <circle cx="-6.5" cy="7.5" r="3.5" fill="#334155"/>
+          <circle cx="6.5" cy="7.5" r="3.5" fill="#334155"/>
+        </g>
+      </svg>
+    `;
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">巡检机器人的工作路线被平均分成4段。机器人走完其中3段，它已经走过全程的几分之几？</h1>
+      <h1 class="duo-prompt-stem">机器人的巡检路线平均分成了4段。观察机器人走过的路线，它已经走过全程的几分之几？</h1>
 
-      ${local.ex4Walked && !local.ex4WalkingAnim ? `
-        <div class="f1-ans-card">
-          <div class="f1-ans-title">已走过全程的几分之几？</div>
-          <div class="f1-ans-row-center">
-            ${renderFracInput('ex4Num', 'ex4Den', local.ex4Num, local.ex4Den, {
-              activeKey: local.activeBlankKey,
-              locked,
-              checked,
-              numOk: parsePosInt(local.ex4Num) === 3,
-              denOk: parsePosInt(local.ex4Den) === 4
-            })}
-          </div>
-        </div>
-      ` : ''}
-
-      <div class="f1-stage-card">
-        <div class="cr-canvas-plain">
-          <svg id="ex4-svg" class="f1-svg" viewBox="0 0 320 ${svgH}" role="img" aria-label="巡检机器人路线图">
-            <!-- Campus corridor subtle track deck -->
-            <rect x="16" y="48" width="288" height="32" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.1"/>
-            <!-- Full gray-blue track x=32..288 (always preserved) -->
-            <line x1="32" y1="64" x2="288" y2="64" stroke="${vStage === 1 ? '#64748B' : '#94A3B8'}" stroke-width="6" stroke-linecap="round"/>
-            <!-- Walked teal-blue continuous trail from 32 to rx -->
-            <line id="ex4-trail" x1="32" y1="64" x2="${rx.toFixed(1)}" y2="64" stroke="#2563EB" stroke-width="6.4" stroke-linecap="round"/>
-
-            <!-- 5 exact boundary ticks (NO numbers 0,1,2,3,4!) -->
-            ${[32, 96, 160, 224, 288].map((bx) => `
-              <line x1="${bx}" y1="56" x2="${bx}" y2="72" stroke="#334155" stroke-width="2"/>
-              <circle cx="${bx}" cy="64" r="3" fill="#FFF" stroke="#334155" stroke-width="1.4"/>
-            `).join('')}
-
-            <!-- Start / End labels only -->
-            <text x="32" y="94" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">起点</text>
-            <text x="288" y="94" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">终点</text>
-            ${locked && vStage >= 1 ? `<text x="160" y="102" text-anchor="middle" font-size="11" font-weight="800" fill="#1E4E8C">全程平均分成 4 段，走过 3 段 → 3/4</text>` : ''}
-
-            <!-- Cute inspection robot centered directly above rx -->
-            <g id="ex4-bot" transform="translate(${rx.toFixed(1)}, 34)">
-              <line x1="0" y1="-12" x2="0" y2="-18" stroke="#1E3557" stroke-width="1.6"/>
-              <circle cx="0" cy="-19.5" r="2.6" fill="#F59E0B"/>
-              <rect x="-12" y="-12" width="24" height="16" rx="5" fill="#1E3A5F" stroke="#0F172A" stroke-width="1.2"/>
-              <rect x="-8" y="-8.5" width="16" height="8" rx="2.5" fill="#93C5FD"/>
-              <circle cx="-3.8" cy="-4.5" r="1.4" fill="#0F172A"/>
-              <circle cx="3.8" cy="-4.5" r="1.4" fill="#0F172A"/>
-              <circle cx="-6" cy="7" r="3.4" fill="#334155"/>
-              <circle cx="6" cy="7" r="3.4" fill="#334155"/>
-            </g>
-
-            <!-- 4B: Flat 4-pane glass window comparison copy -->
-            ${showGlass ? `
-              <g class="f1-fade-in">
-                <text x="160" y="124" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569">刚才的玻璃窗（面积模型 · 4等份取3份）</text>
-                ${[0, 1, 2, 3].map((i) => `
-                  <rect x="${92 + i * 34}" y="132" width="34" height="30" fill="${i < 3 ? '#3B82F6' : '#E5EAF1'}" stroke="#1E3557" stroke-width="1.3"/>
-                `).join('')}
-              </g>
-            ` : ''}
-
-            <!-- 4C: Two normalized abstract structure bars ("各自的整体" — same mathematical structure, NOT length=area) -->
-            ${showAbstract ? `
-              <g class="f1-fade-in">
-                <rect x="16" y="176" width="288" height="68" rx="10" fill="#FBF8F1" stroke="#DFD2B7" stroke-width="1.1"/>
-                <text x="160" y="190" text-anchor="middle" font-size="10" font-weight="800" fill="#6E5A3E">共同的数学结构：各自的整体 → 平均分 4 份，取 3 份</text>
-                <!-- Bar 1: Route -->
-                <text x="26" y="209" font-size="10" font-weight="700" fill="#334155">路线</text>
-                ${[0, 1, 2, 3].map((i) => `<rect x="${60 + i * 44}" y="199" width="44" height="15" fill="${i < 3 ? '#3B82F6' : '#E5EAF1'}" stroke="#1E3557" stroke-width="1.1"/>`).join('')}
-                <!-- Bar 2: Window -->
-                <text x="26" y="230" font-size="10" font-weight="700" fill="#334155">玻璃</text>
-                ${[0, 1, 2, 3].map((i) => `<rect x="${60 + i * 44}" y="220" width="44" height="15" fill="${i < 3 ? '#3B82F6' : '#E5EAF1'}" stroke="#1E3557" stroke-width="1.1"/>`).join('')}
-                <!-- Shared 3/4 -->
-                <g transform="translate(256, 200)">
-                  <text x="16" y="12" text-anchor="middle" font-size="13" font-weight="900" fill="#1E4E8C">3</text>
-                  <line x1="6" y1="17" x2="26" y2="17" stroke="#1E4E8C" stroke-width="1.8"/>
-                  <text x="16" y="30" text-anchor="middle" font-size="13" font-weight="900" fill="#1E4E8C">4</text>
-                </g>
-              </g>
-            ` : ''}
-          </svg>
-        </div>
-
-        <div class="f1-action-bar">
-          ${!local.ex4Walked && !local.ex4WalkingAnim ? `
-            <div class="f1-inline-bubble"><span class="b2-float-tag">第一步</span> 点击「开始巡检」，观察机器人走过几段。</div>
-          ` : ''}
-          <button class="f1-tool-btn ${!local.ex4Walked && !local.ex4WalkingAnim ? 'b2-pill-breathe' : ''}" id="btn-ex4-walk" type="button" ${local.ex4WalkingAnim ? 'disabled' : ''}>
-            ${local.ex4WalkingAnim ? '巡检进行中…' : (local.ex4Walked ? '↺ 重新巡检' : '开始巡检')}
+      <div class="f1-stage-card f1-ex4-stage">
+        <div class="f1-stage-mini-bar">
+          ${locked
+            ? `<span class="f1-ok-chip">✓ 回答正确</span>`
+            : `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`}
+          <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''} ${local.narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制">
+            ${voicePillInner}
           </button>
         </div>
 
-        ${renderSubtitleStripHtml('')}
-      </div>
+        <!-- Route Card -->
+        <div class="f1-ex4-route-box ${local.ex4GroupHlAnim === 'route' ? 'is-group-hl' : ''}" id="ex4-route-box">
+          ${locked ? `<div class="f1-ex4-box-head"><span class="f1-ex4-box-title">巡检路线</span></div>` : ''}
+          <div class="f1-ex4-compare-row">
+            <div class="f1-ex4-compare-visual">
+              <div class="${canTapRobot ? 'f1-ex4-route-wrap' : ''}">
+                ${canTapRobot ? `<div class="f1-ex4-tip f1-fade-in">点击机器人，开始巡检。</div>` : ''}
+                ${routeSvgHtml}
+              </div>
+            </div>
+            ${showRouteFrac ? `
+              <div class="f1-ex4-compare-frac f1-fade-in">
+                ${renderFracDisplay(3, 4, {
+                  size: 'lg',
+                  hlDen: vStage === 5 && (local.ex4HlSegsAnim || []).length === 4,
+                  hlNum: vStage === 2 || (vStage === 5 && (local.ex4HlSegsAnim || []).length === 3)
+                })}
+              </div>
+            ` : ''}
+          </div>
+        </div>
 
-      ${renderInFlowFeedbackHtml(stepKey)}
+        <!-- Fraction Input STRICTLY BELOW the route (appears only after robot stops at segment 3!) -->
+        ${showInputArea ? `
+          <div class="f1-ex4-input-row f1-fade-in">
+            <div class="f1-ex4-input-prompt">已走过全程的几分之几？</div>
+            <div class="f1-ex1-inline-frac">
+              <button class="f1-ex1-inline-box num-font ${numBoxCls}" data-kb="ex4Num" type="button" aria-label="分子">${numVal || ''}</button>
+              <div class="f1-ex1-inline-bar" aria-hidden="true"></div>
+              <button class="f1-ex1-inline-box num-font ${denBoxCls}" data-kb="ex4Den" type="button" aria-label="分母">${denVal || ''}</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- Post-correct Comparison: Reuses Step 3's EXACT Greek Temple Window in 3-pane state (NEVER 4 panes!) -->
+        ${showCompareWin ? `
+          <div class="f1-ex4-win-box f1-fade-in ${local.ex4GroupHlAnim === 'window' ? 'is-group-hl' : ''}" id="ex4-win-box">
+            <div class="f1-ex4-box-head">
+              <span class="f1-ex4-box-title">刚才装好3片玻璃时</span>
+            </div>
+            <div class="f1-ex4-compare-row">
+              <div class="f1-ex4-compare-visual" style="max-width:210px;margin:0 auto;">
+                ${renderTempleWindowSvg({
+                  uid: 'ex4tw',
+                  installedCount: 3, // STRICTLY 3 panes installed, 4th empty!
+                  clickableIdx: -1,
+                  breatheIdx: -1,
+                  hlPanes: local.ex4HlWinPanesAnim || [],
+                  justInstalledIdx: -1,
+                  windowGleam: false,
+                  compact: true
+                })}
+              </div>
+              <div class="f1-ex4-compare-frac">
+                ${renderFracDisplay(3, 4, {
+                  size: 'lg',
+                  hlDen: vStage === 5 && (local.ex4HlWinPanesAnim || []).length === 4,
+                  hlNum: vStage === 5 && (local.ex4HlWinPanesAnim || []).length === 3
+                })}
+              </div>
+            </div>
+          </div>
+        ` : ''}
+
+        ${showRelationPill ? `<div class="f1-ex4-relation-pill f1-fade-in">平均分成4份，取其中3份</div>` : ''}
+
+        ${showSilentFallback ? `<div class="f1-silent-caption" id="f1-sub-text">${local.narrationSubtitle}</div>` : ''}
+      </div>
     `;
 
+    // In-place highlight helpers (zero SVG remount!)
+    const setSegHl = (segs) => {
+      local.ex4HlSegsAnim = segs;
+      const set = new Set(segs);
+      mainEl.querySelectorAll('[data-hl-seg]').forEach((el) => {
+        const i = Number(el.getAttribute('data-hl-seg'));
+        el.style.opacity = set.has(i) ? '0.44' : '0';
+      });
+    };
+    const setWinHl = (panes) => {
+      local.ex4HlWinPanesAnim = panes;
+      const set = new Set(panes);
+      mainEl.querySelectorAll('[data-hl-pane]').forEach((el) => {
+        const i = Number(el.getAttribute('data-hl-pane'));
+        el.style.opacity = set.has(i) ? '1' : '0';
+        if (i >= 3) el.setAttribute('fill', set.has(i) ? 'rgba(251,191,36,0.16)' : 'none');
+      });
+    };
+    const setGroupHl = (which) => {
+      local.ex4GroupHlAnim = which;
+      mainEl.querySelector('#ex4-route-box')?.classList.toggle('is-group-hl', which === 'route');
+      mainEl.querySelector('#ex4-win-box')?.classList.toggle('is-group-hl', which === 'window');
+    };
+
+    const playGuideCue = (cueId) => {
+      narrationSync.run({
+        cues: [cueObj(cueId, { postHoldMs: 140 })],
+        soundEnabled: Boolean(state.soundEnabled),
+        onStateChange: ({ mode, cue, notice }) => {
+          local.narrationMode = mode;
+          local.narrationNotice = notice || '';
+          if (cue) local.narrationSubtitle = cue.text;
+          syncNarrationDOM();
+          if (mode === 'blocked' || mode === 'silent' || mode === 'fallback') render();
+        },
+        onComplete: () => {
+          local.narrationMode = 'ended';
+          syncNarrationDOM();
+        }
+      });
+    };
+
+    if (!locked && !walked && !local.ex4EntrySpoken) {
+      local.ex4EntrySpoken = true;
+      playGuideCue('ex4_enter');
+    }
+
+    // Click robot -> smooth continuous travel across 3 equal segments with brief node pauses -> pause & play ex4_paused + show fraction input!
     const runWalkAnim = () => {
-      if (local.ex4WalkingAnim) return;
+      if (!canTapRobot) return;
       audio.tap();
+      narrationSync.stop();
       stopAnimState(animState);
       local.ex4WalkingAnim = true;
-      local.ex4PosAnim = 32;
+      local.ex4PosAnim = 36;
       render();
 
-      const segStops = [32, 96, 160, 224];
-      const segDur = 620;
-      const pauseDur = 240;
+      const segStops = [36, 98, 160, 222];
+      const segDur = 640;
+      const pauseDur = 260;
       let segIdx = 0;
 
       const animateSegment = () => {
@@ -1895,7 +2422,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           local.ex4PosAnim = curX;
           const bot = container.querySelector('#ex4-bot');
           const trail = container.querySelector('#ex4-trail');
-          if (bot) bot.setAttribute('transform', `translate(${curX.toFixed(1)}, 34)`);
+          if (bot) bot.setAttribute('transform', `translate(${curX.toFixed(1)}, 31)`);
           if (trail) trail.setAttribute('x2', curX.toFixed(1));
           if (p < 1) {
             animState.rafId = requestAnimationFrame(frame);
@@ -1908,10 +2435,11 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               animState.timers.push(setTimeout(() => {
                 local.ex4WalkingAnim = false;
                 local.ex4Walked = true;
-                local.ex4PosAnim = 224;
+                local.ex4PosAnim = 222;
                 session.persist();
                 render();
-              }, 260));
+                playGuideCue('ex4_paused');
+              }, 240));
             }
           }
         };
@@ -1920,35 +2448,166 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       animateSegment();
     };
 
-    mainEl.querySelector('#btn-ex4-walk')?.addEventListener('click', runWalkAnim);
+    const botEl = mainEl.querySelector('#ex4-bot');
+    if (botEl && canTapRobot) {
+      botEl.addEventListener('click', runWalkAnim);
+      botEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          runWalkAnim();
+        }
+      });
+    }
 
+    // 6-cue synchronized post-correct verification & transfer comparison
     const startVerify = (isReplay = false) => {
       local.ex4VerifyAnimStage = 1;
+      local.ex4HlSegsAnim = [];
+      local.ex4HlWinPanesAnim = [];
+      local.ex4GroupHlAnim = '';
       render();
       runMandatoryVerification({
         stepIdx: 3,
         stepKey,
         isReplay,
         cues: [
-          cueObj('ex4_4a', { postHoldMs: 550, onEnter: () => { local.ex4VerifyAnimStage = 1; render(); } }),
-          cueObj('ex4_4b', { postHoldMs: 650, onEnter: () => { local.ex4VerifyAnimStage = 2; render(); } }),
-          cueObj('ex4_4c', { postHoldMs: 750, onEnter: () => { local.ex4VerifyAnimStage = 3; render(); } })
-        ]
+          // 1. 机器人的整条路线被平均分成了4段。
+          cueObj('ex4_ok_1', {
+            postHoldMs: 180,
+            onEnter: () => { local.ex4VerifyAnimStage = 1; setSegHl([]); },
+            subCues: [
+              { ratio: 0.22, fn: () => setSegHl([0]) },
+              { ratio: 0.38, fn: () => setSegHl([1]) },
+              { ratio: 0.54, fn: () => setSegHl([2]) },
+              { ratio: 0.70, fn: () => setSegHl([3]) },
+              { ratio: 0.86, fn: () => setSegHl([0, 1, 2, 3]) }
+            ]
+          }),
+          // 2. 它已经走过了其中3段，也就是全程的四分之三。
+          cueObj('ex4_ok_2', {
+            postHoldMs: 220,
+            onEnter: () => { local.ex4VerifyAnimStage = 2; local.ex4HlSegsAnim = []; render(); },
+            subCues: [
+              { ratio: 0.14, fn: () => setSegHl([0]) },
+              { ratio: 0.28, fn: () => setSegHl([1]) },
+              { ratio: 0.42, fn: () => setSegHl([2]) },
+              { ratio: 0.58, fn: () => setSegHl([0, 1, 2]) }
+            ]
+          }),
+          // 3. 还记得刚才装好3片玻璃时的样子吗？
+          cueObj('ex4_ok_3', {
+            postHoldMs: 220,
+            onEnter: () => {
+              local.ex4VerifyAnimStage = 3;
+              local.ex4HlSegsAnim = [];
+              local.ex4HlWinPanesAnim = [];
+              render();
+            }
+          }),
+          // 4. 一个表示走过的路程，一个表示装好的玻璃面积。
+          cueObj('ex4_ok_4', {
+            postHoldMs: 200,
+            onEnter: () => { local.ex4VerifyAnimStage = 4; setGroupHl('route'); },
+            subCues: [
+              { ratio: 0.50, fn: () => setGroupHl('window') },
+              { ratio: 0.92, fn: () => setGroupHl('') }
+            ]
+          }),
+          // 5. 虽然是不同的事情，但都是平均分成4份，取其中3份。
+          cueObj('ex4_ok_5', {
+            postHoldMs: 240,
+            onEnter: () => {
+              local.ex4VerifyAnimStage = 5;
+              local.ex4GroupHlAnim = '';
+              local.ex4HlSegsAnim = [];
+              local.ex4HlWinPanesAnim = [];
+              render();
+            },
+            subCues: [
+              { ratio: 0.40, fn: () => { setSegHl([0, 1, 2, 3]); setWinHl([0, 1, 2, 3]); } },
+              { ratio: 0.72, fn: () => { setSegHl([0, 1, 2]); setWinHl([0, 1, 2]); } }
+            ]
+          }),
+          // 6. 原来，同一个分数，可以表示不同生活场景中的数量关系。
+          cueObj('ex4_ok_6', {
+            postHoldMs: 320,
+            onEnter: () => {
+              local.ex4VerifyAnimStage = 6;
+              local.ex4HlSegsAnim = [];
+              local.ex4HlWinPanesAnim = [];
+              local.ex4GroupHlAnim = '';
+              render();
+            }
+          })
+        ],
+        onVisualStep: (st) => {
+          if (st === 'done') {
+            local.ex4VerifyAnimStage = 6;
+            local.ex4HlSegsAnim = [];
+            local.ex4HlWinPanesAnim = [];
+            local.ex4GroupHlAnim = '';
+          }
+        }
       });
     };
-    replayFn = startVerify;
+
+    replayFn = () => {
+      if (locked) startVerify(true);
+      else if (!walked) playGuideCue('ex4_enter');
+      else playGuideCue('ex4_paused');
+    };
+
+    const playWrongGuide = (field) => {
+      local.ex4WrongField = field;
+      local.narrationActive = false;
+      render();
+      const cueId = field === 'den' ? 'ex4_err_den' : 'ex4_err_num';
+      const subCues = field === 'den'
+        ? [
+            { ratio: 0.18, fn: () => setSegHl([0]) },
+            { ratio: 0.34, fn: () => setSegHl([1]) },
+            { ratio: 0.50, fn: () => setSegHl([2]) },
+            { ratio: 0.66, fn: () => setSegHl([3]) },
+            { ratio: 0.82, fn: () => setSegHl([0, 1, 2, 3]) }
+          ]
+        : [
+            { ratio: 0.18, fn: () => setSegHl([0]) },
+            { ratio: 0.38, fn: () => setSegHl([1]) },
+            { ratio: 0.58, fn: () => setSegHl([2]) },
+            { ratio: 0.78, fn: () => setSegHl([0, 1, 2]) }
+          ];
+      narrationSync.run({
+        cues: [cueObj(cueId, { postHoldMs: 180, subCues })],
+        soundEnabled: Boolean(state.soundEnabled),
+        onStateChange: ({ mode, cue, notice }) => {
+          local.narrationMode = mode;
+          local.narrationNotice = notice || '';
+          if (cue) local.narrationSubtitle = cue.text;
+          syncNarrationDOM();
+          if (mode === 'blocked' || mode === 'silent' || mode === 'fallback') render();
+        },
+        onComplete: () => {
+          local.narrationMode = 'ended';
+          local.ex4HlSegsAnim = [];
+          render();
+        }
+      });
+    };
 
     const doCheck = () => {
       keypad.close();
+      narrationSync.stop();
+      local.narrationActive = false;
       local.activeBlankKey = null;
       const n = parsePosInt(local.ex4Num);
       const d = parsePosInt(local.ex4Den);
       if (n === 3 && d === 4) {
         audio.correct();
         recordFirstAttempt(3, true);
-        local.feedback = { ok: true, head: '回答正确！', msg: '不同的生活现象，可以具有相同的分数结构。' };
+        local.ex4WrongField = '';
+        local.feedback = { ok: true, head: '回答正确！', msg: '' };
         if (local.explained[stepKey]) {
-          local.ex4VerifyAnimStage = 3;
+          local.ex4VerifyAnimStage = 6;
           finalizeStepDone(3);
           render();
         } else {
@@ -1957,26 +2616,28 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       } else {
         audio.gentleWrong();
         recordFirstAttempt(3, false);
-        let msg = '先看路线一共平均分成几段，再看机器人走过了几段。';
-        if (n === 3 && d === 5) msg = '数一数相邻两个边界点之间，有几段相同长度的路线。';
-        else if (n === 4 && d === 3) msg = '分母表示全程平均分成几段，分子表示走过几段。';
-        local.feedback = { ok: false, head: '再数一数', msg };
-        render();
+        if (d !== 4) {
+          playWrongGuide('den');
+        } else {
+          playWrongGuide('num');
+        }
       }
     };
 
-    bindFractionInputs(mainEl, 'ex4Num', 'ex4Den',
-      () => local.ex4Num, (v) => { local.ex4Num = v; },
-      () => local.ex4Den, (v) => { local.ex4Den = v; },
-      { locked, onCheck: doCheck }
-    );
-    bindVoiceControls(mainEl);
+    if (showInputArea) {
+      bindFractionInputs(mainEl, 'ex4Num', 'ex4Den',
+        () => local.ex4Num, (v) => { local.ex4Num = v; if (local.ex4WrongField === 'num') local.ex4WrongField = ''; },
+        () => local.ex4Den, (v) => { local.ex4Den = v; if (local.ex4WrongField === 'den') local.ex4WrongField = ''; },
+        { locked, onCheck: doCheck, emptyPlaceholder: '' }
+      );
+    }
 
-    const ready = local.ex4Walked && !local.ex4WalkingAnim && parsePosInt(local.ex4Num) !== null && parsePosInt(local.ex4Den) !== null;
+    bindVoiceControls(mainEl);
+    const ready = showInputArea && parsePosInt(local.ex4Num) !== null && parsePosInt(local.ex4Den) !== null;
     renderMinimalFooter(footerEl, {
       stepKey,
       ready,
-      missingMsg: !local.ex4Walked ? '请先点击「开始巡检」' : '填写分子和分母后点击检查',
+      missingMsg: '',
       onCheck: doCheck,
       onContinue: () => session.advanceNext(),
       onRetry: () => { local.feedback = null; render(); }
