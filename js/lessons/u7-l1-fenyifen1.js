@@ -2,22 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=201';
-import { createLessonSession } from '../lesson-session.js?v=201';
-import { clearLessonDraft } from '../storage.js?v=201';
-import { keypad } from '../keypad.js?v=201';
+import { audio } from '../audio.js?v=202';
+import { createLessonSession } from '../lesson-session.js?v=202';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=202';
+import { keypad } from '../keypad.js?v=202';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=201';
-import { renderCanvasTip } from '../u4-ui.js?v=201';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=201';
-import { narrationSync } from '../narration-sync.js?v=201';
-import { mountLessonOutro } from '../lesson-outro.js?v=201';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=201';
+} from '../lesson-kit.js?v=202';
+import { renderCanvasTip } from '../u4-ui.js?v=202';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=202';
+import { narrationSync } from '../narration-sync.js?v=202';
+import { mountLessonOutro } from '../lesson-outro.js?v=202';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=202';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -247,9 +247,12 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   let outroCtrl = null;
   let replayFn = null;
 
-  // Support deep-link directly to outro (#t07-l1/8) for instant preview & QA!
+  // Support deep-link directly to outro (#t07-l1/8) or any lesson step (#t07-l1/0..7)
   const directJump = window.__OLYMPUS_DIRECT_STEP__;
   const jumpToOutro = Boolean(directJump && directJump.lessonId === 't07-l1' && directJump.step === TOTAL_STEPS);
+  const directLessonStep = (directJump && directJump.lessonId === 't07-l1' && Number.isInteger(directJump.step) && directJump.step >= 0 && directJump.step < TOTAL_STEPS)
+    ? directJump.step
+    : null;
   if (jumpToOutro) {
     window.__OLYMPUS_DIRECT_STEP__ = null;
   }
@@ -308,6 +311,15 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     local.correctCount = TOTAL_STEPS;
   } else if (jumpToOutro) {
     local.phase = 'outro';
+  } else if (local.phase === 'outro' || local.phase === 'victory') {
+    // Auto-recover from any stale completed/outro draft so re-entering the lesson ALWAYS starts fresh!
+    clearLessonDraft('t07-l1');
+    const fresh = makeInitialLocal();
+    Object.keys(local).forEach((k) => { delete local[k]; });
+    Object.assign(local, fresh);
+    if (directLessonStep !== null) local.step = directLessonStep;
+  } else if (directLessonStep !== null) {
+    local.phase = 'lesson';
   }
 
   function recordFirstAttempt(idx, ok) {
@@ -367,6 +379,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   function finishLesson() {
     cleanupActive();
     keypad.close();
+    clearLessonDraft('t07-l1');
+    clearActiveLessonId();
     local.phase = 'victory';
     local.step = TOTAL_STEPS;
     audio.playConfettiCelebration();
@@ -2354,10 +2368,16 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       ],
       onCompletedOnce: () => {
         local.outroCompletedOnce = true;
-        session.persist();
       },
       onBack: () => {
-        session.leave();
+        cleanupActive();
+        keypad.close();
+        clearLessonDraft('t07-l1');
+        clearActiveLessonId();
+        onBack();
+      },
+      onRestart: () => {
+        restartLesson();
       },
       onFinish: () => {
         finishLesson();

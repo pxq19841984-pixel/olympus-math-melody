@@ -7,9 +7,9 @@
 // - First-time mandatory lock: CTA shows "正在回顾，请观察…" until final cue finishes, then unlocks "完成本节"
 // - Silent/audio-error fallback ensures completion never deadlocks; replay never re-locks CTA
 
-import { audio } from './audio.js?v=201';
-import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=201';
-import { narrationSync } from './narration-sync.js?v=201';
+import { audio } from './audio.js?v=202';
+import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=202';
+import { narrationSync } from './narration-sync.js?v=202';
 
 /**
  * Mount a reusable post-lesson God Monologue + Knowledge Web screen.
@@ -194,7 +194,8 @@ export function mountLessonOutro(container, cfg) {
       </main>
 
       <footer class="duo-footer outro-footer">
-        <div class="duo-footer-inner">
+        <div class="duo-footer-inner outro-footer-row">
+          ${typeof cfg.onRestart === 'function' ? `<button class="outro-restart-btn" id="btn-outro-restart" type="button" ${unlocked ? '' : 'style="display:none;"'}>↺ 重做本节</button>` : ''}
           <button class="duo-cta-btn ${unlocked ? 'is-ok' : 'is-disabled'}" id="btn-outro-finish" type="button" ${unlocked ? '' : 'disabled'}>
             ${unlocked ? '完成本节' : '正在回顾，请观察…'}
           </button>
@@ -209,6 +210,7 @@ export function mountLessonOutro(container, cfg) {
   const noticeChip = container.querySelector('#outro-notice-chip');
   const subTextEl = container.querySelector('#outro-subtitle-text');
   const finishBtn = container.querySelector('#btn-outro-finish');
+  const restartBtn = container.querySelector('#btn-outro-restart');
 
   function setOn(id, on) {
     const el = container.querySelector(`#${id}`);
@@ -279,6 +281,7 @@ export function mountLessonOutro(container, cfg) {
     finishBtn.disabled = !unlocked;
     finishBtn.className = `duo-cta-btn ${unlocked ? 'is-ok' : 'is-disabled'}`;
     finishBtn.textContent = unlocked ? '完成本节' : '正在回顾，请观察…';
+    if (restartBtn) restartBtn.style.display = unlocked ? '' : 'none';
   }
 
   function resetVisForReplay() {
@@ -418,6 +421,15 @@ export function mountLessonOutro(container, cfg) {
     narrationSync.stop();
     cfg.onFinish?.();
   });
+
+  if (restartBtn && typeof cfg.onRestart === 'function') {
+    restartBtn.addEventListener('click', () => {
+      audio.tap();
+      destroyed = true;
+      narrationSync.stop();
+      cfg.onRestart();
+    });
+  }
 
   applyVis();
   syncVoicePill();

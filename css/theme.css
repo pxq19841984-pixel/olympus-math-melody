@@ -10721,6 +10721,31 @@ body.keypad-is-open .duo-main {
   padding: 10px 16px calc(12px + var(--safe-bottom)) !important;
 }
 
+.outro-footer-row {
+  display: flex;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 10px;
+}
+
+.outro-footer-row .duo-cta-btn {
+  flex: 1;
+}
+
+.outro-restart-btn {
+  flex: 0 0 auto;
+  height: 50px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1.2px solid rgba(227, 193, 120, 0.42);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FCE6B0;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 .outro-footer .duo-cta-btn.is-disabled {
   background: rgba(255, 255, 255, 0.12);
   color: rgba(255, 244, 218, 0.56);
