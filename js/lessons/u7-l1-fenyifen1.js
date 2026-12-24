@@ -2,22 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=209';
-import { createLessonSession } from '../lesson-session.js?v=209';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=209';
-import { keypad } from '../keypad.js?v=209';
+import { audio } from '../audio.js?v=210';
+import { createLessonSession } from '../lesson-session.js?v=210';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=210';
+import { keypad } from '../keypad.js?v=210';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=209';
-import { renderCanvasTip } from '../u4-ui.js?v=209';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=209';
-import { narrationSync } from '../narration-sync.js?v=209';
-import { mountLessonOutro } from '../lesson-outro.js?v=209';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=209';
+} from '../lesson-kit.js?v=210';
+import { renderCanvasTip } from '../u4-ui.js?v=210';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=210';
+import { narrationSync } from '../narration-sync.js?v=210';
+import { mountLessonOutro } from '../lesson-outro.js?v=210';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=210';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -80,15 +80,34 @@ const CUE_TEXT = {
   ex4_ok_6: '原来，同一个分数，可以表示不同生活场景中的数量关系。',
 
   kn1: '分成4份还不够，必须是平均分成4份，每份才是四分之一。',
+  kn1_1: '甲和乙都分成了4份。',
+  kn1_2: '但是甲的每一份大小不同。',
+  kn1_3: '乙的每一份都一样大。',
+  kn1_4: '只有平均分成4份，每一份才都是原来整体的四分之一。',
+
   kn2: '平均分成4份，取3份，就是四分之三。',
+  kn2_1: '整个图形被平均分成了5份。',
+  kn2_2: '每一份都是整个图形的五分之一。',
+  kn2_3: '蓝色部分有三个五分之一。',
+  kn2_4: '三个五分之一，就是五分之三。',
+  kn2_5: '即使这3份没有挨在一起，蓝色部分仍然占整个图形的五分之三。',
+
   kn3: '这个分数，先读下面的八，再读“分之”，最后读上面的五，读作八分之五。',
 
   pr1_a: '甲和丙都平均分成3份，涂其中1份，都是三分之一。',
   pr1_b: '乙虽然有3块，却不是平均分。我们把它进一步分成一样大的小三角形看看。',
   pr1_c: '从上到下分别是1个、3个、5个一样大的小三角形，所以这三块的面积不相等。',
+  pr1_v1: '甲平均分成了3份，蓝色部分占其中1份，所以是三分之一。',
+  pr1_v2a: '乙虽然也分成了3个部分，但它们一样大吗？',
+  pr1_v2b: '我们把它进一步分成一样大的小三角形，看看蓝色部分到底占多少。',
+  pr1_v2c: '现在可以看到，整个图形被平均分成了9份。',
+  pr1_v2d: '蓝色部分只占其中1份，所以它是九分之一，而不是三分之一。',
+  pr1_v3: '丙虽然是圆形，但它也被平均分成了3份，蓝色部分占其中1份，所以也是三分之一。',
+  pr1_v4: '图形的形状可以不同，大小也可以不同。关键在于它是否被平均分，以及涂色部分占了其中几份。',
 
   pr2_a: '这里把整个发光圆环平均分成8份。',
   pr2_b: '你点亮了其中5份，这就是八分之五。',
+  pr2_v1: '整个发光圆环被平均分成了8份，你点亮了其中5份，也就是八分之五。无论点亮的是哪5份，所占的比例都一样。',
 
   pr3_a: '这里虽然看起来有4块，但大小不一样，不能直接按4份来数。',
   pr3_b: '我们以蓝色小正方形的大小为一份，看看左边可以分成几份。',
@@ -175,14 +194,36 @@ function makeInitialLocal() {
     knPicks: { 0: '', 1: '', 2: '' },
     knDone: { 0: false, 1: false, 2: false },
     knVerifyAnimStage: 0,
+    knWrongGuidingAnim: false,
+    kn0HlPartAnim: -1, // 0..3 = 甲, 4..7 = 乙
+    kn0OverlapAAnim: 0, // 0=normal, 1=overlapping, 2=edges shown
+    kn0OverlapBAnim: 0, // 0=normal, 1=overlapping, 2=matched
+    kn0RestoreBAnim: 0, // 0=none, 1=restored, 2=hl1st+1/4
+    kn1HlPartAnim: -1, // 0..4 sequential highlight
+    kn1ShowUnitsAnim: false,
+    kn1CountAnim: 0, // 0, 1, 2, 3
+    kn1ShowEqAnim: false,
+    kn1GlowBlueAnim: false,
 
     // PR1: 小小分数鉴定师
     pr1Picks: [], // subset of ['甲','乙','丙']
-    pr1VerifyAnimStage: 0, // 0=none, 1=甲丙 1/3, 2=乙 grid, 3=乙 1/3/5 counts
+    pr1VerifyAnimStage: 0,
+    pr1ActiveCardAnim: '', // '' | '甲' | '乙' | '丙'
+    pr1AStripAnim: -1, // -1 | 0 | 1 | 2 | 10(blue only)
+    pr1ADone: false,
+    pr1BBandAnim: -1, // -1 | 0 | 1 | 2
+    pr1BShowGrid: false,
+    pr1BSubTriAnim: -1, // -1 | 0..8
+    pr1BTopHlAnim: false,
+    pr1BDone: false,
+    pr1CRotShowAnim: false,
+    pr1CRotDegAnim: 0, // 0 | 120 | 240
+    pr1CHlOrigAnim: false,
+    pr1CDone: false,
 
     // PR2: 舞台灯光设计师
     pr2Selected: [], // sorted unique indices 0..7
-    pr2VerifyAnimStage: 0, // 0=none, 1=8 parts, 2=5 lit + 5/8
+    pr2VerifyAnimStage: 0, // 0=none, 1=8 parts pulse, 2=5 lit glow + 5/8
 
     // PR3: 藏起来的分数
     pr3Num: '',
@@ -311,6 +352,9 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     onRender: () => {
       cleanupActive();
       local.phase = 'lesson';
+      local.narrationSubtitle = '';
+      local.narrationMode = 'idle';
+      local.narrationNotice = '';
       render();
     },
     onLeave: () => {
@@ -1710,7 +1754,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const showResultEq = locked && vStage >= 3;
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">工匠正在给神殿安装蓝色玻璃。窗户有4个一样大的玻璃格，装好3片时，已经完成了全部安装任务的几分之几？</h1>
+      <h1 class="duo-prompt-stem">神殿窗户有4个一样大的玻璃格，装好3片时，完成了全部任务的几分之几？</h1>
 
       <div class="f1-stage-card f1-ex3-stage">
         <div class="f1-stage-mini-bar">
@@ -1722,7 +1766,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           </button>
         </div>
 
-        <div class="f1-ex3-window-wrap">
+        <div class="f1-ex3-window-wrap ${showTip ? '' : 'is-no-tip'}">
           ${showTip ? `<div class="f1-ex3-tip f1-fade-in" id="ex3-pane-tip" style="--tip-x:${tipXPcts[activePaneIdx]};">点击窗格，安装玻璃。</div>` : ''}
           <div id="ex3-window-host">
             ${renderTempleWindowSvg({
@@ -1743,6 +1787,22 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               <span class="f1-ex3-count-digit num-font" id="ex3-count-digit">${exprCount}</span>
               <span>个</span>
               ${renderFracDisplay(1, 4, { size: 'md' })}
+              ${showInputArea ? `
+                <span class="f1-ex3-eq">=</span>
+                <div class="f1-ex1-inline-frac f1-fade-in">
+                  <button class="f1-ex1-inline-box num-font ${numBoxCls}" data-kb="ex3Num" type="button" aria-label="分子">${numVal || ''}</button>
+                  <div class="f1-ex1-inline-bar" aria-hidden="true"></div>
+                  <button class="f1-ex1-inline-box num-font ${denBoxCls}" data-kb="ex3Den" type="button" aria-label="分母">${denVal || ''}</button>
+                </div>
+              ` : ''}
+              ${locked && vStage >= 1 && vStage < 3 ? `
+                <span class="f1-ex3-eq">=</span>
+                ${renderFracDisplay(3, 4, {
+                  size: 'lg',
+                  hlDen: vStage === 1,
+                  hlNum: vStage === 2
+                })}
+              ` : ''}
               ${showResultEq && !local.ex3BonusInstalled ? `
                 <span class="f1-ex3-eq f1-fade-in">=</span>
                 <span class="f1-fade-in">${renderFracDisplay(3, 4, {
@@ -1763,28 +1823,6 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
                 ${renderFracDisplay(3, 4, { size: 'sm' })}
               </div>
             ` : ''}
-          </div>
-        ` : ''}
-
-        ${showInputArea ? `
-          <div class="f1-ex3-input-row f1-fade-in">
-            <div class="f1-ex3-input-prompt">用分数表示已经完成的部分。</div>
-            <div class="f1-ex1-inline-frac">
-              <button class="f1-ex1-inline-box num-font ${numBoxCls}" data-kb="ex3Num" type="button" aria-label="分子">${numVal || ''}</button>
-              <div class="f1-ex1-inline-bar" aria-hidden="true"></div>
-              <button class="f1-ex1-inline-box num-font ${denBoxCls}" data-kb="ex3Den" type="button" aria-label="分母">${denVal || ''}</button>
-            </div>
-          </div>
-        ` : ''}
-
-        ${locked && vStage >= 1 && vStage < 3 ? `
-          <div class="f1-ex3-input-row">
-            <div class="f1-ex3-input-prompt">你的答案</div>
-            ${renderFracDisplay(3, 4, {
-              size: 'lg',
-              hlDen: vStage === 1,
-              hlNum: vStage === 2
-            })}
           </div>
         ` : ''}
 
@@ -2267,7 +2305,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     `;
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">机器人的巡检路线平均分成了4段。观察机器人走过的路线，它已经走过全程的几分之几？</h1>
+      <h1 class="duo-prompt-stem">机器人巡检路线平均分成4段，它走过了全程的几分之几？</h1>
 
       <div class="f1-stage-card f1-ex4-stage">
         <div class="f1-stage-mini-bar">
@@ -2645,96 +2683,210 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   }
 
   /* ==========================================================================
-     STEP 4 — 理知识｜分数到底在表达什么？（同一组 3 子题依次显示，§8）
+     STEP 4 — ② 理知识｜检验概念理解（3子题依次显示）
+     统一结构：题干（上）→ 图形（中）→ 正确 / 错误（下）→ 检查（底）
+     删除：知识气泡、神祇头像文案区、底部大面积绿色卡片
      ========================================================================== */
   function renderStep4(mainEl, footerEl) {
     const sub = local.knSub; // 0, 1, 2
     const stepKey = `kn${sub}`;
     const locked = Boolean(local.feedback?.ok);
+    const wrongGuide = Boolean(local.knWrongGuidingAnim);
     const pick = local.knPicks[sub] || '';
-    const vStage = local.knVerifyAnimStage;
+    const vStage = local.knVerifyAnimStage || 0;
+
+    // Preload cues for current sub-question
+    if (state.soundEnabled) {
+      const preloadIds = sub === 0
+        ? ['kn1_1', 'kn1_2', 'kn1_3', 'kn1_4']
+        : (sub === 1 ? ['kn2_1', 'kn2_2', 'kn2_3', 'kn2_4', 'kn2_5'] : ['kn3']);
+      narrationSync.preload(preloadIds.map((k) => T07_L1_AUDIO[k]?.url));
+    }
 
     const KN_SPECS = [
       {
-        subTitle: '理知识 1/3 · 平均分',
-        statement: '把一个整体随意分成 4 份，每一份都是它的四分之一。',
-        ans: '错误',
-        wrongMsg: '看看每份是不是一样大，而不只是看分了几份。',
-        okMsg: '平均分才能表示相应的几分之一。',
-        cueId: 'kn1'
+        subTitle: '理知识 1/3 · 理解平均分',
+        stem: '只要把一个整体分成4份，每一份就是它的四分之一。',
+        ans: '错误'
       },
       {
-        subTitle: '理知识 2/3 · 取其中几份',
-        statement: '四分之三表示把一个整体平均分成 4 份，取其中 3 份。',
-        ans: '正确',
-        wrongMsg: '先看整个图形分成几份，再数涂色的有几份。',
-        okMsg: '3/4 就是 3 个 1/4。',
-        cueId: 'kn2'
+        subTitle: '理知识 2/3 · 理解几分之几',
+        stem: '图中蓝色部分可以用五分之三表示。',
+        ans: '正确'
       },
       {
         subTitle: '理知识 3/3 · 分数的读法',
-        statement: '读分数时，先读分母，再读“分之”，最后读分子。',
-        ans: '正确',
-        wrongMsg: '回想刚才读四分之三时，先读的是哪个数？',
-        okMsg: '先读分母，再读“分之”，最后读分子。',
-        cueId: 'kn3'
+        stem: '读分数时，先读分母，再读“分之”，最后读分子。',
+        ans: '正确'
       }
     ];
     const spec = KN_SPECS[sub];
 
-    // Build visual canvas for current sub-task (Template C: visual on top, judgment below)
-    let visualSvg = '';
-    if (sub === 0) {
-      // Two 240x34 strips: 甲 1:1:2:4 (30,30,60,120), 乙 2:2:2:2 (60,60,60,60)
-      visualSvg = `
-        <svg class="f1-svg" viewBox="0 0 320 124" role="img" aria-label="平均分与不平均分对比">
-          <text x="26" y="34" font-size="12" font-weight="800" fill="#1E3557">甲</text>
-          <rect x="48" y="16" width="240" height="32" rx="3" fill="#F8F3E6" stroke="${vStage === 1 ? '#DC2626' : '#2B4C7E'}" stroke-width="${vStage === 1 ? 2.2 : 1.4}"/>
-          <line class="f1-kn-cut" x1="78" y1="16" x2="78" y2="48" stroke="#2B4C7E" stroke-width="1.5"/>
-          <line class="f1-kn-cut" x1="108" y1="16" x2="108" y2="48" stroke="#2B4C7E" stroke-width="1.5"/>
-          <line class="f1-kn-cut" x1="168" y1="16" x2="168" y2="48" stroke="#2B4C7E" stroke-width="1.5"/>
+    const showVoicePill = locked || wrongGuide || local.narrationActive || local.narrationMode === 'blocked';
+    const voicePillInner = local.narrationMode === 'playing'
+      ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
+      : (local.narrationMode === 'blocked'
+        ? '<span>▶ 点击播放讲解</span>'
+        : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
+          ? '<span>图示讲解中</span>'
+          : '<span>↺ 重听</span>'));
+    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
-          <text x="26" y="88" font-size="12" font-weight="800" fill="#1E3557">乙</text>
-          <rect x="48" y="70" width="240" height="32" rx="3" fill="#F8F3E6" stroke="${vStage === 2 ? '#16A34A' : '#2B4C7E'}" stroke-width="${vStage === 2 ? 2.4 : 1.4}"/>
-          <line class="f1-kn-cut" x1="108" y1="70" x2="108" y2="102" stroke="#2B4C7E" stroke-width="1.5"/>
-          <line class="f1-kn-cut" x1="168" y1="70" x2="168" y2="102" stroke="#2B4C7E" stroke-width="1.5"/>
-          <line class="f1-kn-cut" x1="228" y1="70" x2="228" y2="102" stroke="#2B4C7E" stroke-width="1.5"/>
-          ${locked && vStage >= 2 ? `<text x="168" y="118" text-anchor="middle" font-size="11" font-weight="800" fill="#1E4E8C">乙平均分成 4 份，每份才是 1/4</text>` : ''}
+    // Compact fixed-height top-left status chip (hide duplicate subTitle pill before check!)
+    const showMiniBar = locked || Boolean(local.feedback) || showVoicePill;
+    const statusChipHtml = locked
+      ? `<span class="f1-ok-chip">✓ 回答正确！</span>`
+      : (local.feedback && !local.feedback.ok
+        ? `<span class="f1-wrong-chip">再观察一下图形，重新判断</span>`
+        : `<span></span>`);
+
+    // Build visual canvas for current sub-task
+    let visualHtml = '';
+    if (sub === 0) {
+      // 甲: 1 : 1 : 3 : 3 (widths 30, 30, 90, 90; total 240; x0=48) — NO ratio labels!
+      // 乙: 1 : 1 : 1 : 1 (widths 60, 60, 60, 60; total 240; x0=48)
+      const hl = local.kn0HlPartAnim;
+      const ovA = local.kn0OverlapAAnim;
+      const ovB = local.kn0OverlapBAnim;
+      const restB = (locked && !local.narrationActive && local.kn0RestoreBAnim === 0) ? 2 : local.kn0RestoreBAnim;
+
+      const aDx = ovA >= 1 ? [0, -30, -60, -150] : [0, 0, 0, 0];
+      const bDx = (ovB >= 1 && restB === 0) ? [0, -60, -120, -180] : [0, 0, 0, 0];
+
+      const aPieces = [
+        { idx: 3, x: 198, w: 90, fill: ovA >= 1 ? 'rgba(186,214,247,0.68)' : '#F8F3E6' },
+        { idx: 2, x: 108, w: 90, fill: ovA >= 1 ? 'rgba(147,197,253,0.68)' : '#F8F3E6' },
+        { idx: 1, x: 78, w: 30, fill: ovA >= 1 ? 'rgba(96,165,250,0.72)' : '#F8F3E6' },
+        { idx: 0, x: 48, w: 30, fill: ovA >= 1 ? 'rgba(59,130,246,0.72)' : '#F8F3E6' }
+      ];
+      const bPieces = [
+        { idx: 3, x: 228, w: 60 },
+        { idx: 2, x: 168, w: 60 },
+        { idx: 1, x: 108, w: 60 },
+        { idx: 0, x: 48, w: 60 }
+      ];
+
+      visualHtml = `
+        <svg class="f1-svg" id="kn0-svg" viewBox="0 0 320 124" role="img" aria-label="甲和乙都分成4份的对比图">
+          <!-- 甲 row -->
+          <text x="24" y="32" text-anchor="middle" dominant-baseline="central" font-size="13.5" font-weight="900" fill="#1E3557">甲</text>
+          <rect x="48" y="14" width="240" height="34" rx="3" fill="rgba(184,158,116,0.08)" stroke="rgba(148,163,184,0.45)" stroke-width="1" stroke-dasharray="3 3"/>
+          ${aPieces.map((p) => {
+            const isHl = hl === p.idx;
+            return `
+              <g id="kn0-a-${p.idx}" class="f1-kn-strip-piece" style="transform:translateX(${aDx[p.idx]}px);">
+                <rect x="${p.x}" y="14" width="${p.w}" height="34"
+                  fill="${isHl ? '#DBEAFE' : p.fill}"
+                  stroke="${isHl ? '#D97706' : '#2B4C7E'}"
+                  stroke-width="${isHl ? 2.4 : 1.5}"/>
+              </g>
+            `;
+          }).join('')}
+          <!-- Staggered right-edge red markers when 甲 overlaps (x=78 & x=138) -->
+          <g id="kn0-a-edges" style="opacity:${ovA >= 2 ? 1 : 0};transition:opacity 0.25s ease;">
+            <line x1="78" y1="12" x2="78" y2="50" stroke="#DC2626" stroke-width="2.4"/>
+            <line x1="138" y1="12" x2="138" y2="50" stroke="#DC2626" stroke-width="2.4"/>
+            <text x="150" y="32" dominant-baseline="central" font-size="11.5" font-weight="800" fill="#DC2626">大小不同</text>
+          </g>
+
+          <!-- 乙 row -->
+          <text x="24" y="88" text-anchor="middle" dominant-baseline="central" font-size="13.5" font-weight="900" fill="#1E3557">乙</text>
+          <rect x="48" y="70" width="240" height="34" rx="3" fill="rgba(184,158,116,0.08)" stroke="rgba(148,163,184,0.45)" stroke-width="1" stroke-dasharray="3 3"/>
+          ${bPieces.map((p) => {
+            const isHl = hl === 4 + p.idx;
+            const isUnitHl = restB >= 2 && p.idx === 0;
+            const isOverlapMatch = ovB >= 2 && restB === 0 && p.idx === 0;
+            const fill = isUnitHl ? '#3B82F6' : (isOverlapMatch ? 'rgba(59,130,246,0.42)' : (isHl ? '#DBEAFE' : '#F8F3E6'));
+            const stroke = isUnitHl ? '#1D4ED8' : (isOverlapMatch ? '#16A34A' : (isHl ? '#D97706' : '#2B4C7E'));
+            const sw = (isUnitHl || isOverlapMatch || isHl) ? 2.4 : 1.5;
+            return `
+              <g id="kn0-b-${p.idx}" class="f1-kn-strip-piece" style="transform:translateX(${bDx[p.idx]}px);">
+                <rect x="${p.x}" y="70" width="${p.w}" height="34" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+              </g>
+            `;
+          }).join('')}
+          <!-- Green exact-overlap highlight frame on 乙 -->
+          <g id="kn0-b-match" style="opacity:${ovB >= 2 && restB === 0 ? 1 : 0};transition:opacity 0.25s ease;">
+            <rect x="47" y="69" width="62" height="36" rx="3" fill="none" stroke="#16A34A" stroke-width="2.6"/>
+            <text x="120" y="88" dominant-baseline="central" font-size="11.5" font-weight="800" fill="#16A34A">完全一样大</text>
+          </g>
+          <!-- Crisp vertical 1/4 inside 乙's highlighted first equal piece -->
+          <g id="kn0-b-frac" style="opacity:${restB >= 2 ? 1 : 0};transition:opacity 0.3s ease;" pointer-events="none">
+            <text x="78" y="80" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#FFFFFF">1</text>
+            <line x1="71" y1="87" x2="85" y2="87" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
+            <text x="78" y="95" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#FFFFFF">4</text>
+          </g>
         </svg>
       `;
     } else if (sub === 1) {
-      // 4 equal parts, 3 blue sequentially lit (NO 3/4 text until checked!)
-      const litN = local.knDemoDone[1] ? 3 : (local._kn2LitAnim || 0);
-      visualSvg = `
-        <svg class="f1-svg" viewBox="0 0 320 106" role="img" aria-label="4等份取3份示意">
-          ${[0, 1, 2, 3].map((i) => `
-            <rect x="${40 + i * 60}" y="22" width="60" height="44"
-              fill="${i < litN ? '#3B82F6' : '#E5EAF1'}"
-              stroke="${vStage === 2 && i < 3 ? '#F59E0B' : '#1E3557'}"
-              stroke-width="${vStage === 2 && i < 3 ? 2.4 : 1.5}"/>
-          `).join('')}
-          <rect x="40" y="22" width="240" height="44" fill="none" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="${vStage === 1 ? 2.6 : 1.7}"/>
-          ${locked && vStage >= 2 ? `<text x="160" y="90" text-anchor="middle" font-size="13" font-weight="900" fill="#1E4E8C">3个 1/4 → 3/4（四分之三）</text>` : ''}
+      // Single horizontal rectangle divided into 5 strictly equal parts (W=250, each 50px, x0=35, y0=22, H=48)
+      // Non-contiguous blue parts at indices [0, 2, 4]
+      const blueIdx = new Set([0, 2, 4]);
+      const hlPart = local.kn1HlPartAnim;
+      const showUnits = local.kn1ShowUnitsAnim || (locked && !local.narrationActive);
+      const countN = (locked && !local.narrationActive && local.kn1CountAnim === 0) ? 3 : local.kn1CountAnim;
+      const showEq = local.kn1ShowEqAnim || (locked && !local.narrationActive);
+      const glowBlue = local.kn1GlowBlueAnim || (locked && !local.narrationActive);
+      const blueSeq = [0, 2, 4];
+
+      visualHtml = `
+        <svg class="f1-svg" id="kn1-svg" viewBox="0 0 320 92" role="img" aria-label="平均分成5份、涂色3份不相邻的长方形">
+          ${[0, 1, 2, 3, 4].map((i) => {
+            const isBlue = blueIdx.has(i);
+            const isSeqHl = hlPart === i;
+            const blueOrder = blueSeq.indexOf(i);
+            const isCountHl = countN > 0 && blueOrder >= 0 && blueOrder < countN;
+            const isActiveGlow = (glowBlue && isBlue) || isCountHl;
+            const stroke = isSeqHl ? '#F59E0B' : (isActiveGlow ? '#F59E0B' : '#1E3557');
+            const sw = (isSeqHl || isActiveGlow) ? 2.8 : 1.6;
+            const fill = isBlue
+              ? (isActiveGlow ? '#2563EB' : '#3B82F6')
+              : (isSeqHl ? '#FEF3C7' : '#F8F3E6');
+            const cx = 35 + i * 50 + 25;
+            const txtColor = isBlue ? '#FFFFFF' : '#1E3557';
+            return `
+              <g>
+                <rect id="kn1-cell-${i}" x="${35 + i * 50}" y="20" width="50" height="50"
+                  fill="${fill}" stroke="${stroke}" stroke-width="${sw}"
+                  style="${glowBlue && isBlue ? 'filter:drop-shadow(0 0 5px rgba(59,130,246,0.55));' : ''}"/>
+                <g id="kn1-unit-${i}" style="opacity:${showUnits ? 1 : 0};transition:opacity 0.28s ease;" pointer-events="none">
+                  <text x="${cx}" y="37" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="900" fill="${txtColor}">1</text>
+                  <line x1="${cx - 7}" y1="45" x2="${cx + 7}" y2="45" stroke="${txtColor}" stroke-width="1.6" stroke-linecap="round"/>
+                  <text x="${cx}" y="54" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="900" fill="${txtColor}">5</text>
+                </g>
+              </g>
+            `;
+          }).join('')}
         </svg>
+        <div class="f1-kn-formula-slot ${countN > 0 || showEq ? '' : 'is-empty'}" id="kn1-formula-slot">
+          ${countN > 0 || showEq ? `
+            <span class="num-font" style="color:#1E4E8C;font-size:19px;">${countN || 3}</span>
+            <span>个</span>
+            ${renderFracDisplay(1, 5, { size: 'sm' })}
+            ${showEq ? `<span style="color:#5D4B32;">=</span>${renderFracDisplay(3, 5, { size: 'md', hlNum: true, hlDen: true })}` : ''}
+          ` : ''}
+        </div>
       `;
     } else {
-      // Neutral 5/8 vertical fraction + 8-part bar with 5 blue
-      visualSvg = `
-        <svg class="f1-svg" viewBox="0 0 320 122" role="img" aria-label="八分之五读法示意">
-          <!-- Vertical 5/8 -->
-          <g transform="translate(142, 8)">
-            <rect x="0" y="0" width="36" height="26" rx="6" fill="${vStage === 3 ? 'rgba(245,158,11,0.22)' : 'transparent'}" stroke="${vStage === 3 ? '#D97706' : 'transparent'}" stroke-width="1.8"/>
+      // KN2 (3/3): Neutral vertical 5/8 + 8-equal-part bar (5 blue)
+      const doneFinal = locked && !local.narrationActive;
+      const effStage = doneFinal ? 3 : vStage;
+      visualHtml = `
+        <svg class="f1-svg" id="kn2-svg" viewBox="0 0 320 120" role="img" aria-label="八分之五读法示意">
+          <g transform="translate(142, 6)">
+            <rect x="0" y="0" width="36" height="26" rx="6" fill="${effStage === 3 ? 'rgba(245,158,11,0.22)' : 'transparent'}" stroke="${effStage === 3 ? '#D97706' : 'transparent'}" stroke-width="1.8"/>
             <text x="18" y="14" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#1E3557">5</text>
-            <line x1="2" y1="30" x2="34" y2="30" stroke="${vStage === 2 ? '#D97706' : '#1E3557'}" stroke-width="2.6" stroke-linecap="round"/>
-            <rect x="0" y="34" width="36" height="26" rx="6" fill="${vStage === 1 ? 'rgba(37,99,235,0.18)' : 'transparent'}" stroke="${vStage === 1 ? '#2563EB' : 'transparent'}" stroke-width="1.8"/>
+            <line x1="2" y1="30" x2="34" y2="30" stroke="${effStage === 2 ? '#D97706' : '#1E3557'}" stroke-width="2.6" stroke-linecap="round"/>
+            <rect x="0" y="34" width="36" height="26" rx="6" fill="${effStage === 1 ? 'rgba(37,99,235,0.18)' : 'transparent'}" stroke="${effStage === 1 ? '#2563EB' : 'transparent'}" stroke-width="1.8"/>
             <text x="18" y="48" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#1E3557">8</text>
           </g>
-          <!-- 8 equal parts bar (5 blue) -->
           ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `
-            <rect x="${40 + i * 30}" y="82" width="30" height="22" fill="${i < 5 ? '#3B82F6' : '#E5EAF1'}" stroke="#1E3557" stroke-width="1.2"/>
+            <rect x="${40 + i * 30}" y="80" width="30" height="22" fill="${i < 5 ? '#3B82F6' : '#F8F3E6'}" stroke="#1E3557" stroke-width="1.2"/>
           `).join('')}
-          ${locked && vStage >= 3 ? `<text x="160" y="118" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E4E8C">读作：八分之五</text>` : ''}
         </svg>
+        <div class="f1-kn-status-line ${effStage >= 3 ? 'is-ok' : ''}" id="kn2-read-slot">
+          ${effStage >= 3 ? '读作：八分之五' : ''}
+        </div>
       `;
     }
 
@@ -2746,67 +2898,271 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         </div>
       </div>
 
-      <div class="f1-stage-card">
-        <div class="cr-canvas-plain">${visualSvg}</div>
-        ${renderSubtitleStripHtml('')}
+      <h1 class="duo-prompt-stem">${spec.stem}</h1>
+
+      <div class="f1-stage-card f1-kn-stage">
+        ${showMiniBar ? `
+          <div class="f1-stage-mini-bar">
+            ${statusChipHtml}
+            <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''} ${local.narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制" style="visibility:${showVoicePill ? 'visible' : 'hidden'};">
+              ${voicePillInner}
+            </button>
+          </div>
+        ` : ''}
+
+        <div class="cr-canvas-plain">${visualHtml}</div>
+        ${showSilentFallback ? `<div class="f1-silent-caption" id="f1-sub-text">${local.narrationSubtitle}</div>` : ''}
       </div>
 
-      <div class="f1-ans-card">
-        <div class="f1-kn-stmt">${spec.statement}</div>
-        <div class="f1-choice-row">
-          ${['正确', '错误'].map((opt) => `
-            <button class="f1-choice-btn ${pick === opt ? 'is-selected' : ''} ${locked && opt === spec.ans ? 'is-correct' : ''}" data-kn-pick="${opt}" type="button" ${locked ? 'disabled' : ''}>${opt}</button>
-          `).join('')}
-        </div>
+      <div class="f1-kn-choice-row">
+        ${['正确', '错误'].map((opt) => {
+          const isSel = pick === opt;
+          const isCorrectBtn = locked && opt === spec.ans;
+          const isWrongBtn = Boolean(local.feedback && !local.feedback.ok && isSel);
+          return `
+            <button class="f1-kn-choice-btn ${isCorrectBtn ? 'is-correct' : (isWrongBtn ? 'is-wrong-pick' : (isSel ? 'is-selected' : ''))}"
+              data-kn-pick="${opt}" type="button" ${locked || local.narrationActive ? 'disabled' : ''}>${opt}</button>
+          `;
+        }).join('')}
       </div>
-
-      ${renderInFlowFeedbackHtml(stepKey)}
     `;
 
-    // Auto-run brief non-interactive visual demo once when KN2 becomes visible
-    if (sub === 1 && !local.knDemoDone[1] && !local._kn2Running) {
-      local._kn2Running = true;
-      local._kn2LitAnim = 0;
-      [350, 720, 1090].forEach((ms, i) => {
-        animState.timers.push(setTimeout(() => {
-          local._kn2LitAnim = i + 1;
-          if (i === 2) {
-            local.knDemoDone[1] = true;
-            local._kn2Running = false;
-          }
-          render();
-        }, ms));
-      });
-    } else if (sub !== 1) {
-      local.knDemoDone[sub] = true;
-    }
+    // Smooth in-place updater for KN0 (keeps SVG nodes intact so translateX glides at 60fps!)
+    const syncKn0InPlace = () => {
+      const hl = local.kn0HlPartAnim;
+      const ovA = local.kn0OverlapAAnim;
+      const ovB = local.kn0OverlapBAnim;
+      const restB = local.kn0RestoreBAnim;
+      const aDx = ovA >= 1 ? [0, -30, -60, -150] : [0, 0, 0, 0];
+      const bDx = (ovB >= 1 && restB === 0) ? [0, -60, -120, -180] : [0, 0, 0, 0];
+      const aOvFills = ['rgba(59,130,246,0.72)', 'rgba(96,165,250,0.72)', 'rgba(147,197,253,0.68)', 'rgba(186,214,247,0.68)'];
 
-    mainEl.querySelectorAll('[data-kn-pick]').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (locked) return;
-        audio.tap();
-        local.knPicks[sub] = b.dataset.knPick;
-        local.feedback = null;
-        render();
+      [0, 1, 2, 3].forEach((idx) => {
+        const ga = mainEl.querySelector(`#kn0-a-${idx}`);
+        if (ga) {
+          ga.style.transform = `translateX(${aDx[idx]}px)`;
+          const r = ga.querySelector('rect');
+          const isHl = hl === idx;
+          if (r) {
+            r.setAttribute('fill', isHl ? '#DBEAFE' : (ovA >= 1 ? aOvFills[idx] : '#F8F3E6'));
+            r.setAttribute('stroke', isHl ? '#D97706' : '#2B4C7E');
+            r.setAttribute('stroke-width', isHl ? '2.4' : '1.5');
+          }
+        }
+        const gb = mainEl.querySelector(`#kn0-b-${idx}`);
+        if (gb) {
+          gb.style.transform = `translateX(${bDx[idx]}px)`;
+          const r = gb.querySelector('rect');
+          const isHl = hl === 4 + idx;
+          const isUnitHl = restB >= 2 && idx === 0;
+          const isOverlapMatch = ovB >= 2 && restB === 0 && idx === 0;
+          if (r) {
+            r.setAttribute('fill', isUnitHl ? '#3B82F6' : (isOverlapMatch ? 'rgba(59,130,246,0.42)' : (isHl ? '#DBEAFE' : '#F8F3E6')));
+            r.setAttribute('stroke', isUnitHl ? '#1D4ED8' : (isOverlapMatch ? '#16A34A' : (isHl ? '#D97706' : '#2B4C7E')));
+            r.setAttribute('stroke-width', (isUnitHl || isOverlapMatch || isHl) ? '2.4' : '1.5');
+          }
+        }
       });
-    });
+      const aEdges = mainEl.querySelector('#kn0-a-edges');
+      if (aEdges) aEdges.style.opacity = ovA >= 2 ? '1' : '0';
+      const bMatch = mainEl.querySelector('#kn0-b-match');
+      if (bMatch) bMatch.style.opacity = (ovB >= 2 && restB === 0) ? '1' : '0';
+      const bFrac = mainEl.querySelector('#kn0-b-frac');
+      if (bFrac) bFrac.style.opacity = restB >= 2 ? '1' : '0';
+    };
+
+    // Smooth in-place updater for KN1 (5 equal parts, non-contiguous [0,2,4])
+    const syncKn1InPlace = () => {
+      const blueIdx = new Set([0, 2, 4]);
+      const blueSeq = [0, 2, 4];
+      const hlPart = local.kn1HlPartAnim;
+      const showUnits = local.kn1ShowUnitsAnim;
+      const countN = local.kn1CountAnim;
+      const showEq = local.kn1ShowEqAnim;
+      const glowBlue = local.kn1GlowBlueAnim;
+
+      [0, 1, 2, 3, 4].forEach((i) => {
+        const rect = mainEl.querySelector(`#kn1-cell-${i}`);
+        const isBlue = blueIdx.has(i);
+        const isSeqHl = hlPart === i;
+        const blueOrder = blueSeq.indexOf(i);
+        const isCountHl = countN > 0 && blueOrder >= 0 && blueOrder < countN;
+        const isActiveGlow = (glowBlue && isBlue) || isCountHl;
+        if (rect) {
+          rect.setAttribute('fill', isBlue ? (isActiveGlow ? '#2563EB' : '#3B82F6') : (isSeqHl ? '#FEF3C7' : '#F8F3E6'));
+          rect.setAttribute('stroke', (isSeqHl || isActiveGlow) ? '#F59E0B' : '#1E3557');
+          rect.setAttribute('stroke-width', (isSeqHl || isActiveGlow) ? '2.8' : '1.6');
+          rect.style.filter = glowBlue && isBlue ? 'drop-shadow(0 0 5px rgba(59,130,246,0.55))' : '';
+        }
+        const unitEl = mainEl.querySelector(`#kn1-unit-${i}`);
+        if (unitEl) unitEl.style.opacity = showUnits ? '1' : '0';
+      });
+      const formulaSlot = mainEl.querySelector('#kn1-formula-slot');
+      if (formulaSlot) {
+        if (countN > 0 || showEq) {
+          formulaSlot.classList.remove('is-empty');
+          formulaSlot.innerHTML = `
+            <span class="num-font" style="color:#1E4E8C;font-size:19px;">${countN || 3}</span>
+            <span>个</span>
+            ${renderFracDisplay(1, 5, { size: 'sm' })}
+            ${showEq ? `<span style="color:#5D4B32;">=</span>${renderFracDisplay(3, 5, { size: 'md', hlNum: true, hlDen: true })}` : ''}
+          `;
+        } else {
+          formulaSlot.classList.add('is-empty');
+          formulaSlot.innerHTML = '';
+        }
+      }
+    };
+
+    const resetKnAnim = () => {
+      local.knVerifyAnimStage = 0;
+      local.kn0HlPartAnim = -1;
+      local.kn0OverlapAAnim = 0;
+      local.kn0OverlapBAnim = 0;
+      local.kn0RestoreBAnim = 0;
+      local.kn1HlPartAnim = -1;
+      local.kn1ShowUnitsAnim = false;
+      local.kn1CountAnim = 0;
+      local.kn1ShowEqAnim = false;
+      local.kn1GlowBlueAnim = false;
+    };
+
+    const buildKnCues = (guidedOnly = false) => {
+      if (sub === 0) {
+        if (guidedOnly) {
+          return [
+            cueObj('kn1_2', {
+              postHoldMs: 550,
+              onEnter: () => {
+                local.kn0HlPartAnim = -1;
+                local.kn0OverlapAAnim = 1;
+                syncKn0InPlace();
+              },
+              subCues: [
+                { atSec: 1.05, fn: () => { local.kn0OverlapAAnim = 2; syncKn0InPlace(); } }
+              ]
+            })
+          ];
+        }
+        return [
+          cueObj('kn1_1', {
+            postHoldMs: 320,
+            onEnter: () => { local.kn0HlPartAnim = 0; syncKn0InPlace(); },
+            subCues: [
+              { atSec: 0.35, fn: () => { local.kn0HlPartAnim = 1; syncKn0InPlace(); } },
+              { atSec: 0.65, fn: () => { local.kn0HlPartAnim = 2; syncKn0InPlace(); } },
+              { atSec: 0.95, fn: () => { local.kn0HlPartAnim = 3; syncKn0InPlace(); } },
+              { atSec: 1.25, fn: () => { local.kn0HlPartAnim = 4; syncKn0InPlace(); } },
+              { atSec: 1.52, fn: () => { local.kn0HlPartAnim = 5; syncKn0InPlace(); } },
+              { atSec: 1.78, fn: () => { local.kn0HlPartAnim = 6; syncKn0InPlace(); } },
+              { atSec: 2.05, fn: () => { local.kn0HlPartAnim = 7; syncKn0InPlace(); } }
+            ]
+          }),
+          cueObj('kn1_2', {
+            postHoldMs: 420,
+            onEnter: () => { local.kn0HlPartAnim = -1; local.kn0OverlapAAnim = 1; syncKn0InPlace(); },
+            subCues: [
+              { atSec: 1.05, fn: () => { local.kn0OverlapAAnim = 2; syncKn0InPlace(); } }
+            ]
+          }),
+          cueObj('kn1_3', {
+            postHoldMs: 420,
+            onEnter: () => { local.kn0OverlapBAnim = 1; syncKn0InPlace(); },
+            subCues: [
+              { atSec: 0.92, fn: () => { local.kn0OverlapBAnim = 2; syncKn0InPlace(); } }
+            ]
+          }),
+          cueObj('kn1_4', {
+            postHoldMs: 550,
+            onEnter: () => { local.kn0RestoreBAnim = 1; syncKn0InPlace(); },
+            subCues: [
+              { atSec: 1.85, fn: () => { local.kn0RestoreBAnim = 2; syncKn0InPlace(); } }
+            ]
+          })
+        ];
+      }
+      if (sub === 1) {
+        if (guidedOnly) {
+          return [
+            cueObj('kn2_1', {
+              postHoldMs: 320,
+              onEnter: () => { local.kn1HlPartAnim = 0; syncKn1InPlace(); },
+              subCues: [
+                { atSec: 0.48, fn: () => { local.kn1HlPartAnim = 1; syncKn1InPlace(); } },
+                { atSec: 0.96, fn: () => { local.kn1HlPartAnim = 2; syncKn1InPlace(); } },
+                { atSec: 1.44, fn: () => { local.kn1HlPartAnim = 3; syncKn1InPlace(); } },
+                { atSec: 1.92, fn: () => { local.kn1HlPartAnim = 4; syncKn1InPlace(); } }
+              ]
+            }),
+            cueObj('kn2_3', {
+              postHoldMs: 480,
+              onEnter: () => { local.kn1HlPartAnim = -1; local.kn1CountAnim = 1; syncKn1InPlace(); },
+              subCues: [
+                { atSec: 0.85, fn: () => { local.kn1CountAnim = 2; syncKn1InPlace(); } },
+                { atSec: 1.45, fn: () => { local.kn1CountAnim = 3; syncKn1InPlace(); } }
+              ]
+            })
+          ];
+        }
+        return [
+          cueObj('kn2_1', {
+            postHoldMs: 320,
+            onEnter: () => { local.kn1HlPartAnim = 0; syncKn1InPlace(); },
+            subCues: [
+              { atSec: 0.45, fn: () => { local.kn1HlPartAnim = 1; syncKn1InPlace(); } },
+              { atSec: 0.90, fn: () => { local.kn1HlPartAnim = 2; syncKn1InPlace(); } },
+              { atSec: 1.35, fn: () => { local.kn1HlPartAnim = 3; syncKn1InPlace(); } },
+              { atSec: 1.80, fn: () => { local.kn1HlPartAnim = 4; syncKn1InPlace(); } }
+            ]
+          }),
+          cueObj('kn2_2', {
+            postHoldMs: 340,
+            onEnter: () => { local.kn1HlPartAnim = -1; local.kn1ShowUnitsAnim = true; syncKn1InPlace(); }
+          }),
+          cueObj('kn2_3', {
+            postHoldMs: 360,
+            onEnter: () => { local.kn1CountAnim = 1; syncKn1InPlace(); },
+            subCues: [
+              { atSec: 0.85, fn: () => { local.kn1CountAnim = 2; syncKn1InPlace(); } },
+              { atSec: 1.48, fn: () => { local.kn1CountAnim = 3; syncKn1InPlace(); } }
+            ]
+          }),
+          cueObj('kn2_4', {
+            postHoldMs: 400,
+            subCues: [
+              { atSec: 1.45, fn: () => { local.kn1ShowEqAnim = true; syncKn1InPlace(); } }
+            ]
+          }),
+          cueObj('kn2_5', {
+            postHoldMs: 550,
+            subCues: [
+              { atSec: 0.55, fn: () => { local.kn1GlowBlueAnim = true; syncKn1InPlace(); } }
+            ]
+          })
+        ];
+      }
+      // KN2 (3/3): fraction reading 5/8
+      return [
+        cueObj('kn3', {
+          postHoldMs: 550,
+          onEnter: () => { local.knVerifyAnimStage = 1; render(); },
+          subCues: [
+            { ratio: 0.42, fn: () => { local.knVerifyAnimStage = 2; render(); } },
+            { ratio: 0.66, fn: () => { local.knVerifyAnimStage = 3; render(); } }
+          ]
+        })
+      ];
+    };
 
     const startVerify = (isReplay = false) => {
-      local.knVerifyAnimStage = 1;
+      resetKnAnim();
+      local.knWrongGuidingAnim = false;
       render();
-      const subCues = sub === 0
-        ? [{ ratio: 0.48, fn: () => { local.knVerifyAnimStage = 2; render(); } }]
-        : (sub === 1
-          ? [{ ratio: 0.45, fn: () => { local.knVerifyAnimStage = 2; render(); } }]
-          : [
-              { ratio: 0.42, fn: () => { local.knVerifyAnimStage = 2; render(); } },
-              { ratio: 0.65, fn: () => { local.knVerifyAnimStage = 3; render(); } }
-            ]);
       runMandatoryVerification({
         stepIdx: sub === 2 ? 4 : null,
         stepKey,
         isReplay,
-        cues: [cueObj(spec.cueId, { postHoldMs: 550, subCues })],
+        cues: buildKnCues(false),
         onVisualStep: (st) => {
           if (st === 'done') {
             local.knDone[sub] = true;
@@ -2819,13 +3175,50 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     };
     replayFn = startVerify;
 
+    const startWrongGuide = () => {
+      resetKnAnim();
+      local.knWrongGuidingAnim = true;
+      local.narrationActive = true;
+      local.narrationMode = state.soundEnabled ? 'playing' : 'silent';
+      render();
+      narrationSync.run({
+        cues: buildKnCues(true),
+        soundEnabled: Boolean(state.soundEnabled),
+        onStateChange: ({ mode, cue, notice }) => {
+          local.narrationMode = mode;
+          local.narrationNotice = notice || '';
+          if (cue) local.narrationSubtitle = cue.text;
+          syncNarrationDOM();
+          if (mode === 'blocked') render();
+        },
+        onComplete: () => {
+          local.narrationActive = false;
+          local.narrationMode = 'ended';
+          local.knWrongGuidingAnim = false;
+          render();
+        }
+      });
+    };
+
+    mainEl.querySelectorAll('[data-kn-pick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (locked || local.narrationActive) return;
+        audio.tap();
+        local.knPicks[sub] = b.dataset.knPick;
+        local.feedback = null;
+        render();
+      });
+    });
+
     const doCheck = () => {
       if (pick === spec.ans) {
         audio.correct();
-        local.feedback = { ok: true, head: '回答正确！', msg: spec.okMsg };
+        local.feedback = { ok: true, head: '回答正确！', msg: '' };
         if (local.explained[stepKey]) {
-          local.knVerifyAnimStage = sub === 2 ? 3 : 2;
           local.knDone[sub] = true;
+          if (sub === 0) local.kn0RestoreBAnim = 2;
+          if (sub === 1) { local.kn1ShowUnitsAnim = true; local.kn1CountAnim = 3; local.kn1ShowEqAnim = true; local.kn1GlowBlueAnim = true; }
+          if (sub === 2) local.knVerifyAnimStage = 3;
           if (sub === 2) finalizeStepDone(4);
           render();
         } else {
@@ -2834,151 +3227,457 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       } else {
         audio.gentleWrong();
         recordFirstAttempt(4, false);
-        local.feedback = { ok: false, head: '再想一想', msg: spec.wrongMsg };
-        render();
+        local.feedback = { ok: false, head: '再观察一下', msg: '' };
+        startWrongGuide();
       }
     };
 
     bindVoiceControls(mainEl);
-    renderMinimalFooter(footerEl, {
-      stepKey,
-      ready: Boolean(pick),
-      missingMsg: '请先判断正确或错误',
-      onCheck: doCheck,
-      onContinue: () => {
-        local.feedback = null;
-        local.narrationSubtitle = '';
-        local.knVerifyAnimStage = 0;
-        if (sub < 2) {
-          local.knSub = sub + 1;
-          session.persist();
-          window.scrollTo({ top: 0, behavior: 'instant' });
-          render();
-        } else {
-          session.advanceNext();
-        }
-      },
-      onRetry: () => { local.feedback = null; render(); }
-    });
+    // Custom clean footer: allow re-checking directly after wrong guidance without extra forced reset!
+    footerEl.className = 'duo-footer f1-minimal-footer';
+    const ok = Boolean(local.feedback?.ok);
+    const mustWait = ok && !local.explained[stepKey];
+    if (ok) {
+      footerEl.innerHTML = `
+        <div class="duo-footer-inner">
+          <button class="duo-cta-btn ${mustWait ? 'is-disabled' : 'is-ok'}" id="btn-duo-next" type="button" ${mustWait ? 'disabled' : ''}>
+            ${mustWait ? '正在讲解，请观察动画…' : '继续'}
+          </button>
+        </div>
+      `;
+      const btn = footerEl.querySelector('#btn-duo-next');
+      if (btn && !mustWait) {
+        btn.addEventListener('click', () => {
+          audio.tap();
+          cleanupActive();
+          local.feedback = null;
+          local.narrationSubtitle = '';
+          local.narrationMode = 'idle';
+          resetKnAnim();
+          if (sub < 2) {
+            local.knSub = sub + 1;
+            session.persist();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            render();
+          } else {
+            session.advanceNext();
+          }
+        });
+      }
+    } else {
+      const canCheck = Boolean(pick) && !local.narrationActive;
+      footerEl.innerHTML = `
+        <div class="duo-footer-inner">
+          <button class="duo-cta-btn ${canCheck ? 'is-ready' : 'is-disabled'}" id="btn-duo-check" type="button" ${canCheck ? '' : 'disabled'}>
+            ${local.narrationActive ? '请先观察图形验证…' : '检查'}
+          </button>
+        </div>
+      `;
+      const btn = footerEl.querySelector('#btn-duo-check');
+      if (btn && canCheck) {
+        btn.addEventListener('click', () => {
+          if (local.narrationActive) return;
+          doCheck();
+        });
+      }
+    }
   }
 
   /* ==========================================================================
-     STEP 5 — 做练习 1/3｜小小分数鉴定师 ★ (§9)
+     STEP 5 — ③ 做练习 1/3｜小小分数鉴定师 ★
+     单行3张可点击图形卡（卡内下方复选框+甲/乙/丙），删除独立按钮栏/头像区/底部绿卡
+     严格顺序验证：甲 → 乙（9等分小三角形渐进绘制）→ 丙（半透明扇形旋转重合）→ 总结
      ========================================================================== */
   function renderStep5(mainEl, footerEl) {
     const stepKey = 'pr1';
     const locked = Boolean(local.feedback?.ok);
     const picks = local.pr1Picks;
-    const vStage = local.pr1VerifyAnimStage;
+    const doneFinal = locked && !local.narrationActive && Boolean(local.explained[stepKey]);
 
-    // Exact equilateral triangle vertices: side=84, height=84*sqrt(3)/2 = 72.746
-    const T = [154, 26];
-    const L = [112, 26 + 72.75];
-    const R = [196, 26 + 72.75];
+    if (state.soundEnabled) {
+      narrationSync.preload([
+        'pr1_v1', 'pr1_v2a', 'pr1_v2b', 'pr1_v2c', 'pr1_v2d', 'pr1_v3', 'pr1_v4'
+      ].map((k) => T07_L1_AUDIO[k]?.url));
+    }
+
+    // Equilateral triangle geometry in viewBox 0 0 96 96: side=84, h=72.75
+    const T = [48, 11.5];
+    const L = [6, 84.25];
+    const R = [90, 84.25];
     const pt = (i, j) => [
       T[0] + (i / 3) * (L[0] - T[0]) + (j / 3) * (R[0] - T[0]),
       T[1] + (i / 3) * (L[1] - T[1]) + (j / 3) * (R[1] - T[1])
     ];
-    // Original 2 horizontal lines (i+j=1 and i+j=2)
     const p10 = pt(1, 0), p01 = pt(0, 1);
     const p20 = pt(2, 0), p02 = pt(0, 2);
-    // New diagonal grid lines for 9 congruent small equilateral triangles (side=28)
     const p11 = pt(1, 1), p21 = pt(2, 1), p12 = pt(1, 2);
+    const poly = (pts) => pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+
+    const triBands = [
+      poly([T, p10, p01]),
+      poly([p10, p20, p02, p01]),
+      poly([p20, L, R, p02])
+    ];
+    const subTris = [
+      poly([T, p10, p01]),          // 0 (top blue)
+      poly([p10, p20, p11]),        // 1
+      poly([p10, p01, p11]),        // 2
+      poly([p01, p11, p02]),        // 3
+      poly([p20, L, p21]),          // 4
+      poly([p20, p11, p21]),        // 5
+      poly([p11, p21, p12]),        // 6
+      poly([p11, p02, p12]),        // 7
+      poly([p02, p12, R])           // 8
+    ];
+
+    const aDone = local.pr1ADone || doneFinal;
+    const bDone = local.pr1BDone || doneFinal;
+    const cDone = local.pr1CDone || doneFinal;
+    const bGrid = local.pr1BShowGrid || doneFinal;
+    const activeCard = local.pr1ActiveCardAnim;
+
+    const showVoicePill = locked || local.narrationActive || local.narrationMode === 'blocked';
+    const voicePillInner = local.narrationMode === 'playing'
+      ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
+      : (local.narrationMode === 'blocked'
+        ? '<span>▶ 点击播放讲解</span>'
+        : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
+          ? '<span>图示讲解中</span>'
+          : '<span>↺ 重听</span>'));
+    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+
+    const statusChipHtml = locked
+      ? `<span class="f1-ok-chip">✓ 回答正确！</span>`
+      : (local.feedback && !local.feedback.ok
+        ? `<span class="f1-wrong-chip">${local.feedback.msg}</span>`
+        : `<span class="f1-stage-hint-chip">点击图形或复选框选择（可多选）</span>`);
+
+    const cardCls = (opt) => {
+      const sel = picks.includes(opt);
+      const isOk = (opt === '甲' && aDone) || (opt === '丙' && cDone);
+      const isNo = (opt === '乙' && bDone);
+      return [
+        'f1-pr1-card',
+        !locked && sel ? 'is-selected' : '',
+        isOk ? 'is-verified-ok' : '',
+        isNo ? 'is-verified-no' : '',
+        activeCard === opt ? 'is-verifying-now' : '',
+        locked ? 'is-locked' : ''
+      ].filter(Boolean).join(' ');
+    };
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">下面哪些图形的涂色部分，表示整个图形的三分之一？（多选）</h1>
+      <h1 class="duo-prompt-stem">哪些图形的蓝色部分是整个图形的三分之一？（多选）</h1>
 
-      <div class="f1-ans-card">
-        <div class="f1-choice-row f1-choice-3">
-          ${['甲', '乙', '丙'].map((opt) => {
-            const sel = picks.includes(opt);
-            const okMark = locked && (opt === '甲' || opt === '丙');
-            return `<button class="f1-choice-btn ${sel ? 'is-selected' : ''} ${okMark ? 'is-correct' : ''}" data-m="${opt}" type="button" ${locked ? 'disabled' : ''}>${opt}</button>`;
-          }).join('')}
+      <div class="f1-stage-card f1-pr1-stage">
+        <div class="f1-stage-mini-bar">
+          ${statusChipHtml}
+          <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''} ${local.narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制" style="visibility:${showVoicePill ? 'visible' : 'hidden'};">
+            ${voicePillInner}
+          </button>
         </div>
-      </div>
 
-      <div class="f1-stage-card">
-        <div class="cr-canvas-plain">
-          <svg class="f1-svg" viewBox="0 0 320 148" role="img" aria-label="甲乙丙三个三分之一鉴定图形">
-            <!-- 甲: Square 84x84 split vertically into 3 equal 28px strips -->
-            <g>
-              <rect x="14" y="20" width="28" height="84" fill="#3B82F6" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="${vStage === 1 ? 2.2 : 1.4}"/>
-              <rect x="42" y="20" width="28" height="84" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.4"/>
-              <rect x="70" y="20" width="28" height="84" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.4"/>
-              <text x="56" y="122" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3557">甲${locked && vStage >= 1 ? ' · 1/3' : ''}</text>
-            </g>
+        <div class="f1-pr1-grid">
+          <!-- CARD 甲: Square 84x84 split vertically into 3 equal 28px strips -->
+          <div class="${cardCls('甲')}" id="pr1-card-甲" data-m="甲" role="checkbox" aria-checked="${picks.includes('甲')}" tabindex="0">
+            <svg class="f1-pr1-svg" viewBox="0 0 96 96" role="img" aria-label="图甲：正方形平均分成3份，蓝色占1份">
+              ${[0, 1, 2].map((i) => {
+                const isBlue = i === 0;
+                const isHl = local.pr1AStripAnim === i || (local.pr1AStripAnim === 10 && isBlue);
+                return `
+                  <rect id="pr1-a-s${i}" x="${6 + i * 28}" y="6" width="28" height="84"
+                    fill="${isBlue ? '#3B82F6' : (isHl ? '#FEF3C7' : '#F8F3E6')}"
+                    stroke="${isHl ? '#F59E0B' : '#1E3557'}"
+                    stroke-width="${isHl ? 2.8 : 1.6}"/>
+                `;
+              }).join('')}
+            </svg>
+            <div class="f1-pr1-check-row">
+              <span class="f1-pr1-checkbox" aria-hidden="true">${picks.includes('甲') ? '✓' : ''}</span>
+              <span>甲</span>
+            </div>
+            <div class="f1-pr1-badge-slot" id="pr1-badge-甲">
+              ${aDone ? `<span class="f1-pr1-res-badge is-ok f1-fade-in">✓ ${renderFracDisplay(1, 3, { size: 'xs' })}</span>` : ''}
+            </div>
+          </div>
 
-            <!-- 乙: Equilateral triangle side=84, horizontal splits at 1/3 & 2/3 height (area ratio 1:3:5!) -->
-            <g>
-              <polygon points="${T[0]},${T[1]} ${L[0]},${L[1]} ${R[0]},${R[1]}" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.5"/>
-              <!-- Top 1/3-height triangle filled blue (stays unchanged!) -->
-              <polygon points="${T[0]},${T[1]} ${p10[0].toFixed(2)},${p10[1].toFixed(2)} ${p01[0].toFixed(2)},${p01[1].toFixed(2)}" fill="#3B82F6"/>
-              <!-- Post-check P1B: 9 congruent equilateral sub-triangles grid (thin solid lines) -->
-              ${locked && vStage >= 2 ? `
-                <g stroke="#1E4E8C" stroke-width="1.3">
-                  <line x1="${p10[0].toFixed(2)}" y1="${p10[1].toFixed(2)}" x2="${p12[0].toFixed(2)}" y2="${p12[1].toFixed(2)}"/>
-                  <line x1="${p20[0].toFixed(2)}" y1="${p20[1].toFixed(2)}" x2="${p21[0].toFixed(2)}" y2="${p21[1].toFixed(2)}"/>
-                  <line x1="${p01[0].toFixed(2)}" y1="${p01[1].toFixed(2)}" x2="${p21[0].toFixed(2)}" y2="${p21[1].toFixed(2)}"/>
-                  <line x1="${p02[0].toFixed(2)}" y1="${p02[1].toFixed(2)}" x2="${p12[0].toFixed(2)}" y2="${p12[1].toFixed(2)}"/>
-                </g>
-              ` : ''}
-              <!-- Original thicker horizontal lines preserved -->
+          <!-- CARD 乙: Equilateral triangle (2 horizontal lines only before verify; 9-triangle subdivision drawn smoothly in verify) -->
+          <div class="${cardCls('乙')}" id="pr1-card-乙" data-m="乙" role="checkbox" aria-checked="${picks.includes('乙')}" tabindex="0">
+            <svg class="f1-pr1-svg" viewBox="0 0 96 96" role="img" aria-label="图乙：等边三角形横切3层，顶部小三角形涂蓝">
+              <polygon points="${poly([T, L, R])}" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.6"/>
+              <!-- 3 unequal band highlights (for pr1_v2a) -->
+              ${triBands.map((pts, bIdx) => `
+                <polygon id="pr1-b-band-${bIdx}" points="${pts}"
+                  fill="${bIdx === 0 ? '#3B82F6' : (local.pr1BBandAnim === bIdx ? '#FEF3C7' : 'transparent')}"
+                  stroke="${local.pr1BBandAnim === bIdx ? '#F59E0B' : 'none'}"
+                  stroke-width="${local.pr1BBandAnim === bIdx ? 2.4 : 0}"/>
+              `).join('')}
+
+              <!-- 9 congruent small equilateral sub-triangles highlights (for pr1_v2c) -->
+              ${subTris.map((pts, sIdx) => `
+                <polygon id="pr1-b-sub-${sIdx}" points="${pts}"
+                  fill="${sIdx === 0 ? '#3B82F6' : (local.pr1BSubTriAnim === sIdx ? '#FDE68A' : 'transparent')}"
+                  stroke="${local.pr1BSubTriAnim === sIdx || (local.pr1BTopHlAnim && sIdx === 0) ? '#F59E0B' : 'none'}"
+                  stroke-width="${local.pr1BSubTriAnim === sIdx || (local.pr1BTopHlAnim && sIdx === 0) ? 2.4 : 0}"/>
+              `).join('')}
+
+              <!-- Smoothly drawn 4 diagonal subdivision lines (animate ONLY when drawing live, stay crisp static when done!) -->
+              <g id="pr1-b-grid" style="display:${bGrid ? 'inline' : 'none'};" stroke="#1E4E8C" stroke-width="1.35">
+                <line class="${doneFinal ? '' : 'f1-tri-subdiv-line'}" x1="${p10[0].toFixed(2)}" y1="${p10[1].toFixed(2)}" x2="${p12[0].toFixed(2)}" y2="${p12[1].toFixed(2)}"/>
+                <line class="${doneFinal ? '' : 'f1-tri-subdiv-line'}" style="${doneFinal ? '' : 'animation-delay:0.12s'}" x1="${p20[0].toFixed(2)}" y1="${p20[1].toFixed(2)}" x2="${p21[0].toFixed(2)}" y2="${p21[1].toFixed(2)}"/>
+                <line class="${doneFinal ? '' : 'f1-tri-subdiv-line'}" style="${doneFinal ? '' : 'animation-delay:0.24s'}" x1="${p01[0].toFixed(2)}" y1="${p01[1].toFixed(2)}" x2="${p21[0].toFixed(2)}" y2="${p21[1].toFixed(2)}"/>
+                <line class="${doneFinal ? '' : 'f1-tri-subdiv-line'}" style="${doneFinal ? '' : 'animation-delay:0.36s'}" x1="${p02[0].toFixed(2)}" y1="${p02[1].toFixed(2)}" x2="${p12[0].toFixed(2)}" y2="${p12[1].toFixed(2)}"/>
+              </g>
+
+              <!-- Original 2 horizontal lines & outer triangle border ALWAYS preserved -->
               <line x1="${p10[0].toFixed(2)}" y1="${p10[1].toFixed(2)}" x2="${p01[0].toFixed(2)}" y2="${p01[1].toFixed(2)}" stroke="#1E3557" stroke-width="1.7"/>
               <line x1="${p20[0].toFixed(2)}" y1="${p20[1].toFixed(2)}" x2="${p02[0].toFixed(2)}" y2="${p02[1].toFixed(2)}" stroke="#1E3557" stroke-width="1.7"/>
-              <polygon points="${T[0]},${T[1]} ${L[0]},${L[1]} ${R[0]},${R[1]}" fill="none" stroke="#1E3557" stroke-width="1.5"/>
+              <polygon points="${poly([T, L, R])}" fill="none" stroke="#1E3557" stroke-width="1.7"/>
+              <!-- Top blue triangle gold highlight ring on pr1_v2d -->
+              <polygon id="pr1-b-top-ring" points="${poly([T, p10, p01])}" fill="none" stroke="#F59E0B" stroke-width="2.6" style="opacity:${local.pr1BTopHlAnim ? 1 : 0};transition:opacity 0.25s ease;"/>
+            </svg>
+            <div class="f1-pr1-check-row">
+              <span class="f1-pr1-checkbox" aria-hidden="true">${picks.includes('乙') ? '✓' : ''}</span>
+              <span>乙</span>
+            </div>
+            <div class="f1-pr1-badge-slot" id="pr1-badge-乙">
+              ${bDone ? `<span class="f1-pr1-res-badge is-no f1-fade-in">✕ ${renderFracDisplay(1, 9, { size: 'xs' })}</span>` : ''}
+            </div>
+          </div>
 
-              <!-- P1C row count callouts: 1个 / 3个 / 5个 -->
-              ${locked && vStage >= 3 ? `
-                <g font-size="9.5" font-weight="800" fill="#B45309">
-                  <text x="176" y="44">1个</text>
-                  <text x="188" y="68">3个</text>
-                  <text x="199" y="92">5个</text>
-                </g>
-              ` : ''}
-              <text x="154" y="122" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3557">乙</text>
-              ${locked && vStage >= 3 ? `<text x="154" y="138" text-anchor="middle" font-size="9.5" font-weight="700" fill="#B45309">1个 / 3个 / 5个（不相等）</text>` : ''}
-            </g>
-
-            <!-- 丙: Circle r=42 split into 3 exact 120° sectors -->
-            <g>
-              <path d="${svgSectorPath(268, 62, 42, -90, 30)}" fill="#3B82F6" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="${vStage === 1 ? 2.2 : 1.4}"/>
-              <path d="${svgSectorPath(268, 62, 42, 30, 150)}" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.4"/>
-              <path d="${svgSectorPath(268, 62, 42, 150, 270)}" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.4"/>
-              <text x="268" y="122" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3557">丙${locked && vStage >= 1 ? ' · 1/3' : ''}</text>
-            </g>
-          </svg>
+          <!-- CARD 丙: Circle r=42 split into 3 exact 120° sectors + smooth rotating translucent overlay -->
+          <div class="${cardCls('丙')}" id="pr1-card-丙" data-m="丙" role="checkbox" aria-checked="${picks.includes('丙')}" tabindex="0">
+            <svg class="f1-pr1-svg" viewBox="0 0 96 96" role="img" aria-label="图丙：圆形平均分成3份，蓝色占1份">
+              <path id="pr1-c-s0" d="${svgSectorPath(48, 48, 42, -90, 30)}" fill="#3B82F6" stroke="${local.pr1CHlOrigAnim ? '#F59E0B' : '#1E3557'}" stroke-width="${local.pr1CHlOrigAnim ? 2.6 : 1.6}"/>
+              <path d="${svgSectorPath(48, 48, 42, 30, 150)}" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.6"/>
+              <path d="${svgSectorPath(48, 48, 42, 150, 270)}" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.6"/>
+              <!-- Smoothly rotating translucent blue comparison sector (rotates +120° then +240° around (48,48)) -->
+              <g id="pr1-c-rot" class="f1-pr1-rot-sector" style="opacity:${local.pr1CRotShowAnim ? 1 : 0};transform:rotate(${local.pr1CRotDegAnim}deg);">
+                <path d="${svgSectorPath(48, 48, 42, -90, 30)}" fill="rgba(59,130,246,0.55)" stroke="#1D4ED8" stroke-width="2.2"/>
+              </g>
+            </svg>
+            <div class="f1-pr1-check-row">
+              <span class="f1-pr1-checkbox" aria-hidden="true">${picks.includes('丙') ? '✓' : ''}</span>
+              <span>丙</span>
+            </div>
+            <div class="f1-pr1-badge-slot" id="pr1-badge-丙">
+              ${cDone ? `<span class="f1-pr1-res-badge is-ok f1-fade-in">✓ ${renderFracDisplay(1, 3, { size: 'xs' })}</span>` : ''}
+            </div>
+          </div>
         </div>
-        ${renderSubtitleStripHtml('')}
-      </div>
 
-      ${renderInFlowFeedbackHtml(stepKey)}
+        ${showSilentFallback ? `<div class="f1-silent-caption" id="f1-sub-text">${local.narrationSubtitle}</div>` : ''}
+      </div>
     `;
 
-    mainEl.querySelectorAll('[data-m]').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (locked) return;
-        audio.tap();
-        const opt = b.dataset.m;
-        const idx = local.pr1Picks.indexOf(opt);
-        if (idx >= 0) local.pr1Picks.splice(idx, 1);
-        else local.pr1Picks.push(opt);
-        local.feedback = null;
-        render();
+    // Smooth IN-PLACE DOM updater for PR1 sequential animations (keeps SVG nodes intact for 60fps CSS transitions!)
+    const syncPr1InPlace = () => {
+      ['甲', '乙', '丙'].forEach((opt) => {
+        const card = mainEl.querySelector(`#pr1-card-${opt}`);
+        if (!card) return;
+        card.classList.toggle('is-verifying-now', local.pr1ActiveCardAnim === opt);
+        if (opt === '甲') card.classList.toggle('is-verified-ok', local.pr1ADone);
+        if (opt === '乙') card.classList.toggle('is-verified-no', local.pr1BDone);
+        if (opt === '丙') card.classList.toggle('is-verified-ok', local.pr1CDone);
+      });
+
+      // 甲 strips
+      [0, 1, 2].forEach((i) => {
+        const r = mainEl.querySelector(`#pr1-a-s${i}`);
+        if (!r) return;
+        const isBlue = i === 0;
+        const isHl = local.pr1AStripAnim === i || (local.pr1AStripAnim === 10 && isBlue);
+        r.setAttribute('fill', isBlue ? '#3B82F6' : (isHl ? '#FEF3C7' : '#F8F3E6'));
+        r.setAttribute('stroke', isHl ? '#F59E0B' : '#1E3557');
+        r.setAttribute('stroke-width', isHl ? '2.8' : '1.6');
+      });
+      const badgeA = mainEl.querySelector('#pr1-badge-甲');
+      if (badgeA && local.pr1ADone && !badgeA.children.length) {
+        badgeA.innerHTML = `<span class="f1-pr1-res-badge is-ok f1-fade-in">✓ ${renderFracDisplay(1, 3, { size: 'xs' })}</span>`;
+      } else if (badgeA && !local.pr1ADone) {
+        badgeA.innerHTML = '';
+      }
+
+      // 乙 bands, grid, 9 sub-triangles, top highlight
+      [0, 1, 2].forEach((bIdx) => {
+        const el = mainEl.querySelector(`#pr1-b-band-${bIdx}`);
+        if (!el) return;
+        const isHl = local.pr1BBandAnim === bIdx;
+        el.setAttribute('fill', bIdx === 0 ? '#3B82F6' : (isHl ? '#FEF3C7' : 'transparent'));
+        el.setAttribute('stroke', isHl ? '#F59E0B' : 'none');
+        el.setAttribute('stroke-width', isHl ? '2.4' : '0');
+      });
+      const gridEl = mainEl.querySelector('#pr1-b-grid');
+      if (gridEl) {
+        const wasHidden = gridEl.style.display === 'none';
+        gridEl.style.display = local.pr1BShowGrid ? 'inline' : 'none';
+        if (wasHidden && local.pr1BShowGrid) {
+          // Retrigger smooth stroke-dashoffset draw animation
+          gridEl.querySelectorAll('.f1-tri-subdiv-line').forEach((ln) => {
+            ln.style.animation = 'none';
+            void ln.getBoundingClientRect();
+            ln.style.animation = '';
+          });
+        }
+      }
+      for (let sIdx = 0; sIdx < 9; sIdx++) {
+        const el = mainEl.querySelector(`#pr1-b-sub-${sIdx}`);
+        if (!el) continue;
+        const isHl = local.pr1BSubTriAnim === sIdx;
+        el.setAttribute('fill', sIdx === 0 ? '#3B82F6' : (isHl ? '#FDE68A' : 'transparent'));
+        el.setAttribute('stroke', isHl ? '#F59E0B' : 'none');
+        el.setAttribute('stroke-width', isHl ? '2.2' : '0');
+      }
+      const topRing = mainEl.querySelector('#pr1-b-top-ring');
+      if (topRing) topRing.style.opacity = local.pr1BTopHlAnim ? '1' : '0';
+      const badgeB = mainEl.querySelector('#pr1-badge-乙');
+      if (badgeB && local.pr1BDone && !badgeB.children.length) {
+        badgeB.innerHTML = `<span class="f1-pr1-res-badge is-no f1-fade-in">✕ ${renderFracDisplay(1, 9, { size: 'xs' })}</span>`;
+      } else if (badgeB && !local.pr1BDone) {
+        badgeB.innerHTML = '';
+      }
+
+      // 丙 rotating translucent overlay & original sector highlight
+      const rotG = mainEl.querySelector('#pr1-c-rot');
+      if (rotG) {
+        rotG.style.opacity = local.pr1CRotShowAnim ? '1' : '0';
+        rotG.style.transform = `rotate(${local.pr1CRotDegAnim}deg)`;
+      }
+      const cs0 = mainEl.querySelector('#pr1-c-s0');
+      if (cs0) {
+        cs0.setAttribute('stroke', local.pr1CHlOrigAnim ? '#F59E0B' : '#1E3557');
+        cs0.setAttribute('stroke-width', local.pr1CHlOrigAnim ? '2.8' : '1.6');
+      }
+      const badgeC = mainEl.querySelector('#pr1-badge-丙');
+      if (badgeC && local.pr1CDone && !badgeC.children.length) {
+        badgeC.innerHTML = `<span class="f1-pr1-res-badge is-ok f1-fade-in">✓ ${renderFracDisplay(1, 3, { size: 'xs' })}</span>`;
+      } else if (badgeC && !local.pr1CDone) {
+        badgeC.innerHTML = '';
+      }
+    };
+
+    const toggleOpt = (opt) => {
+      if (locked) return;
+      audio.tap();
+      const idx = local.pr1Picks.indexOf(opt);
+      if (idx >= 0) local.pr1Picks.splice(idx, 1);
+      else local.pr1Picks.push(opt);
+      local.feedback = null;
+      render();
+    };
+
+    mainEl.querySelectorAll('[data-m]').forEach((card) => {
+      card.addEventListener('click', () => toggleOpt(card.dataset.m));
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleOpt(card.dataset.m);
+        }
       });
     });
 
+    const resetPr1Anim = () => {
+      local.pr1ActiveCardAnim = '';
+      local.pr1AStripAnim = -1;
+      local.pr1ADone = false;
+      local.pr1BBandAnim = -1;
+      local.pr1BShowGrid = false;
+      local.pr1BSubTriAnim = -1;
+      local.pr1BTopHlAnim = false;
+      local.pr1BDone = false;
+      local.pr1CRotShowAnim = false;
+      local.pr1CRotDegAnim = 0;
+      local.pr1CHlOrigAnim = false;
+      local.pr1CDone = false;
+    };
+
     const startVerify = (isReplay = false) => {
-      local.pr1VerifyAnimStage = 1;
+      resetPr1Anim();
       render();
       runMandatoryVerification({
         stepIdx: 5,
         stepKey,
         isReplay,
         cues: [
-          cueObj('pr1_a', { postHoldMs: 550, onEnter: () => { local.pr1VerifyAnimStage = 1; render(); } }),
-          cueObj('pr1_b', { postHoldMs: 650, onEnter: () => { local.pr1VerifyAnimStage = 2; render(); } }),
-          cueObj('pr1_c', { postHoldMs: 700, onEnter: () => { local.pr1VerifyAnimStage = 3; render(); } })
+          // 1. 甲 strictly first
+          cueObj('pr1_v1', {
+            postHoldMs: 360,
+            onEnter: () => {
+              local.pr1ActiveCardAnim = '甲';
+              local.pr1AStripAnim = 0;
+              syncPr1InPlace();
+            },
+            subCues: [
+              { atSec: 0.62, fn: () => { local.pr1AStripAnim = 1; syncPr1InPlace(); } },
+              { atSec: 1.12, fn: () => { local.pr1AStripAnim = 2; syncPr1InPlace(); } },
+              { atSec: 1.94, fn: () => { local.pr1AStripAnim = 10; syncPr1InPlace(); } },
+              { atSec: 4.35, fn: () => { local.pr1ADone = true; syncPr1InPlace(); } }
+            ]
+          }),
+          // 2. 乙 strictly second (4 cues: 3 unequal bands -> draw 9 sub-triangles -> count 1..9 -> 1/9)
+          cueObj('pr1_v2a', {
+            postHoldMs: 260,
+            onEnter: () => {
+              local.pr1AStripAnim = -1;
+              local.pr1ActiveCardAnim = '乙';
+              local.pr1BBandAnim = 0;
+              syncPr1InPlace();
+            },
+            subCues: [
+              { atSec: 0.92, fn: () => { local.pr1BBandAnim = 1; syncPr1InPlace(); } },
+              { atSec: 1.55, fn: () => { local.pr1BBandAnim = 2; syncPr1InPlace(); } }
+            ]
+          }),
+          cueObj('pr1_v2b', {
+            postHoldMs: 280,
+            onEnter: () => { local.pr1BBandAnim = -1; syncPr1InPlace(); },
+            subCues: [
+              { atSec: 0.65, fn: () => { local.pr1BShowGrid = true; syncPr1InPlace(); } }
+            ]
+          }),
+          cueObj('pr1_v2c', {
+            postHoldMs: 280,
+            subCues: [0, 1, 2, 3, 4, 5, 6, 7, 8].map((sIdx) => ({
+              atSec: 1.38 + sIdx * 0.23,
+              fn: () => { local.pr1BSubTriAnim = sIdx; syncPr1InPlace(); }
+            }))
+          }),
+          cueObj('pr1_v2d', {
+            postHoldMs: 380,
+            onEnter: () => {
+              local.pr1BSubTriAnim = -1;
+              local.pr1BTopHlAnim = true;
+              syncPr1InPlace();
+            },
+            subCues: [
+              { atSec: 3.29, fn: () => { local.pr1BDone = true; syncPr1InPlace(); } }
+            ]
+          }),
+          // 3. 丙 strictly third (rotating translucent sector +120° -> +240° -> original blue -> 1/3)
+          cueObj('pr1_v3', {
+            postHoldMs: 380,
+            onEnter: () => {
+              local.pr1BTopHlAnim = false;
+              local.pr1ActiveCardAnim = '丙';
+              syncPr1InPlace();
+            },
+            subCues: [
+              { atSec: 1.65, fn: () => { local.pr1CRotShowAnim = true; local.pr1CRotDegAnim = 0; syncPr1InPlace(); } },
+              { atSec: 1.90, fn: () => { local.pr1CRotDegAnim = 120; syncPr1InPlace(); } },
+              { atSec: 2.95, fn: () => { local.pr1CRotDegAnim = 240; syncPr1InPlace(); } },
+              { atSec: 3.85, fn: () => { local.pr1CRotShowAnim = false; local.pr1CHlOrigAnim = true; syncPr1InPlace(); } },
+              { atSec: 6.28, fn: () => { local.pr1CDone = true; syncPr1InPlace(); } }
+            ]
+          }),
+          // 4. Summary across all 3 verified shapes
+          cueObj('pr1_v4', {
+            postHoldMs: 520,
+            onEnter: () => {
+              local.pr1CHlOrigAnim = false;
+              local.pr1ActiveCardAnim = '';
+              syncPr1InPlace();
+            }
+          })
         ]
       });
     };
@@ -2990,9 +3689,12 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       if (isRight) {
         audio.correct();
         recordFirstAttempt(5, true);
-        local.feedback = { ok: true, head: '回答正确！', msg: '分成相同的份数，还必须保证每份一样大。' };
+        local.feedback = { ok: true, head: '回答正确！', msg: '' };
         if (local.explained[stepKey]) {
-          local.pr1VerifyAnimStage = 3;
+          local.pr1ADone = true;
+          local.pr1BShowGrid = true;
+          local.pr1BDone = true;
+          local.pr1CDone = true;
           finalizeStepDone(5);
           render();
         } else {
@@ -3002,78 +3704,204 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         audio.gentleWrong();
         recordFirstAttempt(5, false);
         const msg = s.has('乙')
-          ? '看看分成的每份是否一样大。'
-          : '还要找一找其他平均分成3份的图形。';
+          ? '乙分成的3个部分不一样大哦，调整一下选择再检查'
+          : '再找找还有哪个图形平均分成了3份，直接点击调整';
         local.feedback = { ok: false, head: '再仔细看看', msg };
         render();
       }
     };
 
     bindVoiceControls(mainEl);
-    renderMinimalFooter(footerEl, {
-      stepKey,
-      ready: picks.length > 0,
-      missingMsg: '请至少选择一个图形',
-      onCheck: doCheck,
-      onContinue: () => session.advanceNext(),
-      onRetry: () => { local.feedback = null; render(); }
-    });
+    // Clean footer: on wrong answer, keep 检查 directly usable after adjusting picks (never block graphics!)
+    footerEl.className = 'duo-footer f1-minimal-footer';
+    const ok = Boolean(local.feedback?.ok);
+    const mustWait = ok && !local.explained[stepKey];
+    if (ok) {
+      footerEl.innerHTML = `
+        <div class="duo-footer-inner">
+          <button class="duo-cta-btn ${mustWait ? 'is-disabled' : 'is-ok'}" id="btn-duo-next" type="button" ${mustWait ? 'disabled' : ''}>
+            ${mustWait ? '正在讲解，请观察动画…' : '继续'}
+          </button>
+        </div>
+      `;
+      const btn = footerEl.querySelector('#btn-duo-next');
+      if (btn && !mustWait) {
+        btn.addEventListener('click', () => {
+          audio.tap();
+          session.advanceNext();
+        });
+      }
+    } else {
+      const ready = picks.length > 0;
+      footerEl.innerHTML = `
+        <div class="duo-footer-inner">
+          <button class="duo-cta-btn ${ready ? 'is-ready' : 'is-disabled'}" id="btn-duo-check" type="button" ${ready ? '' : 'disabled'}>检查</button>
+        </div>
+      `;
+      const btn = footerEl.querySelector('#btn-duo-check');
+      if (btn && ready) {
+        btn.addEventListener('click', () => {
+          if (local.narrationActive) return;
+          doCheck();
+        });
+      }
+    }
   }
 
   /* ==========================================================================
-     STEP 6 — 做练习 2/3｜舞台灯光设计师 ★★ (§10)
+     STEP 6 — ③ 做练习 2/3｜舞台灯光设计师 ★★
+     分层深蓝舞台幕布 + 吊挂金属LED环形灯 + 镂空中心 + 8个45°灯罩 + 地面蓝光反射
      ========================================================================== */
   function renderStep6(mainEl, footerEl) {
     const stepKey = 'pr2';
     const locked = Boolean(local.feedback?.ok);
     const selSet = new Set(local.pr2Selected);
-    const vStage = local.pr2VerifyAnimStage;
+    const doneFinal = locked && !local.narrationActive && Boolean(local.explained[stepKey]);
+    const vStage = doneFinal ? 2 : (local.pr2VerifyAnimStage || 0);
 
-    // Exact annular ring: cx=160, cy=124, R=104 (scaled from 112/48 ratio => r=44.6), 8 exact 45° sectors starting -90°
-    // Actually keep exact R=112, r=48 inside viewBox 0 0 320 264 (cx=160, cy=128) as specified in §10!
-    const cx = 160, cy = 128, R = 112, r = 48;
+    if (state.soundEnabled) {
+      narrationSync.preload([T07_L1_AUDIO.pr2_v1?.url]);
+    }
+
+    const cx = 160, cy = 128, R = 90, r = 46;
+    const glowIntensity = Math.min(1, selSet.size / 5);
+
+    const showVoicePill = locked || local.narrationActive || local.narrationMode === 'blocked';
+    const voicePillInner = local.narrationMode === 'playing'
+      ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
+      : (local.narrationMode === 'blocked'
+        ? '<span>▶ 点击播放讲解</span>'
+        : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
+          ? '<span>图示讲解中</span>'
+          : '<span>↺ 重听</span>'));
+    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+
+    const statusChipHtml = locked
+      ? `<span class="f1-ok-chip">✓ 回答正确！</span>`
+      : (local.feedback && !local.feedback.ok
+        ? `<span class="f1-wrong-chip">已点亮 ${selSet.size} 个区域，八分之五需要点亮 5 个</span>`
+        : `<span class="f1-stage-hint-chip">点击任意 5 个灯罩即可</span>`);
+
+    // 8 crisp radial divider lines on top so LED glow NEVER blurs sector boundaries
+    const dividerLines = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+      const rad = ((-90 + i * 45) * Math.PI) / 180;
+      const x1 = cx + r * Math.cos(rad);
+      const y1 = cy + r * Math.sin(rad);
+      const x2 = cx + R * Math.cos(rad);
+      const y2 = cy + R * Math.sin(rad);
+      return `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="#0B1324" stroke-width="2.4" pointer-events="none"/>`;
+    }).join('');
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">一块圆形舞台灯板的发光圆环被平均分成8个区域。请点亮整个发光圆环的八分之五。</h1>
+      <h1 class="duo-prompt-stem">舞台上的环形灯有8个一样大的发光区域。请点亮整个发光圆环的八分之五。</h1>
 
-      <div class="f1-stage-card">
-        ${!locked ? `<div class="f1-inline-bubble" style="margin:0 auto 6px;">点击任意灯区，点亮其中 5 块。</div>` : ''}
-        <div class="cr-canvas-plain">
-          <svg id="pr2-svg" class="f1-svg" viewBox="0 0 320 264" role="img" aria-label="圆形舞台灯板8等分圆环">
-            <!-- Outer stage lamp housing -->
-            <circle cx="${cx}" cy="${cy}" r="${R + 7}" fill="#1E293B" stroke="#475569" stroke-width="2"/>
-            ${!locked ? `<circle cx="${cx}" cy="${cy}" r="${R + 4}" fill="none" stroke="#F59E0B" stroke-width="2" class="f1-ring-breathe"/>` : ''}
+      <div class="f1-stage-card f1-pr2-stage">
+        <div class="f1-stage-mini-bar">
+          ${statusChipHtml}
+          <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''} ${local.narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制" style="visibility:${showVoicePill ? 'visible' : 'hidden'};">
+            ${voicePillInner}
+          </button>
+        </div>
 
-            <!-- 8 exact 45° annular sectors -->
+        <div class="f1-pr2-theater-wrap">
+          ${!locked && selSet.size === 0 ? `<div class="f1-pr2-tip f1-fade-in">点击灯罩，点亮灯光。</div>` : ''}
+          <svg id="pr2-svg" class="f1-svg" viewBox="0 0 320 264" role="img" aria-label="吊挂在深蓝舞台幕布前的8等分LED环形灯">
+            <defs>
+              <linearGradient id="pr2CurtainBg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#081122"/>
+                <stop offset="55%" stop-color="#10203E"/>
+                <stop offset="100%" stop-color="#091326"/>
+              </linearGradient>
+              <radialGradient id="pr2BackdropAmbient" cx="50%" cy="48%" r="48%">
+                <stop offset="0%" stop-color="#3B82F6" stop-opacity="${(0.28 * glowIntensity).toFixed(2)}"/>
+                <stop offset="65%" stop-color="#1D4ED8" stop-opacity="${(0.11 * glowIntensity).toFixed(2)}"/>
+                <stop offset="100%" stop-color="#0A1428" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="pr2FloorGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#60A5FA" stop-opacity="${(0.36 * glowIntensity).toFixed(2)}"/>
+                <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="pr2MetalBezel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="50%" stop-color="#1E293B"/>
+                <stop offset="100%" stop-color="#0F172A"/>
+              </linearGradient>
+              <radialGradient id="pr2DiffuserOff" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#526076"/>
+                <stop offset="100%" stop-color="#364155"/>
+              </radialGradient>
+              <radialGradient id="pr2DiffuserLit" cx="50%" cy="50%" r="58%">
+                <stop offset="0%" stop-color="#BAE6FD"/>
+                <stop offset="48%" stop-color="#3B82F6"/>
+                <stop offset="100%" stop-color="#1D4ED8"/>
+              </radialGradient>
+              <filter id="pr2SoftHalo" x="-22%" y="-22%" width="144%" height="144%">
+                <feGaussianBlur stdDeviation="5.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Layer 1: Deep blue theatrical stage curtain + subtle vertical folds -->
+            <rect x="0" y="0" width="320" height="236" fill="url(#pr2CurtainBg)"/>
+            ${[18, 52, 88, 124, 160, 196, 232, 268, 302].map((fx, idx) => `
+              <rect x="${fx - 12}" y="0" width="24" height="236" fill="${idx % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.12)'}"/>
+            `).join('')}
+
+            <!-- Ambient blue light wash on stage curtain proportional to lit sectors -->
+            <circle cx="${cx}" cy="${cy}" r="142" fill="url(#pr2BackdropAmbient)"/>
+
+            <!-- Layer 2: Stage floor with soft ambient blue reflection -->
+            <polygon points="0,234 320,234 320,264 0,264" fill="#0B1528"/>
+            <line x1="0" y1="234" x2="320" y2="234" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
+            <ellipse cx="${cx}" cy="248" rx="116" ry="12" fill="url(#pr2FloorGlow)"/>
+
+            <!-- Layer 3: Overhead stage rig bar & 2 steel suspension cables -->
+            <rect x="24" y="6" width="272" height="7" rx="3" fill="#1E293B" stroke="#475569" stroke-width="1"/>
+            <line x1="116" y1="13" x2="116" y2="48" stroke="#64748B" stroke-width="1.6"/>
+            <line x1="204" y1="13" x2="204" y2="48" stroke="#64748B" stroke-width="1.6"/>
+            <circle cx="116" cy="48" r="2.6" fill="#94A3B8"/>
+            <circle cx="204" cy="48" r="2.6" fill="#94A3B8"/>
+
+            <!-- Layer 4: Outer metallic housing ring (HOLLOW center — curtain shows cleanly through center!) -->
+            <path d="${svgAnnularSectorPath(cx, cy, R + 7, r - 6, -90, 90)} ${svgAnnularSectorPath(cx, cy, R + 7, r - 6, 90, 270)}"
+              fill="url(#pr2MetalBezel)" fill-rule="evenodd" stroke="#475569" stroke-width="1.2"/>
+
+            <!-- Soft glow layer BEHIND dividers for lit sectors -->
+            <g filter="url(#pr2SoftHalo)" pointer-events="none">
+              ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+                if (!selSet.has(i)) return '';
+                const a0 = -90 + i * 45;
+                return `<path d="${svgAnnularSectorPath(cx, cy, R - 1, r + 1, a0, a0 + 45)}" fill="#3B82F6" opacity="${vStage >= 2 ? '0.92' : '0.68'}"/>`;
+              }).join('')}
+            </g>
+
+            <!-- Layer 5: 8 strictly equal 45° independent interactive frosted LED diffusers -->
             ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
               const a0 = -90 + i * 45;
-              const a1 = a0 + 45;
               const isLit = selSet.has(i);
               return `
-                <path data-sector="${i}" d="${svgAnnularSectorPath(cx, cy, R, r, a0, a1)}"
-                  fill="${isLit ? '#3B82F6' : '#E5EAF1'}"
-                  stroke="${vStage === 1 ? '#F59E0B' : (isLit && vStage === 2 ? '#93C5FD' : '#1E3557')}"
-                  stroke-width="${vStage === 1 ? 2.4 : 1.6}"
-                  style="cursor:${locked ? 'default' : 'pointer'};${isLit && vStage === 2 ? 'filter:drop-shadow(0 0 5px rgba(59,130,246,0.55));' : ''}"/>
+                <path class="f1-pr2-sector" data-sector="${i}" d="${svgAnnularSectorPath(cx, cy, R, r, a0, a0 + 45)}"
+                  fill="${isLit ? 'url(#pr2DiffuserLit)' : 'url(#pr2DiffuserOff)'}"
+                  style="cursor:${locked ? 'default' : 'pointer'};"/>
               `;
             }).join('')}
 
-            <!-- Non-interactive dark central support hub (NOT part of the mathematical whole!) -->
-            <circle cx="${cx}" cy="${cy}" r="${r}" fill="#1E293B" stroke="${vStage === 1 ? '#F59E0B' : '#334155'}" stroke-width="2" pointer-events="none"/>
-            <circle cx="${cx}" cy="${cy}" r="${r - 12}" fill="#0F172A" stroke="#334155" stroke-width="1" pointer-events="none"/>
-            <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="700" fill="#94A3B8" pointer-events="none">中心支架</text>
+            <!-- Layer 6: Crisp dark metallic hairline sector boundaries & inner/outer rims ON TOP (glow never blurs edges!) -->
+            ${dividerLines}
+            <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${vStage === 1 ? '#F59E0B' : '#0B1324'}" stroke-width="${vStage === 1 ? 2.8 : 2.2}" pointer-events="none"/>
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${vStage === 1 ? '#F59E0B' : '#0B1324'}" stroke-width="${vStage === 1 ? 2.6 : 2.2}" pointer-events="none"/>
+            <circle cx="${cx}" cy="${cy}" r="${R + 7}" fill="none" stroke="#334155" stroke-width="1.2" pointer-events="none"/>
+            <circle cx="${cx}" cy="${cy}" r="${r - 6}" fill="none" stroke="#334155" stroke-width="1.2" pointer-events="none"/>
           </svg>
         </div>
 
-        <div class="f1-pr2-stat">
-          <span>已点亮 <strong>${selSet.size}</strong> 块</span>
-          ${locked && vStage >= 2 ? `<span class="f1-pr2-frac">→ ${renderFracDisplay(5, 8, { size: 'sm' })}（八分之五）</span>` : ''}
+        <div class="f1-pr2-stat-bar">
+          <span>已点亮 <span class="f1-pr2-stat-num num-font">${selSet.size}</span> 个区域</span>
+          ${locked && vStage >= 2 ? `<span class="f1-pr2-frac f1-fade-in">→ ${renderFracDisplay(5, 8, { size: 'sm' })}（八分之五）</span>` : ''}
         </div>
 
-        ${renderSubtitleStripHtml('')}
+        ${showSilentFallback ? `<div class="f1-silent-caption" id="f1-sub-text">${local.narrationSubtitle}</div>` : ''}
       </div>
-
-      ${renderInFlowFeedbackHtml(stepKey)}
     `;
 
     mainEl.querySelectorAll('[data-sector]').forEach((el) => {
@@ -3099,8 +3927,13 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         stepKey,
         isReplay,
         cues: [
-          cueObj('pr2_a', { postHoldMs: 500, onEnter: () => { local.pr2VerifyAnimStage = 1; render(); } }),
-          cueObj('pr2_b', { postHoldMs: 650, onEnter: () => { local.pr2VerifyAnimStage = 2; render(); } })
+          cueObj('pr2_v1', {
+            postHoldMs: 550,
+            onEnter: () => { local.pr2VerifyAnimStage = 1; render(); },
+            subCues: [
+              { atSec: 3.15, fn: () => { local.pr2VerifyAnimStage = 2; render(); } }
+            ]
+          })
         ]
       });
     };
@@ -3110,7 +3943,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       if (selSet.size === 5) {
         audio.correct();
         recordFirstAttempt(6, true);
-        local.feedback = { ok: true, head: '回答正确！', msg: '8等份，取5份，就是八分之五。' };
+        local.feedback = { ok: true, head: '回答正确！', msg: '' };
         if (local.explained[stepKey]) {
           local.pr2VerifyAnimStage = 2;
           finalizeStepDone(6);
@@ -3121,20 +3954,45 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       } else {
         audio.gentleWrong();
         recordFirstAttempt(6, false);
-        local.feedback = { ok: false, head: '再数一数', msg: '八分之五表示8个一样大的区域中取5个，请数一数已点亮的区域。' };
+        local.feedback = { ok: false, head: '再数一数', msg: '' };
         render();
       }
     };
 
     bindVoiceControls(mainEl);
-    renderMinimalFooter(footerEl, {
-      stepKey,
-      ready: selSet.size > 0,
-      missingMsg: '请点击圆环上的灯区点亮',
-      onCheck: doCheck,
-      onContinue: () => session.advanceNext(),
-      onRetry: () => { local.feedback = null; render(); }
-    });
+    footerEl.className = 'duo-footer f1-minimal-footer';
+    const ok = Boolean(local.feedback?.ok);
+    const mustWait = ok && !local.explained[stepKey];
+    if (ok) {
+      footerEl.innerHTML = `
+        <div class="duo-footer-inner">
+          <button class="duo-cta-btn ${mustWait ? 'is-disabled' : 'is-ok'}" id="btn-duo-next" type="button" ${mustWait ? 'disabled' : ''}>
+            ${mustWait ? '正在讲解，请观察动画…' : '继续'}
+          </button>
+        </div>
+      `;
+      const btn = footerEl.querySelector('#btn-duo-next');
+      if (btn && !mustWait) {
+        btn.addEventListener('click', () => {
+          audio.tap();
+          session.advanceNext();
+        });
+      }
+    } else {
+      const ready = selSet.size > 0;
+      footerEl.innerHTML = `
+        <div class="duo-footer-inner">
+          <button class="duo-cta-btn ${ready ? 'is-ready' : 'is-disabled'}" id="btn-duo-check" type="button" ${ready ? '' : 'disabled'}>检查</button>
+        </div>
+      `;
+      const btn = footerEl.querySelector('#btn-duo-check');
+      if (btn && ready) {
+        btn.addEventListener('click', () => {
+          if (local.narrationActive) return;
+          doCheck();
+        });
+      }
+    }
   }
 
   /* ==========================================================================
@@ -3283,7 +4141,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   }
 
   /* ==========================================================================
-     OUTRO — 课后｜阿尔忒弥斯神祇独白与局部知识脉络 (§12)
+     OUTRO — 最终课后小结｜四幕可视化数学微动画（无头像区、无字幕框、无复杂网状图）
      ========================================================================== */
   function renderOutroScene() {
     if (outroCtrl) {
@@ -3299,51 +4157,50 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       studentName: name,
       soundEnabled: Boolean(state.soundEnabled),
       alreadyCompletedOnce: Boolean(local.outroCompletedOnce),
-      graph: {
-        centerTitle: '分一分（一）',
-        centerSub: '新的计数单位',
-        pastLeft: '整数除法',
-        pastLeftEdge: '平均分',
-        pastRight: '长度与面积',
-        pastRightEdge: '计量单位',
-        futures: ['小数', '分数运算', '比与比例']
-      },
+      finishLabel: '完成本课',
+      futures: ['小数', '分数运算', '比例'],
       cues: [
         {
-          id: 'outro_e1',
-          text: `${name}，你有没有发现，其实分数和整数有一个共同的秘密？`,
-          audioUrl: T07_L1_AUDIO.outro_e1?.url || '',
-          dur: T07_L1_AUDIO.outro_e1?.dur || 5.23
+          id: 'outro_m1',
+          text: `${name}，你还记得我们以前是怎样数数的吗？一个一、两个一、三个一，三个一就是3。`,
+          audioUrl: T07_L1_AUDIO.outro_m1?.url || '',
+          dur: T07_L1_AUDIO.outro_m1?.dur || 7.80
         },
         {
-          id: 'outro_e2a',
-          text: '一、二、三，3个一，就是3。',
-          audioUrl: T07_L1_AUDIO.outro_e2a?.url || '',
-          dur: T07_L1_AUDIO.outro_e2a?.dur || 3.55
+          id: 'outro_m2a',
+          text: '今天，我们认识了一种更小的计数单位，四分之一。',
+          audioUrl: T07_L1_AUDIO.outro_m2a?.url || '',
+          dur: T07_L1_AUDIO.outro_m2a?.dur || 4.54
         },
         {
-          id: 'outro_e2b',
-          text: '把同样大的一个整体平均分成4份，1个四分之一、2个四分之一、3个四分之一，3个四分之一，就是四分之三。我们数数的方法没有变，只是换了一种计数单位。',
-          audioUrl: T07_L1_AUDIO.outro_e2b?.url || '',
-          dur: T07_L1_AUDIO.outro_e2b?.dur || 13.1
+          id: 'outro_m2b',
+          text: '一个四分之一，两个四分之一，三个四分之一，就是四分之三。',
+          audioUrl: T07_L1_AUDIO.outro_m2b?.url || '',
+          dur: T07_L1_AUDIO.outro_m2b?.dur || 5.42
         },
         {
-          id: 'outro_e3',
-          text: '以前学习除法时，我们学会了平均分。今天，我们又学会了用平均分得到的小单位来表示数量。',
-          audioUrl: T07_L1_AUDIO.outro_e3?.url || '',
-          dur: T07_L1_AUDIO.outro_e3?.dur || 8.3
+          id: 'outro_m2c',
+          text: '你发现了吗？我们数数的方法没有变，只是换了一种计数单位。',
+          audioUrl: T07_L1_AUDIO.outro_m2c?.url || '',
+          dur: T07_L1_AUDIO.outro_m2c?.dur || 5.50
         },
         {
-          id: 'outro_e4',
-          text: '将来学习小数、分数运算和比例时，我们还会用到今天的发现。',
-          audioUrl: T07_L1_AUDIO.outro_e4?.url || '',
-          dur: T07_L1_AUDIO.outro_e4?.dur || 5.47
+          id: 'outro_m3a',
+          text: '以前学过的除法，让我们学会了平均分。',
+          audioUrl: T07_L1_AUDIO.outro_m3a?.url || '',
+          dur: T07_L1_AUDIO.outro_m3a?.dur || 3.46
         },
         {
-          id: 'outro_e5',
-          text: '你又为自己的数学知识世界增添了一块重要的基石！',
-          audioUrl: T07_L1_AUDIO.outro_e5?.url || '',
-          dur: T07_L1_AUDIO.outro_e5?.dur || 4.22
+          id: 'outro_m3b',
+          text: '以前学习长度和面积，让我们懂得使用统一的单位进行测量。',
+          audioUrl: T07_L1_AUDIO.outro_m3b?.url || '',
+          dur: T07_L1_AUDIO.outro_m3b?.dur || 5.50
+        },
+        {
+          id: 'outro_m4',
+          text: '将来学习小数、分数运算和比例时，我们还会用到今天的发现。你又为自己的数学知识世界增添了一块重要的基石！',
+          audioUrl: T07_L1_AUDIO.outro_m4?.url || '',
+          dur: T07_L1_AUDIO.outro_m4?.dur || 9.74
         }
       ],
       onCompletedOnce: () => {
