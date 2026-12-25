@@ -6,9 +6,9 @@
 // - Act 3: Brief sequential visual reviews (平均分 4 apples on 2 plates -> 统一的单位 ruler + unit square grid)
 // - Act 4: Return to core comparison + 3 sequential unlinked soft future pills (小数 / 分数运算 / 比例) -> unlock "完成本课"
 
-import { audio } from './audio.js?v=214';
-import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=214';
-import { narrationSync } from './narration-sync.js?v=214';
+import { audio } from './audio.js?v=215';
+import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=215';
+import { narrationSync } from './narration-sync.js?v=215';
 
 export function mountLessonOutro(container, cfg) {
   const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.artemis;
@@ -123,9 +123,9 @@ export function mountLessonOutro(container, cfg) {
                 <g id="om-q-concl" class="outro-fade-el ${vis.quartersConcl ? 'is-on' : ''}">
                   <text x="122" y="194" text-anchor="start" dominant-baseline="central" font-size="14.5" font-weight="900" fill="#DBEAFE">3个四分之一，就是</text>
                   <g transform="translate(274, 194)">
-                    <text x="0" y="-11" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="900" fill="#93C5FD">3</text>
-                    <line x1="-11" y1="0" x2="11" y2="0" stroke="#93C5FD" stroke-width="2.2" stroke-linecap="round"/>
-                    <text x="0" y="12" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="900" fill="#93C5FD">4</text>
+                    <text x="0" y="-11" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="900" fill="#7CC0FA">3</text>
+                    <line x1="-11" y1="0" x2="11" y2="0" stroke="#E2EEFF" stroke-width="2.2" stroke-linecap="round"/>
+                    <text x="0" y="12" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="900" fill="#E2EEFF">4</text>
                   </g>
                 </g>
               </g>

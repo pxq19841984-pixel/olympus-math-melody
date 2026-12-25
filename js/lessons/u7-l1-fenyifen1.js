@@ -2,22 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=214';
-import { createLessonSession } from '../lesson-session.js?v=214';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=214';
-import { keypad } from '../keypad.js?v=214';
+import { audio } from '../audio.js?v=215';
+import { createLessonSession } from '../lesson-session.js?v=215';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=215';
+import { keypad } from '../keypad.js?v=215';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=214';
-import { renderCanvasTip } from '../u4-ui.js?v=214';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=214';
-import { narrationSync } from '../narration-sync.js?v=214';
-import { mountLessonOutro } from '../lesson-outro.js?v=214';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=214';
+} from '../lesson-kit.js?v=215';
+import { renderCanvasTip } from '../u4-ui.js?v=215';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=215';
+import { narrationSync } from '../narration-sync.js?v=215';
+import { mountLessonOutro } from '../lesson-outro.js?v=215';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=215';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -2833,10 +2833,10 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           <g id="kn0-quarters" style="opacity:${showQ ? 1 : 0};transition:opacity 0.35s ease;" pointer-events="none">
             ${pieces.map((p) => `
               <g transform="translate(${p.cx}, ${p.cy})">
-                <rect x="-14" y="-16" width="28" height="32" rx="7" fill="rgba(255,253,248,0.92)" stroke="#1E4E8C" stroke-width="1.3"/>
-                <text x="0" y="-7" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#1E4E8C">1</text>
-                <line x1="-7" y1="0" x2="7" y2="0" stroke="#1E4E8C" stroke-width="1.6" stroke-linecap="round"/>
-                <text x="0" y="8" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#1E4E8C">4</text>
+                <rect x="-14" y="-16" width="28" height="32" rx="7" fill="rgba(255,253,248,0.92)" stroke="#1E3A5F" stroke-width="1.3"/>
+                <text x="0" y="-7" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#3B82F6">1</text>
+                <line x1="-7" y1="0" x2="7" y2="0" stroke="#1E3A5F" stroke-width="1.6" stroke-linecap="round"/>
+                <text x="0" y="8" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#1E3A5F">4</text>
               </g>
             `).join('')}
           </g>
@@ -2870,16 +2870,17 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               ? (isActiveGlow ? '#2563EB' : '#3B82F6')
               : (isSeqHl ? '#FEF3C7' : '#F8F3E6');
             const cx = 35 + i * 50 + 25;
-            const txtColor = isBlue ? '#FFFFFF' : '#1E3557';
+            const numColor = isBlue ? '#FFFFFF' : '#3B82F6';
+            const denColor = isBlue ? '#FFFFFF' : '#1E3A5F';
             return `
               <g>
                 <rect id="kn1-cell-${i}" x="${35 + i * 50}" y="20" width="50" height="50"
                   fill="${fill}" stroke="${stroke}" stroke-width="${sw}"
                   style="${glowBlue && isBlue ? 'filter:drop-shadow(0 0 5px rgba(59,130,246,0.55));' : ''}"/>
                 <g id="kn1-unit-${i}" style="opacity:${showUnits ? 1 : 0};transition:opacity 0.28s ease;" pointer-events="none">
-                  <text x="${cx}" y="37" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="900" fill="${txtColor}">1</text>
-                  <line x1="${cx - 7}" y1="45" x2="${cx + 7}" y2="45" stroke="${txtColor}" stroke-width="1.6" stroke-linecap="round"/>
-                  <text x="${cx}" y="54" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="900" fill="${txtColor}">5</text>
+                  <text x="${cx}" y="37" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="900" fill="${numColor}">1</text>
+                  <line x1="${cx - 7}" y1="45" x2="${cx + 7}" y2="45" stroke="${denColor}" stroke-width="1.6" stroke-linecap="round"/>
+                  <text x="${cx}" y="54" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="900" fill="${denColor}">5</text>
                 </g>
               </g>
             `;

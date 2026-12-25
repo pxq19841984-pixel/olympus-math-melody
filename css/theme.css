@@ -10023,7 +10023,7 @@ body.keypad-is-open .duo-main {
   font-size: 27px;
   font-weight: 900;
   line-height: 1.05;
-  color: #2563EB;
+  color: #3B82F6;
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
@@ -10031,7 +10031,7 @@ body.keypad-is-open .duo-main {
   width: 34px;
   height: 3.5px;
   border-radius: 2px;
-  background: #2C5282;
+  background: #1E3A5F;
   transition: opacity 0.25s ease, background 0.25s ease;
 }
 
@@ -10039,7 +10039,7 @@ body.keypad-is-open .duo-main {
   font-size: 27px;
   font-weight: 900;
   line-height: 1.05;
-  color: #237994;
+  color: #1E3A5F;
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
@@ -10324,13 +10324,13 @@ body.keypad-is-open .duo-main {
 .f1-ex2-frac-n {
   font-size: 19px;
   font-weight: 900;
-  color: #2563EB;
+  color: #3B82F6;
 }
 
 .f1-ex2-frac-b {
   width: 24px;
   height: 2.6px;
-  background: #1E4E8C;
+  background: #1E3A5F;
   border-radius: 2px;
   margin: 2px 0;
 }
@@ -10338,7 +10338,7 @@ body.keypad-is-open .duo-main {
 .f1-ex2-frac-d {
   font-size: 19px;
   font-weight: 900;
-  color: #1E6B8A;
+  color: #1E3A5F;
 }
 
 @media (max-width: 380px) {
@@ -10564,14 +10564,26 @@ body.keypad-is-open .duo-main {
 
 .f1-frac-xs { font-size: 11px; font-weight: 900; color: inherit; }
 .f1-frac-xs .f1-frac-bar { height: 1.5px; margin: 1px 0; background: currentColor; }
-.f1-frac-sm { font-size: 13px; font-weight: 900; color: #1E4E8C; }
-.f1-frac-md { font-size: 16px; font-weight: 900; color: #1E4E8C; }
-.f1-frac-lg { font-size: 22px; font-weight: 900; color: #142845; }
+.f1-frac-sm { font-size: 13px; font-weight: 900; color: #1E3A5F; }
+.f1-frac-md { font-size: 16px; font-weight: 900; color: #1E3A5F; }
+.f1-frac-lg { font-size: 22px; font-weight: 900; color: #1E3A5F; }
 
 .f1-frac-num, .f1-frac-den {
   padding: 1px 6px;
   border-radius: 6px;
   transition: opacity 0.25s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.f1-frac-sm .f1-frac-num,
+.f1-frac-md .f1-frac-num,
+.f1-frac-lg .f1-frac-num {
+  color: #3B82F6;
+}
+
+.f1-frac-sm .f1-frac-den,
+.f1-frac-md .f1-frac-den,
+.f1-frac-lg .f1-frac-den {
+  color: #1E3A5F;
 }
 
 .f1-frac-bar {
@@ -10585,9 +10597,9 @@ body.keypad-is-open .duo-main {
 }
 
 .f1-frac .is-ghost { opacity: 0; }
-.f1-frac-den.is-hl-den { background: rgba(37, 99, 235, 0.16); color: #1D4ED8; box-shadow: 0 0 0 1.5px #2563EB; }
-.f1-frac-num.is-hl-num { background: rgba(245, 158, 11, 0.22); color: #B45309; box-shadow: 0 0 0 1.5px #D97706; }
-.f1-frac-bar.is-hl-bar { background: #D97706; height: 3.5px; }
+.f1-frac .f1-frac-den.is-hl-den { background: rgba(37, 99, 235, 0.16); color: #1D4ED8; box-shadow: 0 0 0 1.5px #2563EB; }
+.f1-frac .f1-frac-num.is-hl-num { background: rgba(245, 158, 11, 0.22); color: #B45309; box-shadow: 0 0 0 1.5px #D97706; }
+.f1-frac .f1-frac-bar.is-hl-bar { background: #D97706; height: 3.5px; }
 
 /* Choice Buttons */
 .f1-choice-row {
