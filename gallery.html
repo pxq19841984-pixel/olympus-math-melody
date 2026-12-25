@@ -326,11 +326,14 @@
         <p>Olympus Editorial Illustration｜直接调用正式素材库（js/editorial-art.js），所见即课内真实渲染</p>
       </div>
       <div class="controls">
-        <button class="tab-btn is-active" data-filter="all" type="button">全部</button>
-        <button class="tab-btn" data-filter="palette" type="button">母版色板</button>
-        <button class="tab-btn" data-filter="u6l3" type="button">分一分（三）</button>
-        <button class="tab-btn" data-filter="u6l12" type="button">分一分（一/二）</button>
-        <button class="tab-btn" data-filter="prior" type="button">前序 U1–U5</button>
+        <button class="tab-btn is-active" data-filter="all" type="button">全部章节</button>
+        <button class="tab-btn" data-filter="master" type="button">母版与角色</button>
+        <button class="tab-btn" data-filter="u1" type="button">第一单元</button>
+        <button class="tab-btn" data-filter="u2" type="button">第二单元</button>
+        <button class="tab-btn" data-filter="u3" type="button">第三单元</button>
+        <button class="tab-btn" data-filter="u4" type="button">第四单元</button>
+        <button class="tab-btn" data-filter="u5" type="button">第五单元</button>
+        <button class="tab-btn" data-filter="u6" type="button">第六单元</button>
         <button class="size-btn" id="btn-size-toggle" type="button">切换大图</button>
         <a class="back-link" href="./index.html?v=233">返回课程首页 →</a>
       </div>
@@ -369,6 +372,7 @@
       renderEditorialMilkTinSVG,
       renderEditorialBiscuitPackSVG,
       renderEditorialGiftBoxSVG,
+      renderEditorialWeightParcelSVG,
       renderEditorialBanknoteSVG,
       renderEditorialChameleonGroup,
       renderEditorialMosquitoGroup,
@@ -416,13 +420,18 @@
 
     const EX1_SQUARES = [true, false, true, false, false, false, true, false, false, false];
 
+    const PARCELS = [
+      { color: 'blue', wt: '2kg' }, { color: 'gold', wt: '1kg' }, { color: 'blue', wt: '2kg' }, { color: 'gold', wt: '1kg' },
+      { color: 'gold', wt: '1kg' }, { color: 'blue', wt: '2kg' }, { color: 'gold', wt: '1kg' }, { color: 'gold', wt: '1kg' }
+    ];
+
     const root = document.getElementById('gallery-root');
     root.innerHTML = `
-      <!-- SECTION 1: PALETTE & REDLINE STANDARD -->
-      <section class="section-block" data-cat="palette">
+      <!-- SECTION 0: MASTER PALETTE & PERMANENT CHARACTERS -->
+      <section class="section-block" data-cat="master">
         <div class="section-head">
-          <h2>一、锁定母版 8 色板与绘本视觉基准</h2>
-          <span>无粗黑描边 · 无 3D 球体高光 · 无拟人五官 · 自然绘本人物比例</span>
+          <h2>一、锁定母版 8 色板与常驻主角形象</h2>
+          <span>全站唯一视觉规范 · 每新增一个插画均同步收录于此按章节排布，便于跨课反复复用</span>
         </div>
         <div class="palette-grid">
           ${PALETTE_LIST.map((p) => `
@@ -433,54 +442,274 @@
             </div>
           `).join('')}
         </div>
-        <div class="qa-strip">
+        <div class="qa-strip" style="margin-bottom:14px;">
           <div class="qa-chip"><strong>1. 风格统一性</strong>全站共用一套母版色板与哑光扁平大色块</div>
           <div class="qa-chip"><strong>2. 视觉品质</strong>雅致、松弛、生活化数学科普，不低幼</div>
-          <div class="qa-chip"><strong>3. 物品辨识度</strong>帽子/背包/瓶罐/零件剪影一眼可辨</div>
+          <div class="qa-chip"><strong>3. 物品辨识度</strong>帽子/背包/瓶罐/包裹/零件剪影一眼可辨</div>
           <div class="qa-chip"><strong>4. 数学准确性</strong>严格保留原平均分、比例与数量关系</div>
-          <div class="qa-chip"><strong>5. 交互零改动</strong>仅升级插画视觉，不增高页面或遮挡作答</div>
-        </div>
-      </section>
-
-      <!-- SECTION 2: UNIT 6 LESSON 3 -->
-      <section class="section-block" data-cat="u6l3">
-        <div class="section-head">
-          <h2>二、第六单元 第 3 课《分一分（三）》全新插画（8 题）</h2>
-          <span>核心主题：一个整体，可以由许多独立物体共同组成</span>
+          <div class="qa-chip"><strong>5. 跨课复用</strong>同类物体优先复用本页已收录母版素材</div>
         </div>
         <div class="art-grid">
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">例1 · 被剪开的彩纸</span><span class="art-tag">3/10</span></div>
+            <div class="art-meta"><span class="art-title">常驻角色母版 · Melody 与 乐乐</span><span class="art-tag">全站主角</span></div>
+            <div class="art-stage" style="gap:18px;">
+              ${renderEditorialMelodyAvatarSVG({ size: 74 })}
+              ${renderEditorialLeleAvatarSVG({ size: 74 })}
+            </div>
+            <p class="art-note">圆形裁切贴合圆框、自然绘本比例与豆豆眼风格。复用：<code>renderEditorialMelodyAvatarSVG</code> / <code>renderEditorialLeleAvatarSVG</code></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 1: UNIT 1 整数除法（二） -->
+      <section class="section-block" data-cat="u1">
+        <div class="section-head">
+          <h2>二、第一单元 · 整数除法（二）</h2>
+          <span>捐旧还绿 · 图书包装 · 读书计划 · 研学旅行 · 找规律 · 整理与复习</span>
+        </div>
+        <div class="art-grid">
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">松树与白杨树</span><span class="art-tag">U1L1 捐旧还绿</span></div>
+            <div class="art-stage">
+              ${renderEditorialTreeSVG({ kind: 'evergreen', size: 70 })}
+              ${renderEditorialTreeSVG({ kind: 'poplar', size: 70 })}
+            </div>
+            <p class="art-note">哑光森林绿树冠 + 可可棕树干，纯平零渐变。复用：<code>renderEditorialTreeSVG</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">玩具商店（小熊 / 恐龙 / 飞机）</span><span class="art-tag">U1 玩具候选题</span></div>
+            <div class="art-stage">
+              ${renderEditorialBearToySVG({ size: 54 })}
+              ${renderEditorialDinoToySVG({ size: 54 })}
+              ${renderEditorialPlaneToySVG({ size: 54 })}
+            </div>
+            <p class="art-note">纯平 8 色绘本 SVG，彻底替代 Emoji。复用：<code>renderEditorialBearToySVG</code> / <code>Dino</code> / <code>Plane</code></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 2: UNIT 2 认识三角形和四边形 -->
+      <section class="section-block" data-cat="u2">
+        <div class="section-head">
+          <h2>三、第二单元 · 认识三角形和四边形</h2>
+          <span>图形分类 · 三角形分类 · 四边形分类 · 整理与复习</span>
+        </div>
+        <div class="art-grid">
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">木质与竹篱笆</span><span class="art-tag">U2L4 稳定性</span></div>
+            <div class="art-stage">${renderEditorialFenceSVG({ width: 196, height: 100 })}</div>
+            <p class="art-note">麦芽木色板条 + 暖金横梁 + 可可棕圆钉。复用：<code>renderEditorialFenceSVG</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">几何图形标准色板</span><span class="art-tag">U2L1–L4</span></div>
+            <div class="art-stage">
+              <svg viewBox="0 0 210 92" width="198" height="86" role="img" aria-label="几何图形统一8色板示例">
+                <polygon points="34,16 62,74 6,74" fill="#5996C9" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
+                <polygon points="84,22 134,22 122,74 72,74" fill="#27966D" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
+                <polygon points="154,24 190,24 202,74 142,74" fill="#F1BD49" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <p class="art-note">三角形、平行四边形、梯形统一使用晴空蓝 / 森林绿 / 暖金黄 + 墨青蓝边线。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 3: UNIT 3 运算与等量关系 -->
+      <section class="section-block" data-cat="u3">
+        <div class="section-head">
+          <h2>四、第三单元 · 运算与等量关系</h2>
+          <span>天平 · 兑换卡片 · 按键失灵了 · 换数</span>
+        </div>
+        <div class="art-grid">
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">书店三件套（练习本 / 字典 / 百科全书）</span><span class="art-tag">U3L1 天平</span></div>
+            <div class="art-stage" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+              ${renderEditorialNotebookSVG({ width: 88 })}
+              ${renderEditorialDictionarySVG({ width: 88 })}
+              ${renderEditorialEncyclopediaSVG({ width: 88 })}
+            </div>
+            <p class="art-note">纯平绘本装帧，无旧式 3D 透视重描边。复用：<code>renderEditorialNotebookSVG</code> / <code>Dictionary</code> / <code>Encyclopedia</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">超市商品与货币（奶粉 / 饼干 / 礼盒 / 纸币）</span><span class="art-tag">U3L1 & U3L2</span></div>
+            <div class="art-stage" style="flex-direction:column;gap:6px;">
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;">
+                ${renderEditorialMilkTinSVG({ width: 82 })}
+                ${renderEditorialBiscuitPackSVG({ width: 82 })}
+                ${renderEditorialGiftBoxSVG({ width: 82 })}
+              </div>
+              <div style="display:flex;gap:8px;justify-content:center;">
+                ${renderEditorialBanknoteSVG({ currency: 'rmb' })}
+                ${renderEditorialBanknoteSVG({ currency: 'usd' })}
+              </div>
+            </div>
+            <p class="art-note">全纯平 8 色板商品与货币。复用：<code>MilkTin</code> / <code>BiscuitPack</code> / <code>GiftBox</code> / <code>Banknote</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">环保塑料瓶与天平苹果</span><span class="art-tag">U3L1 & U3L2（跨课复用）</span></div>
+            <div class="art-stage">
+              ${renderEditorialBottleSVG({ variant: 'blue', size: 52 })}
+              ${renderEditorialBottleSVG({ variant: 'green', size: 52 })}
+              ${renderEditorialAppleSVG({ size: 46 })}
+            </div>
+            <p class="art-note">与第六单元复用同一套塑料瓶/苹果母版。复用：<code>renderEditorialBottleSVG</code> / <code>renderEditorialAppleSVG</code></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 4: UNIT 4 尺规作图 -->
+      <section class="section-block" data-cat="u4">
+        <div class="section-head">
+          <h2>五、第四单元 · 尺规作图</h2>
+          <span>了解尺规作图 · 捕食范围 · 画等长线段 · 路程 · 拼三角形</span>
+        </div>
+        <div class="art-grid">
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">无刻度直尺与圆规</span><span class="art-tag">U4L1 尺规</span></div>
+            <div class="art-stage">${renderEditorialRulerAndCompassSVG({ width: 196 })}</div>
+            <p class="art-note">暖金黄直尺 + 墨青蓝/晴空蓝/珊瑚橙圆规。复用：<code>renderEditorialRulerAndCompassSVG</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">变色龙、蚊子、喷头与花朵</span><span class="art-tag">U4L2 捕食范围</span></div>
+            <div class="art-stage">
+              <svg viewBox="0 0 240 116" width="224" height="108" role="img" aria-label="变色龙、蚊子、喷头与花朵母版展示">
+                ${renderEditorialChameleonGroup({ mouthX: 72, mouthY: 42, scale: 1.0, label: '变色龙' })}
+                ${renderEditorialMosquitoGroup({ x: 118, y: 36, label: '蚊子', dx: 24, dy: 4 })}
+                ${renderEditorialSprinklerGroup({ x: 168, y: 74 })}
+                ${renderEditorialFlowerGroup({ x: 214, y: 84, label: '花', dx: 14, dy: 3 })}
+              </svg>
+            </div>
+            <p class="art-note">保留精确几何锚点，蚊子具清晰双翅与 4 条细腿。复用：<code>Chameleon</code> / <code>Mosquito</code> / <code>Sprinkler</code> / <code>Flower</code></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 5: UNIT 5 面积 -->
+      <section class="section-block" data-cat="u5">
+        <div class="section-head">
+          <h2>六、第五单元 · 面积</h2>
+          <span>什么是面积 · 面积单位 · 长方形的面积</span>
+        </div>
+        <div class="art-grid">
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">木质印章、小狗与太阳能板</span><span class="art-tag">U5L1 面积</span></div>
+            <div class="art-stage">
+              <svg viewBox="0 0 246 112" width="230" height="104" role="img" aria-label="甲乙木质印章、宠物小狗与太阳能板">
+                ${renderEditorialWoodStampGroup({ cx: 46, cy: 62, type: 'circle', label: '甲' })}
+                ${renderEditorialWoodStampGroup({ cx: 126, cy: 62, type: 'square', label: '乙' })}
+                ${renderEditorialPuppyGroup({ cx: 196, cy: 42, scale: 1.55 })}
+                ${renderEditorialSolarCellGroup({ x: 184, y: 66, u: 30, glint: false })}
+                ${renderEditorialSolarCellGroup({ x: 214, y: 66, u: 30, glint: false })}
+              </svg>
+            </div>
+            <p class="art-note">麦芽木色印章 + 纯平宠物小狗 + 太阳能电池板。复用：<code>WoodStamp</code> / <code>Puppy</code> / <code>SolarCell</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">面积方格对比标准色</span><span class="art-tag">U5L1 割补方格</span></div>
+            <div class="art-stage">
+              <svg viewBox="0 0 210 82" width="198" height="78" role="img" aria-label="面积方格统一色板示例">
+                <rect x="10" y="16" width="84" height="50" rx="4" fill="#F1BD49"/>
+                <line x1="38" y1="16" x2="38" y2="66" stroke="#FAF1DD" stroke-width="2"/>
+                <line x1="66" y1="16" x2="66" y2="66" stroke="#FAF1DD" stroke-width="2"/>
+                <rect x="116" y="16" width="84" height="50" rx="4" fill="#5996C9"/>
+                <line x1="144" y1="16" x2="144" y2="66" stroke="#FAF1DD" stroke-width="2"/>
+                <line x1="172" y1="16" x2="172" y2="66" stroke="#FAF1DD" stroke-width="2"/>
+                <line x1="172" y1="66" x2="200" y2="16" stroke="#FAF1DD" stroke-width="2"/>
+              </svg>
+            </div>
+            <p class="art-note">割补方格统一采用暖金黄 #F1BD49、晴空蓝 #5996C9 与暖奶白 #FAF1DD 分格线。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 6: UNIT 6 认识分数（第1/2/3课全部插画） -->
+      <section class="section-block" data-cat="u6">
+        <div class="section-head">
+          <h2>七、第六单元 · 认识分数（分一分 一 / 二 / 三）</h2>
+          <span>从单个物体平均分 → 整体对应关系 → 多个独立物体组成整体</span>
+        </div>
+        <div class="art-grid">
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">平滑巧克力</span><span class="art-tag">U6L1 例1</span></div>
+            <div class="art-stage">${renderEditorialChocolateSVG({ parts: 4, hlOne: true, width: 175 })}</div>
+            <p class="art-note">可可棕哑光块面 + 晴空蓝高亮 + 暖奶白切分线。复用：<code>renderEditorialChocolateSVG</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">神殿四格彩窗</span><span class="art-tag">U6L1 例3</span></div>
+            <div class="art-stage">${renderEditorialWindowSVG({ installed: 3, width: 170 })}</div>
+            <p class="art-note">暖金木窗框 + 晴空蓝哑光玻璃 + 暖奶白空窗格。复用：<code>renderEditorialWindowSVG</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">巡检机器人</span><span class="art-tag">U6L1 例4</span></div>
+            <div class="art-stage">
+              <svg viewBox="-46 -56 96 76" width="176" height="140">
+                ${renderEditorialRoverGroup({ x: 0, y: 4, scale: 1.05 })}
+              </svg>
+            </div>
+            <p class="art-note">奶白机身 + 墨青蓝履带轮与镜头面罩 + 暖金天线。复用：<code>renderEditorialRoverGroup</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">平均分苹果</span><span class="art-tag">U6L1 小结</span></div>
+            <div class="art-stage">
+              ${renderEditorialAppleSVG({ size: 54 })}
+              ${renderEditorialAppleSVG({ size: 54 })}
+            </div>
+            <p class="art-note">珊瑚橙果身 + 森林绿叶片 + 可可棕果蒂。复用：<code>renderEditorialAppleSVG</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">花边月饼</span><span class="art-tag">U6L2 例1</span></div>
+            <div class="art-stage">${renderEditorialMooncakeSVG({ cutStage: 2, hlQ: true, id: 'gal-mc' })}</div>
+            <p class="art-note">暖金黄花边月饼 + 可可棕手绘花纹，零厚重阴影。复用：<code>renderEditorialMooncakeSVG</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">地球观察员</span><span class="art-tag">U6L2 练1</span></div>
+            <div class="art-stage">${renderEditorialEarthSVG({ auraOn: true, rotating: false, uid: 'galEarth' })}</div>
+            <p class="art-note">晴空蓝海洋铺满整球 + 森林绿扁平大洲。复用：<code>renderEditorialEarthSVG</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">被剪开的彩纸</span><span class="art-tag">U6L3 例1</span></div>
             <div class="art-stage">
               <div class="paper-demo">
                 ${EX1_SQUARES.map((b) => `<div class="paper-sq" style="background:${b ? '#5996C9' : '#E5B477'};"></div>`).join('')}
               </div>
             </div>
-            <p class="art-note">点击彩纸直接分散为 10 张等大方片，验证时外围轻虚线框成整体。</p>
+            <p class="art-note">10 张等大方片（3 蓝 7 麦芽色），点击剪开分散仍合为 1 个整体。</p>
           </article>
 
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">例2 & 理知识 · 宝石鉴定师</span><span class="art-tag">3/8 颗</span></div>
+            <div class="art-meta"><span class="art-title">大小不一的切面宝石</span><span class="art-tag">U6L3 例2</span></div>
             <div class="art-stage">
               <div class="mini-grid-4">
                 ${GEMS.map((g) => renderEditorialGemSVG({ color: g.color, scale: g.scale, size: 42 })).join('')}
               </div>
             </div>
-            <p class="art-note">8 颗大小明显不一的切面宝石（3 蓝含一大一小 + 5 金），例2与理知识直接复用。</p>
+            <p class="art-note">晴空蓝与暖金黄哑光切面宝石（支持任意缩放比例）。复用：<code>renderEditorialGemSVG</code></p>
           </article>
 
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">例3 · 飞来的蝴蝶</span><span class="art-tag">3/6 → 3/9</span></div>
+            <div class="art-meta"><span class="art-title">飞来的蝴蝶</span><span class="art-tag">U6L3 例3</span></div>
             <div class="art-stage">
               <div class="mini-grid-3">
                 ${['blue','gold','blue','gold','blue','gold','gold','gold','gold'].map((c) => renderEditorialButterflySVG({ color: c, size: 44 })).join('')}
               </div>
             </div>
-            <p class="art-note">原有 3 蓝 3 黄静止不动，语音播到第 2 句时飞入 3 只黄色蝴蝶（总数 6→9）。</p>
+            <p class="art-note">晴空蓝与暖金黄双色蝴蝶（支持动态飞入动画）。复用：<code>renderEditorialButterflySVG</code></p>
           </article>
 
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">例4 · 救援物资站</span><span class="art-tag">1/4 = 3瓶</span></div>
+            <div class="art-meta"><span class="art-title">救援物资箱（瓶装水复用）</span><span class="art-tag">U6L3 例4</span></div>
             <div class="art-stage">
               <div class="crates-demo">
                 ${[0,1,2,3].map((ci) => `
@@ -490,21 +719,31 @@
                 `).join('')}
               </div>
             </div>
-            <p class="art-note">12 瓶水平均装进 4 个箱子，直接复用母版塑料瓶素材，展示 1 份 = 3 瓶。</p>
+            <p class="art-note">4 箱 × 3 瓶 = 12 瓶，直接复用母版蓝色塑料瓶素材。</p>
           </article>
 
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">练2 ★★ · 智能垃圾分类站</span><span class="art-tag">4/7 与 4/9</span></div>
+            <div class="art-meta"><span class="art-title">快递分拣站包裹（2kg / 1kg）</span><span class="art-tag">U6L3 理知识 · 新收录</span></div>
+            <div class="art-stage">
+              <div class="mini-grid-4">
+                ${PARCELS.map((p) => renderEditorialWeightParcelSVG({ color: p.color, weightText: p.wt, size: 46 })).join('')}
+              </div>
+            </div>
+            <p class="art-note">同等大小纯平快递箱（晴空蓝 2kg / 暖金黄 1kg），支持自定义重量标签。复用：<code>renderEditorialWeightParcelSVG</code></p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">智能垃圾分类站（蓝瓶 / 绿瓶 / 易拉罐）</span><span class="art-tag">U6L3 练2</span></div>
             <div class="art-stage">
               <div class="mini-grid-3">
                 ${RECYCLE.map((t) => t === 'can' ? renderEditorialCanSVG({ size: 38 }) : renderEditorialBottleSVG({ variant: t, size: 36 })).join('')}
               </div>
             </div>
-            <p class="art-note">4 蓝瓶 + 3 透明瓶 + 2 珊瑚红易拉罐（无商标），辨识清晰无干扰。</p>
+            <p class="art-note">4 晴空蓝塑料瓶 + 3 森林绿塑料瓶 + 2 珊瑚橙易拉罐（无商标，色彩清晰区分）。复用：<code>Bottle</code> / <code>Can</code></p>
           </article>
 
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">练3 ★★★ · 3D打印工坊</span><span class="art-tag">6个=3/4 → 共8个</span></div>
+            <div class="art-meta"><span class="art-title">3D 打印机与机器人零件</span><span class="art-tag">U6L3 练3</span></div>
             <div class="art-stage" style="flex-direction:column;gap:8px;">
               ${renderEditorial3DPrinterSVG({ printingLayer: 2, nozzleX: 112, id: 'gal-printer' })}
               <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
@@ -512,11 +751,11 @@
                 ${[0,1].map(() => renderEditorialRobotPartSVG({ size: 34, isNew: true })).join('')}
               </div>
             </div>
-            <p class="art-note">题前打印舱留空、下方仅放 6 个零件；答对后分层打印补齐第 4 份（2 绿件）。</p>
+            <p class="art-note">麦芽色哑光机身 + 顶部蓝耗材卷盘 + 蓝/绿零件。复用：<code>renderEditorial3DPrinterSVG</code> / <code>RobotPart</code></p>
           </article>
 
           <article class="art-card is-wide">
-            <div class="art-meta"><span class="art-title">练1 ★ · 奥林匹斯探险队（8 人完整阵容检阅）</span><span class="art-tag">帽子 3/8 · 背包 5/8</span></div>
+            <div class="art-meta"><span class="art-title">奥林匹斯探险队（8 人完整阵容）</span><span class="art-tag">U6L3 练1</span></div>
             <div class="art-stage">
               <div class="mini-explorers">
                 ${EXPLORERS.map((sp, i) => `
@@ -531,199 +770,7 @@
                 `).join('')}
               </div>
             </div>
-            <p class="art-note">自然绘本比例、无登山杖、无课内编号（此处标签仅作总览核对）：#1/#3/#6 戴帽（3/8），#2/#3/#4/#5/#8 背包（5/8），#3 两样都有，#7 两样都没有。</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- SECTION 3: UNIT 6 LESSONS 1 & 2 UPGRADED -->
-      <section class="section-block" data-cat="u6l12">
-        <div class="section-head">
-          <h2>三、第六单元 第 1–2 课《分一分（一/二）》母版统一升级</h2>
-          <span>保持原有题目、动画与交互 100% 不变，仅统一插画视觉</span>
-        </div>
-        <div class="art-grid">
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">分一分（二）· 月饼</span><span class="art-tag">U6L2 例1</span></div>
-            <div class="art-stage">${renderEditorialMooncakeSVG({ cutStage: 2, hlQ: true, id: 'gal-mc' })}</div>
-            <p class="art-note">严格对齐母版暖金黄花边月饼与可可棕手绘花纹，零厚重阴影、零3D高光。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">分一分（二）· 地球观察员</span><span class="art-tag">U6L2 练1</span></div>
-            <div class="art-stage">${renderEditorialEarthSVG({ auraOn: true, rotating: false, uid: 'galEarth' })}</div>
-            <p class="art-note">晴空蓝海洋铺满整球 + 森林绿扁平大洲，无高光椭圆、无底部留白。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">分一分（一）· 巡检机器人</span><span class="art-tag">U6L1 例4</span></div>
-            <div class="art-stage">
-              <svg viewBox="-46 -56 96 76" width="176" height="140">
-                ${renderEditorialRoverGroup({ x: 0, y: 4, scale: 1.05 })}
-              </svg>
-            </div>
-            <p class="art-note">奶白机身 + 墨青蓝履带轮与镜头面罩 + 暖金天线，与母版 1:1 对齐。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">分一分（一）· 神殿四格彩窗</span><span class="art-tag">U6L1 例3</span></div>
-            <div class="art-stage">${renderEditorialWindowSVG({ installed: 3, width: 170 })}</div>
-            <p class="art-note">暖金木窗框 + 晴空蓝哑光玻璃 + 暖奶白空窗格，清爽无重描边。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">分一分（一）· 平滑巧克力</span><span class="art-tag">U6L1 例1</span></div>
-            <div class="art-stage">${renderEditorialChocolateSVG({ parts: 4, hlOne: true, width: 175 })}</div>
-            <p class="art-note">可可棕哑光块面 + 晴空蓝 1/4 高亮 + 暖奶白切分线，无预设格子。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">分一分（一）小结 · 平均分苹果</span><span class="art-tag">U6L1 Outro</span></div>
-            <div class="art-stage">
-              ${renderEditorialAppleSVG({ size: 54 })}
-              ${renderEditorialAppleSVG({ size: 54 })}
-            </div>
-            <p class="art-note">珊瑚橙果身 + 森林绿叶片 + 可可棕果蒂，去除 3D 球体渐变高光。</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- SECTION 4: PRIOR UNITS U1-U5 UPGRADED -->
-      <section class="section-block" data-cat="prior">
-        <div class="section-head">
-          <h2>四、前序单元（第一至五单元）母版统一升级</h2>
-          <span>树木、围栏、水果、塑料瓶、直尺圆规统一收口到同一本绘本</span>
-        </div>
-        <div class="art-grid">
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">第一单元 · 松树与白杨树</span><span class="art-tag">U1L1 植树</span></div>
-            <div class="art-stage">
-              ${renderEditorialTreeSVG({ kind: 'evergreen', size: 70 })}
-              ${renderEditorialTreeSVG({ kind: 'poplar', size: 70 })}
-            </div>
-            <p class="art-note">哑光森林绿树冠 + 可可棕树干，去除旧版深暗线性渐变。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">第二单元 · 木质与竹篱笆</span><span class="art-tag">U2L4 稳定性</span></div>
-            <div class="art-stage">${renderEditorialFenceSVG({ width: 196, height: 100 })}</div>
-            <p class="art-note">母版手绘麦芽木色板条 + 暖金横梁；U2L4 题内保持原有三角形/方格几何验证。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">第三单元 · 环保水瓶与天平水果</span><span class="art-tag">U3L1 & U3L2</span></div>
-            <div class="art-stage">
-              ${renderEditorialBottleSVG({ variant: 'blue', size: 52 })}
-              ${renderEditorialBottleSVG({ variant: 'green', size: 52 })}
-              ${renderEditorialAppleSVG({ size: 46 })}
-            </div>
-            <p class="art-note">第三单元兑换塑料瓶已直接复用母版水瓶素材，天平水果同步切换至哑光绘本色。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">第四单元 · 无刻度直尺与圆规</span><span class="art-tag">U5L1 尺规</span></div>
-            <div class="art-stage">${renderEditorialRulerAndCompassSVG({ width: 196 })}</div>
-            <p class="art-note">暖金黄 #F1BD49 直尺 + 墨青蓝 #26374E / 晴空蓝 #5996C9 / 珊瑚橙 #E46B4D 圆规。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">第二单元 · 几何图形分类</span><span class="art-tag">U2L1–L4</span></div>
-            <div class="art-stage">
-              <svg viewBox="0 0 210 92" width="198" height="86" role="img" aria-label="几何图形统一8色板示例">
-                <polygon points="34,16 62,74 6,74" fill="#5996C9" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
-                <polygon points="84,22 134,22 122,74 72,74" fill="#27966D" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
-                <polygon points="154,24 190,24 202,74 142,74" fill="#F1BD49" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <p class="art-note">全单元三角形、平行四边形与梯形已统一收口至晴空蓝 / 森林绿 / 暖金黄 + 墨青蓝边线。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">第一单元 · 玩具商店（去 Emoji）</span><span class="art-tag">U1L1 玩具</span></div>
-            <div class="art-stage">
-              ${renderEditorialBearToySVG({ size: 54 })}
-              ${renderEditorialDinoToySVG({ size: 54 })}
-              ${renderEditorialPlaneToySVG({ size: 54 })}
-            </div>
-            <p class="art-note">小熊、恐龙、玩具飞机全部替换为纯平 8 色绘本 SVG，彻底告别系统 Emoji。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">常驻角色母版 · Melody 与 乐乐</span><span class="art-tag">U3L4 固定形象</span></div>
-            <div class="art-stage" style="gap:18px;">
-              ${renderEditorialMelodyAvatarSVG({ size: 74 })}
-              ${renderEditorialLeleAvatarSVG({ size: 74 })}
-            </div>
-            <p class="art-note">沿用登山探险队自然绘本比例与豆豆眼风格，建立全站固定主角形象。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">第三单元 · 书店三件套</span><span class="art-tag">U3L1 书籍</span></div>
-            <div class="art-stage" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
-              ${renderEditorialNotebookSVG({ width: 88 })}
-              ${renderEditorialDictionarySVG({ width: 88 })}
-              ${renderEditorialEncyclopediaSVG({ width: 88 })}
-            </div>
-            <p class="art-note">练习本、字典、百科全书去除旧式 3D 透视重描边与投影，统一为纯平绘本装帧。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">第三单元 · 超市礼盒与货币</span><span class="art-tag">U3L1 & U3L2</span></div>
-            <div class="art-stage" style="flex-direction:column;gap:6px;">
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;">
-                ${renderEditorialMilkTinSVG({ width: 82 })}
-                ${renderEditorialBiscuitPackSVG({ width: 82 })}
-                ${renderEditorialGiftBoxSVG({ width: 82 })}
-              </div>
-              <div style="display:flex;gap:8px;justify-content:center;">
-                ${renderEditorialBanknoteSVG({ currency: 'rmb' })}
-                ${renderEditorialBanknoteSVG({ currency: 'usd' })}
-              </div>
-            </div>
-            <p class="art-note">奶粉罐、饼干袋、礼盒、人民币与美元纸币全部统一为纯平 8 色板。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">第四单元 · 变色龙、蚊子、喷头与花朵</span><span class="art-tag">U5L2 捕食范围</span></div>
-            <div class="art-stage">
-              <svg viewBox="0 0 240 116" width="224" height="108" role="img" aria-label="变色龙、蚊子、喷头与花朵母版展示">
-                ${renderEditorialChameleonGroup({ mouthX: 72, mouthY: 42, scale: 1.0, label: '变色龙' })}
-                ${renderEditorialMosquitoGroup({ x: 118, y: 36, label: '蚊子', dx: 24, dy: 4 })}
-                ${renderEditorialSprinklerGroup({ x: 168, y: 74 })}
-                ${renderEditorialFlowerGroup({ x: 214, y: 84, label: '花', dx: 14, dy: 3 })}
-              </svg>
-            </div>
-            <p class="art-note">变色龙纯平森林绿 + 暖金背点；蚊子具备清晰身体、双翅与 4 条细腿，保留精确几何锚点。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">第五单元 · 木质印章、小狗与太阳能板</span><span class="art-tag">U6L1 面积</span></div>
-            <div class="art-stage">
-              <svg viewBox="0 0 246 112" width="230" height="104" role="img" aria-label="甲乙木质印章、宠物小狗与太阳能板">
-                ${renderEditorialWoodStampGroup({ cx: 46, cy: 62, type: 'circle', label: '甲' })}
-                ${renderEditorialWoodStampGroup({ cx: 126, cy: 62, type: 'square', label: '乙' })}
-                ${renderEditorialPuppyGroup({ cx: 196, cy: 42, scale: 1.55 })}
-                ${renderEditorialSolarCellGroup({ x: 184, y: 66, u: 30, glint: false })}
-                ${renderEditorialSolarCellGroup({ x: 214, y: 66, u: 30, glint: false })}
-              </svg>
-            </div>
-            <p class="art-note">甲/乙印章改为麦芽木色 + 珊瑚橙/晴空蓝橡胶垫，小狗与太阳能板同步纯平统一。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">第五单元 · 面积方格对比</span><span class="art-tag">U6L1 面积</span></div>
-            <div class="art-stage">
-              <svg viewBox="0 0 210 82" width="198" height="78" role="img" aria-label="面积方格统一色板示例">
-                <rect x="10" y="16" width="84" height="50" rx="4" fill="#F1BD49"/>
-                <line x1="38" y1="16" x2="38" y2="66" stroke="#FAF1DD" stroke-width="2"/>
-                <line x1="66" y1="16" x2="66" y2="66" stroke="#FAF1DD" stroke-width="2"/>
-                <rect x="116" y="16" width="84" height="50" rx="4" fill="#5996C9"/>
-                <line x1="144" y1="16" x2="144" y2="66" stroke="#FAF1DD" stroke-width="2"/>
-                <line x1="172" y1="16" x2="172" y2="66" stroke="#FAF1DD" stroke-width="2"/>
-                <line x1="172" y1="66" x2="200" y2="16" stroke="#FAF1DD" stroke-width="2"/>
-              </svg>
-            </div>
-            <p class="art-note">面积单元割补方格与印章统一采用暖金黄 #F1BD49、晴空蓝 #5996C9 与暖奶白 #FAF1DD 分格线。</p>
+            <p class="art-note">自然绘本比例人物库（支持独立开关帽子/背包及局部高亮）。复用：<code>renderEditorialExplorerSVG</code></p>
           </article>
         </div>
       </section>
