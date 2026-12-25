@@ -2,22 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=212';
-import { createLessonSession } from '../lesson-session.js?v=212';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=212';
-import { keypad } from '../keypad.js?v=212';
+import { audio } from '../audio.js?v=213';
+import { createLessonSession } from '../lesson-session.js?v=213';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=213';
+import { keypad } from '../keypad.js?v=213';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=212';
-import { renderCanvasTip } from '../u4-ui.js?v=212';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=212';
-import { narrationSync } from '../narration-sync.js?v=212';
-import { mountLessonOutro } from '../lesson-outro.js?v=212';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=212';
+} from '../lesson-kit.js?v=213';
+import { renderCanvasTip } from '../u4-ui.js?v=213';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=213';
+import { narrationSync } from '../narration-sync.js?v=213';
+import { mountLessonOutro } from '../lesson-outro.js?v=213';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=213';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -93,6 +93,9 @@ const CUE_TEXT = {
   kn2_5: '即使这3份没有挨在一起，蓝色部分仍然占整个图形的五分之三。',
 
   kn3: '这个分数，先读下面的八，再读“分之”，最后读上面的五，读作八分之五。',
+  kn2_full: '这两块蓝色彩纸，都是各自整张彩纸的四分之一。可是，两张彩纸本身大小不同，取出的四分之一也就不一样大。你发现了吗？即使分数相同，整体大小不同，所表示的实际数量也可能不同。',
+  kn2_wrong: '先看看这两张整张彩纸一样大吗？把左边的蓝色纸片移到右边比一比，再重新判断吧。',
+  pr2_rev_full: '整个发光圆环被平均分成了8份，其中3份没有点亮，是八分之三；剩下5份已经点亮，是八分之五。它们合起来，正好是一个完整的圆环。',
 
   pr1_a: '甲和丙都平均分成3份，涂其中1份，都是三分之一。',
   pr1_b: '乙虽然有3块，却不是平均分。我们把它进一步分成一样大的小三角形看看。',
@@ -214,6 +217,10 @@ function makeInitialLocal() {
     kn1CountAnim: 0, // 0, 1, 2, 3
     kn1ShowEqAnim: false,
     kn1GlowBlueAnim: false,
+    kn2HlWholeAnim: '', // '' | 'both' | 'a' | 'b'
+    kn2CopyShowAnim: false,
+    kn2CopyMovedAnim: false,
+    kn2ShowConclAnim: false,
 
     // PR1: 小小分数鉴定师
     pr1Picks: [], // subset of ['甲','乙','丙']
@@ -232,9 +239,10 @@ function makeInitialLocal() {
     pr1CHlOrigAnim: false,
     pr1CDone: false,
 
-    // PR2: 舞台灯光设计师
-    pr2Selected: [], // sorted unique indices 0..7
-    pr2VerifyAnimStage: 0, // 0=none, 1=8 parts pulse, 2=5 lit glow + 5/8
+    // PR2: 舞台灯光设计师（逆向思考升级版：初始亮2个、灭6个，调成熄灭3/8、点亮5/8）
+    pr2Selected: [0, 1], // sorted unique indices 0..7
+    pr2Touched: false,
+    pr2VerifyAnimStage: 0, // 0=none, 1=8 parts, 2=3 unlit (3/8), 3=5 lit (5/8), 4=complete whole ring
 
     // PR3: 藏起来的分数
     pr3Num: '',
@@ -341,8 +349,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       'ex2_wrong_a', 'ex2_right_b',
       'ex3_enter', 'ex3_p1', 'ex3_p2', 'ex3_p3', 'ex3_err_den', 'ex3_err_num', 'ex3_verify_all',
       'ex4_enter', 'ex4_paused', 'ex4_err_den', 'ex4_err_num', 'ex4_ok_full',
-      'kn0_full', 'kn1_2', 'kn1_full', 'kn1_wrong_full', 'kn3',
-      'pr1_full', 'pr2_v1', 'pr3_full', 'outro_full'
+      'kn0_full', 'kn1_2', 'kn1_full', 'kn1_wrong_full', 'kn2_full', 'kn2_wrong',
+      'pr1_full', 'pr2_rev_full', 'pr3_full', 'outro_full'
     ].map((k) => T07_L1_AUDIO[k]?.url));
   }
 
@@ -2717,7 +2725,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     if (state.soundEnabled) {
       const preloadIds = sub === 0
         ? ['kn0_full', 'kn1_2']
-        : (sub === 1 ? ['kn1_full', 'kn1_wrong_full'] : ['kn3']);
+        : (sub === 1 ? ['kn1_full', 'kn1_wrong_full'] : ['kn2_full', 'kn2_wrong']);
       narrationSync.preload(preloadIds.map((k) => T07_L1_AUDIO[k]?.url));
     }
 
@@ -2725,17 +2733,20 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       {
         subTitle: '理知识 1/3 · 理解平均分',
         stem: '只要把一个整体分成4份，每一份就是它的四分之一。',
+        options: ['正确', '错误'],
         ans: '错误'
       },
       {
         subTitle: '理知识 2/3 · 理解几分之几',
         stem: '图中蓝色部分可以用五分之三表示。',
+        options: ['正确', '错误'],
         ans: '正确'
       },
       {
-        subTitle: '理知识 3/3 · 分数的读法',
-        stem: '读分数时，先读分母，再读“分之”，最后读分子。',
-        ans: '正确'
+        subTitle: '理知识 3/3 · 整体与部分',
+        stem: '两张大小不同的彩纸，各涂了其中的四分之一。它们的涂色面积一定相同吗？',
+        options: ['一定相同', '不一定相同'],
+        ans: '不一定相同'
       }
     ];
     const spec = KN_SPECS[sub];
@@ -2886,24 +2897,42 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         </div>
       `;
     } else {
-      // KN2 (3/3): Neutral vertical 5/8 + 8-equal-part bar (5 blue)
-      const doneFinal = locked && !local.narrationActive;
-      const effStage = doneFinal ? 3 : vStage;
+      // KN2 (3/3): 两张大小不同的彩纸，各涂了其中的 1/4 — 左侧 84x84，右侧 136x136，底边对齐 y=148
+      // Top-left blue quarters: 甲 (34,64,42,42), 乙 (174,12,68,68) -> exact overlap glide = translate(140px, -52px)!
+      const doneFinal = locked && !local.narrationActive && Boolean(local.explained[stepKey]);
+      const hlWhole = doneFinal ? '' : (local.kn2HlWholeAnim || '');
+      const copyShow = doneFinal ? true : Boolean(local.kn2CopyShowAnim);
+      const copyMoved = doneFinal ? true : Boolean(local.kn2CopyMovedAnim);
+      const showConcl = doneFinal ? true : Boolean(local.kn2ShowConclAnim);
+
       visualHtml = `
-        <svg class="f1-svg" id="kn2-svg" viewBox="0 0 320 120" role="img" aria-label="八分之五读法示意">
-          <g transform="translate(142, 6)">
-            <rect x="0" y="0" width="36" height="26" rx="6" fill="${effStage === 3 ? 'rgba(245,158,11,0.22)' : 'transparent'}" stroke="${effStage === 3 ? '#D97706' : 'transparent'}" stroke-width="1.8"/>
-            <text x="18" y="14" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#1E3557">5</text>
-            <line x1="2" y1="30" x2="34" y2="30" stroke="${effStage === 2 ? '#D97706' : '#1E3557'}" stroke-width="2.6" stroke-linecap="round"/>
-            <rect x="0" y="34" width="36" height="26" rx="6" fill="${effStage === 1 ? 'rgba(37,99,235,0.18)' : 'transparent'}" stroke="${effStage === 1 ? '#2563EB' : 'transparent'}" stroke-width="1.8"/>
-            <text x="18" y="48" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#1E3557">8</text>
+        <svg class="f1-svg" id="kn2-svg" viewBox="0 0 340 184" role="img" aria-label="两张大小不同的彩纸各涂四分之一面积对比">
+          <!-- Left square 甲: 84x84 at (34, 64), bottom y=148 -->
+          <rect x="34" y="64" width="84" height="84" rx="2" fill="#F4EAD7" stroke="#B69B67" stroke-width="1.6"/>
+          <rect x="34" y="64" width="42" height="42" fill="#3B82F6" stroke="#1E40AF" stroke-width="1.5"/>
+          <line x1="76" y1="64" x2="76" y2="148" stroke="#B69B67" stroke-width="1.4"/>
+          <line x1="34" y1="106" x2="118" y2="106" stroke="#B69B67" stroke-width="1.4"/>
+          <rect id="kn2-hl-a" x="32.5" y="62.5" width="87" height="87" rx="3" fill="none" stroke="#D97706" stroke-width="2.8"
+            style="opacity:${hlWhole === 'both' || hlWhole === 'a' ? 1 : 0};transition:opacity 0.28s ease;"/>
+          <text x="76" y="168" text-anchor="middle" font-size="13" font-weight="800" fill="#1E3557">甲 · 四分之一</text>
+
+          <!-- Right square 乙: 136x136 at (174, 12), bottom y=148 -->
+          <rect x="174" y="12" width="136" height="136" rx="2" fill="#F4EAD7" stroke="#B69B67" stroke-width="1.6"/>
+          <rect x="174" y="12" width="68" height="68" fill="#3B82F6" stroke="#1E40AF" stroke-width="1.5"/>
+          <line x1="242" y1="12" x2="242" y2="148" stroke="#B69B67" stroke-width="1.4"/>
+          <line x1="174" y1="80" x2="310" y2="80" stroke="#B69B67" stroke-width="1.4"/>
+          <rect id="kn2-hl-b" x="172.5" y="10.5" width="139" height="139" rx="3" fill="none" stroke="#D97706" stroke-width="2.8"
+            style="opacity:${hlWhole === 'both' || hlWhole === 'b' ? 1 : 0};transition:opacity 0.28s ease;"/>
+          <text x="242" y="168" text-anchor="middle" font-size="13" font-weight="800" fill="#1E3557">乙 · 四分之一</text>
+
+          <!-- Translucent sliding copy of 甲's 42x42 blue quarter (glides to exact top-left (174, 12) without resizing!) -->
+          <g id="kn2-copy" class="f1-kn2-copy" style="opacity:${copyShow ? 1 : 0};transform:translate(${copyMoved ? '140px, -52px' : '0px, 0px'});">
+            <rect x="34" y="64" width="42" height="42" fill="rgba(191,219,254,0.52)" stroke="#FFFFFF" stroke-width="2.4"/>
+            <rect x="34" y="64" width="42" height="42" fill="none" stroke="#1E3A8A" stroke-width="1.6" stroke-dasharray="4 3"/>
           </g>
-          ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `
-            <rect x="${40 + i * 30}" y="80" width="30" height="22" fill="${i < 5 ? '#3B82F6' : '#F8F3E6'}" stroke="#1E3557" stroke-width="1.2"/>
-          `).join('')}
         </svg>
-        <div class="f1-kn-status-line ${effStage >= 3 ? 'is-ok' : ''}" id="kn2-read-slot">
-          ${effStage >= 3 ? '读作：八分之五' : ''}
+        <div class="f1-kn-status-line ${showConcl ? 'is-ok' : ''}" id="kn2-concl-slot">
+          ${showConcl ? '分数相同，但整体大小不同，实际大小也不同' : ''}
         </div>
       `;
     }
@@ -2930,7 +2959,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       </div>
 
       <div class="f1-kn-choice-row">
-        ${['正确', '错误'].map((opt) => {
+        ${spec.options.map((opt) => {
           const isSel = pick === opt;
           const isCorrectBtn = locked && opt === spec.ans;
           const isWrongBtn = Boolean(local.feedback && !local.feedback.ok && isSel);
@@ -3029,6 +3058,25 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       }
     };
 
+    // Smooth in-place updater for KN2 (two different-size colored papers — translucent copy glides to top-left!)
+    const syncKn2InPlace = () => {
+      const hlWhole = local.kn2HlWholeAnim || '';
+      const hlA = container.querySelector('#kn2-hl-a');
+      const hlB = container.querySelector('#kn2-hl-b');
+      if (hlA) hlA.style.opacity = (hlWhole === 'both' || hlWhole === 'a') ? '1' : '0';
+      if (hlB) hlB.style.opacity = (hlWhole === 'both' || hlWhole === 'b') ? '1' : '0';
+      const copyEl = container.querySelector('#kn2-copy');
+      if (copyEl) {
+        copyEl.style.opacity = local.kn2CopyShowAnim ? '1' : '0';
+        copyEl.style.transform = local.kn2CopyMovedAnim ? 'translate(140px, -52px)' : 'translate(0px, 0px)';
+      }
+      const concl = container.querySelector('#kn2-concl-slot');
+      if (concl) {
+        concl.classList.toggle('is-ok', Boolean(local.kn2ShowConclAnim));
+        concl.textContent = local.kn2ShowConclAnim ? '分数相同，但整体大小不同，实际大小也不同' : '';
+      }
+    };
+
     const resetKnAnim = () => {
       local.knVerifyAnimStage = 0;
       local.kn0HlPartAnim = -1;
@@ -3040,6 +3088,10 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       local.kn1CountAnim = 0;
       local.kn1ShowEqAnim = false;
       local.kn1GlowBlueAnim = false;
+      local.kn2HlWholeAnim = '';
+      local.kn2CopyShowAnim = false;
+      local.kn2CopyMovedAnim = false;
+      local.kn2ShowConclAnim = false;
     };
 
     const buildKnCues = (guidedOnly = false) => {
@@ -3129,14 +3181,32 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           })
         ];
       }
-      // KN2 (3/3): fraction reading 5/8
+      // KN2 (3/3): 两张大小不同的彩纸各涂 1/4 — 整体轮廓高亮 -> 左侧蓝色半透明副本平移对齐左上角 -> 保留约2秒
+      if (guidedOnly) {
+        return [
+          cueObj('kn2_wrong', {
+            postHoldMs: 420,
+            onEnter: () => { local.kn2HlWholeAnim = 'both'; syncKn2InPlace(); },
+            subCues: [
+              { atSec: 3.35, fn: () => { local.kn2HlWholeAnim = ''; local.kn2CopyShowAnim = true; syncKn2InPlace(); } },
+              { atSec: 4.55, fn: () => { local.kn2CopyMovedAnim = true; syncKn2InPlace(); } }
+            ]
+          })
+        ];
+      }
       return [
-        cueObj('kn3', {
-          postHoldMs: 280,
-          onEnter: () => { local.knVerifyAnimStage = 1; render(); },
+        cueObj('kn2_full', {
+          postHoldMs: 1850, // Explicit spec: hold overlapped blue comparison ~2s!
+          onEnter: () => { local.kn2HlWholeAnim = 'both'; syncKn2InPlace(); },
           subCues: [
-            { ratio: 0.42, fn: () => { local.knVerifyAnimStage = 2; render(); } },
-            { ratio: 0.66, fn: () => { local.knVerifyAnimStage = 3; render(); } }
+            // "可是，两张彩纸本身大小不同" (4.44..7.05s)
+            { atSec: 4.95, fn: () => { local.kn2HlWholeAnim = 'a'; syncKn2InPlace(); } },
+            { atSec: 5.95, fn: () => { local.kn2HlWholeAnim = 'b'; syncKn2InPlace(); } },
+            // "取出的四分之一也就不一样大" (7.38..9.60s) -> show copy & glide to exact top-left (174, 12)!
+            { atSec: 7.35, fn: () => { local.kn2HlWholeAnim = ''; local.kn2CopyShowAnim = true; syncKn2InPlace(); } },
+            { atSec: 7.80, fn: () => { local.kn2CopyMovedAnim = true; syncKn2InPlace(); } },
+            // "即使分数相同，整体大小不同，所表示的实际数量也可能不同" (11.50..16.70s)
+            { atSec: 11.50, fn: () => { local.kn2ShowConclAnim = true; syncKn2InPlace(); } }
           ]
         })
       ];
@@ -3206,7 +3276,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           local.knDone[sub] = true;
           if (sub === 0) local.kn0RestoreBAnim = 2;
           if (sub === 1) { local.kn1ShowUnitsAnim = true; local.kn1CountAnim = 3; local.kn1ShowEqAnim = true; local.kn1GlowBlueAnim = true; }
-          if (sub === 2) local.knVerifyAnimStage = 3;
+          if (sub === 2) { local.kn2CopyShowAnim = true; local.kn2CopyMovedAnim = true; local.kn2ShowConclAnim = true; }
           if (sub === 2) finalizeStepDone(4);
           render();
         } else {
@@ -3749,22 +3819,25 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   }
 
   /* ==========================================================================
-     STEP 6 — ③ 做练习 2/3｜舞台灯光设计师 ★★
-     分层深蓝舞台幕布 + 吊挂金属LED环形灯 + 镂空中心 + 8个45°灯罩 + 地面蓝光反射
+     STEP 6 — ③ 做练习 2/3｜舞台灯光设计师 ★★（逆向思考升级版）
+     题干要求：熄灭部分占 3/8，其余点亮（即 5 亮 3 灭，不限位置）
+     直接点击灯环点亮/熄灭，无编号、无额外按钮；保留孩子自己的灯光布局
      ========================================================================== */
   function renderStep6(mainEl, footerEl) {
     const stepKey = 'pr2';
     const locked = Boolean(local.feedback?.ok);
     const selSet = new Set(local.pr2Selected);
+    const litCount = selSet.size;
+    const unlitCount = 8 - litCount;
     const doneFinal = locked && !local.narrationActive && Boolean(local.explained[stepKey]);
-    const vStage = doneFinal ? 2 : (local.pr2VerifyAnimStage || 0);
+    const vStage = doneFinal ? 4 : (local.pr2VerifyAnimStage || 0);
 
     if (state.soundEnabled) {
-      narrationSync.preload([T07_L1_AUDIO.pr2_v1?.url]);
+      narrationSync.preload([T07_L1_AUDIO.pr2_rev_full?.url]);
     }
 
     const cx = 160, cy = 128, R = 90, r = 46;
-    const glowIntensity = Math.min(1, selSet.size / 5);
+    const glowIntensity = Math.min(1, litCount / 5);
 
     const showVoicePill = locked || local.narrationActive || local.narrationMode === 'blocked';
     const voicePillInner = local.narrationMode === 'playing'
@@ -3779,8 +3852,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const statusChipHtml = locked
       ? `<span class="f1-ok-chip">✓ 回答正确！</span>`
       : (local.feedback && !local.feedback.ok
-        ? `<span class="f1-wrong-chip">已点亮 ${selSet.size} 个区域，八分之五需要点亮 5 个</span>`
-        : `<span class="f1-stage-hint-chip">点击任意 5 个灯罩即可</span>`);
+        ? `<span class="f1-wrong-chip">现在熄灭了 ${unlitCount} 个区域，需要熄灭 3 个、其余点亮</span>`
+        : `<span class="f1-stage-hint-chip">直接点击灯环调整亮灭</span>`);
 
     // 8 crisp radial divider lines on top so LED glow NEVER blurs sector boundaries
     const dividerLines = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
@@ -3793,7 +3866,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     }).join('');
 
     mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">舞台上的环形灯有8个一样大的发光区域。请点亮整个发光圆环的八分之五。</h1>
+      <h1 class="duo-prompt-stem">舞台环形灯有8个一样大的发光区域。导演要求熄灭的部分占整个发光圆环的八分之三，其余区域全部点亮。请调整灯光。</h1>
 
       <div class="f1-stage-card f1-pr2-stage">
         <div class="f1-stage-mini-bar">
@@ -3804,7 +3877,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         </div>
 
         <div class="f1-pr2-theater-wrap">
-          ${!locked && selSet.size === 0 ? `<div class="f1-pr2-tip f1-fade-in">点击灯罩，点亮灯光。</div>` : ''}
+          ${!locked && !local.pr2Touched ? `<div class="f1-pr2-tip f1-fade-in">点击灯环，可以点亮或熄灭。</div>` : ''}
           <svg id="pr2-svg" class="f1-svg" viewBox="0 0 320 264" role="img" aria-label="吊挂在深蓝舞台幕布前的8等分LED环形灯">
             <defs>
               <linearGradient id="pr2CurtainBg" x1="0" y1="0" x2="0" y2="1">
@@ -3813,12 +3886,12 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
                 <stop offset="100%" stop-color="#091326"/>
               </linearGradient>
               <radialGradient id="pr2BackdropAmbient" cx="50%" cy="48%" r="48%">
-                <stop offset="0%" stop-color="#3B82F6" stop-opacity="${(0.28 * glowIntensity).toFixed(2)}"/>
-                <stop offset="65%" stop-color="#1D4ED8" stop-opacity="${(0.11 * glowIntensity).toFixed(2)}"/>
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity="${(0.30 * glowIntensity).toFixed(2)}"/>
+                <stop offset="65%" stop-color="#1D4ED8" stop-opacity="${(0.12 * glowIntensity).toFixed(2)}"/>
                 <stop offset="100%" stop-color="#0A1428" stop-opacity="0"/>
               </radialGradient>
               <radialGradient id="pr2FloorGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#60A5FA" stop-opacity="${(0.36 * glowIntensity).toFixed(2)}"/>
+                <stop offset="0%" stop-color="#67E8F9" stop-opacity="${(0.36 * glowIntensity).toFixed(2)}"/>
                 <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0"/>
               </radialGradient>
               <linearGradient id="pr2MetalBezel" x1="0" y1="0" x2="1" y2="1">
@@ -3831,9 +3904,9 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
                 <stop offset="100%" stop-color="#364155"/>
               </radialGradient>
               <radialGradient id="pr2DiffuserLit" cx="50%" cy="50%" r="58%">
-                <stop offset="0%" stop-color="#BAE6FD"/>
-                <stop offset="48%" stop-color="#3B82F6"/>
-                <stop offset="100%" stop-color="#1D4ED8"/>
+                <stop offset="0%" stop-color="#CFFAFE"/>
+                <stop offset="44%" stop-color="#38BDF8"/>
+                <stop offset="100%" stop-color="#0284C7"/>
               </radialGradient>
               <filter id="pr2SoftHalo" x="-22%" y="-22%" width="144%" height="144%">
                 <feGaussianBlur stdDeviation="5.5" result="b"/>
@@ -3847,10 +3920,10 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               <rect x="${fx - 12}" y="0" width="24" height="236" fill="${idx % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.12)'}"/>
             `).join('')}
 
-            <!-- Ambient blue light wash on stage curtain proportional to lit sectors -->
+            <!-- Ambient cyan-blue light wash on stage curtain proportional to lit sectors -->
             <circle cx="${cx}" cy="${cy}" r="142" fill="url(#pr2BackdropAmbient)"/>
 
-            <!-- Layer 2: Stage floor with soft ambient blue reflection -->
+            <!-- Layer 2: Stage floor with soft ambient reflection -->
             <polygon points="0,234 320,234 320,264 0,264" fill="#0B1528"/>
             <line x1="0" y1="234" x2="320" y2="234" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
             <ellipse cx="${cx}" cy="248" rx="116" ry="12" fill="url(#pr2FloorGlow)"/>
@@ -3866,16 +3939,16 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             <path d="${svgAnnularSectorPath(cx, cy, R + 7, r - 6, -90, 90)} ${svgAnnularSectorPath(cx, cy, R + 7, r - 6, 90, 270)}"
               fill="url(#pr2MetalBezel)" fill-rule="evenodd" stroke="#475569" stroke-width="1.2"/>
 
-            <!-- Soft glow layer BEHIND dividers for lit sectors -->
-            <g filter="url(#pr2SoftHalo)" pointer-events="none">
+            <!-- Soft glow layer BEHIND dividers for lit sectors (intensifies cleanly during vStage === 3!) -->
+            <g id="pr2-halo-group" filter="url(#pr2SoftHalo)" pointer-events="none">
               ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
                 if (!selSet.has(i)) return '';
                 const a0 = -90 + i * 45;
-                return `<path d="${svgAnnularSectorPath(cx, cy, R - 1, r + 1, a0, a0 + 45)}" fill="#3B82F6" opacity="${vStage >= 2 ? '0.92' : '0.68'}"/>`;
+                return `<path data-halo="${i}" d="${svgAnnularSectorPath(cx, cy, R - 1, r + 1, a0, a0 + 45)}" fill="#38BDF8" opacity="${vStage >= 3 ? '0.96' : '0.66'}"/>`;
               }).join('')}
             </g>
 
-            <!-- Layer 5: 8 strictly equal 45° independent interactive frosted LED diffusers -->
+            <!-- Layer 5: 8 strictly equal 45° independent interactive frosted LED diffusers (NO numbers!) -->
             ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
               const a0 = -90 + i * 45;
               const isLit = selSet.has(i);
@@ -3886,28 +3959,83 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               `;
             }).join('')}
 
-            <!-- Layer 6: Crisp dark metallic hairline sector boundaries & inner/outer rims ON TOP (glow never blurs edges!) -->
+            <!-- Layer 6: Crisp dark metallic hairline sector boundaries ON TOP (glow never blurs edges!) -->
             ${dividerLines}
-            <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${vStage === 1 ? '#F59E0B' : '#0B1324'}" stroke-width="${vStage === 1 ? 2.8 : 2.2}" pointer-events="none"/>
-            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${vStage === 1 ? '#F59E0B' : '#0B1324'}" stroke-width="${vStage === 1 ? 2.6 : 2.2}" pointer-events="none"/>
+
+            <!-- Unlit 3-sector amber outline highlight during vStage === 2 (NEVER turns unlit sectors on!) -->
+            <g id="pr2-unlit-hl" pointer-events="none" style="opacity:${vStage === 2 ? 1 : 0};transition:opacity 0.28s ease;">
+              ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+                if (selSet.has(i)) return '';
+                const a0 = -90 + i * 45;
+                return `<path d="${svgAnnularSectorPath(cx, cy, R - 1.5, r + 1.5, a0 + 0.8, a0 + 44.2)}" fill="none" stroke="#FBBF24" stroke-width="3"/>`;
+              }).join('')}
+            </g>
+
+            <!-- Lit 5-sector bright cyan outline sheen during vStage === 3 -->
+            <g id="pr2-lit-hl" pointer-events="none" style="opacity:${vStage === 3 ? 1 : 0};transition:opacity 0.28s ease;">
+              ${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+                if (!selSet.has(i)) return '';
+                const a0 = -90 + i * 45;
+                return `<path d="${svgAnnularSectorPath(cx, cy, R - 1.5, r + 1.5, a0 + 0.8, a0 + 44.2)}" fill="none" stroke="#E0F2FE" stroke-width="2.6"/>`;
+              }).join('')}
+            </g>
+
+            <!-- Outer/inner structural rims (glow gold during vStage 1 and 4!) -->
+            <circle id="pr2-rim-out" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${vStage === 1 || vStage === 4 ? '#F59E0B' : '#0B1324'}" stroke-width="${vStage === 1 || vStage === 4 ? 3 : 2.2}" pointer-events="none"/>
+            <circle id="pr2-rim-in" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${vStage === 1 || vStage === 4 ? '#F59E0B' : '#0B1324'}" stroke-width="${vStage === 1 || vStage === 4 ? 2.8 : 2.2}" pointer-events="none"/>
             <circle cx="${cx}" cy="${cy}" r="${R + 7}" fill="none" stroke="#334155" stroke-width="1.2" pointer-events="none"/>
             <circle cx="${cx}" cy="${cy}" r="${r - 6}" fill="none" stroke="#334155" stroke-width="1.2" pointer-events="none"/>
           </svg>
         </div>
 
-        <div class="f1-pr2-stat-bar">
-          <span>已点亮 <span class="f1-pr2-stat-num num-font">${selSet.size}</span> 个区域</span>
-          ${locked && vStage >= 2 ? `<span class="f1-pr2-frac f1-fade-in">→ ${renderFracDisplay(5, 8, { size: 'sm' })}（八分之五）</span>` : ''}
+        <div class="f1-pr2-stat-pair">
+          <div class="f1-pr2-stat-chip ${vStage === 2 ? 'is-hl-off' : ''}" id="pr2-chip-off">
+            <span>未点亮 <strong class="num-font">${unlitCount}</strong> 个</span>
+            <span id="pr2-frac-off" style="display:${locked && vStage >= 2 ? 'inline-flex' : 'none'};align-items:center;gap:4px;">→ ${renderFracDisplay(3, 8, { size: 'sm' })}</span>
+          </div>
+          <div class="f1-pr2-stat-chip ${vStage === 3 ? 'is-hl-on' : ''}" id="pr2-chip-on">
+            <span>已点亮 <strong class="num-font" style="color:#0284C7;">${litCount}</strong> 个</span>
+            <span id="pr2-frac-on" style="display:${locked && vStage >= 3 ? 'inline-flex' : 'none'};align-items:center;gap:4px;">→ ${renderFracDisplay(5, 8, { size: 'sm' })}</span>
+          </div>
         </div>
 
         ${showSilentFallback ? `<div class="f1-silent-caption" id="f1-sub-text">${local.narrationSubtitle}</div>` : ''}
       </div>
     `;
 
+    // Smooth IN-PLACE updater for PR2 verification (NEVER touches child's lighting pattern!)
+    const syncPr2InPlace = () => {
+      const s = local.pr2VerifyAnimStage || 0;
+      const unlitHl = container.querySelector('#pr2-unlit-hl');
+      const litHl = container.querySelector('#pr2-lit-hl');
+      const rimOut = container.querySelector('#pr2-rim-out');
+      const rimIn = container.querySelector('#pr2-rim-in');
+      if (unlitHl) unlitHl.style.opacity = s === 2 ? '1' : '0';
+      if (litHl) litHl.style.opacity = s === 3 ? '1' : '0';
+      if (rimOut) {
+        rimOut.setAttribute('stroke', s === 1 || s === 4 ? '#F59E0B' : '#0B1324');
+        rimOut.setAttribute('stroke-width', s === 1 || s === 4 ? '3' : '2.2');
+      }
+      if (rimIn) {
+        rimIn.setAttribute('stroke', s === 1 || s === 4 ? '#F59E0B' : '#0B1324');
+        rimIn.setAttribute('stroke-width', s === 1 || s === 4 ? '2.8' : '2.2');
+      }
+      container.querySelectorAll('#pr2-halo-group [data-halo]').forEach((el) => {
+        el.setAttribute('opacity', s >= 3 ? '0.96' : '0.66');
+      });
+      container.querySelector('#pr2-chip-off')?.classList.toggle('is-hl-off', s === 2);
+      container.querySelector('#pr2-chip-on')?.classList.toggle('is-hl-on', s === 3);
+      const fOff = container.querySelector('#pr2-frac-off');
+      const fOn = container.querySelector('#pr2-frac-on');
+      if (fOff) fOff.style.display = s >= 2 ? 'inline-flex' : 'none';
+      if (fOn) fOn.style.display = s >= 3 ? 'inline-flex' : 'none';
+    };
+
     mainEl.querySelectorAll('[data-sector]').forEach((el) => {
       el.addEventListener('click', () => {
         if (locked) return;
         audio.tap();
+        local.pr2Touched = true;
         const idx = Number(el.dataset.sector);
         const pos = local.pr2Selected.indexOf(idx);
         if (pos >= 0) local.pr2Selected.splice(pos, 1);
@@ -3927,11 +4055,16 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         stepKey,
         isReplay,
         cues: [
-          cueObj('pr2_v1', {
-            postHoldMs: 550,
-            onEnter: () => { local.pr2VerifyAnimStage = 1; render(); },
+          // ONE single seamless MP3 pr2_rev_full (12.38s):
+          // "整个发光圆环被平均分成了8份(0.10..2.80)，其中3份没有点亮，是八分之三(3.12..5.55)；
+          //  剩下5份已经点亮，是八分之五(5.90..8.55)。它们合起来，正好是一个完整的圆环(9.15..11.90)。"
+          cueObj('pr2_rev_full', {
+            postHoldMs: 360,
+            onEnter: () => { local.pr2VerifyAnimStage = 1; syncPr2InPlace(); },
             subCues: [
-              { atSec: 3.15, fn: () => { local.pr2VerifyAnimStage = 2; render(); } }
+              { atSec: 3.10, fn: () => { local.pr2VerifyAnimStage = 2; syncPr2InPlace(); } },
+              { atSec: 5.88, fn: () => { local.pr2VerifyAnimStage = 3; syncPr2InPlace(); } },
+              { atSec: 9.15, fn: () => { local.pr2VerifyAnimStage = 4; syncPr2InPlace(); } }
             ]
           })
         ]
@@ -3940,12 +4073,12 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     replayFn = startVerify;
 
     const doCheck = () => {
-      if (selSet.size === 5) {
+      if (litCount === 5 && unlitCount === 3) {
         audio.correct();
         recordFirstAttempt(6, true);
         local.feedback = { ok: true, head: '回答正确！', msg: '' };
         if (local.explained[stepKey]) {
-          local.pr2VerifyAnimStage = 2;
+          local.pr2VerifyAnimStage = 4;
           finalizeStepDone(6);
           render();
         } else {
@@ -3954,7 +4087,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       } else {
         audio.gentleWrong();
         recordFirstAttempt(6, false);
-        local.feedback = { ok: false, head: '再数一数', msg: '' };
+        local.feedback = { ok: false, head: '再调整一下', msg: '' };
         render();
       }
     };
@@ -3982,7 +4115,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         });
       }
     } else {
-      const ready = selSet.size > 0;
+      const ready = Boolean(local.pr2Touched);
       footerEl.innerHTML = `
         <div class="duo-footer-inner">
           <button class="duo-cta-btn ${ready ? 'is-ready' : 'is-disabled'}" id="btn-duo-check" type="button" ${ready ? '' : 'disabled'}>检查</button>

@@ -5,15 +5,15 @@
 // - Directional curved arrow hints + preserved real drawn arcs + no stray straightedge overlay
 // - 5-stage 60fps rigid-body post-check proof animation (edge light-trails -> unfolded true-length horizontal comparison!)
 
-import { audio } from '../audio.js?v=212';
-import { createLessonSession } from '../lesson-session.js?v=212';
+import { audio } from '../audio.js?v=213';
+import { createLessonSession } from '../lesson-session.js?v=213';
 import {
   createEmptyCRState,
   mountCompassRuler,
   hasArcCoveringAngles,
   hasArcCoveringSpan,
   buildRealisticCompassInnerSVG
-} from '../compass-ruler.js?v=212';
+} from '../compass-ruler.js?v=213';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=212';
+} from '../lesson-kit.js?v=213';
 import {
   svgArc,
   renderFloatTip,
@@ -31,7 +31,7 @@ import {
   animateStraightedgeDraw,
   renderTriangleProofFrameSVG,
   animateTriangleProof
-} from '../u4-ui.js?v=212';
+} from '../u4-ui.js?v=213';
 
 const TOTAL_STEPS = 11;
 const SCHEMA_VER = 5;

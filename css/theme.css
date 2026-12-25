@@ -11498,6 +11498,45 @@ body.keypad-is-open .duo-main {
   will-change: transform;
 }
 
+.f1-kn2-copy {
+  transition: transform 0.92s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  will-change: transform;
+}
+
+.f1-pr2-stat-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.f1-pr2-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 800;
+  border: 1.3px solid #E4D8C1;
+  background: #F7F4ED;
+  color: #172B46;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.f1-pr2-stat-chip.is-hl-off {
+  border-color: #D97706;
+  background: #FFF8EB;
+  box-shadow: 0 0 0 2.5px rgba(217, 119, 6, 0.16);
+}
+
+.f1-pr2-stat-chip.is-hl-on {
+  border-color: #0284C7;
+  background: #EFF8FF;
+  box-shadow: 0 0 0 2.5px rgba(2, 132, 199, 0.16);
+}
+
 .f1-kn-status-line {
   min-height: 28px;
   display: flex;
