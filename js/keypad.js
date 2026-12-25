@@ -4,7 +4,7 @@
 // 2. Backdrop does NOT swallow taps on other math blanks or "检查": tapping directly on the numerator box
 //    or "检查" works in ONE single tap without closing & re-opening the keypad!
 
-import { audio } from './audio.js?v=216';
+import { audio } from './audio.js?v=217';
 
 const BLANK_SELECTOR =
   'button.duo-inline-blank:not(:disabled), button.duo-vdiv-blank:not(:disabled), button.f1-ex1-inline-box:not(:disabled), button.f1-frac-box:not(:disabled)';
@@ -76,21 +76,39 @@ class ClassicalKeypad {
     if (allBlanks.length <= 1) return null;
 
     const curIdx = allBlanks.findIndex((el) => this._isCurrentAnchor(el));
+    const curEl = curIdx >= 0 ? allBlanks[curIdx] : this.anchorEl;
     const isEmpty = (el) => {
       const txt = (el.textContent || '').trim();
       return el.classList.contains('is-empty') || txt === '' || txt === '?';
     };
 
+    const FRAC_GROUP_SEL = '.f2-frac-inp, .f1-frac-input-col, .f1-ex1-inline-frac';
+    // Priority 0: ALWAYS finish the OTHER empty blank inside the SAME fraction pair first!
+    // (e.g. after filling 彩带A 分母 -> MUST jump to 彩带A 分子, never jump to 彩带B!)
+    const curGroup = curEl?.closest?.(FRAC_GROUP_SEL);
+    if (curGroup) {
+      const siblingEmpty = allBlanks.find((el) => !this._isCurrentAnchor(el) && el.closest(FRAC_GROUP_SEL) === curGroup && isEmpty(el));
+      if (siblingEmpty) return siblingEmpty;
+    }
+
+    // Helper: if a target blank belongs to another fraction group whose 分母 is still empty, prefer its 分母 first!
+    const preferDenInGroup = (candidate) => {
+      const grp = candidate?.closest?.(FRAC_GROUP_SEL);
+      if (!grp) return candidate;
+      const grpDen = allBlanks.find((el) => el.closest(FRAC_GROUP_SEL) === grp && (el.getAttribute('aria-label') || '').trim() === '分母' && isEmpty(el));
+      return grpDen || candidate;
+    };
+
     // Priority 1: Next empty blank AFTER current blank in DOM order
     for (let i = Math.max(0, curIdx + 1); i < allBlanks.length; i += 1) {
       if (!this._isCurrentAnchor(allBlanks[i]) && isEmpty(allBlanks[i])) {
-        return allBlanks[i];
+        return preferDenInGroup(allBlanks[i]);
       }
     }
-    // Priority 2: Wrap around to any earlier empty blank BEFORE current blank (e.g. filled 分母 -> jump to 分子!)
+    // Priority 2: Wrap around to any earlier empty blank BEFORE current blank
     for (let i = 0; i < Math.max(0, curIdx); i += 1) {
       if (!this._isCurrentAnchor(allBlanks[i]) && isEmpty(allBlanks[i])) {
-        return allBlanks[i];
+        return preferDenInGroup(allBlanks[i]);
       }
     }
     return null;
@@ -98,6 +116,14 @@ class ClassicalKeypad {
 
   _syncSubmitBtn(nudge = false) {
     if (!this.submitBtn) return;
+    // CRITICAL UX: While the CURRENT active box is still empty, NEVER show "填分子 →" yet
+    // (telling a child "填分子 →" while they haven't typed the 分母 is confusing!).
+    // Show neutral "确认" while empty, then transform into vibrant blue "填分子 →" the instant they type!
+    if (this.value.length === 0) {
+      this.submitBtn.classList.remove('is-next-mode', 'is-next-nudge');
+      this.submitBtn.textContent = '确认';
+      return;
+    }
     const nextBlank = this._findNextBlank();
     if (nextBlank) {
       const lbl = (nextBlank.getAttribute('aria-label') || '').trim();
@@ -106,7 +132,7 @@ class ClassicalKeypad {
         : (lbl === '分母' ? '填分母 →' : '下一空 →');
       this.submitBtn.classList.add('is-next-mode');
       this.submitBtn.textContent = nextText;
-      if (nudge && this.value.length > 0) {
+      if (nudge) {
         this.submitBtn.classList.remove('is-next-nudge');
         void this.submitBtn.offsetWidth;
         this.submitBtn.classList.add('is-next-nudge');
@@ -185,11 +211,13 @@ class ClassicalKeypad {
 
   _handleKey(key) {
     if (key === 'submit') {
-      const nextBlank = this._findNextBlank();
-      if (nextBlank) {
-        // Seamlessly advance straight to the next empty blank without closing the keypad!
-        nextBlank.click();
-        return;
+      if (this.value.length > 0) {
+        const nextBlank = this._findNextBlank();
+        if (nextBlank) {
+          // Seamlessly advance straight to the next empty blank without closing the keypad!
+          nextBlank.click();
+          return;
+        }
       }
       audio.tap();
       const submitCb = this.onSubmit;

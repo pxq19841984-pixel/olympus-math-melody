@@ -10601,6 +10601,16 @@ body.keypad-is-open .duo-main {
 .f1-frac .f1-frac-num.is-hl-num { background: rgba(245, 158, 11, 0.22); color: #B45309; box-shadow: 0 0 0 1.5px #D97706; }
 .f1-frac .f1-frac-bar.is-hl-bar { background: #D97706; height: 3.5px; }
 
+/* Fractions inside question headings stay 100% uniform with heading ink color */
+.duo-prompt-stem .f1-frac,
+.duo-prompt-stem .f1-frac .f1-frac-num,
+.duo-prompt-stem .f1-frac .f1-frac-den {
+  color: inherit;
+}
+.duo-prompt-stem .f1-frac .f1-frac-bar {
+  background: currentColor;
+}
+
 /* Choice Buttons */
 .f1-choice-row {
   display: grid;
@@ -12203,17 +12213,36 @@ body.keypad-is-open .duo-main {
 .intro-prop-wrap[data-stage="1"] .af2-p-lg { animation: afShow 0.4s ease-out 0.9s both; }
 .intro-prop-wrap[data-stage="1"] .af2-lbl { animation: afShow 0.4s ease-out 1.5s both; }
 
-/* Safe margins & spacing (≥16-20px between guide bar & graphic, 16px safe padding!) */
+/* Safe margins & spacing (≥16-20px between guide bar & graphic on papers; compact stages where needed!) */
 .f2-stage-pad {
-  padding: 12px 16px 16px;
+  padding: 12px 16px 14px;
+}
+
+.f2-stage-pad.f2-compact-stage {
+  padding: 10px 14px 10px;
 }
 
 .f2-guide-bar {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+}
+
+.f2-compact-stage .f2-guide-bar {
+  margin-bottom: 6px;
 }
 
 .f2-safe-canvas {
   padding: 4px 0 2px;
+}
+
+.f2-safe-canvas.is-tight {
+  padding: 0;
+}
+
+.f2-collapse-empty:empty {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  display: none;
 }
 
 /* EX1: Mooncake teaching animation */
@@ -12306,11 +12335,11 @@ body.keypad-is-open .duo-main {
   display: flex;
   align-items: center;
   justify-content: space-evenly;
-  padding: 10px 14px;
+  padding: 8px 12px;
   border-radius: 14px;
   background: #FAF6EE;
   border: 1.4px solid #E2D5BA;
-  margin-top: 8px;
+  margin-top: 2px;
 }
 
 .f2-dual-frac-col {
@@ -12356,7 +12385,7 @@ body.keypad-is-open .duo-main {
 
 .f2-photo-frame {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   background: #102038;
 }
@@ -12384,7 +12413,7 @@ body.keypad-is-open .duo-main {
 }
 
 .f2-photo-note {
-  margin-top: 6px;
+  margin-top: 4px;
   font-size: 11px;
   font-weight: 700;
   color: #7C6E58;
@@ -12412,27 +12441,27 @@ body.keypad-is-open .duo-main {
   line-height: 1.35;
 }
 
-/* PR1: Slowly rotating Earth globe + on-demand 10-slot ratio bar */
+/* PR1: Slowly rotating realistic-continent Earth globe + on-demand 10-slot ratio bar */
 .f2-globe-wrap {
   display: flex;
   justify-content: center;
-  padding: 2px 0;
+  padding: 0;
 }
 
 .f2-globe-svg {
   width: 100%;
-  max-width: 196px;
+  max-width: 158px;
   height: auto;
   display: block;
 }
 
 @keyframes f2EarthRotate {
   from { transform: translateX(0px); }
-  to { transform: translateX(-220px); }
+  to { transform: translateX(-260px); }
 }
 
 .f2-earth-spin {
-  animation: f2EarthRotate 18s linear infinite;
+  animation: f2EarthRotate 22s linear infinite;
 }
 
 .f2-earth-ratio-wrap {
@@ -12446,7 +12475,7 @@ body.keypad-is-open .duo-main {
 .f2-earth-ratio-wrap.is-open {
   max-height: 120px;
   opacity: 1;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .f2-ratio-title {
@@ -12515,12 +12544,18 @@ body.keypad-is-open .duo-main {
 
 .f2-ratio-note.is-on { opacity: 1; }
 
-/* PR2: Mini Audio Editor (compact, ZERO reserved anim height before check!) */
+/* PR2: Mini Audio Editor (exact GPT clean layout, ZERO reserved anim height before check!) */
 .f2-audio-head {
   font-size: 13px;
   font-weight: 900;
   color: #1E3A5F;
   margin-bottom: 4px;
+}
+
+.f2-audio-head.is-centered {
+  font-size: 16px;
+  text-align: center;
+  margin-bottom: 8px;
 }
 
 .f2-trim-expand {
@@ -12532,9 +12567,9 @@ body.keypad-is-open .duo-main {
 }
 
 .f2-trim-expand.is-open {
-  max-height: 70px;
+  max-height: 76px;
   opacity: 1;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .f2-inline-ans-row {
@@ -12548,6 +12583,13 @@ body.keypad-is-open .duo-main {
   background: #F6F0E2;
   border: 1.3px solid #E2D5BA;
   transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.f2-inline-ans-row.is-bare {
+  margin-top: 4px;
+  padding: 4px 8px;
+  background: transparent;
+  border-color: transparent;
 }
 
 .f2-inline-ans-row.is-pulse {
@@ -12567,7 +12609,7 @@ body.keypad-is-open .duo-main {
   font-weight: 800;
   color: #1E3A5F;
   text-align: center;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .f2-frag-row {
@@ -12575,7 +12617,7 @@ body.keypad-is-open .duo-main {
   align-items: flex-end;
   justify-content: center;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 4px;
 }
 
 .f2-frag-btn {

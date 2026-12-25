@@ -11,21 +11,21 @@
 // - Step 6 (PR2): Mini Audio Editor ★★ (50s waveform, NO reserved anim height before check, inline horizontal "占原录音的 [2/5]", on-demand trim merge "共剪去20秒", NO duplicate 2/5 or extra "回答正确" row)
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
-import { audio } from '../audio.js?v=216';
-import { createLessonSession } from '../lesson-session.js?v=216';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=216';
-import { keypad } from '../keypad.js?v=216';
+import { audio } from '../audio.js?v=217';
+import { createLessonSession } from '../lesson-session.js?v=217';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=217';
+import { keypad } from '../keypad.js?v=217';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=216';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=216';
-import { narrationSync } from '../narration-sync.js?v=216';
-import { mountFraction2Outro } from '../lesson-outro.js?v=216';
-import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=216';
+} from '../lesson-kit.js?v=217';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=217';
+import { narrationSync } from '../narration-sync.js?v=217';
+import { mountFraction2Outro } from '../lesson-outro.js?v=217';
+import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=217';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -910,45 +910,43 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">两条彩带的蓝色部分一样长。它们各占整条彩带的几分之几？</h1>
 
-      <div class="f1-stage-card f2-stage-pad">
+      <div class="f1-stage-card f2-stage-pad f2-compact-stage">
         ${renderGuideBar({ locked, narrationMode: local.narrationMode })}
 
-        <div class="f2-safe-canvas">
-          <svg class="f1-svg" id="ex3-svg" viewBox="0 0 320 138" role="img" aria-label="两条左端对齐、蓝色部分等长的彩带A和彩带B">
-            <!-- Ribbon A: 2 units (x=64..176, y=22..52) -->
-            <text x="52" y="37" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="800" fill="#1E3A5F">彩带A</text>
+        <div class="f2-safe-canvas is-tight">
+          <svg class="f1-svg" id="ex3-svg" viewBox="0 0 320 ${overlapOn ? 102 : 84}" role="img" aria-label="两条左端对齐、蓝色部分等长的彩带A和彩带B">
+            <!-- Ribbon A: 2 units (x=64..176, y=6..34) -->
+            <text x="52" y="20" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="800" fill="#1E3A5F">彩带A</text>
             ${[0, 1].map((i) => `
-              <rect id="ex3-a-${i}" x="${x0 + i * u}" y="22" width="${u}" height="30"
+              <rect id="ex3-a-${i}" x="${x0 + i * u}" y="6" width="${u}" height="28"
                 fill="${i === 0 ? '#3B82F6' : (hlA === i ? '#FDE68A' : '#EFE2C5')}"
                 stroke="${hlA === i ? '#F59E0B' : '#1E3A5F'}" stroke-width="${hlA === i ? 2.4 : 1.5}"/>
             `).join('')}
-            <rect id="ex3-wh-a" x="${x0 - 2}" y="20" width="${2 * u + 4}" height="34" rx="4" fill="none" stroke="#F59E0B" stroke-width="2.8" style="opacity:${hlWhole === 'a' ? 1 : 0};transition:opacity 0.25s ease;"/>
+            <rect id="ex3-wh-a" x="${x0 - 2}" y="4" width="${2 * u + 4}" height="32" rx="4" fill="none" stroke="#F59E0B" stroke-width="2.8" style="opacity:${hlWhole === 'a' ? 1 : 0};transition:opacity 0.25s ease;"/>
 
-            <!-- Ribbon B: 4 units (x=64..288, y=78..108) -->
-            <text x="52" y="93" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="800" fill="#1E3A5F">彩带B</text>
+            <!-- Ribbon B: 4 units (x=64..288, y=48..76) -->
+            <text x="52" y="62" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="800" fill="#1E3A5F">彩带B</text>
             ${[0, 1, 2, 3].map((i) => `
-              <rect id="ex3-b-${i}" x="${x0 + i * u}" y="78" width="${u}" height="30"
+              <rect id="ex3-b-${i}" x="${x0 + i * u}" y="48" width="${u}" height="28"
                 fill="${i === 0 ? '#3B82F6' : (hlB === i ? '#FDE68A' : '#EFE2C5')}"
                 stroke="${hlB === i ? '#F59E0B' : '#1E3A5F'}" stroke-width="${hlB === i ? 2.4 : 1.5}"/>
             `).join('')}
-            <rect id="ex3-wh-b" x="${x0 - 2}" y="76" width="${4 * u + 4}" height="34" rx="4" fill="none" stroke="#F59E0B" stroke-width="2.8" style="opacity:${hlWhole === 'b' ? 1 : 0};transition:opacity 0.25s ease;"/>
+            <rect id="ex3-wh-b" x="${x0 - 2}" y="46" width="${4 * u + 4}" height="32" rx="4" fill="none" stroke="#F59E0B" stroke-width="2.8" style="opacity:${hlWhole === 'b' ? 1 : 0};transition:opacity 0.25s ease;"/>
 
-            <!-- Animated equal-length overlap copy of Ribbon A's blue segment gliding down onto Ribbon B's blue segment (dy=+56) -->
-            <g id="ex3-overlap-copy" style="opacity:${overlapOn ? 1 : 0};transform:translateY(${overlapOn ? '56px' : '0px'});transition:transform 0.85s cubic-bezier(0.22,1,0.36,1),opacity 0.28s ease;" pointer-events="none">
-              <rect x="${x0}" y="22" width="${u}" height="30" fill="rgba(254,240,138,0.45)" stroke="#F59E0B" stroke-width="2.4" stroke-dasharray="4 2.5"/>
+            <!-- Animated equal-length overlap copy of Ribbon A's blue segment gliding down onto Ribbon B's blue segment (dy=+42) -->
+            <g id="ex3-overlap-copy" style="opacity:${overlapOn ? 1 : 0};transform:translateY(${overlapOn ? '42px' : '0px'});transition:transform 0.85s cubic-bezier(0.22,1,0.36,1),opacity 0.28s ease;" pointer-events="none">
+              <rect x="${x0}" y="6" width="${u}" height="28" fill="rgba(254,240,138,0.45)" stroke="#F59E0B" stroke-width="2.4" stroke-dasharray="4 2.5"/>
             </g>
             <!-- Subtle vertical alignment guide when overlapped (crisp text outside dashed stroke!) -->
             <g id="ex3-align-guides" style="opacity:${overlapOn ? 1 : 0};transition:opacity 0.35s ease;" pointer-events="none">
-              <line x1="${x0}" y1="14" x2="${x0}" y2="116" stroke="#2563EB" stroke-width="1.2" stroke-dasharray="3 3"/>
-              <line x1="${x0 + u}" y1="14" x2="${x0 + u}" y2="116" stroke="#2563EB" stroke-width="1.2" stroke-dasharray="3 3"/>
-              <text x="${x0 + u / 2}" y="129" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8" stroke="none">蓝色部分一样长</text>
+              <line x1="${x0}" y1="2" x2="${x0}" y2="82" stroke="#2563EB" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="${x0 + u}" y1="2" x2="${x0 + u}" y2="82" stroke="#2563EB" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <text x="${x0 + u / 2}" y="95" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8" stroke="none">蓝色部分一样长</text>
             </g>
           </svg>
         </div>
 
-        <div class="f1-kn-status-line ${showConcl ? 'is-ok' : ''}" id="ex3-concl">
-          ${showConcl ? '实际长度相同，但整体不同，分数也不同' : ''}
-        </div>
+        <div class="f1-kn-status-line f2-collapse-empty ${showConcl ? 'is-ok' : ''}" id="ex3-concl">${showConcl ? '实际长度相同，但整体不同，分数也不同' : ''}</div>
 
         ${showSilentFallback ? `<div class="f1-silent-caption" id="f1-sub-text">${local.narrationSubtitle}</div>` : ''}
       </div>
@@ -968,12 +966,14 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     `;
 
     const syncEx3InPlace = () => {
+      const svg = container.querySelector('#ex3-svg');
+      if (svg) svg.setAttribute('viewBox', `0 0 320 ${local.ex3CopyOverlap ? 102 : 84}`);
       const ov = container.querySelector('#ex3-overlap-copy');
       const ag = container.querySelector('#ex3-align-guides');
       const wa = container.querySelector('#ex3-wh-a');
       const wb = container.querySelector('#ex3-wh-b');
       const cc = container.querySelector('#ex3-concl');
-      if (ov) { ov.style.opacity = local.ex3CopyOverlap ? '1' : '0'; ov.style.transform = local.ex3CopyOverlap ? 'translateY(56px)' : 'translateY(0px)'; }
+      if (ov) { ov.style.opacity = local.ex3CopyOverlap ? '1' : '0'; ov.style.transform = local.ex3CopyOverlap ? 'translateY(42px)' : 'translateY(0px)'; }
       if (ag) ag.style.opacity = local.ex3CopyOverlap ? '1' : '0';
       if (wa) wa.style.opacity = local.ex3HlWhole === 'a' ? '1' : '0';
       if (wb) wb.style.opacity = local.ex3HlWhole === 'b' ? '1' : '0';
@@ -1127,7 +1127,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">摄影师用 ${renderFracDisplay(1, 800, { size: 'sm' })} 秒的曝光时间拍摄水滴。八百分之一秒表示什么意思？</h1>
 
-      <div class="f1-stage-card f2-stage-pad">
+      <div class="f1-stage-card f2-stage-pad f2-compact-stage">
         ${renderGuideBar({ locked, narrationMode: local.narrationMode })}
 
         <!-- Same-scene dual exposure studio photos (1s blur vs ultra-short freeze) -->
@@ -1522,52 +1522,74 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">地球表面大约有 ${renderFracDisplay(7, 10, { size: 'sm' })} 被水覆盖。如果把地球表面平均分成10份，那么水覆盖了其中的几份？</h1>
 
-      <div class="f1-stage-card f2-stage-pad">
+      <div class="f1-stage-card f2-stage-pad f2-compact-stage">
         ${renderGuideBar({ locked, narrationMode: local.narrationMode })}
 
-        <!-- Enlarged gently rotating Earth globe (NO duplicate 7/10 caption below!) -->
+        <!-- Enlarged gently rotating realistic-continent Earth globe (NO duplicate 7/10 caption!) -->
         <div class="f2-globe-wrap">
-          <svg class="f2-globe-svg" viewBox="0 0 200 176" role="img" aria-label="缓慢旋转的蓝色地球模型">
+          <svg class="f2-globe-svg" viewBox="0 0 180 156" role="img" aria-label="缓慢旋转的蓝色地球模型">
             <defs>
-              <radialGradient id="f2OceanGrad" cx="35%" cy="32%" r="68%">
+              <radialGradient id="f2OceanGrad" cx="35%" cy="30%" r="70%">
                 <stop offset="0%" stop-color="#60A5FA"/>
-                <stop offset="48%" stop-color="#2563EB"/>
-                <stop offset="100%" stop-color="#1E3A8A"/>
+                <stop offset="50%" stop-color="#2563EB"/>
+                <stop offset="100%" stop-color="#17347A"/>
               </radialGradient>
-              <radialGradient id="f2Spec" cx="30%" cy="26%" r="48%">
+              <linearGradient id="f2LandGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#9BD07C"/>
+                <stop offset="55%" stop-color="#6EA858"/>
+                <stop offset="100%" stop-color="#4D8040"/>
+              </linearGradient>
+              <radialGradient id="f2Spec" cx="28%" cy="24%" r="52%">
                 <stop offset="0%" stop-color="rgba(255,255,255,0.42)"/>
-                <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+                <stop offset="65%" stop-color="rgba(255,255,255,0.06)"/>
+                <stop offset="100%" stop-color="rgba(12,28,68,0.28)"/>
               </radialGradient>
               <clipPath id="f2EarthClip">
-                <circle cx="100" cy="88" r="68"/>
+                <circle cx="90" cy="78" r="64"/>
               </clipPath>
             </defs>
 
             <!-- Outer whole-surface golden highlight aura during verification -->
-            <circle id="pr1-aura" cx="100" cy="88" r="74" fill="none" stroke="#F59E0B" stroke-width="3.2" stroke-dasharray="6 4"
+            <circle id="pr1-aura" cx="90" cy="78" r="70" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="6 4"
               style="opacity:${auraOn ? 1 : 0};transition:opacity 0.35s ease;"/>
 
             <!-- Ocean sphere -->
-            <circle cx="100" cy="88" r="68" fill="url(#f2OceanGrad)" stroke="#1D4ED8" stroke-width="1.6"/>
+            <circle cx="90" cy="78" r="64" fill="url(#f2OceanGrad)" stroke="#1D4ED8" stroke-width="1.5"/>
 
-            <!-- Gently scrolling stylized continents (continuous loop, zero 10-grid distortion!) -->
+            <!-- Realistic stylized world continents rotating smoothly (260px seamless equirectangular tile) -->
             <g clip-path="url(#f2EarthClip)">
               <g class="f2-earth-spin">
-                ${[0, 220].map((ox) => `
-                  <g transform="translate(${ox}, 0)" fill="#84B86E" stroke="#5E8F4B" stroke-width="0.9">
-                    <path d="M 38 44 Q 54 34 72 46 Q 82 58 70 72 Q 52 76 42 64 Z"/>
-                    <path d="M 64 82 Q 78 78 88 94 Q 84 118 68 124 Q 58 112 62 94 Z"/>
-                    <path d="M 118 38 Q 146 30 174 44 Q 186 64 168 78 Q 146 82 132 68 Q 114 58 118 38 Z"/>
-                    <path d="M 142 90 Q 160 88 170 102 Q 162 120 144 114 Q 136 102 142 90 Z"/>
-                    <path d="M 190 66 Q 204 60 212 74 Q 206 88 192 84 Z"/>
+                ${[0, 260].map((ox) => `
+                  <g transform="translate(${ox}, 0)" fill="url(#f2LandGrad)" stroke="#48783C" stroke-width="0.65" stroke-linejoin="round">
+                    <!-- North America -->
+                    <path d="M 18 32 L 32 28 L 48 31 L 56 38 L 51 47 L 45 50 L 42 58 L 36 62 L 30 58 L 28 50 L 21 44 L 16 38 Z"/>
+                    <!-- Greenland -->
+                    <path d="M 58 22 L 69 20 L 73 27 L 66 32 L 58 29 Z"/>
+                    <!-- South America -->
+                    <path d="M 44 68 L 54 67 L 62 76 L 64 87 L 56 99 L 49 114 L 44 112 L 45 96 L 40 82 Z"/>
+                    <!-- Europe -->
+                    <path d="M 96 30 L 112 27 L 122 33 L 120 42 L 112 45 L 104 47 L 96 44 L 94 37 Z"/>
+                    <!-- Africa -->
+                    <path d="M 95 50 L 110 49 L 123 55 L 128 66 L 123 79 L 116 96 L 107 104 L 101 92 L 99 77 L 91 66 L 91 56 Z"/>
+                    <!-- Madagascar -->
+                    <path d="M 125 88 L 129 86 L 129 94 L 125 94 Z"/>
+                    <!-- Asia -->
+                    <path d="M 122 28 L 154 24 L 188 28 L 204 37 L 198 48 L 186 54 L 178 64 L 169 66 L 162 58 L 153 64 L 146 57 L 138 56 L 130 52 L 122 44 Z"/>
+                    <!-- Japan / Maritime SE Asia -->
+                    <path d="M 196 46 L 201 44 L 202 52 L 197 53 Z"/>
+                    <path d="M 172 72 L 186 73 L 188 77 L 173 77 Z"/>
+                    <!-- Australia -->
+                    <path d="M 184 88 L 202 85 L 214 93 L 212 104 L 198 107 L 185 101 Z"/>
+                    <!-- Antarctica polar ice rim -->
+                    <path d="M 0 135 Q 65 128 130 133 Q 195 128 260 135 L 260 146 L 0 146 Z" fill="#E8F1FA" stroke="none" opacity="0.72"/>
                   </g>
                 `).join('')}
               </g>
-              <!-- Subtle soft atmospheric clouds -->
-              <ellipse cx="76" cy="52" rx="22" ry="5" fill="rgba(255,255,255,0.32)"/>
-              <ellipse cx="132" cy="108" rx="24" ry="5.5" fill="rgba(255,255,255,0.26)"/>
-              <!-- 3D specular highlight -->
-              <circle cx="100" cy="88" r="68" fill="url(#f2Spec)"/>
+              <!-- Soft translucent cloud wisps -->
+              <ellipse cx="66" cy="48" rx="18" ry="3.8" fill="rgba(255,255,255,0.28)"/>
+              <ellipse cx="118" cy="96" rx="21" ry="4.2" fill="rgba(255,255,255,0.22)"/>
+              <!-- 3D sphere shading & specular highlight -->
+              <circle cx="90" cy="78" r="64" fill="url(#f2Spec)"/>
             </g>
           </svg>
         </div>
@@ -1720,78 +1742,84 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     const hintDen = !locked && !checked && !activeK && !local.pr2Den;
     const hintNum = !locked && !checked && !activeK && Boolean(local.pr2Den) && !local.pr2Num;
 
-    // Waveform heights for middle 3 segments (each 56px wide in 320px viewBox, x0=20)
-    const segW = 56, x0 = 20;
-    const wavePattern = [12, 22, 30, 18, 28, 34, 16, 26, 20];
+    // Exact GPT audio waveform style: 5 sharp-grid cells (58px each in 320px viewBox, x0=15)
+    // Trim cells (0,4): warm beige #EFE4CC with 9 crisp vertical golden pill dots (NO "剪去" clutter!)
+    // Active cells (1,2,3): light sky-blue #EDF3F9 with full-height steel-blue waveform bars!
+    const segW = 58, x0 = 15;
+    const wavePatterns = [
+      [38, 22, 14, 30, 44, 28, 46, 22, 34],
+      [20, 44, 32, 16, 46, 30, 22, 42, 36],
+      [34, 24, 42, 20, 46, 28, 16, 40, 26]
+    ];
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">一段50秒的录音，开头和结尾各剪去10秒。剪去的时间占原录音的几分之几？</h1>
 
-      <div class="f1-stage-card f2-stage-pad">
+      <div class="f1-stage-card f2-stage-pad f2-compact-stage">
         ${renderGuideBar({ locked, hideOkChip: true, narrationMode: local.narrationMode })}
 
-        <div class="f2-audio-head">原录音 · 50秒</div>
-        <svg class="f1-svg" id="pr2-svg" viewBox="0 0 320 76" role="img" aria-label="50秒录音波形时间轴，开头和结尾各10秒标记为剪去部分">
+        <div class="f2-audio-head is-centered">原录音 · 50秒</div>
+        <svg class="f1-svg" id="pr2-svg" viewBox="0 0 320 92" role="img" aria-label="50秒录音波形时间轴，开头和结尾各10秒为剪去部分">
           <!-- Full 50s outer highlight bracket -->
-          <rect id="pr2-hl-full" x="${x0 - 2}" y="6" width="${5 * segW + 4}" height="44" rx="7" fill="none" stroke="#F59E0B" stroke-width="2.6"
+          <rect id="pr2-hl-full" x="${x0 - 2}" y="4" width="${5 * segW + 4}" height="64" rx="2" fill="none" stroke="#F59E0B" stroke-width="2.6"
             style="opacity:${hlFull ? 1 : 0};transition:opacity 0.28s ease;"/>
 
           ${[0, 1, 2, 3, 4].map((i) => {
             const sx = x0 + i * segW;
             const isTrim = i === 0 || i === 4;
             const isHi = hlSeg === i;
+            const wp = !isTrim ? wavePatterns[i - 1] : null;
             return `
               <g id="pr2-seg-${i}">
-                <rect x="${sx}" y="8" width="${segW}" height="40" rx="${i === 0 || i === 4 ? 5 : 0}"
-                  fill="${isTrim ? (isHi ? '#FDE68A' : '#F3E3BF') : (isHi ? '#DBEAFE' : '#EBF4FF')}"
-                  stroke="${isHi ? '#F59E0B' : (isTrim ? '#C69943' : '#93C5FD')}" stroke-width="${isHi ? 2.2 : 1.1}"/>
+                <rect x="${sx}" y="6" width="${segW}" height="60"
+                  fill="${isTrim ? (isHi ? '#FDE68A' : '#EFE4CC') : (isHi ? '#DBEAFE' : '#EDF3F9')}"
+                  stroke="${isHi ? '#F59E0B' : '#94A3B8'}" stroke-width="${isHi ? 2 : 1.1}"/>
                 ${isTrim ? `
-                  <!-- Golden dotted trim bar -->
-                  <line x1="${sx + 7}" y1="28" x2="${sx + segW - 7}" y2="28" stroke="#B7791F" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5"/>
-                  <text x="${sx + segW / 2}" y="17" text-anchor="middle" font-size="8.5" font-weight="800" fill="#92400E">剪去</text>
+                  <!-- 9 crisp centered vertical golden pill dots (exact GPT style!) -->
+                  ${Array.from({ length: 9 }, (_, di) => {
+                    const dx = sx + 6 + di * 5.6;
+                    return `<rect x="${dx.toFixed(1)}" y="31.5" width="2.4" height="9" rx="1.2" fill="#C49642"/>`;
+                  }).join('')}
                 ` : `
-                  <!-- Blue vertical audio waveform bars -->
-                  ${wavePattern.map((h, wi) => {
-                    const bx = sx + 6 + wi * 5.4;
-                    const bh = h * (i === 2 ? 0.95 : 0.78);
-                    return `<rect x="${bx.toFixed(1)}" y="${(28 - bh / 2).toFixed(1)}" width="2.6" height="${bh.toFixed(1)}" rx="1.3" fill="#3B82F6"/>`;
+                  <!-- Tall clean steel-blue vertical waveform bars -->
+                  ${wp.map((h, wi) => {
+                    const bx = sx + 5 + wi * 5.8;
+                    return `<rect x="${bx.toFixed(1)}" y="${(36 - h / 2).toFixed(1)}" width="2.5" height="${h.toFixed(1)}" rx="1.25" fill="#4E89BD"/>`;
                   }).join('')}
                 `}
               </g>
             `;
           }).join('')}
 
-          <!-- 10-second axis ticks (0, 10, 20, 30, 40, 50秒) -->
+          <!-- Clean 10-second axis labels (0, 10, 20, 30, 40, 50秒) -->
           ${[0, 10, 20, 30, 40, 50].map((t, idx) => `
-            <text x="${x0 + idx * segW}" y="64" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569">${t}${t === 50 ? '秒' : ''}</text>
+            <text x="${x0 + idx * segW}" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">${t}${t === 50 ? '秒' : ''}</text>
           `).join('')}
         </svg>
 
-        <!-- On-demand trimmed pieces merge animation (ZERO height before checking!) -->
+        <!-- On-demand solid golden trimmed blocks merge (exact GPT style, ZERO height before check!) -->
         <div class="f2-trim-expand ${showTrim ? 'is-open' : ''}" id="pr2-trim-wrap">
-          <svg class="f1-svg" viewBox="0 0 320 56" role="img" aria-label="开头和结尾两段10秒剪去部分拼在一起共20秒">
-            <!-- Left trimmed 10s segment glides from x=20 -> x=104 (dx=+84) -->
+          <svg class="f1-svg" viewBox="0 0 320 62" role="img" aria-label="开头和结尾两段10秒剪去部分拼在一起共20秒">
+            <!-- Left trimmed 10s solid golden block glides from x=15 -> x=99 (dx=+84) -->
             <g id="pr2-tr-l" style="transform:translateX(${trimMerged ? '84px' : '0px'});transition:transform 0.85s cubic-bezier(0.22,1,0.36,1);">
-              <rect x="20" y="4" width="56" height="28" rx="4" fill="#F3E3BF" stroke="#C69943" stroke-width="1.4"/>
-              <line x1="27" y1="18" x2="69" y2="18" stroke="#B7791F" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 5"/>
+              <rect x="15" y="4" width="58" height="30" rx="3.5" fill="#D5B06B" stroke="#B3893C" stroke-width="1.4"/>
             </g>
-            <!-- Right trimmed 10s segment glides from x=244 -> x=160 (dx=-84) -->
+            <!-- Right trimmed 10s solid golden block glides from x=247 -> x=163 (dx=-84) -->
             <g id="pr2-tr-r" style="transform:translateX(${trimMerged ? '-84px' : '0px'});transition:transform 0.85s cubic-bezier(0.22,1,0.36,1);">
-              <rect x="244" y="4" width="56" height="28" rx="4" fill="#F3E3BF" stroke="#C69943" stroke-width="1.4"/>
-              <line x1="251" y1="18" x2="293" y2="18" stroke="#B7791F" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="4 5"/>
+              <rect x="247" y="4" width="58" height="30" rx="3.5" fill="#D5B06B" stroke="#B3893C" stroke-width="1.4"/>
             </g>
-            <text id="pr2-trim-lbl" x="160" y="48" text-anchor="middle" font-size="13" font-weight="900" fill="#92400E"
+            <text id="pr2-trim-lbl" x="160" y="53" text-anchor="middle" font-size="14.5" font-weight="900" fill="#1E3A5F"
               style="opacity:${trimMerged ? 1 : 0};transition:opacity 0.3s ease;">共剪去20秒</text>
           </svg>
         </div>
 
-        <!-- Compact horizontal inline answer row directly below timeline! -->
-        <div class="f2-inline-ans-row ${pulseAns ? 'is-pulse' : ''}" id="pr2-ans-row">
-          <span class="f2-inline-ans-lbl">占原录音的</span>
-          ${renderFracInput({ numKey: 'pr2Num', denKey: 'pr2Den', numVal: local.pr2Num, denVal: local.pr2Den, activeKey: activeK, locked, checked, okNum: numOk, okDen: denOk, hintDen, hintNum, compact: true })}
-        </div>
-
         ${showSilentFallback ? `<div class="f1-silent-caption" id="f1-sub-text">${local.narrationSubtitle}</div>` : ''}
+      </div>
+
+      <!-- Airy inline answer row right below card (exact GPT layout!) -->
+      <div class="f2-inline-ans-row is-bare ${pulseAns ? 'is-pulse' : ''}" id="pr2-ans-row">
+        <span class="f2-inline-ans-lbl">占原录音的</span>
+        ${renderFracInput({ numKey: 'pr2Num', denKey: 'pr2Den', numVal: local.pr2Num, denVal: local.pr2Den, activeKey: activeK, locked, checked, okNum: numOk, okDen: denOk, hintDen, hintNum, compact: true })}
       </div>
     `;
 
@@ -1803,9 +1831,9 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         if (!g) return;
         const isTrim = i === 0 || i === 4;
         const on = local.pr2HlSeg === i;
-        g.setAttribute('fill', isTrim ? (on ? '#FDE68A' : '#F3E3BF') : (on ? '#DBEAFE' : '#EBF4FF'));
-        g.setAttribute('stroke', on ? '#F59E0B' : (isTrim ? '#C69943' : '#93C5FD'));
-        g.setAttribute('stroke-width', on ? '2.2' : '1.1');
+        g.setAttribute('fill', isTrim ? (on ? '#FDE68A' : '#EFE4CC') : (on ? '#DBEAFE' : '#EDF3F9'));
+        g.setAttribute('stroke', on ? '#F59E0B' : '#94A3B8');
+        g.setAttribute('stroke-width', on ? '2' : '1.1');
       });
       container.querySelector('#pr2-trim-wrap')?.classList.toggle('is-open', local.pr2ShowTrim);
       const tl = container.querySelector('#pr2-tr-l');
@@ -1937,7 +1965,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     }
     const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
-    const mx = 40, my = 14, mh = 90, qW = 60; // 3 * 60 = 180 (120u), + 60 = 240 (160u)
+    const mx = 40, my = 4, mh = 84, qW = 60; // 3 * 60 = 180 (120u), + 60 = 240 (160u)
     const frags = [
       { id: '甲', w: 45, label: '碎片 甲' }, // 30u
       { id: '乙', w: 60, label: '碎片 乙' }, // 40u -> exact match!
@@ -1947,14 +1975,14 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">这段壁画是完整壁画面积的 ${renderFracDisplay(3, 4, { size: 'sm' })}。保持高度不变，选择一块碎片，从右侧补齐壁画。</h1>
 
-      <div class="f1-stage-card f2-stage-pad">
+      <div class="f1-stage-card f2-stage-pad f2-compact-stage">
         ${renderGuideBar({ locked, narrationMode: local.narrationMode })}
 
         <div class="f2-mural-caption">${snapped ? '完整壁画（4 个四分之一 = 完整整体）' : '现有壁画（占完整壁画的四分之三）'}</div>
-        <svg class="f1-svg" id="pr3-mural-svg" viewBox="0 0 320 122" role="img" aria-label="奥林匹斯蓝金马赛克神殿壁画">
+        <svg class="f1-svg" id="pr3-mural-svg" viewBox="0 0 320 ${matchGlow || snapped ? 104 : 92}" role="img" aria-label="奥林匹斯蓝金马赛克神殿壁画">
           ${renderMosaicPatternDefs('pr3m')}
 
-          <!-- Existing 3/4 mural: 180x90 (120x60 units) at (40, 14) -->
+          <!-- Existing 3/4 mural: 180x84 (120x60 units) at (40, 4) -->
           <rect x="${mx}" y="${my}" width="${3 * qW}" height="${mh}" rx="3" fill="url(#pr3mDiamond)" stroke="#C9963B" stroke-width="2.4"/>
 
           <!-- Outer highlight on existing mural -->
@@ -1967,9 +1995,9 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
             <line id="pr3-sp-2" x1="${mx + 2 * qW}" y1="${my}" x2="${mx + 2 * qW}" y2="${my + mh}" style="opacity:${splits >= 2 ? 1 : 0};transition:opacity 0.3s ease;"/>
           </g>
 
-          <!-- Animated comparison / snapping copy of Fragment 乙 (exact 60x90 = 40x60u!) -->
+          <!-- Animated comparison / snapping copy of Fragment 乙 (exact 60x84 = 40x60u!) -->
           <g id="pr3-frag-copy"
-            style="opacity:${cmpShow || snapped ? 1 : 0};transform:translate(${snapped ? '180px,0px' : (cmpAligned ? '120px,0px' : '120px,24px')});transition:transform 0.85s cubic-bezier(0.22,1,0.36,1),opacity 0.3s ease;">
+            style="opacity:${cmpShow || snapped ? 1 : 0};transform:translate(${snapped ? '180px,0px' : (cmpAligned ? '120px,0px' : '120px,18px')});transition:transform 0.85s cubic-bezier(0.22,1,0.36,1),opacity 0.3s ease;">
             <rect x="${mx}" y="${my}" width="${qW}" height="${mh}" rx="2" fill="url(#pr3mDiamond)" stroke="${snapped ? '#38BDF8' : '#F59E0B'}" stroke-width="2.6"/>
             <rect id="pr3-match-ring" x="${mx - 2}" y="${my - 2}" width="${qW + 4}" height="${mh + 4}" rx="4" fill="none" stroke="#16A34A" stroke-width="3.2"
               style="opacity:${matchGlow ? 1 : 0};transition:opacity 0.25s ease;"/>
@@ -1982,11 +2010,11 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
               style="opacity:${litQ > i ? 1 : 0};transition:opacity 0.25s ease;" pointer-events="none"/>
           `).join('')}
 
-          <text id="pr3-match-txt" x="160" y="118" text-anchor="middle" font-size="11.5" font-weight="900" fill="#15803D"
+          <text id="pr3-match-txt" x="160" y="100" text-anchor="middle" font-size="11.5" font-weight="900" fill="#15803D"
             style="opacity:${matchGlow || snapped ? 1 : 0};transition:opacity 0.3s ease;">${snapped ? '3 个四分之一 + 1 个四分之一 = 完整的壁画' : '正好一样大！'}</text>
         </svg>
 
-        <!-- Direct clickable candidate fragments (EXACT same height=60u=90px proportional scale!) -->
+        <!-- Direct clickable candidate fragments (EXACT same height=60u proportional scale!) -->
         <div class="f2-frag-row">
           ${frags.map((f) => {
             const isSel = local.pr3Pick === f.id;
@@ -1995,9 +2023,9 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
             return `
               <button class="f2-frag-btn ${isOkBtn ? 'is-correct' : (isBadBtn ? 'is-wrong-pick' : (isSel ? 'is-selected' : ''))}"
                 data-pr3-pick="${f.id}" type="button" ${locked || local.narrationActive ? 'disabled' : ''}>
-                <svg class="f2-frag-svg" viewBox="0 0 ${f.w + 8} 98" style="width:${Math.round((f.w + 8) * 0.68)}px;height:67px;" aria-hidden="true">
+                <svg class="f2-frag-svg" viewBox="0 0 ${f.w + 8} 92" style="width:${Math.round((f.w + 8) * 0.65)}px;height:60px;" aria-hidden="true">
                   ${renderMosaicPatternDefs(`f_${f.id}`)}
-                  <rect x="4" y="4" width="${f.w}" height="90" rx="2.5" fill="url(#f_${f.id}Diamond)" stroke="#C9963B" stroke-width="2.2"/>
+                  <rect x="4" y="4" width="${f.w}" height="84" rx="2.5" fill="url(#f_${f.id}Diamond)" stroke="#C9963B" stroke-width="2.2"/>
                 </svg>
                 <span class="f2-frag-lbl">${f.label}</span>
               </button>
@@ -2016,6 +2044,8 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     `;
 
     const syncPr3InPlace = () => {
+      const mSvg = container.querySelector('#pr3-mural-svg');
+      if (mSvg) mSvg.setAttribute('viewBox', `0 0 320 ${(local.pr3MatchGlow || local.pr3Snapped) ? 104 : 92}`);
       const hm = container.querySelector('#pr3-hl-mural');
       const s1 = container.querySelector('#pr3-sp-1');
       const s2 = container.querySelector('#pr3-sp-2');
@@ -2029,7 +2059,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         fc.style.opacity = (local.pr3CompareShow || local.pr3Snapped) ? '1' : '0';
         fc.style.transform = local.pr3Snapped
           ? 'translate(180px,0px)'
-          : (local.pr3CompareAligned ? 'translate(120px,0px)' : 'translate(120px,24px)');
+          : (local.pr3CompareAligned ? 'translate(120px,0px)' : 'translate(120px,18px)');
         const r = fc.querySelector('rect');
         if (r) r.setAttribute('stroke', local.pr3Snapped ? '#38BDF8' : '#F59E0B');
       }

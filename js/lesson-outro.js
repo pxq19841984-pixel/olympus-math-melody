@@ -6,9 +6,9 @@
 // - Act 3: Brief sequential visual reviews (平均分 4 apples on 2 plates -> 统一的单位 ruler + unit square grid)
 // - Act 4: Return to core comparison + 3 sequential unlinked soft future pills (小数 / 分数运算 / 比例) -> unlock "完成本课"
 
-import { audio } from './audio.js?v=216';
-import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=216';
-import { narrationSync } from './narration-sync.js?v=216';
+import { audio } from './audio.js?v=217';
+import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=217';
+import { narrationSync } from './narration-sync.js?v=217';
 
 export function mountLessonOutro(container, cfg) {
   const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.artemis;
@@ -65,7 +65,7 @@ export function mountLessonOutro(container, cfg) {
 
           <!-- ACT 1, ACT 2 & ACT 4: Core Comparison Stage (整数 3 vs 分数 3/4) -->
           <div class="outro-act-pane ${vis.act === 1 || vis.act === 2 || vis.act === 4 ? 'is-active' : ''}" id="outro-pane-core">
-            <svg class="outro-micro-svg" viewBox="0 0 320 250" role="img" aria-label="从整数到分数：计数单位的视觉对比">
+            <svg class="outro-micro-svg" viewBox="0 0 320 260" role="img" aria-label="从整数到分数：计数单位的视觉对比">
               <defs>
                 <linearGradient id="omGoldSq" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stop-color="#FCE49C"/>
@@ -77,41 +77,41 @@ export function mountLessonOutro(container, cfg) {
                 </linearGradient>
               </defs>
 
-              <!-- Upper section: 我们熟悉的整数 -->
-              <text x="160" y="13" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="800" fill="#F4D896">我们熟悉的整数</text>
+              <!-- Upper section: 我们熟悉的整数 (extra breathing room above golden squares!) -->
+              <text x="160" y="10" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="800" fill="#F4D896">我们熟悉的整数</text>
 
-              <!-- 3 identical 68x68 golden unit squares (x = 36, 126, 216; y = 26) -->
+              <!-- 3 identical 68x68 golden unit squares (x = 36, 126, 216; y = 34) -->
               ${[36, 126, 216].map((sx, idx) => `
                 <g id="om-one-${idx}" class="outro-sq-unit ${vis.onesLit >= idx + 1 ? 'is-lit' : ''}">
-                  <rect x="${sx}" y="26" width="68" height="68" rx="8" fill="url(#omGoldSq)" stroke="#FFF2C6" stroke-width="1.8"/>
-                  <text x="${sx + 34}" y="61" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="900" fill="#172A46">1</text>
+                  <rect x="${sx}" y="34" width="68" height="68" rx="8" fill="url(#omGoldSq)" stroke="#FFF2C6" stroke-width="1.8"/>
+                  <text x="${sx + 34}" y="69" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="900" fill="#172A46">1</text>
                 </g>
               `).join('')}
 
               <!-- Equation revealed ONLY after "一个一、两个一、三个一" -->
-              <text id="om-ones-concl" class="outro-fade-el ${vis.onesConcl ? 'is-on' : ''}" x="160" y="114" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="900" fill="#FFE8A8">3个一，就是 3</text>
+              <text id="om-ones-concl" class="outro-fade-el ${vis.onesConcl ? 'is-on' : ''}" x="160" y="122" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="900" fill="#FFE8A8">3个一，就是 3</text>
 
               <!-- Lower section: 今天认识的分数 (1 square of EXACT SAME 68x68 size!) -->
               <g id="om-frac-row" class="outro-fade-el ${vis.showFracRow ? 'is-on' : ''}">
-                <line x1="28" y1="131" x2="292" y2="131" stroke="rgba(191,214,242,0.2)" stroke-width="1" stroke-dasharray="4 4"/>
-                <text x="160" y="146" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="800" fill="#93C5FD">今天认识的分数</text>
+                <line x1="28" y1="139" x2="292" y2="139" stroke="rgba(191,214,242,0.2)" stroke-width="1" stroke-dasharray="4 4"/>
+                <text x="160" y="154" text-anchor="middle" dominant-baseline="central" font-size="12.5" font-weight="800" fill="#93C5FD">今天认识的分数</text>
 
-                <!-- Base whole square: EXACT SAME 68x68 size (x=36..104, y=160..228), aligned with 1st golden square above! -->
-                <rect x="36" y="160" width="68" height="68" rx="6" fill="rgba(147,197,253,0.12)" stroke="#93C5FD" stroke-width="1.8"/>
+                <!-- Base whole square: EXACT SAME 68x68 size (x=36..104, y=170..238), aligned with 1st golden square above! -->
+                <rect x="36" y="170" width="68" height="68" rx="6" fill="rgba(147,197,253,0.12)" stroke="#93C5FD" stroke-width="1.8"/>
 
                 <!-- 2x2 田字格 quarters (each 34x34): Q0(TL), Q1(TR), Q2(BL) light up sequentially -->
-                <rect id="om-q-0" class="outro-q-cell ${vis.quartersLit >= 1 ? 'is-lit' : ''}" x="36" y="160" width="34" height="34" rx="2" fill="url(#omBlueQ)"/>
-                <rect id="om-q-1" class="outro-q-cell ${vis.quartersLit >= 2 ? 'is-lit' : ''}" x="70" y="160" width="34" height="34" rx="2" fill="url(#omBlueQ)"/>
-                <rect id="om-q-2" class="outro-q-cell ${vis.quartersLit >= 3 ? 'is-lit' : ''}" x="36" y="194" width="34" height="34" rx="2" fill="url(#omBlueQ)"/>
+                <rect id="om-q-0" class="outro-q-cell ${vis.quartersLit >= 1 ? 'is-lit' : ''}" x="36" y="170" width="34" height="34" rx="2" fill="url(#omBlueQ)"/>
+                <rect id="om-q-1" class="outro-q-cell ${vis.quartersLit >= 2 ? 'is-lit' : ''}" x="70" y="170" width="34" height="34" rx="2" fill="url(#omBlueQ)"/>
+                <rect id="om-q-2" class="outro-q-cell ${vis.quartersLit >= 3 ? 'is-lit' : ''}" x="36" y="204" width="34" height="34" rx="2" fill="url(#omBlueQ)"/>
 
                 <!-- 2x2 cross cut lines + crisp vertical 1/4 inside all 4 quarters -->
                 <g id="om-q-cuts" class="outro-fade-el ${vis.quartersCut ? 'is-on' : ''}">
-                  <line x1="70" y1="160" x2="70" y2="228" stroke="#E0F2FE" stroke-width="1.6"/>
-                  <line x1="36" y1="194" x2="104" y2="194" stroke="#E0F2FE" stroke-width="1.6"/>
-                  <rect x="36" y="160" width="68" height="68" rx="6" fill="none" stroke="#93C5FD" stroke-width="1.8"/>
+                  <line x1="70" y1="170" x2="70" y2="238" stroke="#E0F2FE" stroke-width="1.6"/>
+                  <line x1="36" y1="204" x2="104" y2="204" stroke="#E0F2FE" stroke-width="1.6"/>
+                  <rect x="36" y="170" width="68" height="68" rx="6" fill="none" stroke="#93C5FD" stroke-width="1.8"/>
                   ${[
-                    [53, 177], [87, 177],
-                    [53, 211], [87, 211]
+                    [53, 187], [87, 187],
+                    [53, 221], [87, 221]
                   ].map(([qx, qy]) => `
                     <text x="${qx}" y="${qy - 6.5}" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="900" fill="#F8FAFC">1</text>
                     <line x1="${qx - 6}" y1="${qy}" x2="${qx + 6}" y2="${qy}" stroke="#F8FAFC" stroke-width="1.2"/>
@@ -121,8 +121,8 @@ export function mountLessonOutro(container, cfg) {
 
                 <!-- Right-side conclusion: 3个四分之一，就是 3/4 -->
                 <g id="om-q-concl" class="outro-fade-el ${vis.quartersConcl ? 'is-on' : ''}">
-                  <text x="122" y="194" text-anchor="start" dominant-baseline="central" font-size="14.5" font-weight="900" fill="#DBEAFE">3个四分之一，就是</text>
-                  <g transform="translate(274, 194)">
+                  <text x="122" y="204" text-anchor="start" dominant-baseline="central" font-size="14.5" font-weight="900" fill="#DBEAFE">3个四分之一，就是</text>
+                  <g transform="translate(274, 204)">
                     <text x="0" y="-11" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="900" fill="#7CC0FA">3</text>
                     <line x1="-11" y1="0" x2="11" y2="0" stroke="#E2EEFF" stroke-width="2.2" stroke-linecap="round"/>
                     <text x="0" y="12" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="900" fill="#E2EEFF">4</text>
