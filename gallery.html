@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <title>奥林匹斯数学冒险 · 样式规范（V1.0）</title>
+  <title>奥林匹斯数学冒险 · 样式规范（V1.1）</title>
   <!-- Direct single-source production stylesheet: ZERO duplicated component CSS! -->
   <link rel="stylesheet" href="./css/theme.css?v=236"/>
   <style>
@@ -381,6 +381,100 @@
       color: var(--ds-muted);
     }
     .ds-spec-chip strong { color: var(--ds-ink); display: block; margin-bottom: 2px; font-size: 12.5px; }
+    /* Rules & Forbidden footer inside interactive cards */
+    .ds-rule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 6px;
+      border-top: 1px dashed #E4D7BE;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .ds-rule-ok { color: #1E6D4E; }
+    .ds-rule-no { color: #A6331D; }
+
+    /* Wrong breathing comparison (explicitly shown as forbidden contrast ONLY!) */
+    @keyframes dsBadStrokeFlash {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12); }
+      50% { box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.55); }
+    }
+    .ds-bad-breathe {
+      border-color: #2563EB !important;
+      background: #FFFFFF !important;
+      animation: dsBadStrokeFlash 1.15s ease-in-out infinite;
+    }
+
+    /* Interactive Drag & Snap Demo */
+    .ds-drag-stage {
+      position: relative;
+      min-height: 126px;
+      border-radius: 12px;
+      background: #FFFDF8;
+      border: 1.4px solid #E4D7BE;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      touch-action: none;
+      user-select: none;
+    }
+    .ds-drop-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .ds-drop-zone {
+      min-height: 52px;
+      border-radius: 10px;
+      border: 2px dashed #27966D;
+      background: #F1F7F4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #1B6D4E;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+    .ds-drop-zone.is-wrong-zone {
+      border-color: #E46B4D;
+      background: #FDF3F0;
+      color: #A6331D;
+    }
+    .ds-drop-zone.is-hover { transform: scale(1.03); }
+    .ds-drag-chip {
+      align-self: center;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: #5996C9;
+      color: #FAF1DD;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: grab;
+      touch-action: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 5;
+    }
+    .ds-drag-chip.is-dragging { cursor: grabbing; transition: none; box-shadow: 0 6px 16px rgba(38, 55, 78, 0.25); }
+
+    /* Reward Feedback Star Pop */
+    @keyframes dsStarPop {
+      0% { transform: scale(0.35); opacity: 0; }
+      65% { transform: scale(1.22); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .ds-star-ico {
+      font-size: 26px;
+      color: #D7CEBE;
+      display: inline-block;
+    }
+    .ds-star-ico.is-lit {
+      color: #F1BD49;
+      animation: dsStarPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
   </style>
 </head>
 <body class="ds-body">
@@ -389,11 +483,11 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互组件库（V1.0 · v236）｜直接引用 <code>css/theme.css</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.1 · v237）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
-          <a class="back-link" href="./index.html?v=236">返回课程首页 →</a>
+          <a class="back-link" href="./index.html?v=237">返回课程首页 →</a>
         </div>
       </div>
 
@@ -412,7 +506,38 @@
 
   <main class="ds-page" id="gallery-root"></main>
 
+  <!-- Real production Classical Floating Numeric Keypad (100% identical to index.html!) -->
+  <div id="keypad-backdrop" class="keypad-backdrop hidden" aria-hidden="true"></div>
+  <aside id="classical-keypad" class="classical-keypad hidden" aria-label="古典数字键盘">
+    <div class="keypad-header">
+      <div class="keypad-preview">
+        <span class="keypad-label">输入答案</span>
+        <span id="keypad-display" class="keypad-display">—</span>
+      </div>
+      <button id="keypad-close" class="keypad-close-btn" type="button" aria-label="收起键盘">收起 ▾</button>
+    </div>
+    <div class="keypad-grid">
+      <button class="key-btn" data-key="7" type="button">7</button>
+      <button class="key-btn" data-key="8" type="button">8</button>
+      <button class="key-btn" data-key="9" type="button">9</button>
+      <button class="key-btn key-fn" data-key="backspace" type="button" aria-label="退格">⌫</button>
+      <button class="key-btn" data-key="4" type="button">4</button>
+      <button class="key-btn" data-key="5" type="button">5</button>
+      <button class="key-btn" data-key="6" type="button">6</button>
+      <button class="key-btn key-fn" data-key="clear" type="button">清空</button>
+      <button class="key-btn" data-key="1" type="button">1</button>
+      <button class="key-btn" data-key="2" type="button">2</button>
+      <button class="key-btn" data-key="3" type="button">3</button>
+      <button class="key-btn key-gold key-submit" data-key="submit" type="button">确认</button>
+      <button class="key-btn key-wide" data-key="0" type="button">0</button>
+      <button class="key-btn key-dot" data-key="." type="button">.</button>
+      <button class="key-btn key-var" data-key="x" type="button">x</button>
+    </div>
+  </aside>
+
   <script type="module">
+    import { keypad } from './js/keypad.js?v=235';
+    import { renderOrnateVictoryMedalSVG } from './js/olympus-svgs.js?v=235';
     import {
       EDITORIAL_PALETTE,
       renderEditorialMooncakeSVG,
@@ -593,7 +718,7 @@
             <div class="ds-live-box">
               <div style="display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:10px;" class="num-font">
                 <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                  <button type="button" class="f2-int-box is-frac-pulse" id="demo-inp-live">?</button>
+                  <button type="button" class="f2-int-box is-frac-pulse" id="demo-inp-live" disabled>?</button>
                   <span style="font-size:11px;font-weight:800;color:#6C5D49;" id="demo-inp-lbl">当前：呼吸引导</span>
                 </div>
                 <div style="display:flex;gap:8px;align-items:center;">
@@ -684,11 +809,16 @@
             <p class="art-note">实线边框（<code>.u1v-card</code>）承载真实可交互对象；步骤气泡（<code>.b2-float-tip</code>）尖角动态指向当下操作目标，完成后即消失。</p>
           </article>
 
-          <!-- 04 Voice Narration Bar & Smart Skip -->
+          <!-- 04 Voice Narration Bar & Smart Skip (6 Full States incl. Silent/Hidden!) -->
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">04 · 语音解说栏与智能「跳过」（点「跳过」实测）</span><span class="art-tag is-ok">已验收 · .f1-voice-pill + .u1v-skip-btn</span></div>
+            <div class="art-meta"><span class="art-title">04 · 语音解说 6 态（含无解说隐藏 & 跳过）</span><span class="art-tag is-ok">已验收 · .f1-voice-pill + .u1v-skip-btn</span></div>
+            <div class="ds-ctrl-bar" id="demo-voice-states">
+              <button type="button" class="ds-pill" data-vs="none">① 无解说(隐藏)</button>
+              <button type="button" class="ds-pill is-on" data-vs="playing">② 正在解说+跳过</button>
+              <button type="button" class="ds-pill" data-vs="ended">③ 结束/跳过后</button>
+            </div>
             <div class="ds-live-box" id="demo-voice-box">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div id="demo-v-bar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                 <span class="f1-stage-hint-chip">宙斯引导</span>
                 <div class="u1v-voice-inline">
                   <button type="button" class="mj-demeter-bubble-btn f1-voice-pill is-playing" id="demo-v-pill">
@@ -703,7 +833,10 @@
               </div>
               <button type="button" class="duo-cta-btn is-disabled" id="demo-v-cta" disabled>正在讲解，请观察动画…</button>
             </div>
-            <p class="art-note">未播音页面<strong>不占空行</strong>。允许跳过的讲解在右侧提供纯文字下划线 <code>跳过</code>，点击即停音、直达完整验证终态、不扣星星。</p>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 使用规则：无解说的题目完全隐藏语音区（不占空行）；答后验证与错题允许「跳过」直达完整验证图。</div>
+              <div class="ds-rule-no">✕ 禁止事项：禁止静音/断网锁死继续按钮；禁止在无语音题保留空语音栏。</div>
+            </div>
           </article>
 
           <!-- 05 Partial Error Feedback & Progressive Hint -->
@@ -817,12 +950,260 @@
       </section>
 
       <!-- ==================================================================
-           5. 交互与动效规范
+           5. 交互与动效体验专区（14 类真实可点击/可拖拽/可调键盘体验组件）
            ================================================================== -->
       <section class="ds-sec" id="ds-motion">
         <div class="section-head">
-          <h2>5. 交互与动效规范（语音分级跳过规则与统一动效标准）</h2>
-          <span>不以强制听完代替理解 · 跳过即呈现完整终态图示</span>
+          <h2>5. 交互与动效体验专区（真实可操作 · 全部复用正式课程代码）</h2>
+          <span>每个组件均提供：真实交互体验 + 使用规则 + 禁止事项 + 一键重置</span>
+        </div>
+
+        <div class="ds-two-col" style="margin-bottom:14px;">
+          <!-- P1: Real Number Input + Original Blue-Block Breathing + Real Keypad! -->
+          <article class="art-card">
+            <div class="art-meta">
+              <span class="art-title">体验 01 · 数字填写框 & 原有柔和蓝块呼吸</span>
+              <button type="button" class="ds-pill" id="pg-num-reset">↺ 重置</button>
+            </div>
+            <div class="ds-live-box">
+              <div class="f2-int-row num-font" style="font-size:20px;font-weight:900;color:#26374E;">
+                <span>80 ÷ 20 =</span>
+                <button type="button" class="f2-int-box is-frac-pulse" id="pg-num-blank" data-blank="pgNum">?</button>
+              </div>
+              <div id="pg-num-msg" style="display:none;"></div>
+              <button type="button" class="duo-cta-btn is-disabled" id="pg-num-cta" disabled>检查</button>
+            </div>
+            <!-- Original Breathing Direction Comparison -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;">
+              <div style="background:#FAF6EE;border:1.2px solid #E5DAC5;border-radius:11px;padding:9px 6px;text-align:center;">
+                <button type="button" class="f2-int-box is-frac-pulse num-font" style="min-width:44px;height:38px;font-size:17px;" tabindex="-1" disabled>?</button>
+                <div style="font-size:11.5px;font-weight:900;color:#1E6D4E;margin-top:6px;">原有蓝块呼吸 ✓</div>
+                <div style="font-size:10.5px;color:#6C5D49;">蓝底色块柔和膨缩 (<code>f1FracPulse</code>)</div>
+              </div>
+              <div style="background:#FAF6EE;border:1.2px solid #E5DAC5;border-radius:11px;padding:9px 6px;text-align:center;">
+                <button type="button" class="f2-int-box ds-bad-breathe num-font" style="min-width:44px;height:38px;font-size:17px;" tabindex="-1" disabled>?</button>
+                <div style="font-size:11.5px;font-weight:900;color:#A6331D;margin-top:6px;">外圈描边闪烁 ✕</div>
+                <div style="font-size:10.5px;color:#6C5D49;">白底僵硬外圈闪烁，禁止改用</div>
+              </div>
+            </div>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 使用规则：点击 <code>?</code> 呼出真实数字键盘；填入 <code>4</code> 立即停呼吸，点「检查」变绿「继续」；输错保留修改机会。</div>
+              <div class="ds-rule-no">✕ 禁止事项：严禁改成外圈闪烁、严禁全页面多个框齐闪、严禁答对堆叠「✓ 回答正确」角标。</div>
+            </div>
+          </article>
+
+          <!-- P2: Real Stacked Fraction Input (Denominator -> Numerator Auto-Focus!) -->
+          <article class="art-card">
+            <div class="art-meta">
+              <span class="art-title">体验 02 · 分数填写框（分母 → 分子自动切换）</span>
+              <button type="button" class="ds-pill" id="pg-frac-reset">↺ 重置</button>
+            </div>
+            <div class="ds-live-box">
+              <div style="display:flex;align-items:center;justify-content:center;gap:14px;">
+                <span style="font-size:13.5px;font-weight:900;color:#26374E;">涂色占整体的</span>
+                <div style="display:inline-flex;flex-direction:column;align-items:center;gap:5px;">
+                  <button type="button" class="f1-frac-box num-font" id="pg-frac-num" data-blank="pgFracNum" aria-label="分子">?</button>
+                  <div style="width:54px;height:3px;border-radius:2px;background:#26374E;"></div>
+                  <button type="button" class="f1-frac-box is-frac-pulse num-font" id="pg-frac-den" data-blank="pgFracDen" aria-label="分母">?</button>
+                </div>
+                <span style="font-size:12px;font-weight:800;color:#6C5D49;" id="pg-frac-tip">先填分母 → 点键盘「下一空 →」</span>
+              </div>
+              <button type="button" class="duo-cta-btn is-disabled" id="pg-frac-cta" disabled>检查（标准答案 3/8）</button>
+            </div>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 使用规则：默认仅<strong>分母框</strong>呼吸，填完点键盘「下一空 →」自动切焦点到分子，无需重新点屏幕。</div>
+              <div class="ds-rule-no">✕ 禁止事项：分子与分母不得同时闪烁；键盘底栏不得遮挡分母输入格。</div>
+            </div>
+          </article>
+
+          <!-- P3: Step Bubble Follow Sequence (Step 1 -> Step 2 -> Auto-Hide) -->
+          <article class="art-card">
+            <div class="art-meta">
+              <span class="art-title">体验 03 · 步骤气泡跟随（完成一步自动移位）</span>
+              <button type="button" class="ds-pill" id="pg-step-reset">↺ 重置</button>
+            </div>
+            <div class="ds-live-box">
+              <div id="pg-step-bub-host"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <button type="button" class="u1v-shop-btn" id="pg-step-b1">① 买 10 棵（300元）</button>
+                <button type="button" class="u1v-shop-btn" id="pg-step-b2">② 再买 2 棵（60元）</button>
+              </div>
+              <div id="pg-step-done" style="text-align:center;font-size:12.5px;font-weight:900;color:#27966D;min-height:18px;"></div>
+            </div>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 使用规则：第一步立即可见并精准指向按钮 ①；点击后无缝移向 ②；全部完成自动消失。</div>
+              <div class="ds-rule-no">✕ 禁止事项：气泡不得遮挡按钮热区；静态说明题或熟悉题型禁止强行挂假步骤气泡。</div>
+            </div>
+          </article>
+
+          <!-- P4: Multi-Select & Single-Select Interactive Quiz -->
+          <article class="art-card">
+            <div class="art-meta">
+              <span class="art-title">体验 04 · 多选题交互（默认 / 选中 / 对 / 错）</span>
+              <button type="button" class="ds-pill" id="pg-multi-reset">↺ 重置</button>
+            </div>
+            <div class="ds-live-box">
+              <div style="font-size:12.5px;font-weight:900;color:#26374E;">多选：哪些算式的商等于 4？（选 2 项）</div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;" id="pg-multi-opts">
+                <button type="button" class="u1v-radio-opt" style="padding:9px 8px;justify-content:center;" data-mo="80/20">80÷20</button>
+                <button type="button" class="u1v-radio-opt" style="padding:9px 8px;justify-content:center;" data-mo="120/30">120÷30</button>
+                <button type="button" class="u1v-radio-opt" style="padding:9px 8px;justify-content:center;" data-mo="100/20">100÷20</button>
+              </div>
+              <button type="button" class="duo-cta-btn is-disabled" id="pg-multi-cta" disabled>检查</button>
+            </div>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 使用规则：整卡可点，已选晴空蓝，检查后正确项森林绿、错项珊瑚橙并保留已选结果。</div>
+              <div class="ds-rule-no">✕ 禁止事项：整图可点时不重复放置额外选框按钮；禁止答错一键清空所有已选。</div>
+            </div>
+          </article>
+
+          <!-- P5: 3-Tier Progressive Error Guidance Simulator -->
+          <article class="art-card">
+            <div class="art-meta">
+              <span class="art-title">体验 05 · 错题 3 阶渐进引导（点击逐次体验）</span>
+              <button type="button" class="ds-pill" id="pg-err-reset">↺ 重置</button>
+            </div>
+            <div class="ds-ctrl-bar" id="pg-err-bar">
+              <button type="button" class="ds-pill" data-er="1">模拟第1次错</button>
+              <button type="button" class="ds-pill" data-er="2">模拟第2次错</button>
+              <button type="button" class="ds-pill" data-er="3">模拟第3次错</button>
+              <button type="button" class="ds-pill" data-er="ok">改对通关</button>
+            </div>
+            <div class="ds-live-box" id="pg-err-stage"></div>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 使用规则：第 1 次拆条并保对标错 → 第 2 次提示 <code>600÷60=10</code> → 第 3 次完整拆解，绝不无限卡死。</div>
+              <div class="ds-rule-no">✕ 禁止事项：禁止每次答错只弹同一句笼统红字；禁止把已答对的另一空也标错。</div>
+            </div>
+          </article>
+
+          <!-- P6: Math Highlights & Motion Demos (Split / Overlap / Overshoot) -->
+          <article class="art-card">
+            <div class="art-meta">
+              <span class="art-title">体验 06 · 数学高亮与动态演示（叠放覆盖 / 拆分）</span>
+              <button type="button" class="ds-pill" id="pg-anim-reset">↺ 重置</button>
+            </div>
+            <div class="ds-ctrl-bar">
+              <button type="button" class="ds-pill" id="pg-btn-overlap">▶ 播放移动覆盖 (1/4 对比)</button>
+              <button type="button" class="ds-pill" id="pg-btn-hl">▶ 播放分段描边高亮</button>
+            </div>
+            <div class="ds-live-box">
+              <!-- Real overlap slide comparison -->
+              <svg viewBox="0 0 280 96" width="100%" style="max-width:270px;margin:0 auto;display:block;" role="img" aria-label="1/4移动叠放对比演示">
+                <rect x="26" y="34" width="48" height="48" rx="4" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.6"/>
+                <rect x="26" y="34" width="24" height="24" fill="#5996C9"/>
+                <line x1="50" y1="34" x2="50" y2="82" stroke="#FAF1DD" stroke-width="1.4"/>
+                <line x1="26" y1="58" x2="74" y2="58" stroke="#FAF1DD" stroke-width="1.4"/>
+                <rect x="148" y="8" width="76" height="76" rx="4" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.6"/>
+                <rect x="148" y="8" width="38" height="38" fill="#5996C9"/>
+                <line x1="186" y1="8" x2="186" y2="84" stroke="#FAF1DD" stroke-width="1.4"/>
+                <line x1="148" y1="46" x2="224" y2="46" stroke="#FAF1DD" stroke-width="1.4"/>
+                <rect id="pg-slide-q" x="26" y="34" width="24" height="24" fill="rgba(241,189,73,0.68)" stroke="#26374E" stroke-width="1.8" style="transition:transform 0.85s cubic-bezier(0.22,1,0.36,1);"/>
+              </svg>
+              <!-- Real segment highlight sync -->
+              <div class="u1v-ratio-bar" style="height:30px;">
+                <div class="u1v-rseg is-blue num-font" id="pg-hl-a" style="flex:10;font-size:12px;">600 元（10棵）</div>
+                <div class="u1v-rseg is-malt num-font" id="pg-hl-b" style="flex:3;font-size:12px;">180元</div>
+              </div>
+            </div>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 使用规则：解说讲到哪一段就描边高亮哪一段（<code>.is-hl</code>），叠放对比保留最终对照画面。</div>
+              <div class="ds-rule-no">✕ 禁止事项：禁止结论凭空跳出无过渡；禁止动画结束后清空数学证据。</div>
+            </div>
+          </article>
+
+          <!-- P7: Real Pointer Drag, Snap & Error Bounce-Back -->
+          <article class="art-card">
+            <div class="art-meta">
+              <span class="art-title">体验 07 · 拖拽交互（拖动 / 正确吸附 / 放错复位）</span>
+              <button type="button" class="ds-pill" id="pg-drag-reset">↺ 重置</button>
+            </div>
+            <div class="ds-drag-stage" id="pg-drag-stage">
+              <div class="ds-drop-row">
+                <div class="ds-drop-zone" id="pg-drop-ok">✓ 拖到这里吸附（每组 20）</div>
+                <div class="ds-drop-zone is-wrong-zone" id="pg-drop-bad">✕ 拖到这里测试复位</div>
+              </div>
+              <div class="ds-drag-chip num-font" id="pg-drag-chip">按住拖动：20 元</div>
+              <div id="pg-drag-status" style="text-align:center;font-size:11.5px;font-weight:800;color:#6C5D49;">支持手指触摸与鼠标拖拽</div>
+            </div>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 使用规则：进入合法区放大反馈并磁吸落位；放错区平滑弹回原点不报错惩罚。</div>
+              <div class="ds-rule-no">✕ 禁止事项：禁止拖出画布丢失物体；禁止落位后无法撤销重置。</div>
+            </div>
+          </article>
+
+          <!-- P8: Real Ruler & Compass Drawing Tool (Draw / Arc / Undo / Clear) -->
+          <article class="art-card">
+            <div class="art-meta">
+              <span class="art-title">体验 08 · 尺规工具操作（画线 / 画弧 / 撤销 / 重画）</span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="ds-pill is-on" id="pg-tool-line">直尺连线</button>
+                <button type="button" class="ds-pill" id="pg-tool-arc">圆规划弧</button>
+              </div>
+            </div>
+            <div class="ds-live-box" style="gap:8px;">
+              <svg id="pg-geo-svg" viewBox="0 0 280 120" width="100%" style="background:#FFFDF8;border:1.3px solid #E4D7BE;border-radius:10px;display:block;cursor:pointer;" role="img" aria-label="尺规互动演示画板">
+                <g id="pg-geo-shapes"></g>
+                <circle cx="48" cy="64" r="7" fill="#E46B4D" stroke="#FAF1DD" stroke-width="2" data-pt="A"/>
+                <text x="48" y="88" text-anchor="middle" font-size="12" font-weight="900" fill="#26374E">点 A</text>
+                <circle cx="152" cy="42" r="7" fill="#5996C9" stroke="#FAF1DD" stroke-width="2" data-pt="B"/>
+                <text x="152" y="28" text-anchor="middle" font-size="12" font-weight="900" fill="#26374E">点 B</text>
+                <circle cx="232" cy="76" r="7" fill="#27966D" stroke="#FAF1DD" stroke-width="2" data-pt="C"/>
+                <text x="232" y="99" text-anchor="middle" font-size="12" font-weight="900" fill="#26374E">点 C</text>
+              </svg>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span id="pg-geo-hint" style="font-size:11.5px;font-weight:800;color:#6C5D49;">依次点两个圆点画线段</span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="ds-pill" id="pg-geo-undo">撤销</button>
+                  <button type="button" class="ds-pill" id="pg-geo-clear">重画</button>
+                </div>
+              </div>
+            </div>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 使用规则：精确命中端点吸附，始终提供「撤销」与「重画」，保留已完成轨迹。</div>
+              <div class="ds-rule-no">✕ 禁止事项：禁止工具图标遮挡端点标签；禁止无操作可撤时误导用户点击。</div>
+            </div>
+          </article>
+
+          <!-- P9: Course Progress States & Reward Feedback (Stars / Energy / 3D Medal) -->
+          <article class="art-card is-wide">
+            <div class="art-meta">
+              <span class="art-title">体验 09 · 课程进度 3 态 & 奖励获得动效（星星 / 能量 / 真实 3D 徽章）</span>
+              <button type="button" class="ds-pill is-on" id="pg-reward-play">▶ 触发通关奖励动效</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;">
+              <!-- Progress 3 states -->
+              <div class="ds-live-box" style="justify-content:center;">
+                <div style="font-size:12px;font-weight:900;color:#26374E;">课程进度徽章三态（点击切换）</div>
+                <div class="ds-ctrl-bar" id="pg-prog-bar">
+                  <button type="button" class="ds-pill" data-ps="todo">未学习</button>
+                  <button type="button" class="ds-pill is-on" data-ps="doing">学习中 (4/8)</button>
+                  <button type="button" class="ds-pill" data-ps="done">已完成 ★★★</button>
+                </div>
+                <div id="pg-prog-card" style="padding:10px 12px;border-radius:12px;background:#FFFFFF;border:1.5px solid #5996C9;display:flex;align-items:center;justify-content:space-between;">
+                  <div>
+                    <div style="font-size:13.5px;font-weight:900;color:#26374E;">第 1 课 · 捐旧还绿</div>
+                    <div id="pg-prog-sub" style="font-size:11.5px;font-weight:700;color:#5996C9;">进行中 · 已完成 4 / 8 步</div>
+                  </div>
+                  <span id="pg-prog-badge" style="padding:3px 9px;border-radius:999px;background:#EFF6FF;color:#1D4ED8;font-size:11.5px;font-weight:900;">▸ 继续</span>
+                </div>
+              </div>
+
+              <!-- Reward feedback -->
+              <div class="ds-live-box" style="background:#10223A;border-color:#26374E;align-items:center;color:#FAF1DD;">
+                <div id="pg-medal-slot" style="transform:scale(0.68);margin:-14px 0 -18px;">${renderOrnateVictoryMedalSVG('tree')}</div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="ds-star-ico" id="pg-st-1">★</span>
+                  <span class="ds-star-ico" id="pg-st-2">★</span>
+                  <span class="ds-star-ico" id="pg-st-3">★</span>
+                  <span class="num-font" style="margin-left:8px;padding:3px 10px;border-radius:999px;background:rgba(241,189,73,0.18);border:1px solid #F1BD49;color:#F1BD49;font-size:12.5px;font-weight:900;">⚡ +<span id="pg-energy-val">0</span> 智慧能量</span>
+                </div>
+              </div>
+            </div>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 使用规则：未学习灰态、学习中显示 <code>▸ 继续</code> 轻量胶囊、已完成金色三星点亮；跳过解说不影响奖励发放。</div>
+              <div class="ds-rule-no">✕ 禁止事项：禁止每次进首页强弹“继续上次冒险”全屏弹窗，统一使用左下角轻量胶囊。</div>
+            </div>
+          </article>
         </div>
 
         <div class="ds-table-wrap" style="margin-bottom:12px;">
@@ -849,20 +1230,6 @@
                 <td><span class="art-tag is-warn">可停音，需改对</span></td>
                 <td>立即停音，保留拆条与局部状态卡，允许孩子立刻修改重填</td>
               </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="ds-table-wrap">
-          <table class="ds-table">
-            <thead>
-              <tr><th>动效名称</th><th>生产类名 / 机制</th><th>使用规则与禁止事项</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>输入框呼吸</td><td><code>.f2-int-box.is-frac-pulse</code></td><td>仅唯一当前待填框柔和呼吸；填入或点开键盘立即停止；禁止多框齐闪或位移动画</td></tr>
-              <tr><td>步骤气泡跟随</td><td><code>.b2-float-wrap</code> + <code>--tip-arrow</code></td><td>第一步立即可见；完成后自然切换至下一步并避开操作热区；静态题不显示假气泡</td></tr>
-              <tr><td>语音同步高亮</td><td><code>narrationSync</code> + <code>subCues</code></td><td>按 WordBoundary 精准触发 <code>.is-hl</code> / <code>.is-dim</code>；切题立即清理音频与计时器</td></tr>
-              <tr><td>答对与局部报错</td><td><code>.duo-cta-btn.is-ok</code> / <code>.u1v-pr2-stat</code></td><td>答对仅用绿底继续按钮（不堆叠正确角标）；复合题答错局部标红并保留已对项</td></tr>
             </tbody>
           </table>
         </div>
@@ -1253,7 +1620,7 @@
                 <div class="f2-answer-card" style="margin:0;padding:12px;">
                   <div class="f2-int-row num-font" style="font-size:17px;">
                     <span>780 ÷ 60 =</span>
-                    <button type="button" class="f2-int-box is-frac-pulse" style="min-width:44px;height:36px;font-size:16px;">?</button>
+                    <button type="button" class="f2-int-box is-frac-pulse" style="min-width:44px;height:36px;font-size:16px;" disabled>?</button>
                     <span style="font-size:13px;">棵</span>
                   </div>
                 </div>
@@ -1393,14 +1760,24 @@
       });
     });
 
-    // 6. Voice Narration & Smart Skip simulator (muted, isolated)
+    // 6. Voice Narration & Smart Skip simulator (6 states incl. hidden silent mode)
+    const vBar = document.getElementById('demo-v-bar');
     const vPill = document.getElementById('demo-v-pill');
     const vIco = document.getElementById('demo-v-ico');
     const vLbl = document.getElementById('demo-v-lbl');
     const vSkip = document.getElementById('demo-v-skip');
     const vStage = document.getElementById('demo-v-stage');
     const vCta = document.getElementById('demo-v-cta');
-    function setVoiceDemo(playing) {
+    function setVoiceDemo(stateKey) {
+      document.querySelectorAll('#demo-voice-states .ds-pill').forEach((x) => x.classList.toggle('is-on', x.dataset.vs === stateKey));
+      if (stateKey === 'none') {
+        vBar.style.display = 'none';
+        vStage.textContent = '无解说题：上方不占任何空白语音行，孩子直接作答';
+        vCta.className = 'duo-cta-btn is-ok'; vCta.disabled = false; vCta.textContent = '继续';
+        return;
+      }
+      vBar.style.display = 'flex';
+      const playing = stateKey === 'playing';
       vPill.classList.toggle('is-playing', playing);
       vIco.innerHTML = playing ? '<span class="intro-eq-bars"><i></i><i></i><i></i></span>' : '↺';
       vLbl.textContent = playing ? '正在解说' : '重听';
@@ -1410,8 +1787,353 @@
       vCta.disabled = playing;
       vCta.textContent = playing ? '正在讲解，请观察动画…' : '继续';
     }
-    vSkip.addEventListener('click', () => setVoiceDemo(false));
-    vPill.addEventListener('click', () => setVoiceDemo(true));
+    document.querySelectorAll('#demo-voice-states .ds-pill').forEach((b) => {
+      b.addEventListener('click', () => setVoiceDemo(b.dataset.vs));
+    });
+    vSkip.addEventListener('click', () => setVoiceDemo('ended'));
+    vPill.addEventListener('click', () => setVoiceDemo('playing'));
+
+    /* ==================== 14-ITEM INTERACTIVE MOTION PLAYGROUND LOGIC ==================== */
+    // P1: Real Number Input + Real Production Keypad
+    let pgNumVal = '';
+    let pgNumDone = false;
+    const pgNumBlank = document.getElementById('pg-num-blank');
+    const pgNumCta = document.getElementById('pg-num-cta');
+    const pgNumMsg = document.getElementById('pg-num-msg');
+    function syncPgNum(active = false) {
+      pgNumBlank.textContent = pgNumVal || '?';
+      pgNumBlank.className = 'f2-int-box num-font';
+      if (pgNumDone) { pgNumBlank.classList.add('ds-inp-ok'); pgNumBlank.disabled = true; }
+      else {
+        pgNumBlank.disabled = false;
+        if (active) pgNumBlank.classList.add('is-active');
+        else if (!pgNumVal) pgNumBlank.classList.add('is-frac-pulse');
+      }
+      if (pgNumDone) { pgNumCta.className = 'duo-cta-btn is-ok'; pgNumCta.disabled = false; pgNumCta.textContent = '继续'; }
+      else if (pgNumVal) { pgNumCta.className = 'duo-cta-btn is-ready'; pgNumCta.disabled = false; pgNumCta.textContent = '检查'; }
+      else { pgNumCta.className = 'duo-cta-btn is-disabled'; pgNumCta.disabled = true; pgNumCta.textContent = '检查'; }
+    }
+    pgNumBlank.addEventListener('click', () => {
+      if (pgNumDone) return;
+      pgNumMsg.style.display = 'none';
+      syncPgNum(true);
+      keypad.open({
+        value: pgNumVal, maxLen: 2, allowX: false, anchorEl: pgNumBlank,
+        onChange: (v) => { pgNumVal = v; pgNumMsg.style.display = 'none'; syncPgNum(true); },
+        onSubmit: () => { keypad.close(); syncPgNum(false); },
+        onClose: () => syncPgNum(false)
+      });
+    });
+    pgNumCta.addEventListener('click', () => {
+      if (pgNumDone) { pgNumVal = ''; pgNumDone = false; pgNumMsg.style.display = 'none'; syncPgNum(false); return; }
+      keypad.close();
+      if (pgNumVal.trim() === '4') { pgNumDone = true; pgNumMsg.style.display = 'none'; syncPgNum(false); }
+      else {
+        pgNumBlank.classList.add('ds-inp-err');
+        pgNumMsg.className = 'f2-wrong-banner';
+        pgNumMsg.style.display = 'block';
+        pgNumMsg.textContent = '80 是 8 个十，20 是 2 个十，8 ÷ 2 等于几？再点输入框改一改';
+      }
+    });
+    document.getElementById('pg-num-reset').addEventListener('click', () => {
+      keypad.close(); pgNumVal = ''; pgNumDone = false; pgNumMsg.style.display = 'none'; syncPgNum(false);
+    });
+
+    // P2: Real Stacked Fraction Input (Denominator -> Numerator auto-jump!)
+    let pgFrac = { den: '', num: '', done: false };
+    const pfDen = document.getElementById('pg-frac-den');
+    const pfNum = document.getElementById('pg-frac-num');
+    const pfCta = document.getElementById('pg-frac-cta');
+    const pfTip = document.getElementById('pg-frac-tip');
+    function syncPgFrac(activeKey = '') {
+      pfDen.textContent = pgFrac.den || '?';
+      pfNum.textContent = pgFrac.num || '?';
+      pfDen.className = 'f1-frac-box num-font';
+      pfNum.className = 'f1-frac-box num-font';
+      if (pgFrac.done) {
+        pfDen.classList.add('ds-inp-ok'); pfNum.classList.add('ds-inp-ok');
+        pfDen.disabled = true; pfNum.disabled = true;
+        pfCta.className = 'duo-cta-btn is-ok'; pfCta.disabled = false; pfCta.textContent = '继续';
+        pfTip.textContent = '✓ 已答对 3/8';
+      } else {
+        pfDen.disabled = false; pfNum.disabled = false;
+        if (activeKey === 'den') pfDen.classList.add('is-active');
+        else if (activeKey === 'num') pfNum.classList.add('is-active');
+        else if (!pgFrac.den) pfDen.classList.add('is-frac-pulse');
+        else if (!pgFrac.num) pfNum.classList.add('is-frac-pulse');
+        const ready = Boolean(pgFrac.den && pgFrac.num);
+        pfCta.className = ready ? 'duo-cta-btn is-ready' : 'duo-cta-btn is-disabled';
+        pfCta.disabled = !ready;
+        pfCta.textContent = '检查（标准答案 3/8）';
+      }
+    }
+    function openFracPad(which) {
+      if (pgFrac.done) return;
+      syncPgFrac(which);
+      const anchorEl = which === 'den' ? pfDen : pfNum;
+      keypad.open({
+        value: pgFrac[which], maxLen: 2, allowX: false, anchorEl, nextLabel: '下一空 →',
+        onChange: (v) => { pgFrac[which] = v; syncPgFrac(which); },
+        onSubmit: () => {
+          const other = which === 'den' ? 'num' : 'den';
+          if (!pgFrac[other]) openFracPad(other);
+          else { keypad.close(); syncPgFrac(''); }
+        },
+        onClose: () => syncPgFrac('')
+      });
+    }
+    pfDen.addEventListener('click', () => openFracPad('den'));
+    pfNum.addEventListener('click', () => openFracPad('num'));
+    pfCta.addEventListener('click', () => {
+      if (pgFrac.done) { pgFrac = { den: '', num: '', done: false }; pfTip.textContent = '先填分母 → 点键盘「下一空 →」'; syncPgFrac(''); return; }
+      keypad.close();
+      if (pgFrac.num === '3' && pgFrac.den === '8') { pgFrac.done = true; syncPgFrac(''); }
+      else {
+        if (pgFrac.den !== '8') pfDen.classList.add('ds-inp-err');
+        else pfDen.classList.add('ds-inp-ok');
+        if (pgFrac.num !== '3') pfNum.classList.add('ds-inp-err');
+        else pfNum.classList.add('ds-inp-ok');
+        pfTip.textContent = '局部标错：保留正确空，点击红框修改';
+      }
+    });
+    document.getElementById('pg-frac-reset').addEventListener('click', () => {
+      keypad.close(); pgFrac = { den: '', num: '', done: false }; pfTip.textContent = '先填分母 → 点键盘「下一空 →」'; syncPgFrac('');
+    });
+
+    // P3: Step Bubble Follow Sequence
+    let pgStepIdx = 1;
+    const pgStepHost = document.getElementById('pg-step-bub-host');
+    const pgStepDone = document.getElementById('pg-step-done');
+    const pgStepB1 = document.getElementById('pg-step-b1');
+    const pgStepB2 = document.getElementById('pg-step-b2');
+    function renderPgStep() {
+      if (pgStepIdx === 1) {
+        pgStepHost.innerHTML = `<div class="b2-float-wrap" style="margin:0;"><div class="b2-float-tip" style="--tip-arrow:25%;"><span class="b2-float-tag">第一步</span><span class="b2-float-txt">先买 10 棵一组</span></div></div>`;
+        pgStepDone.textContent = '';
+      } else if (pgStepIdx === 2) {
+        pgStepHost.innerHTML = `<div class="b2-float-wrap" style="margin:0;"><div class="b2-float-tip" style="--tip-arrow:75%;"><span class="b2-float-tag">第二步</span><span class="b2-float-txt">再买剩下的 2 棵</span></div></div>`;
+        pgStepDone.textContent = '已买 10 棵（300 元），气泡已自动移至第二步';
+      } else {
+        pgStepHost.innerHTML = '';
+        pgStepDone.textContent = '✓ 两步全部完成，步骤气泡自动消失！';
+      }
+    }
+    pgStepB1.addEventListener('click', () => { if (pgStepIdx === 1) { pgStepIdx = 2; renderPgStep(); } });
+    pgStepB2.addEventListener('click', () => { if (pgStepIdx === 2) { pgStepIdx = 3; renderPgStep(); } });
+    document.getElementById('pg-step-reset').addEventListener('click', () => { pgStepIdx = 1; renderPgStep(); });
+    renderPgStep();
+
+    // P4: Multi-Select Interactive Quiz
+    const pgMultiPicked = new Set();
+    let pgMultiChecked = false;
+    const pgMultiCta = document.getElementById('pg-multi-cta');
+    const pgMultiBtns = [...document.querySelectorAll('#pg-multi-opts [data-mo]')];
+    function syncPgMulti() {
+      pgMultiBtns.forEach((b) => {
+        const k = b.dataset.mo;
+        const ok = k === '80/20' || k === '120/30';
+        const sel = pgMultiPicked.has(k);
+        b.className = 'u1v-radio-opt';
+        if (pgMultiChecked) {
+          if (sel && ok) b.classList.add('is-correct');
+          else if (sel && !ok) b.classList.add('is-wrong');
+        } else if (sel) b.classList.add('is-selected');
+      });
+      const allRight = pgMultiChecked && pgMultiPicked.size === 2 && pgMultiPicked.has('80/20') && pgMultiPicked.has('120/30');
+      if (allRight) { pgMultiCta.className = 'duo-cta-btn is-ok'; pgMultiCta.disabled = false; pgMultiCta.textContent = '继续'; }
+      else if (pgMultiPicked.size > 0) { pgMultiCta.className = 'duo-cta-btn is-ready'; pgMultiCta.disabled = false; pgMultiCta.textContent = '检查'; }
+      else { pgMultiCta.className = 'duo-cta-btn is-disabled'; pgMultiCta.disabled = true; pgMultiCta.textContent = '检查'; }
+    }
+    pgMultiBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        pgMultiChecked = false;
+        const k = b.dataset.mo;
+        if (pgMultiPicked.has(k)) pgMultiPicked.delete(k); else pgMultiPicked.add(k);
+        syncPgMulti();
+      });
+    });
+    pgMultiCta.addEventListener('click', () => {
+      if (pgMultiCta.textContent === '继续') { pgMultiPicked.clear(); pgMultiChecked = false; syncPgMulti(); return; }
+      pgMultiChecked = true; syncPgMulti();
+    });
+    document.getElementById('pg-multi-reset').addEventListener('click', () => { pgMultiPicked.clear(); pgMultiChecked = false; syncPgMulti(); });
+
+    // P5: 3-Tier Progressive Error Guidance
+    const pgErrStage = document.getElementById('pg-err-stage');
+    function renderPgErr(mode) {
+      document.querySelectorAll('#pg-err-bar .ds-pill').forEach((x) => x.classList.toggle('is-on', x.dataset.er === String(mode)));
+      if (mode === '0') {
+        pgErrStage.innerHTML = `<div style="width:100%;height:26px;border-radius:999px;background:#E46B4D;color:#FAF1DD;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;" class="num-font">红绳总长 1340 cm（点击上方按钮模拟 1/2/3 次错题）</div>`;
+        return;
+      }
+      const isOk = mode === 'ok';
+      const wc = isOk ? 0 : Number(mode);
+      pgErrStage.innerHTML = `
+        <div class="u1v-ratio-bar" style="height:28px;gap:6px;">
+          <div class="u1v-rseg is-blue num-font" style="flex:56;font-size:11.5px;">560 厘米</div>
+          <div class="u1v-rseg is-malt num-font ${!isOk ? 'is-hl' : ''}" style="flex:78;font-size:11.5px;">780 厘米</div>
+        </div>
+        ${!isOk ? `
+          <div class="u1v-pr2-stat-row num-font" style="margin-top:0;">
+            <div class="u1v-pr2-stat is-ok"><span>琵琶结 7 个</span><span>✓</span></div>
+            <div class="u1v-pr2-stat is-err"><span>团锦结 11 个</span><span>再想一想</span></div>
+          </div>
+          <div class="u1v-pr2-hint-card num-font" style="margin-top:0;">
+            ${wc === 1 ? '① 首次提示：琵琶结算对了！红绳剪去 560 厘米还剩 780 厘米，每个团锦结 60 厘米。'
+              : wc === 2 ? '② 二次拆步：把 780 拆开算，先算 600 ÷ 60 = 10，还剩 180 厘米，还能编几个？'
+              : '③ 三次分步：600 ÷ 60 = 10，180 ÷ 60 = 3，合起来 10 + 3 = 13（个）！'}
+          </div>
+        ` : `<div class="num-font" style="text-align:center;font-size:13px;font-weight:900;color:#27966D;">✓ 560÷80=7 个，780÷60=13 个，改对通关！</div>`}
+      `;
+    }
+    document.querySelectorAll('#pg-err-bar .ds-pill').forEach((b) => b.addEventListener('click', () => renderPgErr(b.dataset.er)));
+    document.getElementById('pg-err-reset').addEventListener('click', () => renderPgErr('0'));
+    renderPgErr('1');
+
+    // P6: Math Overlap Slide & Sequential Segment Highlight
+    const slideQ = document.getElementById('pg-slide-q');
+    const hlA = document.getElementById('pg-hl-a');
+    const hlB = document.getElementById('pg-hl-b');
+    let slid = false;
+    document.getElementById('pg-btn-overlap').addEventListener('click', () => {
+      slid = !slid;
+      slideQ.style.transform = slid ? 'translate(122px, -26px)' : 'translate(0px, 0px)';
+    });
+    let hlTimer = null;
+    document.getElementById('pg-btn-hl').addEventListener('click', () => {
+      clearTimeout(hlTimer);
+      hlA.classList.add('is-hl'); hlB.style.opacity = '0.45'; hlB.classList.remove('is-hl'); hlA.style.opacity = '1';
+      hlTimer = setTimeout(() => {
+        hlA.classList.remove('is-hl'); hlA.style.opacity = '0.45'; hlB.style.opacity = '1'; hlB.classList.add('is-hl');
+        hlTimer = setTimeout(() => { hlA.style.opacity = '1'; hlB.classList.remove('is-hl'); }, 1100);
+      }, 1100);
+    });
+    document.getElementById('pg-anim-reset').addEventListener('click', () => {
+      clearTimeout(hlTimer); slid = false; slideQ.style.transform = 'translate(0px, 0px)';
+      hlA.classList.remove('is-hl'); hlB.classList.remove('is-hl'); hlA.style.opacity = '1'; hlB.style.opacity = '1';
+    });
+
+    // P7: Pointer Drag, Snap & Error Reset
+    const dragChip = document.getElementById('pg-drag-chip');
+    const dropOk = document.getElementById('pg-drop-ok');
+    const dropBad = document.getElementById('pg-drop-bad');
+    const dragStatus = document.getElementById('pg-drag-status');
+    let dragState = null;
+    dragChip.addEventListener('pointerdown', (e) => {
+      if (dragChip.dataset.snapped === '1') return;
+      dragChip.setPointerCapture(e.pointerId);
+      dragChip.classList.add('is-dragging');
+      dragState = { sx: e.clientX, sy: e.clientY };
+    });
+    dragChip.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+      const dx = e.clientX - dragState.sx;
+      const dy = e.clientY - dragState.sy;
+      dragChip.style.transform = `translate(${dx}px, ${dy}px)`;
+      const r = dragChip.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const hit = (el) => { const b = el.getBoundingClientRect(); return cx >= b.left && cx <= b.right && cy >= b.top && cy <= b.bottom; };
+      dropOk.classList.toggle('is-hover', hit(dropOk));
+      dropBad.classList.toggle('is-hover', hit(dropBad));
+    });
+    dragChip.addEventListener('pointerup', () => {
+      if (!dragState) return;
+      dragState = null;
+      dragChip.classList.remove('is-dragging');
+      const r = dragChip.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const hit = (el) => { const b = el.getBoundingClientRect(); return cx >= b.left && cx <= b.right && cy >= b.top && cy <= b.bottom; };
+      dropOk.classList.remove('is-hover'); dropBad.classList.remove('is-hover');
+      if (hit(dropOk)) {
+        dragChip.dataset.snapped = '1';
+        dragChip.style.display = 'none';
+        dropOk.innerHTML = `<span style="padding:5px 12px;border-radius:8px;background:#27966D;color:#FAF1DD;font-weight:900;">✓ 20 元已吸附</span>`;
+        dragStatus.textContent = '✓ 已磁吸落位！点右上角「↺ 重置」可再次体验';
+        dragStatus.style.color = '#1B6D4E';
+      } else if (hit(dropBad)) {
+        dragChip.style.transform = 'translate(0px, 0px)';
+        dragStatus.textContent = '放错区域：已平滑复位回原点';
+        dragStatus.style.color = '#A6331D';
+      } else {
+        dragChip.style.transform = 'translate(0px, 0px)';
+      }
+    });
+    document.getElementById('pg-drag-reset').addEventListener('click', () => {
+      dragChip.dataset.snapped = '0'; dragChip.style.display = ''; dragChip.style.transform = 'translate(0px, 0px)';
+      dropOk.textContent = '✓ 拖到这里吸附（每组 20）';
+      dragStatus.textContent = '支持手指触摸与鼠标拖拽'; dragStatus.style.color = '#6C5D49';
+    });
+
+    // P8: Real Ruler & Compass Drawing Playground
+    const GEO_PTS = { A: { x: 48, y: 64 }, B: { x: 152, y: 42 }, C: { x: 232, y: 76 } };
+    let geoTool = 'line', geoFirst = null, geoShapes = [];
+    const geoLayer = document.getElementById('pg-geo-shapes');
+    const geoHint = document.getElementById('pg-geo-hint');
+    function renderGeo() {
+      geoLayer.innerHTML = geoShapes.map((s) => s.type === 'line'
+        ? `<line x1="${s.p1.x}" y1="${s.p1.y}" x2="${s.p2.x}" y2="${s.p2.y}" stroke="#26374E" stroke-width="2.4" stroke-linecap="round"/>`
+        : `<circle cx="${s.p1.x}" cy="${s.p1.y}" r="${Math.hypot(s.p2.x - s.p1.x, s.p2.y - s.p1.y).toFixed(1)}" fill="none" stroke="#5996C9" stroke-width="2" stroke-dasharray="5 4"/>`
+      ).join('');
+    }
+    document.getElementById('pg-tool-line').addEventListener('click', (e) => {
+      geoTool = 'line'; geoFirst = null;
+      e.target.classList.add('is-on'); document.getElementById('pg-tool-arc').classList.remove('is-on');
+      geoHint.textContent = '依次点两个圆点画线段';
+    });
+    document.getElementById('pg-tool-arc').addEventListener('click', (e) => {
+      geoTool = 'arc'; geoFirst = null;
+      e.target.classList.add('is-on'); document.getElementById('pg-tool-line').classList.remove('is-on');
+      geoHint.textContent = '先点圆心，再点半径端点画圆弧';
+    });
+    document.querySelectorAll('#pg-geo-svg [data-pt]').forEach((c) => {
+      c.addEventListener('click', () => {
+        const pt = c.dataset.pt;
+        if (!geoFirst) { geoFirst = pt; geoHint.textContent = `已选点 ${pt}，请点第二个圆点`; }
+        else if (geoFirst !== pt) {
+          geoShapes.push({ type: geoTool, p1: GEO_PTS[geoFirst], p2: GEO_PTS[pt] });
+          geoFirst = null; renderGeo();
+          geoHint.textContent = `已绘制 ${geoShapes.length} 条轨迹（可撤销或重画）`;
+        }
+      });
+    });
+    document.getElementById('pg-geo-undo').addEventListener('click', () => { geoShapes.pop(); geoFirst = null; renderGeo(); });
+    document.getElementById('pg-geo-clear').addEventListener('click', () => { geoShapes = []; geoFirst = null; renderGeo(); geoHint.textContent = '已清空画板'; });
+
+    // P9: Progress 3-States & Reward Feedback Animation
+    const progCard = document.getElementById('pg-prog-card');
+    const progSub = document.getElementById('pg-prog-sub');
+    const progBadge = document.getElementById('pg-prog-badge');
+    document.querySelectorAll('#pg-prog-bar .ds-pill').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#pg-prog-bar .ds-pill').forEach((x) => x.classList.toggle('is-on', x === b));
+        const ps = b.dataset.ps;
+        if (ps === 'todo') {
+          progCard.style.borderColor = '#DCD3C0'; progSub.style.color = '#8A7E6B'; progSub.textContent = '未学习 · 0 / 8 步';
+          progBadge.style.background = '#F2ECE0'; progBadge.style.color = '#7C705C'; progBadge.textContent = '开始学习';
+        } else if (ps === 'doing') {
+          progCard.style.borderColor = '#5996C9'; progSub.style.color = '#5996C9'; progSub.textContent = '进行中 · 已完成 4 / 8 步';
+          progBadge.style.background = '#EFF6FF'; progBadge.style.color = '#1D4ED8'; progBadge.textContent = '▸ 继续';
+        } else {
+          progCard.style.borderColor = '#DFB660'; progSub.style.color = '#9B6B16'; progSub.textContent = '已完成 · 勋章已点亮';
+          progBadge.style.background = '#FFF4D4'; progBadge.style.color = '#8A5B10'; progBadge.textContent = '★★★';
+        }
+      });
+    });
+    document.getElementById('pg-reward-play').addEventListener('click', () => {
+      const stars = [document.getElementById('pg-st-1'), document.getElementById('pg-st-2'), document.getElementById('pg-st-3')];
+      const eVal = document.getElementById('pg-energy-val');
+      const mSlot = document.getElementById('pg-medal-slot');
+      stars.forEach((s) => s.classList.remove('is-lit'));
+      eVal.textContent = '0';
+      mSlot.innerHTML = renderOrnateVictoryMedalSVG('tree');
+      stars.forEach((s, i) => setTimeout(() => s.classList.add('is-lit'), 180 + i * 240));
+      let cur = 0;
+      const iv = setInterval(() => {
+        cur += 5;
+        eVal.textContent = String(cur);
+        if (cur >= 30) clearInterval(iv);
+      }, 65);
+    });
 
     // 7. PR1 Overshoot Bar stage switcher
     const pr1Sixth = document.getElementById('demo-pr1-sixth');
