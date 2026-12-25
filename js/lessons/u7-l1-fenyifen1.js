@@ -2,22 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=213';
-import { createLessonSession } from '../lesson-session.js?v=213';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=213';
-import { keypad } from '../keypad.js?v=213';
+import { audio } from '../audio.js?v=214';
+import { createLessonSession } from '../lesson-session.js?v=214';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=214';
+import { keypad } from '../keypad.js?v=214';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=213';
-import { renderCanvasTip } from '../u4-ui.js?v=213';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=213';
-import { narrationSync } from '../narration-sync.js?v=213';
-import { mountLessonOutro } from '../lesson-outro.js?v=213';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=213';
+} from '../lesson-kit.js?v=214';
+import { renderCanvasTip } from '../u4-ui.js?v=214';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=214';
+import { narrationSync } from '../narration-sync.js?v=214';
+import { mountLessonOutro } from '../lesson-outro.js?v=214';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=214';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -116,6 +116,8 @@ const CUE_TEXT = {
   ex3_verify_all: '整个玻璃区域被平均分成了4份，所以分母是4。已经装好了其中3份，所以分子是3。三个四分之一，就是四分之三。这个分数读作四分之三。还剩最后一片玻璃，让我们帮工匠把它装好吧！现在有四个四分之一，正好是一个完整的整体。神殿的窗户终于装好啦！',
   ex4_ok_full: '机器人的整条路线被平均分成了4段。它已经走过了其中3段，也就是全程的四分之三。还记得刚才装好3片玻璃时的样子吗？一个表示走过的路程，一个表示装好的玻璃面积。虽然是不同的事情，但都是平均分成4份，取其中3份。原来，同一个分数，可以表示不同生活场景中的数量关系。',
   kn0_full: '甲和乙都分成了4份，但是甲的每一份大小不同，乙的每一份都一样大。只有平均分成4份，每一份才都是原来整体的四分之一。',
+  kn0_shape_full: '这4块彩纸的形状并不完全相同。我们用同样大小的小方格来比较它们的面积。你看，每一块都占4个小方格。原来，平均分不要求形状相同，只要求每一份的大小相等。',
+  kn0_shape_wrong: '虽然这4块的形状不同，但我们可以用同样大小的小方格来比一比，数数每一块各占几个小方格吧。',
   kn1_full: '整个图形被平均分成了5份，每一份都是整个图形的五分之一。蓝色部分有三个五分之一，三个五分之一，就是五分之三。即使这3份没有挨在一起，蓝色部分仍然占整个图形的五分之三。',
   kn1_wrong_full: '整个图形被平均分成了5份，蓝色部分有三个五分之一。',
   pr1_full: '甲平均分成了3份，蓝色部分占其中1份，所以是三分之一。乙虽然也分成了3个部分，但每个部分的大小不同。我们进一步把它分成一样大的小三角形。现在一共有9个一样大的小三角形。蓝色部分占其中1份，所以是九分之一。丙虽然是圆形，但它也被平均分成了3份，蓝色部分占其中1份，所以也是三分之一。图形的形状可以不同，大小也可以不同。关键在于它是否被平均分，以及涂色部分占了其中几份。',
@@ -208,10 +210,10 @@ function makeInitialLocal() {
     knDone: { 0: false, 1: false, 2: false },
     knVerifyAnimStage: 0,
     knWrongGuidingAnim: false,
-    kn0HlPartAnim: -1, // 0..3 = 甲, 4..7 = 乙
-    kn0OverlapAAnim: 0, // 0=normal, 1=overlapping, 2=edges shown
-    kn0OverlapBAnim: 0, // 0=normal, 1=overlapping, 2=matched
-    kn0RestoreBAnim: 0, // 0=none, 1=restored, 2=hl1st+1/4
+    kn0HlPartAnim: -1, // 0..3 single piece highlight, 10=squares(0,1), 11=strips(2,3)
+    kn0GridStageAnim: 0, // 0=hidden, 1=vertical drawn, 2=full 4x4 grid drawn
+    kn0ShowQuartersAnim: false,
+    kn0ShowConclAnim: false,
     kn1HlPartAnim: -1, // 0..4 sequential highlight
     kn1ShowUnitsAnim: false,
     kn1CountAnim: 0, // 0, 1, 2, 3
@@ -349,7 +351,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       'ex2_wrong_a', 'ex2_right_b',
       'ex3_enter', 'ex3_p1', 'ex3_p2', 'ex3_p3', 'ex3_err_den', 'ex3_err_num', 'ex3_verify_all',
       'ex4_enter', 'ex4_paused', 'ex4_err_den', 'ex4_err_num', 'ex4_ok_full',
-      'kn0_full', 'kn1_2', 'kn1_full', 'kn1_wrong_full', 'kn2_full', 'kn2_wrong',
+      'kn0_shape_full', 'kn0_shape_wrong', 'kn1_full', 'kn1_wrong_full', 'kn2_full', 'kn2_wrong',
       'pr1_full', 'pr2_rev_full', 'pr3_full', 'outro_full'
     ].map((k) => T07_L1_AUDIO[k]?.url));
   }
@@ -2724,17 +2726,17 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     // Preload consolidated cues for current sub-question into RAM for 0ms start!
     if (state.soundEnabled) {
       const preloadIds = sub === 0
-        ? ['kn0_full', 'kn1_2']
+        ? ['kn0_shape_full', 'kn0_shape_wrong']
         : (sub === 1 ? ['kn1_full', 'kn1_wrong_full'] : ['kn2_full', 'kn2_wrong']);
       narrationSync.preload(preloadIds.map((k) => T07_L1_AUDIO[k]?.url));
     }
 
     const KN_SPECS = [
       {
-        subTitle: '理知识 1/3 · 理解平均分',
-        stem: '只要把一个整体分成4份，每一份就是它的四分之一。',
-        options: ['正确', '错误'],
-        ans: '错误'
+        subTitle: '理知识 1/3 · 形状与面积',
+        stem: '下面这张纸被分成了4块，每一块都是整张纸的四分之一吗？',
+        options: ['是', '不是'],
+        ans: '是'
       },
       {
         subTitle: '理知识 2/3 · 理解几分之几',
@@ -2772,80 +2774,76 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     // Build visual canvas for current sub-task
     let visualHtml = '';
     if (sub === 0) {
-      // 甲: 1 : 1 : 3 : 3 (widths 30, 30, 90, 90; total 240; x0=48) — NO ratio labels!
-      // 乙: 1 : 1 : 1 : 1 (widths 60, 60, 60, 60; total 240; x0=48)
-      const hl = local.kn0HlPartAnim;
-      const ovA = local.kn0OverlapAAnim;
-      const ovB = local.kn0OverlapBAnim;
-      const restB = (locked && !local.narrationActive && local.kn0RestoreBAnim === 0) ? 2 : local.kn0RestoreBAnim;
+      // 新题：形状不同，也算平均分吗？
+      // 4x4 square (160x160 centered at x0=80, y0=10, cell u=40) partitioned into 4 equal-area pieces (4 cells each):
+      // Piece 0: top-left 2x2 (80,10,80,80), Piece 1: bottom-left 2x2 (80,90,80,80),
+      // Piece 2: col-2 1x4 strip (160,10,40,160), Piece 3: col-3 1x4 strip (200,10,40,160)
+      // CRITICAL: NO internal 4x4 grid lines before checking!
+      const doneFinal = locked && !local.narrationActive && Boolean(local.explained[stepKey]);
+      const hl = doneFinal ? -1 : (local.kn0HlPartAnim ?? -1);
+      const gridStage = doneFinal ? 2 : (local.kn0GridStageAnim || 0);
+      const showQ = doneFinal ? true : Boolean(local.kn0ShowQuartersAnim);
+      const showConcl = doneFinal ? true : Boolean(local.kn0ShowConclAnim);
 
-      const aDx = ovA >= 1 ? [0, -30, -60, -150] : [0, 0, 0, 0];
-      const bDx = (ovB >= 1 && restB === 0) ? [0, -60, -120, -180] : [0, 0, 0, 0];
-
-      const aPieces = [
-        { idx: 3, x: 198, w: 90, fill: ovA >= 1 ? 'rgba(186,214,247,0.68)' : '#F8F3E6' },
-        { idx: 2, x: 108, w: 90, fill: ovA >= 1 ? 'rgba(147,197,253,0.68)' : '#F8F3E6' },
-        { idx: 1, x: 78, w: 30, fill: ovA >= 1 ? 'rgba(96,165,250,0.72)' : '#F8F3E6' },
-        { idx: 0, x: 48, w: 30, fill: ovA >= 1 ? 'rgba(59,130,246,0.72)' : '#F8F3E6' }
+      const x0 = 80, y0 = 10, u = 40;
+      const pieces = [
+        { id: 0, x: x0, y: y0, w: 2 * u, h: 2 * u, cx: x0 + u, cy: y0 + u },
+        { id: 1, x: x0, y: y0 + 2 * u, w: 2 * u, h: 2 * u, cx: x0 + u, cy: y0 + 3 * u },
+        { id: 2, x: x0 + 2 * u, y: y0, w: u, h: 4 * u, cx: x0 + 2.5 * u, cy: y0 + 2 * u },
+        { id: 3, x: x0 + 3 * u, y: y0, w: u, h: 4 * u, cx: x0 + 3.5 * u, cy: y0 + 2 * u }
       ];
-      const bPieces = [
-        { idx: 3, x: 228, w: 60 },
-        { idx: 2, x: 168, w: 60 },
-        { idx: 1, x: 108, w: 60 },
-        { idx: 0, x: 48, w: 60 }
-      ];
+      const isPieceHl = (id) => hl === id || (hl === 10 && (id === 0 || id === 1)) || (hl === 11 && (id === 2 || id === 3));
 
       visualHtml = `
-        <svg class="f1-svg" id="kn0-svg" viewBox="0 0 320 124" role="img" aria-label="甲和乙都分成4份的对比图">
-          <!-- 甲 row -->
-          <text x="24" y="32" text-anchor="middle" dominant-baseline="central" font-size="13.5" font-weight="900" fill="#1E3557">甲</text>
-          <rect x="48" y="14" width="240" height="34" rx="3" fill="rgba(184,158,116,0.08)" stroke="rgba(148,163,184,0.45)" stroke-width="1" stroke-dasharray="3 3"/>
-          ${aPieces.map((p) => {
-            const isHl = hl === p.idx;
+        <svg class="f1-svg" id="kn0-svg" viewBox="0 0 320 182" role="img" aria-label="一张正方形彩纸分成形状不同但面积相等的4块">
+          <!-- Base warm golden-tan square paper -->
+          <rect x="${x0}" y="${y0}" width="${4 * u}" height="${4 * u}" rx="3" fill="#F2DFBA" stroke="#1E3557" stroke-width="2.2"/>
+
+          <!-- 4 piece highlight fills -->
+          ${pieces.map((p) => {
+            const active = isPieceHl(p.id);
             return `
-              <g id="kn0-a-${p.idx}" class="f1-kn-strip-piece" style="transform:translateX(${aDx[p.idx]}px);">
-                <rect x="${p.x}" y="14" width="${p.w}" height="34"
-                  fill="${isHl ? '#DBEAFE' : p.fill}"
-                  stroke="${isHl ? '#D97706' : '#2B4C7E'}"
-                  stroke-width="${isHl ? 2.4 : 1.5}"/>
-              </g>
+              <rect id="kn0-piece-${p.id}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"
+                fill="${active ? 'rgba(59,130,246,0.28)' : 'transparent'}"
+                stroke="${active ? '#2563EB' : 'none'}"
+                stroke-width="${active ? 2.6 : 0}"
+                style="transition:fill 0.25s ease, stroke 0.25s ease;"/>
             `;
           }).join('')}
-          <!-- Staggered right-edge red markers when 甲 overlaps (x=78 & x=138) -->
-          <g id="kn0-a-edges" style="opacity:${ovA >= 2 ? 1 : 0};transition:opacity 0.25s ease;">
-            <line x1="78" y1="12" x2="78" y2="50" stroke="#DC2626" stroke-width="2.4"/>
-            <line x1="138" y1="12" x2="138" y2="50" stroke="#DC2626" stroke-width="2.4"/>
-            <text x="150" y="32" dominant-baseline="central" font-size="11.5" font-weight="800" fill="#DC2626">大小不同</text>
+
+          <!-- Hidden 4x4 internal small-square grid lines (ONLY drawn smoothly during verification / wrong guidance!) -->
+          <g id="kn0-grid-lines" stroke="#FFFFFF" stroke-width="1.6" pointer-events="none">
+            <!-- Internal vertical grid line inside left 2x2 (x0 + u) -->
+            <line data-grid-dir="v" class="f1-kn0-grid-line ${gridStage >= 1 ? 'is-drawn' : ''}" x1="${x0 + u}" y1="${y0}" x2="${x0 + u}" y2="${y0 + 4 * u}"/>
+            <!-- Internal horizontal grid lines (y0 + u, y0 + 2u right half, y0 + 3u) -->
+            <line data-grid-dir="h" class="f1-kn0-grid-line ${gridStage >= 2 ? 'is-drawn' : ''}" x1="${x0}" y1="${y0 + u}" x2="${x0 + 4 * u}" y2="${y0 + u}"/>
+            <line data-grid-dir="h" class="f1-kn0-grid-line ${gridStage >= 2 ? 'is-drawn' : ''}" style="transition-delay:0.12s" x1="${x0 + 2 * u}" y1="${y0 + 2 * u}" x2="${x0 + 4 * u}" y2="${y0 + 2 * u}"/>
+            <line data-grid-dir="h" class="f1-kn0-grid-line ${gridStage >= 2 ? 'is-drawn' : ''}" style="transition-delay:0.24s" x1="${x0}" y1="${y0 + 3 * u}" x2="${x0 + 4 * u}" y2="${y0 + 3 * u}"/>
           </g>
 
-          <!-- 乙 row -->
-          <text x="24" y="88" text-anchor="middle" dominant-baseline="central" font-size="13.5" font-weight="900" fill="#1E3557">乙</text>
-          <rect x="48" y="70" width="240" height="34" rx="3" fill="rgba(184,158,116,0.08)" stroke="rgba(148,163,184,0.45)" stroke-width="1" stroke-dasharray="3 3"/>
-          ${bPieces.map((p) => {
-            const isHl = hl === 4 + p.idx;
-            const isUnitHl = restB >= 2 && p.idx === 0;
-            const isOverlapMatch = ovB >= 2 && restB === 0 && p.idx === 0;
-            const fill = isUnitHl ? '#3B82F6' : (isOverlapMatch ? 'rgba(59,130,246,0.42)' : (isHl ? '#DBEAFE' : '#F8F3E6'));
-            const stroke = isUnitHl ? '#1D4ED8' : (isOverlapMatch ? '#16A34A' : (isHl ? '#D97706' : '#2B4C7E'));
-            const sw = (isUnitHl || isOverlapMatch || isHl) ? 2.4 : 1.5;
-            return `
-              <g id="kn0-b-${p.idx}" class="f1-kn-strip-piece" style="transform:translateX(${bDx[p.idx]}px);">
-                <rect x="${p.x}" y="70" width="${p.w}" height="34" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
-              </g>
-            `;
-          }).join('')}
-          <!-- Green exact-overlap highlight frame on 乙 -->
-          <g id="kn0-b-match" style="opacity:${ovB >= 2 && restB === 0 ? 1 : 0};transition:opacity 0.25s ease;">
-            <rect x="47" y="69" width="62" height="36" rx="3" fill="none" stroke="#16A34A" stroke-width="2.6"/>
-            <text x="120" y="88" dominant-baseline="central" font-size="11.5" font-weight="800" fill="#16A34A">完全一样大</text>
+          <!-- Original thick dark-navy outer border & 4-piece partition lines ALWAYS crisp on top -->
+          <g stroke="#1E3557" stroke-width="2.3" fill="none" pointer-events="none">
+            <rect x="${x0}" y="${y0}" width="${4 * u}" height="${4 * u}" rx="3"/>
+            <line x1="${x0 + 2 * u}" y1="${y0}" x2="${x0 + 2 * u}" y2="${y0 + 4 * u}"/>
+            <line x1="${x0}" y1="${y0 + 2 * u}" x2="${x0 + 2 * u}" y2="${y0 + 2 * u}"/>
+            <line x1="${x0 + 3 * u}" y1="${y0}" x2="${x0 + 3 * u}" y2="${y0 + 4 * u}"/>
           </g>
-          <!-- Crisp vertical 1/4 inside 乙's highlighted first equal piece -->
-          <g id="kn0-b-frac" style="opacity:${restB >= 2 ? 1 : 0};transition:opacity 0.3s ease;" pointer-events="none">
-            <text x="78" y="80" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#FFFFFF">1</text>
-            <line x1="71" y1="87" x2="85" y2="87" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/>
-            <text x="78" y="95" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#FFFFFF">4</text>
+
+          <!-- Vertical 1/4 badges inside all 4 pieces (appear at final conclusion!) -->
+          <g id="kn0-quarters" style="opacity:${showQ ? 1 : 0};transition:opacity 0.35s ease;" pointer-events="none">
+            ${pieces.map((p) => `
+              <g transform="translate(${p.cx}, ${p.cy})">
+                <rect x="-14" y="-16" width="28" height="32" rx="7" fill="rgba(255,253,248,0.92)" stroke="#1E4E8C" stroke-width="1.3"/>
+                <text x="0" y="-7" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#1E4E8C">1</text>
+                <line x1="-7" y1="0" x2="7" y2="0" stroke="#1E4E8C" stroke-width="1.6" stroke-linecap="round"/>
+                <text x="0" y="8" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#1E4E8C">4</text>
+              </g>
+            `).join('')}
           </g>
         </svg>
+        <div class="f1-kn-status-line ${showConcl ? 'is-ok' : ''}" id="kn0-concl-slot">
+          ${showConcl ? '每块都占 4 个小方格，形状不同但面积相等' : ''}
+        </div>
       `;
     } else if (sub === 1) {
       // Single horizontal rectangle divided into 5 strictly equal parts (W=250, each 50px, x0=35, y0=22, H=48)
@@ -2971,48 +2969,35 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       </div>
     `;
 
-    // Smooth in-place updater for KN0 (keeps SVG nodes intact so translateX glides at 60fps!)
+    // Smooth in-place updater for KN0 (4 different-shape equal-area pieces + progressive 4x4 grid + 1/4 labels)
     const syncKn0InPlace = () => {
-      const hl = local.kn0HlPartAnim;
-      const ovA = local.kn0OverlapAAnim;
-      const ovB = local.kn0OverlapBAnim;
-      const restB = local.kn0RestoreBAnim;
-      const aDx = ovA >= 1 ? [0, -30, -60, -150] : [0, 0, 0, 0];
-      const bDx = (ovB >= 1 && restB === 0) ? [0, -60, -120, -180] : [0, 0, 0, 0];
-      const aOvFills = ['rgba(59,130,246,0.72)', 'rgba(96,165,250,0.72)', 'rgba(147,197,253,0.68)', 'rgba(186,214,247,0.68)'];
+      const hl = local.kn0HlPartAnim ?? -1;
+      const gridStage = local.kn0GridStageAnim || 0;
+      const showQ = Boolean(local.kn0ShowQuartersAnim);
+      const showConcl = Boolean(local.kn0ShowConclAnim);
+      const isPieceHl = (id) => hl === id || (hl === 10 && (id === 0 || id === 1)) || (hl === 11 && (id === 2 || id === 3));
 
-      [0, 1, 2, 3].forEach((idx) => {
-        const ga = container.querySelector(`#kn0-a-${idx}`);
-        if (ga) {
-          ga.style.transform = `translateX(${aDx[idx]}px)`;
-          const r = ga.querySelector('rect');
-          const isHl = hl === idx;
-          if (r) {
-            r.setAttribute('fill', isHl ? '#DBEAFE' : (ovA >= 1 ? aOvFills[idx] : '#F8F3E6'));
-            r.setAttribute('stroke', isHl ? '#D97706' : '#2B4C7E');
-            r.setAttribute('stroke-width', isHl ? '2.4' : '1.5');
-          }
-        }
-        const gb = container.querySelector(`#kn0-b-${idx}`);
-        if (gb) {
-          gb.style.transform = `translateX(${bDx[idx]}px)`;
-          const r = gb.querySelector('rect');
-          const isHl = hl === 4 + idx;
-          const isUnitHl = restB >= 2 && idx === 0;
-          const isOverlapMatch = ovB >= 2 && restB === 0 && idx === 0;
-          if (r) {
-            r.setAttribute('fill', isUnitHl ? '#3B82F6' : (isOverlapMatch ? 'rgba(59,130,246,0.42)' : (isHl ? '#DBEAFE' : '#F8F3E6')));
-            r.setAttribute('stroke', isUnitHl ? '#1D4ED8' : (isOverlapMatch ? '#16A34A' : (isHl ? '#D97706' : '#2B4C7E')));
-            r.setAttribute('stroke-width', (isUnitHl || isOverlapMatch || isHl) ? '2.4' : '1.5');
-          }
-        }
+      [0, 1, 2, 3].forEach((id) => {
+        const r = container.querySelector(`#kn0-piece-${id}`);
+        if (!r) return;
+        const active = isPieceHl(id);
+        r.setAttribute('fill', active ? 'rgba(59,130,246,0.28)' : 'transparent');
+        r.setAttribute('stroke', active ? '#2563EB' : 'none');
+        r.setAttribute('stroke-width', active ? '2.6' : '0');
       });
-      const aEdges = container.querySelector('#kn0-a-edges');
-      if (aEdges) aEdges.style.opacity = ovA >= 2 ? '1' : '0';
-      const bMatch = container.querySelector('#kn0-b-match');
-      if (bMatch) bMatch.style.opacity = (ovB >= 2 && restB === 0) ? '1' : '0';
-      const bFrac = container.querySelector('#kn0-b-frac');
-      if (bFrac) bFrac.style.opacity = restB >= 2 ? '1' : '0';
+      container.querySelectorAll('#kn0-grid-lines [data-grid-dir="v"]').forEach((ln) => {
+        ln.classList.toggle('is-drawn', gridStage >= 1);
+      });
+      container.querySelectorAll('#kn0-grid-lines [data-grid-dir="h"]').forEach((ln) => {
+        ln.classList.toggle('is-drawn', gridStage >= 2);
+      });
+      const qGroup = container.querySelector('#kn0-quarters');
+      if (qGroup) qGroup.style.opacity = showQ ? '1' : '0';
+      const concl = container.querySelector('#kn0-concl-slot');
+      if (concl) {
+        concl.classList.toggle('is-ok', showConcl);
+        concl.textContent = showConcl ? '每块都占 4 个小方格，形状不同但面积相等' : '';
+      }
     };
 
     // Smooth in-place updater for KN1 (5 equal parts, non-contiguous [0,2,4])
@@ -3080,9 +3065,9 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const resetKnAnim = () => {
       local.knVerifyAnimStage = 0;
       local.kn0HlPartAnim = -1;
-      local.kn0OverlapAAnim = 0;
-      local.kn0OverlapBAnim = 0;
-      local.kn0RestoreBAnim = 0;
+      local.kn0GridStageAnim = 0;
+      local.kn0ShowQuartersAnim = false;
+      local.kn0ShowConclAnim = false;
       local.kn1HlPartAnim = -1;
       local.kn1ShowUnitsAnim = false;
       local.kn1CountAnim = 0;
@@ -3098,42 +3083,47 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       if (sub === 0) {
         if (guidedOnly) {
           return [
-            cueObj('kn1_2', {
+            cueObj('kn0_shape_wrong', {
               postHoldMs: 360,
-              onEnter: () => {
-                local.kn0HlPartAnim = -1;
-                local.kn0OverlapAAnim = 1;
-                syncKn0InPlace();
-              },
+              onEnter: () => { local.kn0HlPartAnim = 10; syncKn0InPlace(); },
               subCues: [
-                { atSec: 1.05, fn: () => { local.kn0OverlapAAnim = 2; syncKn0InPlace(); } }
+                { atSec: 1.05, fn: () => { local.kn0HlPartAnim = 11; syncKn0InPlace(); } },
+                { atSec: 2.65, fn: () => { local.kn0HlPartAnim = -1; local.kn0GridStageAnim = 1; syncKn0InPlace(); } },
+                { atSec: 3.45, fn: () => { local.kn0GridStageAnim = 2; syncKn0InPlace(); } },
+                { atSec: 5.10, fn: () => { local.kn0HlPartAnim = 0; syncKn0InPlace(); } },
+                { atSec: 5.90, fn: () => { local.kn0HlPartAnim = 2; syncKn0InPlace(); } },
+                { atSec: 6.95, fn: () => { local.kn0HlPartAnim = -1; syncKn0InPlace(); } }
               ]
             })
           ];
         }
-        // Single seamless MP3 kn0_full (10.69s)
+        // Single seamless MP3 kn0_shape_full (15.17s):
+        // "这4块彩纸的形状并不完全相同。(0.10..2.70) 我们用同样大小的小方格来比较它们的面积。(3.28..6.35)
+        //  你看，每一块都占4个小方格。(6.96..9.30) 原来，平均分不要求形状相同，只要求每一份的大小相等。(9.87..14.60)"
         return [
-          cueObj('kn0_full', {
-            postHoldMs: 280,
-            onEnter: () => { local.kn0HlPartAnim = 0; syncKn0InPlace(); },
+          cueObj('kn0_shape_full', {
+            postHoldMs: 380,
+            onEnter: () => { local.kn0HlPartAnim = 10; syncKn0InPlace(); }, // highlight 2 squares
             subCues: [
-              // 甲和乙都分成了4份 (0.09..1.69s)
-              { atSec: 0.25, fn: () => { local.kn0HlPartAnim = 1; syncKn0InPlace(); } },
-              { atSec: 0.45, fn: () => { local.kn0HlPartAnim = 2; syncKn0InPlace(); } },
-              { atSec: 0.65, fn: () => { local.kn0HlPartAnim = 3; syncKn0InPlace(); } },
-              { atSec: 0.85, fn: () => { local.kn0HlPartAnim = 4; syncKn0InPlace(); } },
-              { atSec: 1.08, fn: () => { local.kn0HlPartAnim = 5; syncKn0InPlace(); } },
-              { atSec: 1.30, fn: () => { local.kn0HlPartAnim = 6; syncKn0InPlace(); } },
-              { atSec: 1.52, fn: () => { local.kn0HlPartAnim = 7; syncKn0InPlace(); } },
-              // 但是甲的每一份大小不同 (2.02..3.78s)
-              { atSec: 2.00, fn: () => { local.kn0HlPartAnim = -1; local.kn0OverlapAAnim = 1; syncKn0InPlace(); } },
-              { atSec: 2.95, fn: () => { local.kn0OverlapAAnim = 2; syncKn0InPlace(); } },
-              // 乙的每一份都一样大 (3.96..5.33s)
-              { atSec: 3.95, fn: () => { local.kn0OverlapBAnim = 1; syncKn0InPlace(); } },
-              { atSec: 4.65, fn: () => { local.kn0OverlapBAnim = 2; syncKn0InPlace(); } },
-              // 只有平均分成4份，每一份才都是原来整体的四分之一 (5.83..10.15s)
-              { atSec: 5.82, fn: () => { local.kn0RestoreBAnim = 1; syncKn0InPlace(); } },
-              { atSec: 7.62, fn: () => { local.kn0RestoreBAnim = 2; syncKn0InPlace(); } }
+              { atSec: 1.45, fn: () => { local.kn0HlPartAnim = 11; syncKn0InPlace(); } }, // highlight 2 strips
+              // Progressively draw 4x4 grid lines on original square
+              { atSec: 3.30, fn: () => { local.kn0HlPartAnim = -1; local.kn0GridStageAnim = 1; syncKn0InPlace(); } },
+              { atSec: 4.35, fn: () => { local.kn0GridStageAnim = 2; syncKn0InPlace(); } },
+              // Sequentially highlight all 4 pieces (each 4 small squares!)
+              { atSec: 6.95, fn: () => { local.kn0HlPartAnim = 0; syncKn0InPlace(); } },
+              { atSec: 7.65, fn: () => { local.kn0HlPartAnim = 1; syncKn0InPlace(); } },
+              { atSec: 8.30, fn: () => { local.kn0HlPartAnim = 2; syncKn0InPlace(); } },
+              { atSec: 8.95, fn: () => { local.kn0HlPartAnim = 3; syncKn0InPlace(); } },
+              // Reveal 1/4 inside all 4 pieces + takeaway line!
+              {
+                atSec: 9.88,
+                fn: () => {
+                  local.kn0HlPartAnim = -1;
+                  local.kn0ShowQuartersAnim = true;
+                  local.kn0ShowConclAnim = true;
+                  syncKn0InPlace();
+                }
+              }
             ]
           })
         ];
@@ -3274,7 +3264,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         local.feedback = { ok: true, head: '回答正确！', msg: '' };
         if (local.explained[stepKey]) {
           local.knDone[sub] = true;
-          if (sub === 0) local.kn0RestoreBAnim = 2;
+          if (sub === 0) { local.kn0GridStageAnim = 2; local.kn0ShowQuartersAnim = true; local.kn0ShowConclAnim = true; }
           if (sub === 1) { local.kn1ShowUnitsAnim = true; local.kn1CountAnim = 3; local.kn1ShowEqAnim = true; local.kn1GlowBlueAnim = true; }
           if (sub === 2) { local.kn2CopyShowAnim = true; local.kn2CopyMovedAnim = true; local.kn2ShowConclAnim = true; }
           if (sub === 2) finalizeStepDone(4);

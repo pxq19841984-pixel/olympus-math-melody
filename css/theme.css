@@ -2422,7 +2422,8 @@ button {
 .keypad-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 29, 50, 0.22);
+  background: rgba(15, 29, 50, 0.08);
+  pointer-events: none;
   z-index: 80;
 }
 
@@ -2538,8 +2539,23 @@ body.keypad-is-open .duo-shell {
   line-height: 1.15;
 }
 
+@keyframes keyNextNudge {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.72); }
+  45% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
 .key-btn.key-submit.is-next-mode {
-  font-size: 18px;
+  font-size: 16.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  border-color: #93C5FD;
+  color: #FFFFFF;
+}
+
+.key-btn.key-submit.is-next-nudge {
+  animation: keyNextNudge 0.62s cubic-bezier(0.22, 1, 0.36, 1) 2;
 }
 
 .key-submit-sub {
@@ -11496,6 +11512,18 @@ body.keypad-is-open .duo-main {
 .f1-kn-strip-piece {
   transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
   will-change: transform;
+}
+
+.f1-kn0-grid-line {
+  stroke-dasharray: 168;
+  stroke-dashoffset: 168;
+  opacity: 0;
+  transition: stroke-dashoffset 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.f1-kn0-grid-line.is-drawn {
+  stroke-dashoffset: 0;
+  opacity: 1;
 }
 
 .f1-kn2-copy {

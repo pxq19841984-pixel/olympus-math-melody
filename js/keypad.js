@@ -1,7 +1,13 @@
-// Built-in Classical Floating Numeric Keypad Controller
-// Prevents iPhone/iPad native keyboard from popping up and obscuring math visuals.
+// Built-in Classical Floating Numeric Keypad Controller (v2 — Zero-Friction Dual-Path Input)
+// 1. When another empty blank remains (e.g. 分母 -> 分子), the primary action key transforms into a bold,
+//    unmistakable "填分子 →" / "填分母 →" / "下一空 →" button with a gentle attention pulse right after typing.
+// 2. Backdrop does NOT swallow taps on other math blanks or "检查": tapping directly on the numerator box
+//    or "检查" works in ONE single tap without closing & re-opening the keypad!
 
-import { audio } from './audio.js?v=213';
+import { audio } from './audio.js?v=214';
+
+const BLANK_SELECTOR =
+  'button.duo-inline-blank:not(:disabled), button.duo-vdiv-blank:not(:disabled), button.f1-ex1-inline-box:not(:disabled), button.f1-frac-box:not(:disabled)';
 
 class ClassicalKeypad {
   constructor() {
@@ -11,6 +17,7 @@ class ClassicalKeypad {
     this.closeBtn = document.getElementById('keypad-close');
     this.submitBtn = this.el ? this.el.querySelector('[data-key="submit"]') : null;
 
+    this.isOpen = false;
     this.value = '';
     this.replaceNext = false;
     this.maxLen = 10;
@@ -34,7 +41,14 @@ class ClassicalKeypad {
     });
 
     this.closeBtn?.addEventListener('click', () => this.close());
-    this.backdrop?.addEventListener('click', () => this.close());
+
+    // Smart outside-click handler: lets taps on OTHER blanks or "检查" work in 1 tap instead of swallowing them!
+    document.addEventListener('click', (e) => {
+      if (!this.isOpen) return;
+      if (this.el.contains(e.target)) return;
+      if (e.target.closest(`${BLANK_SELECTOR}, #btn-duo-check, #btn-duo-next`)) return;
+      this.close();
+    });
   }
 
   _captureAnchorAttr(el) {
@@ -57,9 +71,8 @@ class ClassicalKeypad {
 
   _findNextBlank() {
     if (!this.anchorEl) return null;
-    const allBlanks = Array.from(
-      document.querySelectorAll('button.duo-inline-blank:not(:disabled), button.duo-vdiv-blank:not(:disabled), button.f1-ex1-inline-box:not(:disabled), button.f1-frac-box:not(:disabled)')
-    ).filter((el) => el.offsetParent !== null);
+    const allBlanks = Array.from(document.querySelectorAll(BLANK_SELECTOR))
+      .filter((el) => el.offsetParent !== null);
     if (allBlanks.length <= 1) return null;
 
     const curIdx = allBlanks.findIndex((el) => this._isCurrentAnchor(el));
@@ -74,7 +87,7 @@ class ClassicalKeypad {
         return allBlanks[i];
       }
     }
-    // Priority 2: Wrap around to any earlier empty blank BEFORE current blank (e.g. filled row 2 first)
+    // Priority 2: Wrap around to any earlier empty blank BEFORE current blank (e.g. filled 分母 -> jump to 分子!)
     for (let i = 0; i < Math.max(0, curIdx); i += 1) {
       if (!this._isCurrentAnchor(allBlanks[i]) && isEmpty(allBlanks[i])) {
         return allBlanks[i];
@@ -83,21 +96,30 @@ class ClassicalKeypad {
     return null;
   }
 
-  _syncSubmitBtn() {
+  _syncSubmitBtn(nudge = false) {
     if (!this.submitBtn) return;
-    const hasNext = Boolean(this._findNextBlank());
-    if (hasNext) {
+    const nextBlank = this._findNextBlank();
+    if (nextBlank) {
+      const lbl = (nextBlank.getAttribute('aria-label') || '').trim();
+      const nextText = lbl === '分子'
+        ? '填分子 →'
+        : (lbl === '分母' ? '填分母 →' : '下一空 →');
       this.submitBtn.classList.add('is-next-mode');
-      this.submitBtn.innerHTML = '<span>确认</span><span class="key-submit-sub">下一个 →</span>';
+      this.submitBtn.textContent = nextText;
+      if (nudge && this.value.length > 0) {
+        this.submitBtn.classList.remove('is-next-nudge');
+        void this.submitBtn.offsetWidth;
+        this.submitBtn.classList.add('is-next-nudge');
+      }
     } else {
-      this.submitBtn.classList.remove('is-next-mode');
-      this.submitBtn.textContent = '确认';
+      this.submitBtn.classList.remove('is-next-mode', 'is-next-nudge');
+      this.submitBtn.textContent = '完成';
     }
   }
 
   open({ value = '', maxLen = 10, allowX = false, anchorEl = null, onChange, onSubmit, onClose }) {
+    this.isOpen = true;
     this.value = String(value || '');
-    // Re-entering a filled box replaces the previous answer on the very first digit typed
     this.replaceNext = this.value.length > 0;
     this.maxLen = maxLen;
     this.allowX = allowX;
@@ -114,16 +136,16 @@ class ClassicalKeypad {
     }
 
     this._renderDisplay();
-    this._syncSubmitBtn();
+    this._syncSubmitBtn(false);
     document.body.classList.add('keypad-is-open');
-    this.backdrop.classList.remove('hidden');
+    this.backdrop?.classList.remove('hidden');
     this.el.classList.remove('hidden');
 
     if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
       requestAnimationFrame(() => {
         const keypadH = this.el.offsetHeight || 295;
         const visibleBottom = window.innerHeight - keypadH - 18;
-        const focusCard = anchorEl.closest('.duo-dual-card, .duo-adjust-item, .duo-method-card, .duo-pattern-card, .duo-vdiv-card, .f1-ex1-compare, .f1-frac-input-card') || anchorEl;
+        const focusCard = anchorEl.closest('.duo-dual-card, .duo-adjust-item, .duo-method-card, .duo-pattern-card, .duo-vdiv-card, .f1-ex1-compare, .f1-frac-input-card, .f1-pr3-input-card') || anchorEl;
         const cardRect = focusCard.getBoundingClientRect();
         const btnRect = anchorEl.getBoundingClientRect();
 
@@ -143,9 +165,12 @@ class ClassicalKeypad {
   }
 
   close() {
+    if (!this.isOpen) return;
+    this.isOpen = false;
     document.body.classList.remove('keypad-is-open');
-    this.backdrop.classList.add('hidden');
-    this.el.classList.add('hidden');
+    this.backdrop?.classList.add('hidden');
+    this.el?.classList.add('hidden');
+    this.submitBtn?.classList.remove('is-next-nudge');
     this.replaceNext = false;
     this.anchorEl = null;
     this._anchorAttr = null;
@@ -202,7 +227,6 @@ class ClassicalKeypad {
         this.value = key;
         this.replaceNext = false;
       } else if (this.value.length < this.maxLen) {
-        // Prevent awkward leading double zeros like "00"
         if (this.value === '0') {
           this.value = key;
         } else {
@@ -215,7 +239,7 @@ class ClassicalKeypad {
     if (typeof this.onChange === 'function') {
       this.onChange(this.value);
     }
-    this._syncSubmitBtn();
+    this._syncSubmitBtn(/^[0-9]$/.test(key));
   }
 }
 
