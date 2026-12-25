@@ -1,0 +1,625 @@
+// ============================================================================
+// OLYMPUS EDITORIAL ILLUSTRATION — Standard Asset Library (v1.0)
+// Locked Visual Standard (Turn 7/8 Master Style Sheet):
+//   "现代日韩绘本感 × 编辑式扁平插画 × 生活化数学科普"
+//   - Matte flat large color blocks, NO heavy black outlines, local fine line accents only
+//   - Relaxed storybook proportions (NOT toddler bobbleheads, NO eyes/mouths on objects)
+//   - Locked 8-color harmonious editorial palette:
+//       森林绿 #27966D | 晴空蓝 #5996C9 | 暖金黄 #F1BD49 | 珊瑚橙 #E46B4D
+//       墨青蓝 #26374E | 麦芽色 #E5B477 | 可可棕 #91613F | 暖奶白 #FAF1DD
+//   - Strictly reusable across ALL lessons & overview gallery.html!
+// ============================================================================
+
+export const EDITORIAL_PALETTE = {
+  forestGreen: '#27966D',
+  skyBlue:     '#5996C9',
+  warmGold:    '#F1BD49',
+  coralOrange: '#E46B4D',
+  inkNavy:     '#26374E',
+  maltTan:     '#E5B477',
+  cocoaBrown:  '#91613F',
+  warmCream:   '#FAF1DD',
+  softIce:     '#DCEBF5',
+  softWater:   '#9EC6E3',
+  softPeach:   '#F6C9A5',
+  softClay:    '#F3E6CE'
+};
+
+/* ----------------------------------------------------------------------------
+   1. MOONCAKE (Exact Turn 7 Master Style: Matte honey-gold scalloped pastry,
+      delicate cocoa petal line-art, ZERO heavy shadow, ZERO 3D gradient!)
+   ---------------------------------------------------------------------------- */
+export function buildEditorialScallopPath(cx, cy, rInner = 69, rOuter = 74.5, lobes = 14) {
+  const pts = [];
+  for (let i = 0; i < lobes; i += 1) {
+    const a0 = (i * 2 * Math.PI) / lobes;
+    const aMid = ((i + 0.5) * 2 * Math.PI) / lobes;
+    const a1 = ((i + 1) * 2 * Math.PI) / lobes;
+    const x0 = cx + rInner * Math.cos(a0);
+    const y0 = cy + rInner * Math.sin(a0);
+    const xc = cx + (rOuter + 3.2) * Math.cos(aMid);
+    const yc = cy + (rOuter + 3.2) * Math.sin(aMid);
+    const x1 = cx + rInner * Math.cos(a1);
+    const y1 = cy + rInner * Math.sin(a1);
+    if (i === 0) pts.push(`M ${x0.toFixed(2)} ${y0.toFixed(2)}`);
+    pts.push(`Q ${xc.toFixed(2)} ${yc.toFixed(2)} ${x1.toFixed(2)} ${y1.toFixed(2)}`);
+  }
+  pts.push('Z');
+  return pts.join(' ');
+}
+
+export function renderEditorialMooncakeSVG({ cutStage = 0, hlQ = false, id = 'ex1-mc-svg' } = {}) {
+  const cx = 130, cy = 104;
+  const rimPath = buildEditorialScallopPath(cx, cy, 68, 74, 14);
+  // Hand-drawn relaxed floral petal motifs matching Turn 7 mooncake
+  const outerPetals = Array.from({ length: 8 }, (_, i) => {
+    const deg = i * 45 + 15;
+    return `
+      <g transform="rotate(${deg} ${cx} ${cy})">
+        <path d="M ${cx - 11} ${cy - 44} Q ${cx} ${cy - 60} ${cx + 11} ${cy - 44} Q ${cx + 5} ${cy - 28} ${cx} ${cy - 22} Q ${cx - 5} ${cy - 28} ${cx - 11} ${cy - 44} Z"
+          fill="none" stroke="#91613F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M ${cx} ${cy - 34} L ${cx} ${cy - 46}" stroke="#91613F" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+    `;
+  }).join('');
+
+  const centerDots = [
+    [0, 0], [8, -2], [-8, 2], [3, 8], [-4, -8], [7, 6], [-7, -5]
+  ].map(([dx, dy]) => `<circle cx="${cx + dx}" cy="${cy + dy}" r="1.9" fill="#91613F"/>`).join('');
+
+  return `
+    <svg class="f2-mooncake-svg" ${id ? `id="${id}"` : ''} viewBox="0 0 260 208" role="img" aria-label="一家四口平均分成4份的现代绘本风格月饼">
+      <defs>
+        <clipPath id="edMcClip_${id}">
+          <path d="${rimPath}"/>
+        </clipPath>
+      </defs>
+
+      <!-- Subtle soft flat-editorial offset mat under pastry -->
+      <path d="${rimPath}" transform="translate(3, 5)" fill="#E5B477" opacity="0.28"/>
+
+      <!-- Pure matte warm honey-gold scalloped pastry (NO heavy outline, NO 3D gloss!) -->
+      <path d="${rimPath}" fill="#EAA53B"/>
+      <circle cx="${cx}" cy="${cy}" r="60" fill="#F1BD49" opacity="0.52"/>
+
+      <!-- Delicate cocoa-brown hand-drawn floral relief (ZERO grids!) -->
+      <circle cx="${cx}" cy="${cy}" r="57" fill="none" stroke="#91613F" stroke-width="1.6" stroke-dasharray="10 4 6 4" stroke-linecap="round" opacity="0.65"/>
+      ${outerPetals}
+      <circle cx="${cx}" cy="${cy}" r="16" fill="#EAA53B" stroke="#91613F" stroke-width="1.7" stroke-dasharray="6 3" opacity="0.85"/>
+      ${centerDots}
+
+      <!-- Top-right 1/4 highlight clipped cleanly to scalloped rim -->
+      <g id="ex1-mc-hl" clip-path="url(#edMcClip_${id})" style="opacity:${hlQ ? 1 : 0};transition:opacity 0.35s ease;">
+        <rect x="${cx}" y="${cy - 82}" width="84" height="82" fill="rgba(89,150,201,0.72)"/>
+        <path d="M ${cx} ${cy} L ${cx} ${cy - 78} A 78 78 0 0 1 ${cx + 78} ${cy} Z" fill="none" stroke="#26374E" stroke-width="2.4" opacity="0.65"/>
+      </g>
+
+      <!-- 2 crisp divider lines drawn sequentially -->
+      <g clip-path="url(#edMcClip_${id})" stroke="#FAF1DD" stroke-width="3.2" stroke-linecap="round">
+        <line id="ex1-cut-v" class="f2-draw-line ${cutStage >= 1 ? 'is-drawn' : ''}" x1="${cx}" y1="${cy - 80}" x2="${cx}" y2="${cy + 80}"/>
+        <line id="ex1-cut-h" class="f2-draw-line ${cutStage >= 2 ? 'is-drawn' : ''}" x1="${cx - 80}" y1="${cy}" x2="${cx + 80}" y2="${cy}"/>
+      </g>
+    </svg>
+  `;
+}
+
+/* ----------------------------------------------------------------------------
+   2. EARTH GLOBE (Exact Turn 7 Master Style: Matte sky-blue ocean circle,
+      matte forest-green realistic continents, ZERO 3D sphere shading/gloss!)
+   ---------------------------------------------------------------------------- */
+export function renderEditorialEarthSVG({ auraOn = false, rotating = true, uid = 'edEarth' } = {}) {
+  return `
+    <svg class="f2-globe-svg" viewBox="0 0 180 156" role="img" aria-label="现代绘本风格蓝色地球">
+      <defs>
+        <clipPath id="${uid}Clip">
+          <circle cx="90" cy="78" r="64"/>
+        </clipPath>
+      </defs>
+
+      <!-- Outer golden whole-surface aura during verification -->
+      <circle id="pr1-aura" cx="90" cy="78" r="70" fill="none" stroke="#F1BD49" stroke-width="3.2" stroke-dasharray="6 4"
+        style="opacity:${auraOn ? 1 : 0};transition:opacity 0.35s ease;"/>
+
+      <!-- Pure flat matte sky-blue ocean (NO stroke, NO 3D gloss, NO white bottom!) -->
+      <circle cx="90" cy="78" r="64" fill="#5996C9"/>
+
+      <!-- Crisp flat matte forest-green realistic continents -->
+      <g clip-path="url(#${uid}Clip)">
+        <g class="${rotating ? 'f2-earth-spin' : ''}">
+          ${[0, 260].map((ox) => `
+            <g transform="translate(${ox}, 0)" fill="#27966D">
+              <!-- North America -->
+              <path d="M 16 32 Q 30 25 48 30 Q 57 37 50 47 L 43 52 Q 40 60 33 61 L 26 53 Q 16 45 16 32 Z"/>
+              <!-- Greenland -->
+              <path d="M 56 21 Q 66 18 72 25 Q 68 32 58 29 Z"/>
+              <!-- South America -->
+              <path d="M 43 67 Q 55 65 63 76 Q 64 90 54 103 L 47 116 Q 42 114 43 96 Q 38 80 43 67 Z"/>
+              <!-- Europe -->
+              <path d="M 96 29 Q 112 24 123 32 Q 122 42 110 46 Q 97 46 94 37 Z"/>
+              <!-- Africa -->
+              <path d="M 94 50 Q 110 48 124 55 Q 130 67 123 82 L 114 102 Q 105 107 101 92 L 98 76 Q 89 64 94 50 Z"/>
+              <!-- Madagascar -->
+              <path d="M 126 88 Q 130 87 130 95 Q 126 95 126 88 Z"/>
+              <!-- Asia -->
+              <path d="M 122 27 Q 156 21 192 28 Q 206 37 197 49 L 184 56 Q 177 67 167 66 L 159 58 Q 150 65 144 57 L 131 52 Q 120 42 122 27 Z"/>
+              <!-- SE Asia / Japan islands -->
+              <path d="M 196 47 Q 202 45 202 53 Q 196 54 196 47 Z"/>
+              <path d="M 172 71 Q 185 71 188 76 Q 174 78 172 71 Z"/>
+              <!-- Australia -->
+              <path d="M 183 88 Q 201 83 214 92 Q 213 105 198 108 Q 183 102 183 88 Z"/>
+            </g>
+          `).join('')}
+        </g>
+      </g>
+    </svg>
+  `;
+}
+
+/* ----------------------------------------------------------------------------
+   3. INSPECTION ROVER ROBOT (Exact Turn 7 Master Style: Cream chassis,
+      ink-navy camera head visor, 4 chunky ink-navy wheels, gold antenna + ticks!)
+   ---------------------------------------------------------------------------- */
+export function renderEditorialRoverGroup({ x = 0, y = 0, scale = 1, id = '', clickable = false, cls = '' } = {}) {
+  return `
+    <g ${id ? `id="${id}"` : ''} class="${cls}" transform="translate(${x}, ${y}) scale(${scale})" ${clickable ? 'style="cursor:pointer;"' : ''}>
+      <!-- Antenna with warm gold orb + 3 ink-navy spark ticks -->
+      <line x1="20" y1="-22" x2="20" y2="-35" stroke="#26374E" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="20" cy="-38" r="4.2" fill="#F1BD49"/>
+      <line x1="27" y1="-44" x2="30" y2="-47" stroke="#26374E" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="30" y1="-39" x2="34" y2="-39" stroke="#26374E" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="27" y1="-34" x2="30" y2="-32" stroke="#26374E" stroke-width="1.8" stroke-linecap="round"/>
+
+      <!-- Main rounded cream body + sky-blue top accent -->
+      <path d="M -22 -14 Q -18 -24 2 -24 L 22 -24 Q 28 -24 28 -14 L 28 -4 L -24 -4 Z" fill="#F3E6CE"/>
+      <path d="M -6 -24 L 20 -24 Q 26 -24 27 -18 L -8 -18 Z" fill="#5996C9"/>
+      <!-- Front sloped visor accent -->
+      <polygon points="-16,-14 -4,-14 -8,-8 -18,-8" fill="#5996C9"/>
+      <!-- 3 angled side vent slots -->
+      <line x1="12" y1="-14" x2="10" y2="-9" stroke="#26374E" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="17" y1="-14" x2="15" y2="-9" stroke="#26374E" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="22" y1="-14" x2="20" y2="-9" stroke="#26374E" stroke-width="1.8" stroke-linecap="round"/>
+
+      <!-- Neck + angled camera head (ink-navy visor + crisp white lens ring) -->
+      <rect x="-12" y="-31" width="7" height="9" rx="2" fill="#26374E"/>
+      <path d="M -25 -42 Q -25 -47 -18 -47 L 0 -46 Q 6 -46 6 -40 L 5 -31 Q 5 -27 -1 -27 L -20 -28 Q -25 -28 -25 -34 Z" fill="#F3E6CE"/>
+      <rect x="-22" y="-44" width="21" height="13" rx="4" fill="#26374E"/>
+      <circle cx="-13" cy="-37.5" r="4.3" fill="none" stroke="#FAF1DD" stroke-width="1.8"/>
+      <circle cx="-13" cy="-37.5" r="1.5" fill="#5996C9"/>
+      <circle cx="-5.5" cy="-39.5" r="1.3" fill="#FAF1DD"/>
+
+      <!-- Lower ink-navy chassis bar -->
+      <rect x="-26" y="-6" width="54" height="7" rx="3" fill="#26374E"/>
+
+      <!-- Chunky wheels (cream hub + ink-navy tire) -->
+      <circle cx="-18" cy="1" r="9.5" fill="#26374E"/>
+      <circle cx="-18" cy="1" r="4.2" fill="#F3E6CE"/>
+      <circle cx="-18" cy="1" r="1.8" fill="#26374E"/>
+      <circle cx="0" cy="2" r="9.5" fill="#26374E"/>
+      <circle cx="0" cy="2" r="4.2" fill="#F3E6CE"/>
+      <circle cx="0" cy="2" r="1.8" fill="#26374E"/>
+      <circle cx="21" cy="1" r="9.5" fill="#26374E"/>
+      <circle cx="21" cy="1" r="4.2" fill="#F3E6CE"/>
+      <circle cx="21" cy="1" r="1.8" fill="#26374E"/>
+    </g>
+  `;
+}
+
+/* ----------------------------------------------------------------------------
+   4. WOODEN FENCE (Exact Turn 7 Master Style: Organic hand-cut wheat planks,
+      warm honey horizontal rails, light woodgrain ticks, cocoa nail dots!)
+   ---------------------------------------------------------------------------- */
+export function renderEditorialFenceSVG({ width = 220, height = 110 } = {}) {
+  const planks = [
+    { x: 18, top: 14, w: 26, tilt: -1.5 },
+    { x: 54, top: 20, w: 26, tilt: 0.8 },
+    { x: 92, top: 11, w: 27, tilt: -0.6 },
+    { x: 130, top: 22, w: 25, tilt: 1.2 },
+    { x: 166, top: 14, w: 26, tilt: -0.8 }
+  ];
+  return `
+    <svg viewBox="0 0 212 110" width="${width}" height="${height}" role="img" aria-label="手绘风格木质围栏">
+      <!-- Two warm honey-ochre horizontal rails behind planks -->
+      <rect x="6" y="42" width="200" height="12" rx="4" fill="#E5A23E"/>
+      <rect x="6" y="76" width="200" height="12" rx="4" fill="#E5A23E"/>
+      <!-- 5 organic wheat-cream pointed planks -->
+      ${planks.map((p) => {
+        const cx = p.x + p.w / 2;
+        return `
+          <g transform="rotate(${p.tilt} ${cx} 65)">
+            <path d="M ${p.x + 2} 102 L ${p.x} ${p.top + 14} L ${cx} ${p.top} L ${p.x + p.w} ${p.top + 13} L ${p.x + p.w - 1} 102 Q ${cx} 104 ${p.x + 2} 102 Z" fill="#F6D9A5"/>
+            <line x1="${cx - 3}" y1="${p.top + 12}" x2="${cx - 4}" y2="${p.top + 28}" stroke="#C8934A" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+            <line x1="${cx + 4}" y1="${p.top + 18}" x2="${cx + 3}" y2="${p.top + 32}" stroke="#C8934A" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+            <circle cx="${cx}" cy="48" r="2.1" fill="#91613F"/>
+            <circle cx="${cx}" cy="82" r="2.1" fill="#91613F"/>
+          </g>
+        `;
+      }).join('')}
+    </svg>
+  `;
+}
+
+/* ----------------------------------------------------------------------------
+   5. PLASTIC BOTTLE & SODA CAN (Exact Turn 7 Master Style — NO outlines,
+      matte editorial blocks, NO brand logos!)
+   ---------------------------------------------------------------------------- */
+export function renderEditorialBottleSVG({ variant = 'blue', size = 58, cls = '', id = '' } = {}) {
+  // variant: 'blue' (蓝色塑料瓶) | 'clear' (透明塑料瓶)
+  const capFill = variant === 'blue' ? '#3B74B2' : '#7E9DB8';
+  const bodyTop = variant === 'blue' ? '#D6EAF8' : '#EEF3F7';
+  const liquid  = variant === 'blue' ? '#5996C9' : '#D5E2EB';
+  const ribCol  = variant === 'blue' ? '#3B74B2' : '#A9BCCC';
+  const h = Math.round(size * 1.38);
+  return `
+    <svg ${id ? `id="${id}"` : ''} class="${cls}" viewBox="0 0 64 88" width="${size}" height="${h}" role="img" aria-label="${variant === 'blue' ? '蓝色塑料瓶' : '透明塑料瓶'}">
+      <!-- Ridged cap -->
+      <rect x="21" y="4" width="22" height="10" rx="3" fill="${capFill}"/>
+      <g stroke="#FAF1DD" stroke-width="1.1" opacity="0.48">
+        <line x1="25" y1="6" x2="25" y2="12"/>
+        <line x1="29" y1="6" x2="29" y2="12"/>
+        <line x1="33" y1="6" x2="33" y2="12"/>
+        <line x1="37" y1="6" x2="37" y2="12"/>
+      </g>
+      <!-- Neck collar -->
+      <rect x="23" y="14" width="18" height="4" rx="1.5" fill="${bodyTop}"/>
+      <!-- Bottle silhouette (matte flat editorial, scalloped feet at bottom) -->
+      <path d="M 23 18 C 16 23, 12 29, 12 37 L 12 76 C 12 81, 16 84, 21 84 C 24 84, 26 82, 32 82 C 38 82, 40 84, 43 84 C 48 84, 52 81, 52 76 L 52 37 C 52 29, 48 23, 41 18 Z" fill="${bodyTop}"/>
+      <!-- Filled liquid body -->
+      <path d="M 12 37 Q 32 33 52 37 L 52 76 C 52 81, 48 84, 43 84 C 40 84, 38 82, 32 82 C 26 82, 24 84, 21 84 C 16 84, 12 81, 12 76 Z" fill="${liquid}"/>
+      <!-- Subtle horizontal bottle ribs -->
+      <path d="M 14 48 Q 32 51 50 48" fill="none" stroke="${ribCol}" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+      <path d="M 14 58 Q 32 61 50 58" fill="none" stroke="${ribCol}" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+      <path d="M 14 68 Q 32 71 50 68" fill="none" stroke="${ribCol}" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+      <!-- Soft vertical reflection highlight -->
+      <rect x="17" y="34" width="4.5" height="36" rx="2.2" fill="#FFFFFF" opacity="0.34"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialCanSVG({ size = 54, cls = '', id = '' } = {}) {
+  const h = Math.round(size * 1.24);
+  return `
+    <svg ${id ? `id="${id}"` : ''} class="${cls}" viewBox="0 0 64 80" width="${size}" height="${h}" role="img" aria-label="金属易拉罐">
+      <!-- Bottom metallic rim -->
+      <path d="M 16 68 L 48 68 L 44 74 Q 32 76 20 74 Z" fill="#B5BDC3"/>
+      <!-- Coral-red can cylinder (exact Turn 7 master palette!) -->
+      <path d="M 14 17 Q 14 12 20 11 L 44 11 Q 50 12 50 17 L 50 65 Q 50 70 44 71 L 20 71 Q 14 70 14 65 Z" fill="#E46B4D"/>
+      <!-- Sweeping cream decorative wave ribbon (NO brand logo) -->
+      <path d="M 14 49 Q 28 45 50 31 L 50 42 Q 30 55 14 58 Z" fill="#FAF1DD" opacity="0.92"/>
+      <!-- Top metallic rim & pull-tab hint -->
+      <ellipse cx="32" cy="11.5" rx="16.5" ry="3.8" fill="#C7CFD4"/>
+      <ellipse cx="32" cy="11.5" rx="11.5" ry="2.1" fill="#9DA7AE"/>
+      <rect x="29" y="10.2" width="6.5" height="2.4" rx="1.2" fill="#E6ECEF"/>
+      <!-- Matte reflection -->
+      <rect x="18" y="19" width="4" height="42" rx="2" fill="#FFFFFF" opacity="0.22"/>
+    </svg>
+  `;
+}
+
+/* ----------------------------------------------------------------------------
+   6. FACETED EDITORIAL GEMS (Lesson 3 EX2 & KN — matte editorial facets in
+      Sky Blue #5996C9 & Warm Gold #F1BD49, clearly varying sizes!)
+   ---------------------------------------------------------------------------- */
+export function renderEditorialGemSVG({ color = 'blue', scale = 1, size = 54, id = '', cls = '' } = {}) {
+  const isBlue = color === 'blue';
+  const topCol   = isBlue ? '#90C2E7' : '#FBE08B';
+  const midCol   = isBlue ? '#5996C9' : '#F1BD49';
+  const darkCol  = isBlue ? '#3C75A8' : '#D5982B';
+  const deepCol  = isBlue ? '#2B5982' : '#B57B1B';
+  const w = Math.round(size * scale);
+  const h = Math.round(size * 0.92 * scale);
+  return `
+    <svg ${id ? `id="${id}"` : ''} class="${cls}" viewBox="0 0 64 58" width="${w}" height="${h}" role="img" aria-label="${isBlue ? '蓝色宝石' : '金色宝石'}">
+      <!-- Crown left / center / right facets -->
+      <polygon points="16,10 48,10 58,24 6,24" fill="${topCol}"/>
+      <polygon points="16,10 26,24 6,24" fill="${midCol}" opacity="0.72"/>
+      <polygon points="48,10 58,24 38,24" fill="${darkCol}" opacity="0.62"/>
+      <polygon points="22,10 42,10 38,24 26,24" fill="#FFFFFF" opacity="0.28"/>
+      <!-- Pavilion facets -->
+      <polygon points="6,24 26,24 32,53" fill="${midCol}"/>
+      <polygon points="26,24 38,24 32,53" fill="${darkCol}"/>
+      <polygon points="38,24 58,24 32,53" fill="${deepCol}"/>
+      <!-- Crisp minimal inner facet glints -->
+      <polygon points="19,12 26,12 22,19" fill="#FFFFFF" opacity="0.52"/>
+    </svg>
+  `;
+}
+
+/* ----------------------------------------------------------------------------
+   7. EDITORIAL BUTTERFLIES (Lesson 3 EX3 — matte flat color blocks, zero outline!)
+   ---------------------------------------------------------------------------- */
+export function renderEditorialButterflySVG({ color = 'blue', size = 48, id = '', cls = '' } = {}) {
+  const isBlue = color === 'blue';
+  const wingMain = isBlue ? '#5996C9' : '#F1BD49';
+  const wingSub  = isBlue ? '#8CC0E6' : '#F8D87B';
+  const wingDot  = isBlue ? '#FAF1DD' : '#E46B4D';
+  return `
+    <svg ${id ? `id="${id}"` : ''} class="${cls}" viewBox="0 0 64 52" width="${size}" height="${Math.round(size * 0.82)}" role="img" aria-label="${isBlue ? '蓝色蝴蝶' : '黄色蝴蝶'}">
+      <!-- Upper wings -->
+      <path d="M 32 24 C 24 6, 4 6, 7 22 C 9 30, 21 31, 32 27 Z" fill="${wingMain}"/>
+      <path d="M 32 24 C 40 6, 60 6, 57 22 C 55 30, 43 31, 32 27 Z" fill="${wingMain}"/>
+      <!-- Lower wings -->
+      <path d="M 32 27 C 21 29, 10 37, 15 44 C 20 49, 29 44, 32 34 Z" fill="${wingSub}"/>
+      <path d="M 32 27 C 43 29, 54 37, 49 44 C 44 49, 35 44, 32 34 Z" fill="${wingSub}"/>
+      <!-- Soft wing spots -->
+      <circle cx="17" cy="19" r="3.4" fill="${wingDot}" opacity="0.72"/>
+      <circle cx="47" cy="19" r="3.4" fill="${wingDot}" opacity="0.72"/>
+      <!-- Ink-navy body & delicate antennae -->
+      <rect x="29.6" y="16" width="4.8" height="23" rx="2.4" fill="#26374E"/>
+      <path d="M 31 17 Q 27 9 23 8" fill="none" stroke="#26374E" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M 33 17 Q 37 9 41 8" fill="none" stroke="#26374E" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+/* ----------------------------------------------------------------------------
+   8. STORYBOOK EXPLORER HIKERS (Lesson 3 PR1 — Exact Turn 7 Master Style!
+      Natural storybook proportions, slight 3/4 front-side stance, outdoor jacket,
+      clear wide-brim hiking hat when hasHat=true, clear chunky backpack +
+      visible shoulder/chest straps when hasPack=true, ZERO hiking poles!)
+   ---------------------------------------------------------------------------- */
+const EXPLORER_STYLES = [
+  { jacket: '#F1BD49', pants: '#26374E', pack: '#27966D', hat: '#E5B477', hair: 'short',   gender: 'm' }, // 1: hat ✓, pack —
+  { jacket: '#E46B4D', pants: '#27966D', pack: '#5996C9', hat: '#E5B477', hair: 'braid',   gender: 'f' }, // 2: hat —, pack ✓
+  { jacket: '#5996C9', pants: '#26374E', pack: '#E46B4D', hat: '#F1BD49', hair: 'bob',     gender: 'f' }, // 3: hat ✓, pack ✓
+  { jacket: '#27966D', pants: '#26374E', pack: '#F1BD49', hat: '#E5B477', hair: 'spiky',   gender: 'm' }, // 4: hat —, pack ✓
+  { jacket: '#F1BD49', pants: '#5996C9', pack: '#27966D', hat: '#E5B477', hair: 'ponytail',gender: 'f' }, // 5: hat —, pack ✓
+  { jacket: '#E46B4D', pants: '#26374E', pack: '#5996C9', hat: '#E5B477', hair: 'short',   gender: 'm' }, // 6: hat ✓, pack —
+  { jacket: '#5996C9', pants: '#91613F', pack: '#27966D', hat: '#E5B477', hair: 'bob',     gender: 'f' }, // 7: hat —, pack —
+  { jacket: '#27966D', pants: '#26374E', pack: '#E46B4D', hat: '#E5B477', hair: 'short',   gender: 'm' }  // 8: hat —, pack ✓
+];
+
+export function renderEditorialExplorerSVG({
+  index = 0,
+  hasHat = false,
+  hasPack = false,
+  hlHat = false,
+  hlPack = false,
+  size = 76,
+  id = ''
+} = {}) {
+  const st = EXPLORER_STYLES[index % EXPLORER_STYLES.length];
+  const h = Math.round(size * 1.32);
+  return `
+    <svg ${id ? `id="${id}"` : ''} viewBox="0 0 88 116" width="${size}" height="${h}" role="img" aria-label="探险队员${hasHat ? '，戴登山帽' : ''}${hasPack ? '，背登山包' : ''}">
+      <!-- Backpack (behind torso on slight 3/4 left-rear side, unmistakable silhouette!) -->
+      ${hasPack ? `
+        <g class="ed-pack-grp ${hlPack ? 'is-hl' : ''}">
+          <!-- Main chunky hiking backpack sticking clearly out on left -->
+          <rect x="8" y="42" width="24" height="36" rx="8" fill="${st.pack}" stroke="${hlPack ? '#F59E0B' : 'none'}" stroke-width="${hlPack ? 3 : 0}"/>
+          <!-- Rolled sleeping pad on top of backpack -->
+          <rect x="10" y="37" width="18" height="7" rx="3.5" fill="#FAF1DD" opacity="0.9"/>
+          <!-- Side pocket detail -->
+          <rect x="10" y="59" width="12" height="12" rx="3.5" fill="#26374E" opacity="0.22"/>
+        </g>
+      ` : ''}
+
+      <!-- Back hair (for braid / bob / ponytail) -->
+      ${st.hair === 'braid' ? `<path d="M 35 28 Q 28 38 30 50 Q 33 52 36 45 Z" fill="#26374E"/>` : ''}
+      ${st.hair === 'bob' ? `<path d="M 33 25 Q 30 37 35 42 L 56 42 Q 61 36 58 25 Z" fill="#26374E"/>` : ''}
+      ${st.hair === 'ponytail' ? `<path d="M 34 25 Q 24 27 25 38 Q 29 41 35 33 Z" fill="#26374E"/>` : ''}
+
+      <!-- Legs & hiking boots (natural storybook stride!) -->
+      <path d="M 36 74 L 31 99 L 41 100 L 45 77 Z" fill="${st.pants}"/>
+      <path d="M 48 74 L 54 99 L 64 98 L 56 74 Z" fill="${st.pants}"/>
+      <!-- Outdoor cargo pocket accent -->
+      <rect x="34" y="83" width="6.5" height="7" rx="1.5" fill="#FAF1DD" opacity="0.22"/>
+      <!-- Hiking boots -->
+      <path d="M 28 98 L 42 98 L 44 106 Q 36 108 26 106 Q 25 101 28 98 Z" fill="#91613F"/>
+      <rect x="26" y="105" width="18" height="3" rx="1.5" fill="#26374E"/>
+      <path d="M 52 98 L 66 98 Q 70 101 69 106 Q 60 108 52 106 Z" fill="#91613F"/>
+      <rect x="52" y="105" width="17.5" height="3" rx="1.5" fill="#26374E"/>
+
+      <!-- Rear arm -->
+      <path d="M 54 47 Q 65 55 66 69 L 59 71 Q 56 60 51 54 Z" fill="${st.jacket}"/>
+      <circle cx="63" cy="72" r="4.2" fill="#F6C9A5"/>
+
+      <!-- Torso: Layered outdoor hiking jacket + cream inner tee -->
+      <path d="M 31 44 Q 33 40 46 40 Q 57 40 59 46 L 61 75 Q 46 78 30 75 Z" fill="${st.jacket}"/>
+      <!-- Open cream inner shirt collar -->
+      <polygon points="43,41 51,41 49,75 43,75" fill="#FAF1DD"/>
+
+      <!-- Visible Backpack Shoulder Straps & Chest Buckle on front of jacket! -->
+      ${hasPack ? `
+        <g class="ed-pack-straps">
+          <path d="M 36 41 L 34 74" stroke="${hlPack ? '#F59E0B' : '#26374E'}" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M 54 41 L 56 74" stroke="${hlPack ? '#F59E0B' : '#26374E'}" stroke-width="4.2" stroke-linecap="round"/>
+          <line x1="35" y1="54" x2="55" y2="54" stroke="${hlPack ? '#F59E0B' : '#26374E'}" stroke-width="3" stroke-linecap="round"/>
+          <rect x="42.5" y="51.5" width="5" height="5" rx="1.2" fill="#F1BD49"/>
+        </g>
+      ` : ''}
+
+      <!-- Front arm (relaxed bent posture, NO hiking pole!) -->
+      <path d="M 32 47 Q 26 57 32 69 L 39 67 Q 35 58 38 52 Z" fill="${st.jacket}"/>
+      <circle cx="36" cy="70" r="4.2" fill="#F6C9A5"/>
+
+      <!-- Neck & friendly storybook head -->
+      <rect x="42.5" y="34" width="7" height="8" rx="3" fill="#F6C9A5"/>
+      <circle cx="46.5" cy="26" r="12.2" fill="#F6C9A5"/>
+      <!-- Soft rosy cheek + minimalist dot eyes + warm smile -->
+      <circle cx="44" cy="28.5" r="2.1" fill="#E46B4D" opacity="0.32"/>
+      <circle cx="53.5" cy="28.5" r="1.9" fill="#E46B4D" opacity="0.28"/>
+      <circle cx="45.5" cy="25" r="1.5" fill="#26374E"/>
+      <circle cx="53" cy="25" r="1.5" fill="#26374E"/>
+      <path d="M 47.5 30 Q 50 32.2 52.5 30" fill="none" stroke="#91613F" stroke-width="1.4" stroke-linecap="round"/>
+
+      <!-- Front hair -->
+      <path d="M 34 25 Q 35 14 47 14 Q 58 14 58.5 23 Q 54 18 46 20 Q 40 19 37 25 Z" fill="#26374E"/>
+      ${st.hair === 'spiky' && !hasHat ? `<path d="M 41 14 L 44 9 L 48 13 L 52 9 L 54 15 Z" fill="#26374E"/>` : ''}
+
+      <!-- Wide-brim outdoor hiking hat (unmistakable Turn 7 explorer hat!) -->
+      ${hasHat ? `
+        <g class="ed-hat-grp ${hlHat ? 'is-hl' : ''}">
+          <!-- Wide curved brim -->
+          <ellipse cx="47" cy="16.5" rx="22" ry="6.2" transform="rotate(-7 47 16.5)" fill="${st.hat}" stroke="${hlHat ? '#F59E0B' : 'none'}" stroke-width="${hlHat ? 2.8 : 0}"/>
+          <!-- Hat crown -->
+          <path d="M 35 16 Q 36 5 46.5 5 Q 57 5 58 15 Z" fill="${st.hat}" stroke="${hlHat ? '#F59E0B' : 'none'}" stroke-width="${hlHat ? 2.4 : 0}"/>
+          <!-- Hat band ribbon -->
+          <path d="M 35.5 14.2 Q 46.5 16.5 57.5 13.5" fill="none" stroke="#91613F" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
+      ` : ''}
+    </svg>
+  `;
+}
+
+/* ----------------------------------------------------------------------------
+   9. 3D PRINTER & ROBOT PARTS (Lesson 3 PR3 — Exact Turn 7 Master Style!)
+   ---------------------------------------------------------------------------- */
+export function renderEditorial3DPrinterSVG({ printingLayer = 0, nozzleX = 110, id = 'pr3-printer' } = {}) {
+  // printingLayer: 0=idle(no part inside per spec!), 1..4=animated layer-by-layer printing during verify!
+  const partH = printingLayer > 0 ? Math.min(34, printingLayer * 8.5) : 0;
+  return `
+    <svg id="${id}" viewBox="0 0 220 154" class="f3-printer-svg" role="img" aria-label="现代绘本风格桌面3D打印机">
+      <!-- Top filament tube arc -->
+      <path d="M 110 18 Q 112 4 142 6 Q 152 8 152 18" fill="none" stroke="#26374E" stroke-width="4" stroke-linecap="round"/>
+
+      <!-- Printer feet -->
+      <rect x="44" y="144" width="22" height="7" rx="3.5" fill="#26374E"/>
+      <rect x="154" y="144" width="22" height="7" rx="3.5" fill="#26374E"/>
+
+      <!-- Rounded warm-cream outer chassis -->
+      <rect x="26" y="18" width="168" height="128" rx="18" fill="#F3E6CE"/>
+
+      <!-- Deep ink-navy print chamber cavity -->
+      <rect x="42" y="30" width="136" height="86" rx="10" fill="#26374E"/>
+
+      <!-- Side chamber rails & build plate -->
+      <rect x="52" y="36" width="5" height="74" rx="2" fill="#5996C9" opacity="0.35"/>
+      <rect x="163" y="36" width="5" height="74" rx="2" fill="#5996C9" opacity="0.35"/>
+      <rect x="56" y="106" width="108" height="6" rx="2.5" fill="#DCEBF5"/>
+
+      <!-- Horizontal gantry rod -->
+      <rect x="48" y="54" width="124" height="5" rx="2" fill="#F3E6CE"/>
+
+      <!-- Coral-orange print head + golden nozzle (moves smoothly during layer printing!) -->
+      <g id="pr3-nozzle" style="transform:translateX(${nozzleX - 110}px);transition:transform 0.35s ease;">
+        <rect x="96" y="45" width="28" height="22" rx="4" fill="#E46B4D"/>
+        <polygon points="105,67 115,67 110,75" fill="#F1BD49"/>
+      </g>
+
+      <!-- Layer-by-layer animated robot part (ONLY visible during verification animation!) -->
+      <g id="pr3-print-part" style="opacity:${partH > 0 ? 1 : 0};transition:opacity 0.25s ease;">
+        <rect id="pr3-print-rect" x="88" y="${106 - partH}" width="44" height="${partH}" rx="3" fill="#5996C9"/>
+        ${partH >= 16 ? `<rect x="102" y="${106 - partH + 8}" width="16" height="8" rx="2" fill="#26374E" opacity="0.45"/>` : ''}
+      </g>
+
+      <!-- Bottom control panel: 4 vent slots + ink-navy LCD screen + warm gold dial -->
+      <g stroke="#91613F" stroke-width="2" stroke-linecap="round">
+        <line x1="46" y1="126" x2="46" y2="136"/>
+        <line x1="52" y1="126" x2="52" y2="136"/>
+        <line x1="58" y1="126" x2="58" y2="136"/>
+        <line x1="64" y1="126" x2="64" y2="136"/>
+      </g>
+      <rect x="118" y="124" width="32" height="14" rx="3" fill="#26374E"/>
+      <circle cx="166" cy="131" r="7" fill="#F1BD49"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialRobotPartSVG({ size = 46, isNew = false, cls = '', id = '' } = {}) {
+  const mainCol = isNew ? '#27966D' : '#5996C9';
+  const topCol  = isNew ? '#54B891' : '#85B8E0';
+  return `
+    <svg ${id ? `id="${id}"` : ''} class="${cls}" viewBox="0 0 56 44" width="${size}" height="${Math.round(size * 0.78)}" role="img" aria-label="3D打印机器人零件">
+      <!-- Stepped editorial mechanical block (exact Turn 7 printed part silhouette!) -->
+      <path d="M 6 38 L 6 22 L 20 22 L 20 10 L 38 10 L 38 22 L 50 22 L 50 38 Z" fill="${mainCol}"/>
+      <!-- Top clean flat face accent -->
+      <rect x="20" y="10" width="18" height="5" rx="1.5" fill="${topCol}"/>
+      <rect x="6" y="22" width="14" height="4" rx="1" fill="${topCol}"/>
+      <rect x="38" y="22" width="12" height="4" rx="1" fill="${topCol}"/>
+      <!-- Center mounting notch & screw dots -->
+      <rect x="24" y="29" width="8" height="9" rx="2" fill="#26374E"/>
+      <circle cx="13" cy="31" r="2.2" fill="#FAF1DD" opacity="0.8"/>
+      <circle cx="44" cy="31" r="2.2" fill="#FAF1DD" opacity="0.8"/>
+    </svg>
+  `;
+}
+
+/* ----------------------------------------------------------------------------
+   10. EDITORIAL APPLE & TREES & TOOLS (For unifying U1, U2, U3, U5 & Outro!)
+   ---------------------------------------------------------------------------- */
+export function renderEditorialAppleSVG({ size = 34, color = '#E46B4D' } = {}) {
+  return `
+    <svg viewBox="0 0 40 40" width="${size}" height="${size}" role="img" aria-label="苹果">
+      <path d="M 20 12 Q 21 5 25 4" fill="none" stroke="#91613F" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M 21 10 Q 29 5 31 11 Q 26 15 21 10 Z" fill="#27966D"/>
+      <path d="M 20 13 C 12 10, 6 17, 7 25 C 8 33, 15 37, 20 35 C 25 37, 32 33, 33 25 C 34 17, 28 10, 20 13 Z" fill="${color}"/>
+      <ellipse cx="14" cy="21" rx="2.6" ry="4.5" transform="rotate(-18 14 21)" fill="#FAF1DD" opacity="0.34"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialTreeSVG({ kind = 'evergreen', size = 64 } = {}) {
+  if (kind === 'poplar') {
+    return `
+      <svg viewBox="0 0 64 84" width="${size}" height="${Math.round(size * 1.31)}" role="img" aria-label="白杨树">
+        <rect x="28" y="48" width="8" height="30" rx="3" fill="#91613F"/>
+        <ellipse cx="32" cy="34" rx="18" ry="26" fill="#27966D"/>
+        <ellipse cx="26" cy="28" rx="8" ry="13" fill="#52B58D" opacity="0.45"/>
+        <line x1="32" y1="22" x2="32" y2="54" stroke="#1E7353" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+    `;
+  }
+  return `
+    <svg viewBox="0 0 64 84" width="${size}" height="${Math.round(size * 1.31)}" role="img" aria-label="常青松树">
+      <rect x="28" y="58" width="8" height="20" rx="3" fill="#91613F"/>
+      <path d="M 32 10 L 50 36 L 14 36 Z" fill="#27966D"/>
+      <path d="M 32 24 L 54 52 L 10 52 Z" fill="#27966D"/>
+      <path d="M 32 38 L 56 64 L 8 64 Z" fill="#207C5A"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialWindowSVG({ installed = 3, width = 180 } = {}) {
+  const h = Math.round(width * 0.78);
+  return `
+    <svg viewBox="0 0 180 140" width="${width}" height="${h}" role="img" aria-label="现代绘本风格四格窗户">
+      <!-- Warm honey-amber wooden frame (exact Turn 7 master style!) -->
+      <rect x="14" y="10" width="152" height="114" rx="5" fill="#EAA33D"/>
+      <!-- 4 equal vertical panes -->
+      ${[0, 1, 2, 3].map((i) => {
+        const px = 22 + i * 34.5;
+        return `<rect x="${px}" y="18" width="30.5" height="98" rx="2" fill="${i < installed ? '#5996C9' : '#FAF1DD'}"/>`;
+      }).join('')}
+      <!-- Crisp wooden window sill -->
+      <rect x="8" y="122" width="164" height="12" rx="4" fill="#DF952E"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialChocolateSVG({ parts = 4, hlOne = true, width = 160 } = {}) {
+  const h = Math.round(width * 0.44);
+  const segW = 140 / parts;
+  return `
+    <svg viewBox="0 0 160 70" width="${width}" height="${h}" role="img" aria-label="现代绘本风格巧克力">
+      <rect x="10" y="10" width="140" height="50" rx="9" fill="#91613F"/>
+      <line x1="20" y1="16" x2="140" y2="16" stroke="#FAF1DD" stroke-width="2.2" stroke-linecap="round" opacity="0.28"/>
+      ${hlOne ? `<rect x="10" y="10" width="${segW}" height="50" rx="8" fill="#5996C9" opacity="0.86"/>` : ''}
+      ${Array.from({ length: parts - 1 }, (_, i) => `
+        <line x1="${10 + (i + 1) * segW}" y1="10" x2="${10 + (i + 1) * segW}" y2="60" stroke="#FAF1DD" stroke-width="2.6"/>
+      `).join('')}
+    </svg>
+  `;
+}
+
+export function renderEditorialRulerAndCompassSVG({ width = 200 } = {}) {
+  return `
+    <svg viewBox="0 0 220 96" width="${width}" height="${Math.round(width * 0.44)}" role="img" aria-label="现代绘本风格直尺与圆规">
+      <!-- Flat matte warm-gold ruler -->
+      <rect x="10" y="54" width="140" height="28" rx="5" fill="#F1BD49"/>
+      ${Array.from({ length: 13 }, (_, i) => {
+        const tx = 20 + i * 10;
+        const tall = i % 2 === 0;
+        return `<line x1="${tx}" y1="54" x2="${tx}" y2="${tall ? 66 : 61}" stroke="#26374E" stroke-width="1.6" stroke-linecap="round"/>`;
+      }).join('')}
+      <!-- Editorial drafting compass -->
+      <g transform="translate(178, 16)">
+        <rect x="-4" y="-8" width="8" height="12" rx="3" fill="#26374E"/>
+        <circle cx="0" cy="8" r="8" fill="#5996C9"/>
+        <circle cx="0" cy="8" r="3" fill="#FAF1DD"/>
+        <line x1="-4" y1="14" x2="-22" y2="68" stroke="#26374E" stroke-width="5" stroke-linecap="round"/>
+        <line x1="4" y1="14" x2="22" y2="68" stroke="#5996C9" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="20,66 25,66 24,74" fill="#E46B4D"/>
+      </g>
+    </svg>
+  `;
+}

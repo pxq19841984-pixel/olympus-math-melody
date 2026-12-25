@@ -6,9 +6,9 @@
 // - Act 3: Brief sequential visual reviews (平均分 4 apples on 2 plates -> 统一的单位 ruler + unit square grid)
 // - Act 4: Return to core comparison + 3 sequential unlinked soft future pills (小数 / 分数运算 / 比例) -> unlock "完成本课"
 
-import { audio } from './audio.js?v=223';
-import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=223';
-import { narrationSync } from './narration-sync.js?v=223';
+import { audio } from './audio.js?v=224';
+import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=224';
+import { narrationSync } from './narration-sync.js?v=224';
 
 export function mountLessonOutro(container, cfg) {
   const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.artemis;
@@ -144,27 +144,20 @@ export function mountLessonOutro(container, cfg) {
             </div>
           </div>
 
-          <!-- ACT 3A: Brief Visual Review 1 — 平均分 (4 apples on 2 plates) -->
+          <!-- ACT 3A: Brief Visual Review 1 — 平均分 (4 matte editorial apples on 2 plates) -->
           <div class="outro-act-pane ${vis.act === '3a' ? 'is-active' : ''}" id="outro-pane-3a">
             <div class="outro-act-heading">以前学过的除法</div>
             <svg class="outro-micro-svg" viewBox="0 0 320 180" role="img" aria-label="4个苹果平均分到2个盘子">
-              <defs>
-                <radialGradient id="omAppleGrad" cx="38%" cy="32%" r="65%">
-                  <stop offset="0%" stop-color="#FCA5A5"/>
-                  <stop offset="45%" stop-color="#EF4444"/>
-                  <stop offset="100%" stop-color="#B91C1C"/>
-                </radialGradient>
-              </defs>
-              <ellipse cx="92" cy="126" rx="58" ry="15" fill="rgba(248,250,252,0.16)" stroke="#E2E8F0" stroke-width="1.6"/>
-              <ellipse cx="92" cy="124" rx="44" ry="9" fill="none" stroke="rgba(226,232,240,0.35)" stroke-width="1"/>
-              <ellipse cx="228" cy="126" rx="58" ry="15" fill="rgba(248,250,252,0.16)" stroke="#E2E8F0" stroke-width="1.6"/>
-              <ellipse cx="228" cy="124" rx="44" ry="9" fill="none" stroke="rgba(226,232,240,0.35)" stroke-width="1"/>
+              <ellipse cx="92" cy="126" rx="58" ry="15" fill="rgba(250,241,221,0.16)" stroke="#E5B477" stroke-width="1.6"/>
+              <ellipse cx="92" cy="124" rx="44" ry="9" fill="none" stroke="rgba(250,241,221,0.32)" stroke-width="1"/>
+              <ellipse cx="228" cy="126" rx="58" ry="15" fill="rgba(250,241,221,0.16)" stroke="#E5B477" stroke-width="1.6"/>
+              <ellipse cx="228" cy="124" rx="44" ry="9" fill="none" stroke="rgba(250,241,221,0.32)" stroke-width="1"/>
               ${[70, 114, 206, 250].map((ax) => `
                 <g transform="translate(${ax}, 96)">
-                  <circle cx="0" cy="4" r="17" fill="url(#omAppleGrad)"/>
-                  <ellipse cx="-5" cy="-2" rx="4" ry="6" fill="rgba(255,255,255,0.28)" transform="rotate(-22 -5 -2)"/>
-                  <path d="M 0 -13 Q 2 -21 6 -22" fill="none" stroke="#92400E" stroke-width="2.2" stroke-linecap="round"/>
-                  <ellipse cx="7" cy="-18" rx="6" ry="3.2" fill="#4ADE80" transform="rotate(-22 7 -18)"/>
+                  <path d="M 0 -11 Q 2 -20 6 -21" fill="none" stroke="#91613F" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M 1 -14 Q 10 -20 12 -13 Q 7 -9 1 -14 Z" fill="#27966D"/>
+                  <path d="M 0 -10 C -10 -14, -18 -5, -17 6 C -16 17, -7 22, 0 19 C 7 22, 16 17, 17 6 C 18 -5, 10 -14, 0 -10 Z" fill="#E46B4D"/>
+                  <ellipse cx="-6" cy="0" rx="3" ry="5.5" fill="#FAF1DD" opacity="0.28" transform="rotate(-18 -6 0)"/>
                 </g>
               `).join('')}
               <text x="92" y="158" text-anchor="middle" font-size="14" font-weight="900" fill="#FFE8A8">2 个</text>
@@ -932,6 +925,399 @@ export function mountFraction2Outro(container, cfg) {
         vis.paperOverlap = true;
         vis.showRibbons = true;
         vis.hlWholes = true;
+        vis.takeawayOn = true;
+        vis.showFutures = true;
+        vis.future1 = true;
+        vis.future2 = true;
+        vis.future3 = true;
+        vis.keystoneGlow = true;
+        applyVis();
+        syncVoicePill();
+        syncFinishBtn();
+        cfg.onCompletedOnce?.();
+      }
+    });
+  }
+
+  voiceBtn.addEventListener('click', () => {
+    audio.tap();
+    if (voiceMode === 'blocked') {
+      narrationSync.retryBlockedPlay();
+    } else {
+      startSequence(true);
+    }
+  });
+
+  container.querySelector('#btn-outro-back')?.addEventListener('click', () => {
+    audio.tap();
+    destroyed = true;
+    narrationSync.stop();
+    cfg.onBack?.();
+  });
+
+  finishBtn.addEventListener('click', () => {
+    if (!unlocked && voiceMode === 'blocked') {
+      audio.tap();
+      narrationSync.retryBlockedPlay();
+      return;
+    }
+    if (!unlocked) return;
+    audio.tap();
+    destroyed = true;
+    narrationSync.stop();
+    cfg.onFinish?.();
+  });
+
+  if (restartBtn && typeof cfg.onRestart === 'function') {
+    restartBtn.addEventListener('click', () => {
+      audio.tap();
+      destroyed = true;
+      narrationSync.stop();
+      cfg.onRestart();
+    });
+  }
+
+  applyVis();
+  syncVoicePill();
+  syncFinishBtn();
+  startSequence(false);
+
+  return {
+    destroy() {
+      destroyed = true;
+      narrationSync.stop();
+    }
+  };
+}
+
+// ============================================================================
+// UNIT 6 LESSON 3 OUTRO (分一分三 — Ties All 3 Lessons Together!)
+//   Act 1: L1 — 1 single object split equally (1 paper -> 1/4)
+//   Act 2: L2 — Different wholes (small vs big paper, both 1/4)
+//   Act 3: L3 — Multiple objects as 1 whole (12 water bottles in 4 crates -> 3 bottles = 1/4)
+//   Act 4: All 3 worlds side-by-side + golden takeaway + 3 soft future pills
+// ============================================================================
+export function mountFraction3Outro(container, cfg) {
+  const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.artemis;
+  const sceneTitle = cfg.sceneTitle || '今天的数学发现';
+  const finishLabel = cfg.finishLabel || '完成本课';
+  const futures = Array.isArray(cfg.futures) && cfg.futures.length >= 3
+    ? cfg.futures
+    : ['分数运算', '百分数', '比和统计'];
+
+  let unlocked = Boolean(cfg.alreadyCompletedOnce);
+  let destroyed = false;
+
+  if (cfg.soundEnabled && cfg.fullCue?.audioUrl) {
+    narrationSync.preload([cfg.fullCue.audioUrl]);
+  }
+
+  const vis = {
+    act: unlocked ? 4 : 1, // 1 | 2 | 3 | 4
+    l1Lit: unlocked,
+    l2Show: unlocked,
+    l3CrateHl: unlocked,
+    takeawayOn: unlocked,
+    showFutures: unlocked,
+    future1: unlocked,
+    future2: unlocked,
+    future3: unlocked,
+    keystoneGlow: unlocked
+  };
+
+  let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
+  let voiceNotice = '';
+  let fallbackLine = '';
+
+  container.innerHTML = `
+    <div class="duo-shell outro-shell" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">
+      <header class="outro-topbar">
+        <button class="intro-close-btn" id="btn-outro-back" type="button" aria-label="返回">✕</button>
+        <div class="outro-top-titles">
+          <div class="outro-top-kicker">${cfg.unitLabel} · 《${cfg.lessonTitle}》</div>
+          <div class="outro-top-title">${sceneTitle}</div>
+        </div>
+        <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
+          <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
+          <span id="outro-voice-lbl">正在解说</span>
+        </button>
+      </header>
+
+      <main class="outro-micro-main" id="outro-main">
+        <div class="outro-micro-stage" id="outro-micro-stage">
+
+          <!-- ACT 1: Lesson 1 — Single Object -> Counting Unit -->
+          <div class="outro-act-pane ${vis.act === 1 ? 'is-active' : ''}" id="f3o-pane-1">
+            <div class="outro-act-heading">第 1 课 · 把一个物体平均分</div>
+            <svg class="outro-micro-svg" viewBox="0 0 320 176" role="img" aria-label="把一张正方形彩纸平均分成4份，取其中1份是四分之一">
+              <rect x="64" y="32" width="112" height="112" rx="8" fill="rgba(250,241,221,0.14)" stroke="#E5B477" stroke-width="1.8"/>
+              <rect id="f3o-l1-q" class="outro-q-cell ${vis.l1Lit ? 'is-lit' : ''}" x="64" y="32" width="56" height="56" rx="3" fill="#5996C9"/>
+              <line x1="120" y1="32" x2="120" y2="144" stroke="#FAF1DD" stroke-width="1.6"/>
+              <line x1="64" y1="88" x2="176" y2="88" stroke="#FAF1DD" stroke-width="1.6"/>
+              <g transform="translate(226, 88)">
+                <text x="0" y="-15" text-anchor="middle" dominant-baseline="central" font-size="26" font-weight="900" fill="#7CC0FA">1</text>
+                <line x1="-16" y1="0" x2="16" y2="0" stroke="#FAF1DD" stroke-width="2.8" stroke-linecap="round"/>
+                <text x="0" y="17" text-anchor="middle" dominant-baseline="central" font-size="26" font-weight="900" fill="#FAF1DD">4</text>
+              </g>
+            </svg>
+            <div class="outro-review-caption">认识了分数这种新的计数单位</div>
+          </div>
+
+          <!-- ACT 2: Lesson 2 — Different Wholes -> Same Fraction, Different Size -->
+          <div class="outro-act-pane ${vis.act === 2 ? 'is-active' : ''}" id="f3o-pane-2">
+            <div class="outro-act-heading">第 2 课 · 每个分数都有对应的整体</div>
+            <svg class="outro-micro-svg" viewBox="0 0 320 176" role="img" aria-label="大小不同的两张彩纸，都取四分之一，大小不同">
+              <rect x="52" y="76" width="56" height="56" rx="4" fill="rgba(250,241,221,0.14)" stroke="#E5B477" stroke-width="1.6"/>
+              <rect x="52" y="76" width="28" height="28" fill="#5996C9"/>
+              <line x1="80" y1="76" x2="80" y2="132" stroke="#FAF1DD" stroke-width="1.2"/>
+              <line x1="52" y1="104" x2="108" y2="104" stroke="#FAF1DD" stroke-width="1.2"/>
+              <text x="80" y="152" text-anchor="middle" font-size="13" font-weight="800" fill="#93C5FD">1/4</text>
+
+              <rect x="164" y="42" width="90" height="90" rx="5" fill="rgba(250,241,221,0.14)" stroke="#E5B477" stroke-width="1.6"/>
+              <rect x="164" y="42" width="45" height="45" fill="#5996C9"/>
+              <line x1="209" y1="42" x2="209" y2="132" stroke="#FAF1DD" stroke-width="1.2"/>
+              <line x1="164" y1="87" x2="254" y2="87" stroke="#FAF1DD" stroke-width="1.2"/>
+              <text x="209" y="152" text-anchor="middle" font-size="13" font-weight="800" fill="#93C5FD">1/4</text>
+            </svg>
+            <div class="outro-review-caption">整体不同，同样的分数实际大小也不同</div>
+          </div>
+
+          <!-- ACT 3: Lesson 3 — Multiple Objects as 1 Whole (12 bottles in 4 crates -> 3 bottles = 1/4) -->
+          <div class="outro-act-pane ${vis.act === 3 ? 'is-active' : ''}" id="f3o-pane-3">
+            <div class="outro-act-heading is-blue">第 3 课 · 多个物体也能组成一个整体</div>
+            <svg class="outro-micro-svg" viewBox="0 0 320 176" role="img" aria-label="12瓶水平均装进4个箱子，1个箱子3瓶就是全部的四分之一">
+              <rect x="18" y="28" width="284" height="94" rx="14" fill="rgba(250,241,221,0.06)" stroke="#F1BD49" stroke-width="1.6" stroke-dasharray="5 4"/>
+              ${[0, 1, 2, 3].map((ci) => {
+                const bx = 28 + ci * 68;
+                const isFirst = ci === 0;
+                return `
+                  <g id="f3o-crate-${ci}">
+                    <rect x="${bx}" y="42" width="60" height="66" rx="8"
+                      fill="${isFirst ? 'rgba(89,150,201,0.28)' : 'rgba(250,241,221,0.1)'}"
+                      stroke="${isFirst ? '#F1BD49' : 'rgba(229,180,119,0.55)'}"
+                      stroke-width="${isFirst ? 2.2 : 1.3}"/>
+                    ${[0, 1, 2].map((bi) => `
+                      <g transform="translate(${bx + 10 + bi * 16}, 54)">
+                        <rect x="2" y="0" width="6" height="4" rx="1.5" fill="${isFirst ? '#93C5FD' : '#5996C9'}"/>
+                        <rect x="0" y="5" width="10" height="32" rx="3" fill="${isFirst ? '#5996C9' : '#9EC6E3'}"/>
+                      </g>
+                    `).join('')}
+                  </g>
+                `;
+              }).join('')}
+              <text x="160" y="148" text-anchor="middle" font-size="13.5" font-weight="900" fill="#F1BD49">1 个箱子 = 3 瓶水 = 全部的 1/4</text>
+            </svg>
+            <div class="outro-review-caption">四分之一不仅是一小块，也可以是一组物体</div>
+          </div>
+
+          <!-- ACT 4: All 3 Worlds Side-by-Side + Core Takeaway + 3 Soft Future Pills -->
+          <div class="outro-act-pane ${vis.act === 4 ? 'is-active' : ''}" id="f3o-pane-4">
+            <div class="outro-act-heading">分数世界的三大基石</div>
+            <svg class="outro-micro-svg" viewBox="0 0 320 144" role="img" aria-label="三节课核心图示并排呈现">
+              <!-- Card 1: 1 object -->
+              <rect x="12" y="14" width="90" height="104" rx="10" fill="rgba(250,241,221,0.08)" stroke="rgba(229,180,119,0.45)" stroke-width="1.3"/>
+              <rect x="33" y="28" width="48" height="48" rx="4" fill="rgba(250,241,221,0.14)" stroke="#E5B477" stroke-width="1.3"/>
+              <rect x="33" y="28" width="24" height="24" fill="#5996C9"/>
+              <line x1="57" y1="28" x2="57" y2="76" stroke="#FAF1DD" stroke-width="1"/>
+              <line x1="33" y1="52" x2="81" y2="52" stroke="#FAF1DD" stroke-width="1"/>
+              <text x="57" y="102" text-anchor="middle" font-size="11" font-weight="800" fill="#FAF1DD">新的计数单位</text>
+
+              <!-- Card 2: Whole decides -->
+              <rect x="115" y="14" width="90" height="104" rx="10" fill="rgba(250,241,221,0.08)" stroke="rgba(229,180,119,0.45)" stroke-width="1.3"/>
+              <rect x="126" y="48" width="26" height="26" rx="2" fill="rgba(250,241,221,0.14)" stroke="#E5B477" stroke-width="1.2"/>
+              <rect x="126" y="48" width="13" height="13" fill="#5996C9"/>
+              <rect x="158" y="34" width="40" height="40" rx="2" fill="rgba(250,241,221,0.14)" stroke="#E5B477" stroke-width="1.2"/>
+              <rect x="158" y="34" width="20" height="20" fill="#5996C9"/>
+              <text x="160" y="102" text-anchor="middle" font-size="11" font-weight="800" fill="#FAF1DD">先找对应整体</text>
+
+              <!-- Card 3: Many objects -->
+              <rect x="218" y="14" width="90" height="104" rx="10" fill="rgba(250,241,221,0.08)" stroke="#F1BD49" stroke-width="1.6"/>
+              ${[0, 1, 2, 3].map((k) => {
+                const gx = 230 + (k % 2) * 36;
+                const gy = 28 + Math.floor(k / 2) * 26;
+                return `<rect x="${gx}" y="${gy}" width="28" height="20" rx="4" fill="${k === 0 ? '#5996C9' : 'rgba(250,241,221,0.2)'}" stroke="#E5B477" stroke-width="1"/>`;
+              }).join('')}
+              <text x="263" y="102" text-anchor="middle" font-size="11" font-weight="800" fill="#F1BD49">多物体成整体</text>
+            </svg>
+
+            <div class="outro-takeaway-pill ${vis.takeawayOn ? 'is-on' : ''}" id="f3o-takeaway">
+              一个整体，可以是一个物体，也可以是许多物体
+            </div>
+
+            <div class="outro-future-row" id="f3o-future-row" style="display:${vis.showFutures ? 'flex' : 'none'};">
+              <span class="outro-future-pill ${vis.future1 ? 'is-on' : ''}" id="f3o-fut-1">${futures[0]}</span>
+              <span class="outro-future-pill ${vis.future2 ? 'is-on' : ''}" id="f3o-fut-2">${futures[1]}</span>
+              <span class="outro-future-pill ${vis.future3 ? 'is-on' : ''}" id="f3o-fut-3">${futures[2]}</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="outro-act-dots" id="outro-act-dots" aria-hidden="true">
+          <span class="outro-act-dot" data-dot="1"></span>
+          <span class="outro-act-dot" data-dot="2"></span>
+          <span class="outro-act-dot" data-dot="3"></span>
+          <span class="outro-act-dot" data-dot="4"></span>
+        </div>
+
+        <div class="outro-fallback-bar" id="outro-fallback-bar" style="display:none;" aria-live="polite">
+          <div class="outro-fallback-notice" id="outro-fallback-notice"></div>
+          <div id="outro-fallback-text"></div>
+        </div>
+      </main>
+
+      <footer class="duo-footer outro-footer">
+        <div class="duo-footer-inner outro-footer-row">
+          ${typeof cfg.onRestart === 'function' ? `<button class="outro-restart-btn" id="btn-outro-restart" type="button" ${unlocked ? '' : 'style="display:none;"'}>↺ 重做本节</button>` : ''}
+          <button class="duo-cta-btn ${unlocked ? 'is-ok' : 'is-disabled'}" id="btn-outro-finish" type="button" ${unlocked ? '' : 'disabled'}>
+            ${unlocked ? finishLabel : '正在回顾，请观察…'}
+          </button>
+        </div>
+      </footer>
+    </div>
+  `;
+
+  const stageEl = container.querySelector('#outro-micro-stage');
+  const voiceBtn = container.querySelector('#btn-outro-voice');
+  const voiceIco = container.querySelector('#outro-voice-ico');
+  const voiceLbl = container.querySelector('#outro-voice-lbl');
+  const finishBtn = container.querySelector('#btn-outro-finish');
+  const restartBtn = container.querySelector('#btn-outro-restart');
+  const fbBar = container.querySelector('#outro-fallback-bar');
+  const fbNotice = container.querySelector('#outro-fallback-notice');
+  const fbText = container.querySelector('#outro-fallback-text');
+
+  const setCls = (id, cls, on) => {
+    const el = container.querySelector(`#${id}`);
+    if (el) el.classList.toggle(cls, Boolean(on));
+  };
+
+  function syncFallbackBar() {
+    if (!fbBar) return;
+    const needBar = voiceMode === 'fallback' || voiceMode === 'silent';
+    fbBar.style.display = needBar && (fallbackLine || voiceNotice) ? 'block' : 'none';
+    if (fbNotice) fbNotice.textContent = voiceNotice || '';
+    if (fbText) fbText.textContent = fallbackLine || '';
+  }
+
+  function syncVoicePill() {
+    voiceBtn.classList.toggle('is-playing', voiceMode === 'playing');
+    voiceBtn.classList.toggle('is-needs-tap', voiceMode === 'blocked');
+    if (voiceMode === 'playing') {
+      voiceIco.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
+      voiceLbl.textContent = '正在解说';
+    } else if (voiceMode === 'blocked') {
+      voiceIco.textContent = '▶';
+      voiceLbl.textContent = '点击播放讲解';
+    } else if (voiceMode === 'fallback' || voiceMode === 'silent') {
+      voiceIco.textContent = '✦';
+      voiceLbl.textContent = '图示回顾中';
+    } else {
+      voiceIco.textContent = '↺';
+      voiceLbl.textContent = '重听';
+    }
+    syncFallbackBar();
+  }
+
+  function syncFinishBtn() {
+    if (restartBtn) restartBtn.style.display = unlocked ? '' : 'none';
+    if (unlocked) {
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ok';
+      finishBtn.textContent = finishLabel;
+    } else if (voiceMode === 'blocked') {
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ready';
+      finishBtn.textContent = '▶ 点击播放讲解';
+    } else {
+      finishBtn.disabled = true;
+      finishBtn.className = 'duo-cta-btn is-disabled';
+      finishBtn.textContent = '正在回顾，请观察…';
+    }
+  }
+
+  function applyVis() {
+    if (destroyed) return;
+    setCls('f3o-pane-1', 'is-active', vis.act === 1);
+    setCls('f3o-pane-2', 'is-active', vis.act === 2);
+    setCls('f3o-pane-3', 'is-active', vis.act === 3);
+    setCls('f3o-pane-4', 'is-active', vis.act === 4);
+    setCls('f3o-l1-q', 'is-lit', vis.l1Lit);
+    setCls('f3o-takeaway', 'is-on', vis.takeawayOn);
+    const futRow = container.querySelector('#f3o-future-row');
+    if (futRow) futRow.style.display = vis.showFutures ? 'flex' : 'none';
+    setCls('f3o-fut-1', 'is-on', vis.future1);
+    setCls('f3o-fut-2', 'is-on', vis.future2);
+    setCls('f3o-fut-3', 'is-on', vis.future3);
+    if (stageEl) stageEl.classList.toggle('is-keystone-glow', Boolean(vis.keystoneGlow));
+    container.querySelectorAll('.outro-act-dot').forEach((d) => {
+      const idx = Number(d.dataset.dot);
+      d.classList.toggle('is-cur', idx === vis.act);
+      d.classList.toggle('is-done', idx < vis.act);
+    });
+  }
+
+  function resetVis() {
+    vis.act = 1;
+    vis.l1Lit = false;
+    vis.l2Show = false;
+    vis.l3CrateHl = false;
+    vis.takeawayOn = false;
+    vis.showFutures = false;
+    vis.future1 = false;
+    vis.future2 = false;
+    vis.future3 = false;
+    vis.keystoneGlow = false;
+    applyVis();
+  }
+
+  function buildSubCues() {
+    return [
+      { atSec: 0.90, fn: () => { fallbackLine = '这三节课，我们一步步走进了分数的世界。'; applyVis(); syncFallbackBar(); } },
+      { atSec: 5.74, fn: () => { vis.act = 1; vis.l1Lit = true; fallbackLine = '第一节课，我们把一个物体平均分，认识了分数这种新的计数单位。'; applyVis(); syncFallbackBar(); } },
+      { atSec: 11.84, fn: () => { vis.act = 2; vis.l2Show = true; fallbackLine = '第二节课，我们发现每个分数都有它对应的整体。'; applyVis(); syncFallbackBar(); } },
+      { atSec: 21.40, fn: () => { vis.act = 3; vis.l3CrateHl = true; fallbackLine = '今天，一个整体也可以是许多个物体合在一起。'; applyVis(); syncFallbackBar(); } },
+      { atSec: 33.00, fn: () => { vis.act = 4; vis.takeawayOn = true; fallbackLine = '只要能被平均分，分数就能清楚地描述部分与整体的关系。'; applyVis(); syncFallbackBar(); } },
+      { atSec: 38.84, fn: () => { vis.showFutures = true; vis.future1 = true; fallbackLine = '未来，我们还会学习分数运算、百分数、比和统计图。'; applyVis(); syncFallbackBar(); } },
+      { atSec: 42.60, fn: () => { vis.future2 = true; applyVis(); } },
+      { atSec: 45.20, fn: () => { vis.future3 = true; applyVis(); } },
+      { atSec: 48.36, fn: () => { vis.keystoneGlow = true; fallbackLine = '你已经为分数世界打下了非常扎实的基础！'; applyVis(); syncFallbackBar(); } }
+    ];
+  }
+
+  function startSequence(isReplay = false) {
+    if (destroyed) return;
+    resetVis();
+    if (!isReplay && !unlocked) {
+      fallbackLine = 'Melody，这三节课，我们一步步走进了分数的世界。';
+    }
+    const fullCue = {
+      id: cfg.fullCue?.id || 'outro_full',
+      audioUrl: cfg.fullCue?.audioUrl || '',
+      dur: cfg.fullCue?.dur || 52.56,
+      text: cfg.fullCue?.text || '',
+      postHoldMs: 360,
+      subCues: buildSubCues()
+    };
+
+    narrationSync.run({
+      cues: [fullCue],
+      soundEnabled: Boolean(cfg.soundEnabled),
+      onStateChange: ({ mode, notice }) => {
+        if (destroyed) return;
+        voiceMode = mode;
+        voiceNotice = notice || '';
+        syncVoicePill();
+        syncFinishBtn();
+      },
+      onComplete: () => {
+        if (destroyed) return;
+        voiceMode = 'ended';
+        unlocked = true;
+        vis.act = 4;
+        vis.l1Lit = true;
+        vis.l2Show = true;
+        vis.l3CrateHl = true;
         vis.takeawayOn = true;
         vis.showFutures = true;
         vis.future1 = true;

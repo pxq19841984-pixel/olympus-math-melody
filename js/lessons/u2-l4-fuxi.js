@@ -2,9 +2,9 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=223';
-import { createLessonSession } from '../lesson-session.js?v=223';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=223';
+import { audio } from '../audio.js?v=224';
+import { createLessonSession } from '../lesson-session.js?v=224';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=224';
 
 const TOTAL_STEPS = 9;
 
@@ -1268,8 +1268,8 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
           <div class="duo-geo-grid cols-2">
             <button class="duo-geo-card ${local.s5Fence === 'tri' ? 'correct' : ''}" data-s5f="tri" type="button" ${local.s5Fence === 'tri' ? 'disabled' : ''}>
               <svg viewBox="0 0 116 74" width="106" height="66" aria-hidden="true">
-                <rect x="10" y="60" width="96" height="8" rx="4" fill="#A6824C"/>
-                <g stroke="#5D8C3E" stroke-width="3.6" stroke-linecap="round">
+                <rect x="10" y="60" width="96" height="8" rx="4" fill="#E5A23E"/>
+                <g stroke="#27966D" stroke-width="4" stroke-linecap="round">
                   <line x1="12" y1="22" x2="104" y2="22"/>
                   <line x1="12" y1="46" x2="104" y2="46"/>
                   <line x1="18" y1="60" x2="42" y2="12"/>
@@ -1283,8 +1283,8 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
 
             <button class="duo-geo-card ${local.s5Fence === 'grid' ? 'wrong' : ''}" data-s5f="grid" type="button" ${local.s5Fence === 'tri' ? 'disabled' : ''}>
               <svg viewBox="0 0 116 74" width="106" height="66" aria-hidden="true">
-                <rect x="10" y="60" width="96" height="8" rx="4" fill="#A6824C"/>
-                <g stroke="#5D8C3E" stroke-width="3.6" stroke-linecap="round">
+                <rect x="10" y="60" width="96" height="8" rx="4" fill="#E5A23E"/>
+                <g stroke="#27966D" stroke-width="4" stroke-linecap="round">
                   <line x1="14" y1="22" x2="102" y2="22"/>
                   <line x1="14" y1="44" x2="102" y2="44"/>
                   <line x1="26" y1="12" x2="26" y2="60"/>
@@ -1731,7 +1731,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 40 : 30;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=223');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=224');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

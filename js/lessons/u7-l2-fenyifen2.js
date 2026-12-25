@@ -11,21 +11,22 @@
 // - Step 6 (PR2): Mini Audio Editor ★★ (50s waveform, NO reserved anim height before check, inline horizontal "占原录音的 [2/5]", on-demand trim merge "共剪去20秒", NO duplicate 2/5 or extra "回答正确" row)
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
-import { audio } from '../audio.js?v=223';
-import { createLessonSession } from '../lesson-session.js?v=223';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=223';
-import { keypad } from '../keypad.js?v=223';
+import { audio } from '../audio.js?v=224';
+import { createLessonSession } from '../lesson-session.js?v=224';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=224';
+import { keypad } from '../keypad.js?v=224';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=223';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=223';
-import { narrationSync } from '../narration-sync.js?v=223';
-import { mountFraction2Outro } from '../lesson-outro.js?v=223';
-import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=223';
+} from '../lesson-kit.js?v=224';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=224';
+import { narrationSync } from '../narration-sync.js?v=224';
+import { mountFraction2Outro } from '../lesson-outro.js?v=224';
+import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=224';
+import { renderEditorialMooncakeSVG, renderEditorialEarthSVG } from '../editorial-art.js?v=224';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -245,70 +246,7 @@ function buildScallopedMooncakePath(cx, cy, rInner = 73, rOuter = 78.5, lobes = 
 }
 
 function renderFlatMooncakeSvg({ cutStage = 0, hlQ = false } = {}) {
-  const cx = 140, cy = 108;
-  const rimPath = buildScallopedMooncakePath(cx, cy, 72.5, 78, 16);
-  // Subtle symmetrical 8-petal lotus relief (low contrast, ZERO grid lines!)
-  const petals = Array.from({ length: 8 }, (_, i) => {
-    const deg = i * 45 + 22.5;
-    return `<path d="M ${cx} ${cy - 10} C ${cx - 11} ${cy - 24}, ${cx - 9} ${cy - 44}, ${cx} ${cy - 50} C ${cx + 9} ${cy - 44}, ${cx + 11} ${cy - 24}, ${cx} ${cy - 10} Z" transform="rotate(${deg} ${cx} ${cy})" fill="rgba(255,236,192,0.22)" stroke="#B56E22" stroke-width="1.35" stroke-opacity="0.46"/>`;
-  }).join('');
-
-  return `
-    <svg class="f2-mooncake-svg" id="ex1-mc-svg" viewBox="0 0 280 220" role="img" aria-label="一家四口平均分成4份的圆形月饼">
-      <defs>
-        <clipPath id="f2McClip">
-          <path d="${rimPath}"/>
-        </clipPath>
-        <radialGradient id="f2McFlatShadow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%"   stop-color="#6B4418" stop-opacity="0.16"/>
-          <stop offset="55%"  stop-color="#6B4418" stop-opacity="0.09"/>
-          <stop offset="82%"  stop-color="#6B4418" stop-opacity="0.03"/>
-          <stop offset="100%" stop-color="#6B4418" stop-opacity="0"/>
-        </radialGradient>
-        <radialGradient id="f2McPastry" cx="42%" cy="36%" r="65%">
-          <stop offset="0%"   stop-color="#F6CB7A"/>
-          <stop offset="58%"  stop-color="#DF9C44"/>
-          <stop offset="100%" stop-color="#C17624"/>
-        </radialGradient>
-        <radialGradient id="f2McInner" cx="44%" cy="38%" r="62%">
-          <stop offset="0%"   stop-color="#F9D792"/>
-          <stop offset="70%"  stop-color="#E7AA52"/>
-          <stop offset="100%" stop-color="#CE8530"/>
-        </radialGradient>
-      </defs>
-
-      <!-- Gentle airy flat-vector shadow -->
-      <ellipse cx="${cx + 3}" cy="${cy + 10}" rx="98" ry="92" fill="url(#f2McFlatShadow)"/>
-
-      <!-- Scalloped golden pastry base -->
-      <path d="${rimPath}" fill="url(#f2McPastry)" stroke="#8B4F14" stroke-width="2.2" stroke-linejoin="round"/>
-
-      <!-- Delicate recessed inner frame & low-contrast lotus relief (no distracting grids!) -->
-      <circle cx="${cx}" cy="${cy}" r="60" fill="url(#f2McInner)" stroke="#9E5E1B" stroke-width="1.6" stroke-opacity="0.65"/>
-      <circle cx="${cx}" cy="${cy}" r="54.5" fill="none" stroke="#FFF2D0" stroke-width="1.1" stroke-opacity="0.42" stroke-dasharray="3.5 3.5"/>
-      ${petals}
-      <circle cx="${cx}" cy="${cy}" r="11" fill="#E8AC55" stroke="#B56E22" stroke-width="1.35" stroke-opacity="0.52"/>
-      <circle cx="${cx}" cy="${cy}" r="4.5" fill="#FBE1A8" opacity="0.6"/>
-
-      <!-- Subtle top-left gloss arc matching chocolate bar finish -->
-      <path d="M ${cx - 46} ${cy - 44} A 64 64 0 0 1 ${cx + 24} ${cy - 58}" fill="none" stroke="rgba(255,250,235,0.45)" stroke-width="2.4" stroke-linecap="round"/>
-
-      <!-- Top-right 1/4 highlight clipped cleanly to the scalloped rim (crisp vibrant sky-blue!) -->
-      <g id="ex1-mc-hl" clip-path="url(#f2McClip)" style="opacity:${hlQ ? 1 : 0};transition:opacity 0.35s ease;">
-        <rect x="${cx}" y="${cy - 84}" width="84" height="84" fill="rgba(59,130,246,0.70)"/>
-        <path d="M ${cx} ${cy} L ${cx} ${cy - 78} A 78 78 0 0 1 ${cx + 78} ${cy} Z" fill="none" stroke="#1D4ED8" stroke-width="3.2"/>
-      </g>
-
-      <!-- 2 crisp divider lines drawn sequentially across mooncake -->
-      <g clip-path="url(#f2McClip)" stroke="#FFFDF8" stroke-width="3.2" stroke-linecap="round">
-        <line id="ex1-cut-v" class="f2-draw-line ${cutStage >= 1 ? 'is-drawn' : ''}" x1="${cx}" y1="${cy - 80}" x2="${cx}" y2="${cy + 80}"/>
-        <line id="ex1-cut-h" class="f2-draw-line ${cutStage >= 2 ? 'is-drawn' : ''}" x1="${cx - 80}" y1="${cy}" x2="${cx + 80}" y2="${cy}"/>
-      </g>
-
-      <!-- Crisp outer rim stroke re-stroked on top so white cut lines tuck neatly inside border -->
-      <path d="${rimPath}" fill="none" stroke="#8B4F14" stroke-width="2.2" stroke-linejoin="round" pointer-events="none"/>
-    </svg>
-  `;
+  return renderEditorialMooncakeSVG({ cutStage, hlQ, id: 'ex1-mc-svg' });
 }
 
 // Reusable blue-and-gold Olympus diamond mosaic tile SVG generator (exact mathematical scale: 1 unit = 1.5 SVG px)
@@ -1625,68 +1563,9 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
       <div class="f1-stage-card f2-stage-pad f2-compact-stage">
         ${renderGuideBar({ locked, narrationMode: local.narrationMode })}
 
-        <!-- Enlarged gently rotating realistic-continent Earth globe (NO duplicate 7/10 caption!) -->
+        <!-- Enlarged gently rotating matte-editorial Earth globe (NO duplicate 7/10 caption!) -->
         <div class="f2-globe-wrap">
-          <svg class="f2-globe-svg" viewBox="0 0 180 156" role="img" aria-label="缓慢旋转的蓝色地球模型">
-            <defs>
-              <radialGradient id="f2OceanGrad" cx="35%" cy="30%" r="70%">
-                <stop offset="0%" stop-color="#60A5FA"/>
-                <stop offset="50%" stop-color="#2563EB"/>
-                <stop offset="100%" stop-color="#17347A"/>
-              </radialGradient>
-              <linearGradient id="f2LandGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#9BD07C"/>
-                <stop offset="55%" stop-color="#6EA858"/>
-                <stop offset="100%" stop-color="#4D8040"/>
-              </linearGradient>
-              <radialGradient id="f2Spec" cx="28%" cy="24%" r="52%">
-                <stop offset="0%" stop-color="rgba(255,255,255,0.42)"/>
-                <stop offset="65%" stop-color="rgba(255,255,255,0.06)"/>
-                <stop offset="100%" stop-color="rgba(12,28,68,0.28)"/>
-              </radialGradient>
-              <clipPath id="f2EarthClip">
-                <circle cx="90" cy="78" r="64"/>
-              </clipPath>
-            </defs>
-
-            <!-- Outer whole-surface golden highlight aura during verification -->
-            <circle id="pr1-aura" cx="90" cy="78" r="70" fill="none" stroke="#F59E0B" stroke-width="3" stroke-dasharray="6 4"
-              style="opacity:${auraOn ? 1 : 0};transition:opacity 0.35s ease;"/>
-
-            <!-- Ocean sphere -->
-            <circle cx="90" cy="78" r="64" fill="url(#f2OceanGrad)" stroke="#1D4ED8" stroke-width="1.5"/>
-
-            <!-- Realistic stylized world continents rotating smoothly (260px seamless equirectangular tile) -->
-            <g clip-path="url(#f2EarthClip)">
-              <g class="f2-earth-spin">
-                ${[0, 260].map((ox) => `
-                  <g transform="translate(${ox}, 0)" fill="url(#f2LandGrad)" stroke="#48783C" stroke-width="0.65" stroke-linejoin="round">
-                    <!-- North America -->
-                    <path d="M 18 32 L 32 28 L 48 31 L 56 38 L 51 47 L 45 50 L 42 58 L 36 62 L 30 58 L 28 50 L 21 44 L 16 38 Z"/>
-                    <!-- Greenland -->
-                    <path d="M 58 22 L 69 20 L 73 27 L 66 32 L 58 29 Z"/>
-                    <!-- South America -->
-                    <path d="M 44 68 L 54 67 L 62 76 L 64 87 L 56 99 L 49 114 L 44 112 L 45 96 L 40 82 Z"/>
-                    <!-- Europe -->
-                    <path d="M 96 30 L 112 27 L 122 33 L 120 42 L 112 45 L 104 47 L 96 44 L 94 37 Z"/>
-                    <!-- Africa -->
-                    <path d="M 95 50 L 110 49 L 123 55 L 128 66 L 123 79 L 116 96 L 107 104 L 101 92 L 99 77 L 91 66 L 91 56 Z"/>
-                    <!-- Madagascar -->
-                    <path d="M 125 88 L 129 86 L 129 94 L 125 94 Z"/>
-                    <!-- Asia -->
-                    <path d="M 122 28 L 154 24 L 188 28 L 204 37 L 198 48 L 186 54 L 178 64 L 169 66 L 162 58 L 153 64 L 146 57 L 138 56 L 130 52 L 122 44 Z"/>
-                    <!-- Japan / Maritime SE Asia -->
-                    <path d="M 196 46 L 201 44 L 202 52 L 197 53 Z"/>
-                    <path d="M 172 72 L 186 73 L 188 77 L 173 77 Z"/>
-                    <!-- Australia -->
-                    <path d="M 184 88 L 202 85 L 214 93 L 212 104 L 198 107 L 185 101 Z"/>
-                  </g>
-                `).join('')}
-              </g>
-              <!-- 3D sphere shading & specular highlight (clean blue ocean all around, NO white cloud ovals or white bottom rim!) -->
-              <circle cx="90" cy="78" r="64" fill="url(#f2Spec)"/>
-            </g>
-          </svg>
+          ${renderEditorialEarthSVG({ auraOn, rotating: true, uid: 'f2EdEarth' })}
         </div>
 
         <!-- On-demand 10-slot area ratio bar (ONLY expands after correct!) -->

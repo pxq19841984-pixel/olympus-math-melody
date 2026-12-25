@@ -12666,3 +12666,555 @@ body.keypad-is-open .duo-main {
   font-weight: 900;
   color: #1E3A5F;
 }
+
+/* ============================================================================
+   UNIT 6 LESSON 3: 分一分（三） — Intro & Editorial Interactive Stage Styles
+   ============================================================================ */
+/* Intro Prop: artemis_fraction3_intro (Stage 0 connected -> Stage 1 split -> Stage 2 discrete set) */
+.af3-scene-paper {
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+.af3-scene-paper .af3-sq {
+  transform: translate(0px, 0px);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.af3-scene-paper .af3-whole-ring {
+  opacity: 0;
+  transition: opacity 0.45s ease 0.35s;
+}
+.intro-prop-wrap[data-stage="1"] .af3-scene-paper .af3-sq {
+  transform: translate(var(--dx), var(--dy));
+}
+.intro-prop-wrap[data-stage="1"] .af3-scene-paper .af3-whole-ring {
+  opacity: 0.9;
+}
+.af3-scene-set {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.intro-prop-wrap[data-stage="2"] .af3-scene-paper,
+.intro-prop-wrap[data-stage="3"] .af3-scene-paper {
+  opacity: 0;
+}
+.intro-prop-wrap[data-stage="2"] .af3-scene-set,
+.intro-prop-wrap[data-stage="3"] .af3-scene-set {
+  opacity: 1;
+}
+
+/* Lesson 3 Shared Choice Buttons & Stage Notes */
+.f3-choice-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.f3-choice-row.is-two {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.f3-choice-btn {
+  min-height: 54px;
+  padding: 8px 6px;
+  border-radius: 13px;
+  border: 2px solid #DCD0B7;
+  background: #FAF6EE;
+  color: #1E3A5F;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+}
+.f3-choice-btn:active { transform: scale(0.97); }
+.f3-choice-btn.is-selected {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
+}
+.f3-choice-btn.is-correct {
+  border-color: #27966D;
+  background: #E7F6EF;
+  box-shadow: 0 0 0 2px rgba(39, 150, 109, 0.25);
+}
+.f3-choice-txt {
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.f3-stage-note {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #26374E;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.f3-stage-note.is-on { opacity: 1; }
+
+.f3-cmp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #F4ECDC;
+  font-size: 13px;
+  font-weight: 900;
+  color: #26374E;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 0;
+  transition: max-height 0.4s ease, opacity 0.35s ease, margin-top 0.35s ease, padding 0.35s ease;
+}
+.f3-cmp-bar.is-on {
+  max-height: 64px;
+  opacity: 1;
+  margin-top: 8px;
+  padding: 6px 10px;
+}
+.f3-cmp-arrow { color: #91613F; font-weight: 900; }
+.f3-cmp-now { color: #27966D; }
+.f3-cmp-cap {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #5C4D38;
+}
+
+/* EX1: 10-square Paper Tap-to-Split */
+.f3-paper-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 2px 4px;
+}
+.f3-paper-wrap {
+  position: relative;
+  padding: 10px;
+  border-radius: 14px;
+  border: 2px dashed transparent;
+  transition: border-color 0.4s ease, background 0.3s ease;
+}
+.f3-paper-wrap.is-whole {
+  cursor: pointer;
+}
+.f3-paper-wrap.is-whole:active {
+  transform: scale(0.985);
+}
+.f3-paper-wrap.is-whole-ring {
+  border-color: #F1BD49;
+  background: rgba(241, 189, 73, 0.08);
+}
+.f3-paper-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 44px);
+  grid-template-rows: repeat(2, 44px);
+  gap: 0px;
+  transition: gap 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.f3-paper-wrap.is-cut .f3-paper-grid {
+  gap: 8px;
+}
+.f3-paper-sq {
+  width: 44px;
+  height: 44px;
+  border-radius: 2px;
+  border: 1.5px solid #FAF1DD;
+  transition: border-radius 0.45s ease, transform 0.28s ease, box-shadow 0.28s ease, opacity 0.28s ease;
+}
+.f3-paper-wrap.is-cut .f3-paper-sq {
+  border-radius: 7px;
+  border-color: rgba(38, 55, 78, 0.14);
+}
+.f3-paper-sq.is-blue { background: #5996C9; }
+.f3-paper-sq.is-tan  { background: #E5B477; }
+.f3-paper-sq.is-counted {
+  transform: scale(1.04);
+}
+.f3-paper-wrap.is-hl-blue .f3-paper-sq.is-blue {
+  box-shadow: 0 0 0 2.5px #26374E;
+  transform: scale(1.07);
+}
+.f3-paper-wrap.is-hl-blue .f3-paper-sq.is-tan {
+  opacity: 0.55;
+}
+.f3-tap-paper-hint {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #5996C9;
+  animation: introPillPulse 1.8s ease-in-out infinite;
+}
+
+/* EX2 & KN: 8 Varying-Size Editorial Gems (2x4 grid) */
+.f3-gem-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 6px 4px 2px;
+  align-items: center;
+  justify-items: center;
+}
+.f3-gem-cell {
+  position: relative;
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  padding: 3px;
+  transition: transform 0.3s ease, opacity 0.3s ease, background 0.3s ease;
+}
+.f3-gem-grid.is-hl-blue .f3-gem-cell.is-blue {
+  background: rgba(89, 150, 201, 0.16);
+  transform: scale(1.06);
+}
+.f3-gem-grid.is-hl-blue .f3-gem-cell.is-gold {
+  opacity: 0.48;
+}
+.f3-gem-unit-badge,
+.f3-gem-wt-badge {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.f3-gem-unit-badge {
+  background: #26374E;
+  color: #FAF1DD;
+}
+.f3-gem-wt-badge {
+  background: #E46B4D;
+  color: #FAF1DD;
+}
+.f3-gem-grid.is-show-badges .f3-gem-unit-badge,
+.f3-gem-grid.is-show-wt .f3-gem-wt-badge {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* EX3: Butterflies (6 initial + 3 gold fly-in -> 9 total) */
+.f3-bf-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 2px 2px;
+}
+.f3-bf-init-note {
+  font-size: 12px;
+  font-weight: 800;
+  color: #5C4D38;
+  margin-bottom: 4px;
+  transition: opacity 0.4s ease;
+}
+.f3-bf-init-note.is-faded { opacity: 0.65; }
+.f3-bf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px 14px;
+  width: 100%;
+  max-width: 268px;
+  justify-items: center;
+  align-items: center;
+}
+.f3-bf-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 10px;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, background 0.3s ease;
+}
+.f3-bf-cell.is-new {
+  opacity: 0;
+  transform: translate(56px, -24px) scale(0.72);
+  transition-delay: var(--fly-delay, 0ms);
+}
+.f3-bf-stage.is-flown-in .f3-bf-cell.is-new {
+  opacity: 1;
+  transform: translate(0px, 0px) scale(1);
+}
+.f3-bf-stage.is-hl-blue .f3-bf-cell.is-blue {
+  background: rgba(89, 150, 201, 0.18);
+  transform: scale(1.08);
+}
+.f3-bf-stage.is-hl-new .f3-bf-cell.is-new {
+  background: rgba(241, 189, 73, 0.26);
+}
+
+/* EX4: 12 Water Bottles in 4 Crates (2x2 clean grid on mobile) */
+.f3-crates-wrap {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding: 4px 2px;
+}
+.f3-crate {
+  border-radius: 12px;
+  padding: 7px 6px 5px;
+  background: #F6EFE0;
+  border: 1.8px solid #D9C49D;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease, opacity 0.3s ease;
+}
+.f3-crates-wrap.is-hl-crates .f3-crate {
+  border-color: #91613F;
+}
+.f3-crates-wrap.is-hl-first .f3-crate.is-first {
+  border-color: #27966D;
+  background: #E5F5EE;
+  transform: scale(1.03);
+}
+.f3-crates-wrap.is-hl-first .f3-crate:not(.is-first) {
+  opacity: 0.52;
+}
+.f3-crate-bottles {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+}
+.f3-crate-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: #5C4D38;
+}
+.f3-crates-wrap.is-hl-first .f3-crate.is-first .f3-crate-lbl {
+  color: #1B7453;
+}
+
+/* PR1: 8 Explorers (2x4 grid, zero pre-borders, zero numbers) */
+.f3-exp-stage-card {
+  padding-bottom: 8px;
+}
+.f3-exp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px 2px;
+  justify-items: center;
+  align-items: end;
+}
+.f3-exp-cell {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 10px;
+  padding: 2px;
+  transition: opacity 0.32s ease, transform 0.32s ease, background 0.32s ease;
+}
+.f3-exp-cell.is-dim { opacity: 0.32; }
+.f3-exp-cell.is-hl {
+  background: rgba(241, 189, 73, 0.18);
+  transform: scale(1.04);
+}
+
+/* PR2: 9 Recycling Items (3x3 grid) */
+.f3-rec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px 8px;
+  max-width: 236px;
+  margin: 2px auto 0;
+  justify-items: center;
+  align-items: end;
+}
+.f3-rec-cell {
+  width: 62px;
+  height: 54px;
+  border-radius: 10px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 3px;
+  transition: opacity 0.35s ease, transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+}
+.f3-rec-grid[data-mode="bottles"] .f3-rec-cell.is-can {
+  opacity: 0.24;
+  transform: scale(0.92);
+}
+.f3-rec-grid[data-mode="bottles"] .f3-rec-cell.is-blue,
+.f3-rec-grid[data-mode="all"] .f3-rec-cell.is-blue {
+  background: rgba(89, 150, 201, 0.18);
+  box-shadow: 0 0 0 1.8px #5996C9;
+}
+.f3-rec-grid[data-mode="bottles"] .f3-rec-cell.is-clear {
+  background: rgba(229, 180, 119, 0.18);
+}
+.f3-rec-grid[data-mode="all"] .f3-rec-cell.is-clear,
+.f3-rec-grid[data-mode="all"] .f3-rec-cell.is-can {
+  background: rgba(241, 189, 73, 0.16);
+}
+
+/* PR3: 3D Printer + 6 Robot Parts (NO empty slots, NO pre-grouping before check!) */
+.f3-pr3-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.f3-printer-host {
+  width: 100%;
+  max-width: 176px;
+}
+.f3-printer-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.f3-parts-zone {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.f3-pr3-stage:not(.is-grouped) .f3-parts-zone {
+  gap: 8px;
+}
+.f3-part-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1.8px solid transparent;
+  background: transparent;
+  transition: padding 0.35s ease, border-color 0.4s ease, background 0.4s ease;
+}
+.f3-pr3-stage.is-grouped .f3-part-group {
+  padding: 4px 5px;
+  border-color: #5996C9;
+  background: rgba(89, 150, 201, 0.09);
+}
+.f3-pr3-stage.is-grouped .f3-part-group.is-fourth {
+  border-color: #27966D;
+  border-style: dashed;
+  background: rgba(39, 150, 109, 0.08);
+}
+.f3-part-group.is-fourth .f3-new-part {
+  opacity: 0;
+  transform: translateY(-16px) scale(0.75);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.f3-part-group.is-fourth.is-done .f3-new-part {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.f3-part-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: gap 0.35s ease;
+}
+.f3-pr3-stage.is-grouped .f3-part-pair {
+  gap: 4px;
+}
+.f3-part-grp-tag {
+  font-size: 10px;
+  font-weight: 900;
+  color: #26374E;
+  display: none;
+}
+.f3-pr3-stage.is-grouped .f3-part-grp-tag {
+  display: block;
+}
+.f3-dual-row.is-compact-lbl .f2-dual-frac-lbl {
+  font-size: 12px;
+}
+.f3-part-grp-tag.is-new {
+  color: #1F7A57;
+}
+
+/* Shared Dual-Fraction & Single Integer Answer Card Helpers (compatible with L2 & L3) */
+.f2-answer-card {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #FAF6EE;
+  border: 1.5px solid #E3D6BC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.f2-dual-frac-card {
+  justify-content: space-evenly;
+  padding: 8px 8px;
+}
+.f2-dual-divider {
+  width: 1px;
+  height: 52px;
+  background: #E2D5BA;
+  flex-shrink: 0;
+}
+.f2-frac-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.f2-frac-input-lbl {
+  font-size: 13px;
+  font-weight: 900;
+  color: #26374E;
+  white-space: nowrap;
+}
+.f2-int-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.f2-int-txt {
+  font-size: 15px;
+  font-weight: 900;
+  color: #26374E;
+}
+.f2-int-box {
+  min-width: 56px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 2px solid #CBB994;
+  background: #FFFFFF;
+  color: #1E3A5F;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.f2-int-box.is-active {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.22);
+}
+.f2-wrong-banner {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: #FCEEEB;
+  border: 1.3px solid #E46B4D;
+  color: #9A2F1C;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.45;
+}

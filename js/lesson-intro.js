@@ -5,16 +5,16 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=223';
-import { narrationSync } from './narration-sync.js?v=223';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=223';
+import { audio } from './audio.js?v=224';
+import { narrationSync } from './narration-sync.js?v=224';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=224';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=223',
+    godImg: './assets/processed/god_01_zeus.webp?v=224',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -22,7 +22,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=223',
+    godImg: './assets/processed/god_02_athena.webp?v=224',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -30,7 +30,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=223',
+    godImg: './assets/processed/god_03_hermes.webp?v=224',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -38,7 +38,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=223',
+    godImg: './assets/processed/god_04_themis.webp?v=224',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -46,7 +46,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=223',
+    godImg: './assets/processed/god_05_urania.webp?v=224',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -54,7 +54,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=223',
+    godImg: './assets/processed/god_06_demeter.webp?v=224',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -62,7 +62,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=223',
+    godImg: './assets/processed/god_07_artemis.webp?v=224',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '明朗 · 干练 · 清晰自然'
@@ -70,7 +70,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=223',
+    godImg: './assets/processed/god_08_poseidon.webp?v=224',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -78,7 +78,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=223',
+    godImg: './assets/processed/god_09_apollo.webp?v=224',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -397,6 +397,20 @@ const LESSON_INTROS = {
       '{NAME}，上节课，我们认识了一种新的数——分数。',
       '可是，同样是四分之一，为什么有时候大，有时候小呢？',
       '今天，让我们一起寻找分数背后的秘密。'
+    ]
+  },
+  't07-l3': {
+    god: 'artemis',
+    unitLabel: '第六单元 · 第 3 课',
+    lessonTitle: '分一分（三）',
+    propType: 'artemis_fraction3_intro',
+    dur: 18.82,
+    starts: [0.14, 4.34, 9.7, 15.5],
+    lines: [
+      '{NAME}，前面我们把一张彩纸看作一个整体。',
+      '如果我们把这张彩纸剪成许多小方片，它们还能组成一个整体吗？',
+      '一盒宝石、一群蝴蝶、一支探险队，又能不能用分数来描述呢？',
+      '今天，让我们一起发现分数的新秘密。'
     ]
   }
 };
@@ -1030,6 +1044,65 @@ function renderScenePropSVG(propType) {
         </div>
       `;
 
+    case 'artemis_fraction3_intro':
+      // 第六单元第3课 分一分（三）: Stage 0 10格彩纸连在一起 -> Stage 1 剪开分散为10张独立小方片 -> Stage 2 宝石/蝴蝶/探险者现身
+      return `
+        <div class="intro-micro-svg-card" aria-hidden="true">
+          <svg viewBox="0 0 156 122">
+            <!-- Stage 0 & 1: 2x5 paper grid that splits cleanly into 10 separate squares on stage 1 -->
+            <g class="af3-scene-paper">
+              ${[
+                { r: 0, c: 0, blue: true,  dx: -10, dy: -8 },
+                { r: 0, c: 1, blue: false, dx: -5,  dy: -9 },
+                { r: 0, c: 2, blue: true,  dx: 0,   dy: -8 },
+                { r: 0, c: 3, blue: false, dx: 5,   dy: -9 },
+                { r: 0, c: 4, blue: false, dx: 10,  dy: -8 },
+                { r: 1, c: 0, blue: false, dx: -10, dy: 8 },
+                { r: 1, c: 1, blue: true,  dx: -5,  dy: 9 },
+                { r: 1, c: 2, blue: false, dx: 0,   dy: 8 },
+                { r: 1, c: 3, blue: false, dx: 5,   dy: 9 },
+                { r: 1, c: 4, blue: false, dx: 10,  dy: 8 }
+              ].map((sq, idx) => `
+                <rect class="af3-sq" style="--dx:${sq.dx}px;--dy:${sq.dy}px;" x="${23 + sq.c * 22}" y="${39 + sq.r * 22}" width="21" height="21" rx="2.5"
+                  fill="${sq.blue ? '#5996C9' : '#E5B477'}" stroke="rgba(250,241,221,0.55)" stroke-width="1"/>
+              `).join('')}
+              <rect class="af3-whole-ring" x="10" y="26" width="136" height="70" rx="10" fill="none" stroke="#F1BD49" stroke-width="1.6" stroke-dasharray="4 3"/>
+            </g>
+
+            <!-- Stage 2: Discrete objects — gems, butterflies, explorers (editorial matte style!) -->
+            <g class="af3-scene-set">
+              <!-- Top row: 3 editorial gems -->
+              <g transform="translate(26, 20) scale(0.42)">
+                <polygon points="16,10 48,10 58,24 6,24" fill="#90C2E7"/>
+                <polygon points="6,24 32,53 58,24" fill="#5996C9"/>
+              </g>
+              <g transform="translate(65, 18) scale(0.46)">
+                <polygon points="16,10 48,10 58,24 6,24" fill="#FBE08B"/>
+                <polygon points="6,24 32,53 58,24" fill="#F1BD49"/>
+              </g>
+              <g transform="translate(106, 20) scale(0.42)">
+                <polygon points="16,10 48,10 58,24 6,24" fill="#90C2E7"/>
+                <polygon points="6,24 32,53 58,24" fill="#5996C9"/>
+              </g>
+              <!-- Bottom row: 2 editorial butterflies + 1 mini explorer -->
+              <g transform="translate(26, 66) scale(0.55)">
+                <path d="M 32 24 C 24 6, 4 6, 7 22 C 9 30, 21 31, 32 27 Z" fill="#5996C9"/>
+                <path d="M 32 24 C 40 6, 60 6, 57 22 C 55 30, 43 31, 32 27 Z" fill="#5996C9"/>
+                <rect x="29.6" y="16" width="4.8" height="20" rx="2.4" fill="#FAF1DD"/>
+              </g>
+              <g transform="translate(68, 66) scale(0.55)">
+                <path d="M 32 24 C 24 6, 4 6, 7 22 C 9 30, 21 31, 32 27 Z" fill="#F1BD49"/>
+                <path d="M 32 24 C 40 6, 60 6, 57 22 C 55 30, 43 31, 32 27 Z" fill="#F1BD49"/>
+                <rect x="29.6" y="16" width="4.8" height="20" rx="2.4" fill="#FAF1DD"/>
+              </g>
+              <!-- Soft dashed outer whole frame -->
+              <rect x="12" y="12" width="132" height="98" rx="12" fill="none" stroke="#F1BD49" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.72"/>
+              <text x="122" y="88" text-anchor="middle" font-size="13" font-weight="900" fill="#F1BD49">?</text>
+            </g>
+          </svg>
+        </div>
+      `;
+
     default:
       // Glowing Olympus emblem card tailored cleanly for other lessons
       return `
@@ -1059,7 +1132,8 @@ const AUDIO_REV = {
   't05-l5': 4,
   't06-l1': 4,
   't07-l1': 4,
-  't07-l2': 1
+  't07-l2': 1,
+  't07-l3': 1
 };
 
 // 44-byte valid silent PCM WAV to unlock iOS Safari Audio element synchronously inside a user tap
@@ -1245,7 +1319,7 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
 
   // Sync visual micro-demo stages cleanly to narration progress (4 stages for quad_rails, exact line starts for artemis_fraction_intro, 3 stages for others!)
   const isFourStage = cfg.propType === 'quad_rails';
-  const isExactLineStage = (cfg.propType === 'artemis_fraction_intro' || cfg.propType === 'artemis_fraction2_intro') && Array.isArray(cfg.starts) && cfg.starts.length >= 3;
+  const isExactLineStage = (cfg.propType === 'artemis_fraction_intro' || cfg.propType === 'artemis_fraction2_intro' || cfg.propType === 'artemis_fraction3_intro') && Array.isArray(cfg.starts) && cfg.starts.length >= 3;
   const stageT1 = isExactLineStage
     ? cfg.starts[1]
     : (isFourStage ? totalDur * 0.22 : Math.max(1.8, Math.min(totalDur * 0.34, (cfg.starts && cfg.starts[1]) ? cfg.starts[1] * 0.72 : totalDur * 0.25)));

@@ -2,22 +2,23 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=223';
-import { createLessonSession } from '../lesson-session.js?v=223';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=223';
-import { keypad } from '../keypad.js?v=223';
+import { audio } from '../audio.js?v=224';
+import { createLessonSession } from '../lesson-session.js?v=224';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=224';
+import { keypad } from '../keypad.js?v=224';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=223';
-import { renderCanvasTip } from '../u4-ui.js?v=223';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=223';
-import { narrationSync } from '../narration-sync.js?v=223';
-import { mountLessonOutro } from '../lesson-outro.js?v=223';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=223';
+} from '../lesson-kit.js?v=224';
+import { renderCanvasTip } from '../u4-ui.js?v=224';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=224';
+import { narrationSync } from '../narration-sync.js?v=224';
+import { mountLessonOutro } from '../lesson-outro.js?v=224';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=224';
+import { renderEditorialRoverGroup } from '../editorial-art.js?v=224';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识 + 3 做练习
 const SCHEMA_VER = 2;
@@ -792,8 +793,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
      STEP 0 — 学例题 1/4｜分享巧克力（平滑无格巧克力 · 左右对照 · 7步动画语音联动）
      ========================================================================== */
   function renderPersonSvg(highlighted) {
-    const bodyFill = highlighted ? '#3B7EA1' : '#B8A086';
-    const headFill = highlighted ? '#D5AA7C' : '#CCA883';
+    const bodyFill = highlighted ? '#5996C9' : '#E5B477';
+    const headFill = '#F6C9A5';
     return `
       <svg class="f1-ex1-person ${highlighted ? 'is-hl' : ''}" viewBox="0 0 28 30" aria-hidden="true">
         <circle cx="14" cy="9.5" r="5.6" fill="${headFill}"/>
@@ -802,18 +803,16 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     `;
   }
 
-  // Smooth realistic chocolate bar (strictly identical 136x58 size on Left & Right, ZERO preset grid lines!)
+  // Matte editorial chocolate bar (strictly identical 136x58 size on Left & Right, ZERO preset grid lines!)
   function renderSmoothChocSvg(side, { parts = 1, cutCount = 0, hlMode = 'none', breathe = false, clickable = false }) {
-    // Bar geometry: x=4, y=4, w=136, h=58, rx=9
     const X = 4, Y = 4, W = 136, H = 58, R = 9;
-    const gradId = `f1SmoothChoc_${side}`;
     const clipId = `f1SmoothClip_${side}`;
     const pieceW = W / parts;
     const cuts = [];
     for (let i = 1; i < parts; i++) {
       if (i <= cutCount) {
         const cx = X + pieceW * i;
-        cuts.push(`<line x1="${cx}" y1="${Y + 1.5}" x2="${cx}" y2="${Y + H - 1.5}" stroke="#EAD7B7" stroke-width="2.6" stroke-linecap="round"/>`);
+        cuts.push(`<line x1="${cx}" y1="${Y + 1.5}" x2="${cx}" y2="${Y + H - 1.5}" stroke="#FAF1DD" stroke-width="2.8" stroke-linecap="round"/>`);
       }
     }
     const hlOne = hlMode === 'one' && cutCount >= parts - 1;
@@ -821,27 +820,20 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     return `
       <svg class="f1-ex1-choc-svg ${breathe ? 'f1-breathe-target' : ''}" viewBox="0 0 144 66" role="img" aria-label="${side === 'left' ? '左侧巧克力' : '右侧巧克力'}" ${clickable ? 'style="cursor:pointer;"' : ''}>
         <defs>
-          <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#9B633A"/>
-            <stop offset="38%" stop-color="#7E4C28"/>
-            <stop offset="100%" stop-color="#5E351A"/>
-          </linearGradient>
           <clipPath id="${clipId}">
             <rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="${R}"/>
           </clipPath>
         </defs>
 
-        <!-- Base smooth chocolate bar (rich cocoa sheen, zero internal grid squares) -->
-        <rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="${R}" fill="url(#${gradId})" stroke="${hlAll ? '#F59E0B' : '#4C2912'}" stroke-width="${hlAll ? 2.8 : 2}"/>
-        <!-- Subtle top glossy specular rim + soft inner bevel -->
-        <rect x="${X + 3}" y="${Y + 3}" width="${W - 6}" height="${H - 6}" rx="${R - 2.5}" fill="none" stroke="rgba(255,232,205,0.2)" stroke-width="1.2"/>
-        <line x1="${X + 10}" y1="${Y + 6}" x2="${X + W - 10}" y2="${Y + 6}" stroke="rgba(255,240,220,0.34)" stroke-width="2" stroke-linecap="round"/>
+        <!-- Matte flat editorial cocoa bar (ZERO 3D gradient, ZERO heavy black outline!) -->
+        <rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="${R}" fill="#91613F"/>
+        <line x1="${X + 12}" y1="${Y + 7}" x2="${X + W - 12}" y2="${Y + 7}" stroke="#FAF1DD" stroke-width="2.2" stroke-linecap="round" opacity="0.28"/>
 
-        <!-- Selected 1-of-N slice highlight (clean steel-blue tint + crisp blue frame matching spec) -->
+        <!-- Selected 1-of-N slice highlight (editorial sky-blue #5996C9) -->
         ${hlOne ? `
           <g clip-path="url(#${clipId})">
-            <rect x="${X}" y="${Y}" width="${pieceW}" height="${H}" fill="rgba(126,164,191,0.78)"/>
-            <rect x="${X + 1}" y="${Y + 1}" width="${pieceW - 2}" height="${H - 2}" rx="6" fill="none" stroke="#2D78B4" stroke-width="2.4"/>
+            <rect x="${X}" y="${Y}" width="${pieceW}" height="${H}" fill="#5996C9" opacity="0.88"/>
+            <rect x="${X + 1.2}" y="${Y + 1.2}" width="${pieceW - 2.4}" height="${H - 2.4}" rx="6" fill="none" stroke="#26374E" stroke-width="2" opacity="0.55"/>
           </g>
         ` : ''}
 
@@ -849,7 +841,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         ${cuts.join('')}
 
         <!-- Outer golden highlight ring when speaking "平均分成2份 / 4份" -->
-        ${hlAll ? `<rect x="${X - 1}" y="${Y - 1}" width="${W + 2}" height="${H + 2}" rx="${R + 1}" fill="none" stroke="#F59E0B" stroke-width="2.6"/>` : ''}
+        ${hlAll ? `<rect x="${X - 1}" y="${Y - 1}" width="${W + 2}" height="${H + 2}" rx="${R + 1}" fill="none" stroke="#F1BD49" stroke-width="2.8"/>` : ''}
       </svg>
     `;
   }
@@ -1607,38 +1599,9 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     return `
       <svg class="f1-svg" viewBox="${vb}" role="img" aria-label="古希腊神殿蓝色玻璃窗（4个等大窗格）">
         <defs>
-          <linearGradient id="${uid}_woodV" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#8A5833"/>
-            <stop offset="45%" stop-color="#6F4324"/>
-            <stop offset="100%" stop-color="#532F17"/>
-          </linearGradient>
-          <linearGradient id="${uid}_woodH" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#96633B"/>
-            <stop offset="50%" stop-color="#704324"/>
-            <stop offset="100%" stop-color="#4D2B14"/>
-          </linearGradient>
-          <linearGradient id="${uid}_gold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#F7E3A1"/>
-            <stop offset="48%" stop-color="#D7AB52"/>
-            <stop offset="100%" stop-color="#A67A28"/>
-          </linearGradient>
-          <linearGradient id="${uid}_stone" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#F5EFE0"/>
-            <stop offset="55%" stop-color="#E6DAC2"/>
-            <stop offset="100%" stop-color="#CFC0A1"/>
-          </linearGradient>
-          <linearGradient id="${uid}_empty" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#F4F7FB"/>
-            <stop offset="100%" stop-color="#E3EBF4"/>
-          </linearGradient>
-          <linearGradient id="${uid}_glass" x1="0" y1="0" x2="0.3" y2="1">
-            <stop offset="0%" stop-color="#64B9FA"/>
-            <stop offset="48%" stop-color="#2E83E3"/>
-            <stop offset="100%" stop-color="#1D59B0"/>
-          </linearGradient>
           <linearGradient id="${uid}_sheen" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
-            <stop offset="50%" stop-color="rgba(255,255,255,0.68)"/>
+            <stop offset="50%" stop-color="rgba(255,255,255,0.62)"/>
             <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
           </linearGradient>
           <clipPath id="${uid}_glassClip">
@@ -1646,19 +1609,10 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           </clipPath>
         </defs>
 
-        <!-- Layer 1: Subtle warm stone wall recess shadow behind outer frame -->
-        <rect x="44" y="14" width="232" height="142" rx="4" fill="#E9DFCA" opacity="0.55"/>
-
-        <!-- Layer 2: Classical outer pediment/cornice crown strictly outside the inner glass -->
-        <rect x="40" y="9" width="240" height="7" rx="2" fill="url(#${uid}_woodH)" stroke="#492812" stroke-width="1"/>
-        <line x1="44" y1="12.5" x2="276" y2="12.5" stroke="url(#${uid}_gold)" stroke-width="1.3"/>
-
-        <!-- Outer walnut wooden window frame -->
-        <rect x="48" y="16" width="224" height="138" rx="3" fill="url(#${uid}_woodV)" stroke="#472611" stroke-width="1.4"/>
-        <!-- Brushed gold outer decorative trim -->
-        <rect x="52.5" y="20.5" width="215" height="129" rx="2" fill="none" stroke="url(#${uid}_gold)" stroke-width="1.45"/>
-        <!-- Inner recessed timber reveal -->
-        <rect x="60.5" y="26.5" width="199" height="119" rx="1.5" fill="#4E2D16" stroke="#C99E48" stroke-width="1.1"/>
+        <!-- Matte editorial warm honey-amber wooden window frame (exact Turn 7 Master Style!) -->
+        <rect x="44" y="14" width="232" height="142" rx="6" fill="#E5B477" opacity="0.34"/>
+        <rect x="48" y="16" width="224" height="138" rx="6" fill="#EAA33D"/>
+        <rect x="57" y="25" width="206" height="122" rx="3" fill="#DF952E"/>
 
         <!-- Layer 3: 4 Strictly Equal Vertical Panes (48 x 112 each, ZERO horizontal crossbars!) -->
         ${[0, 1, 2, 3].map((i) => {
@@ -1670,27 +1624,18 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           const isJust = i === justInstalledIdx;
           return `
             <g class="f1-tw-pane-group" data-tw-pane="${i}" ${isClick ? `data-pane="${i}" style="cursor:pointer;"` : ''}>
-              <!-- Empty recessed pane base -->
+              <!-- Empty matte cream pane base -->
               <rect x="${px}" y="${paneY}" width="${paneW}" height="${paneH}"
-                fill="url(#${uid}_empty)"
-                stroke="${isBreathe ? '#D98A1B' : '#6C4223'}"
-                stroke-width="${isBreathe ? 2.2 : 1.1}"
+                fill="#FAF1DD"
+                stroke="${isBreathe ? '#E46B4D' : '#DF952E'}"
+                stroke-width="${isBreathe ? 2.4 : 1.1}"
                 class="${isBreathe ? 'f1-temple-pane-breathe' : ''}"/>
-              <!-- Subtle inner cavity shadow for empty pane -->
-              ${!isFilled ? `
-                <rect x="${px + 1.5}" y="${paneY + 1.5}" width="${paneW - 3}" height="${paneH - 3}" fill="none" stroke="rgba(68,90,118,0.16)" stroke-width="1.2"/>
-              ` : ''}
 
-              <!-- Installed translucent sapphire-blue glass layer -->
+              <!-- Installed matte editorial sky-blue glass pane -->
               ${isFilled ? `
                 <g class="${isJust ? 'f1-glass-install' : ''}">
-                  <rect x="${px + 0.8}" y="${paneY + 0.8}" width="${paneW - 1.6}" height="${paneH - 1.6}" fill="url(#${uid}_glass)"/>
-                  <!-- Soft realistic diagonal reflection & depth bevel -->
-                  <polygon points="${px + 2},${paneY + 2} ${px + 30},${paneY + 2} ${px + 2},${paneY + 46}" fill="rgba(255,255,255,0.24)" pointer-events="none"/>
-                  <polygon points="${px + 8},${paneY + paneH - 2} ${px + paneW - 2},${paneY + 56} ${px + paneW - 2},${paneY + 74} ${px + 20},${paneY + paneH - 2}" fill="rgba(255,255,255,0.13)" pointer-events="none"/>
-                  <rect x="${px + 2.5}" y="${paneY + 2.5}" width="${paneW - 5}" height="${paneH - 5}" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.15" pointer-events="none"/>
-                  <line x1="${px + paneW - 2}" y1="${paneY + 2}" x2="${px + paneW - 2}" y2="${paneY + paneH - 2}" stroke="rgba(12,38,82,0.28)" stroke-width="1.4" pointer-events="none"/>
-                  <line x1="${px + 2}" y1="${paneY + paneH - 2}" x2="${px + paneW - 2}" y2="${paneY + paneH - 2}" stroke="rgba(12,38,82,0.28)" stroke-width="1.4" pointer-events="none"/>
+                  <rect x="${px + 0.8}" y="${paneY + 0.8}" width="${paneW - 1.6}" height="${paneH - 1.6}" fill="#5996C9"/>
+                  <polygon points="${px + 3},${paneY + 3} ${px + 26},${paneY + 3} ${px + 3},${paneY + 38}" fill="#FAF1DD" opacity="0.22" pointer-events="none"/>
                   ${isJust ? `
                     <rect x="${px}" y="${paneY}" width="26" height="${paneH}" fill="url(#${uid}_sheen)" class="f1-glass-gleam" clip-path="url(#${uid}_glassClip)"/>
                   ` : ''}
@@ -1699,24 +1644,21 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
 
               <!-- Independent highlight ring (keeps blue glass color unchanged!) -->
               <rect class="f1-tw-hl-ring" data-hl-pane="${i}" x="${px + 1.5}" y="${paneY + 1.5}" width="${paneW - 3}" height="${paneH - 3}"
-                fill="${isHl && !isFilled ? 'rgba(251,191,36,0.16)' : 'none'}"
-                stroke="#F59E0B" stroke-width="3.2"
+                fill="${isHl && !isFilled ? 'rgba(241,189,73,0.22)' : 'none'}"
+                stroke="#F1BD49" stroke-width="3.2"
                 style="opacity:${isHl ? 1 : 0};transition:opacity 0.2s ease;" pointer-events="none"/>
             </g>
           `;
         }).join('')}
 
-        <!-- Crisp vertical wooden-gold mullions strictly between the 4 panes -->
+        <!-- Crisp vertical honey-amber mullions strictly between the 4 panes -->
         ${[1, 2, 3].map((k) => {
           const mx = paneX0 + k * paneW;
-          return `
-            <line x1="${mx}" y1="${paneY}" x2="${mx}" y2="${paneY + paneH}" stroke="#593319" stroke-width="3" pointer-events="none"/>
-            <line x1="${mx}" y1="${paneY}" x2="${mx}" y2="${paneY + paneH}" stroke="#DFB660" stroke-width="0.9" pointer-events="none"/>
-          `;
+          return `<line x1="${mx}" y1="${paneY}" x2="${mx}" y2="${paneY + paneH}" stroke="#EAA33D" stroke-width="4" pointer-events="none"/>`;
         }).join('')}
 
-        <!-- Outer crisp inner-aperture gold-brown border -->
-        <rect x="${paneX0}" y="${paneY}" width="${paneW * 4}" height="${paneH}" fill="none" stroke="#593319" stroke-width="2.2" pointer-events="none"/>
+        <!-- Clean editorial wooden window sill -->
+        <rect x="40" y="148" width="240" height="12" rx="4" fill="#DF952E" pointer-events="none"/>
 
         <!-- Full-window soft completion sheen (only when 4th glass completes the whole window!) -->
         ${windowGleam ? `
@@ -2327,19 +2269,12 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         <text x="36" y="88" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">起点</text>
         <text x="284" y="88" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">终点</text>
 
-        <!-- Clickable Inspection Robot (breathes gently before patrol!) -->
+        <!-- Clickable Editorial Inspection Rover Robot (exact Turn 7 Master Style!) -->
         <g id="ex4-bot" transform="translate(${rx.toFixed(1)}, 31)"
            class="${canTapRobot ? 'f1-breathe-target' : ''}"
            ${canTapRobot ? 'style="cursor:pointer;" role="button" tabindex="0" aria-label="点击机器人，开始巡检"' : ''}>
-          ${canTapRobot ? `<rect x="-22" y="-26" width="44" height="44" fill="transparent"/>` : ''}
-          <line x1="0" y1="-12" x2="0" y2="-18" stroke="#1E3557" stroke-width="1.7"/>
-          <circle cx="0" cy="-19.5" r="2.8" fill="#F59E0B"/>
-          <rect x="-13" y="-12" width="26" height="17" rx="5.5" fill="#1E3A5F" stroke="#0F172A" stroke-width="1.2"/>
-          <rect x="-8.5" y="-8.5" width="17" height="8.5" rx="2.5" fill="#93C5FD"/>
-          <circle cx="-4" cy="-4.3" r="1.5" fill="#0F172A"/>
-          <circle cx="4" cy="-4.3" r="1.5" fill="#0F172A"/>
-          <circle cx="-6.5" cy="7.5" r="3.5" fill="#334155"/>
-          <circle cx="6.5" cy="7.5" r="3.5" fill="#334155"/>
+          ${canTapRobot ? `<rect x="-24" y="-26" width="48" height="44" fill="transparent"/>` : ''}
+          ${renderEditorialRoverGroup({ x: 0, y: 11, scale: 0.56 })}
         </g>
       </svg>
     `;

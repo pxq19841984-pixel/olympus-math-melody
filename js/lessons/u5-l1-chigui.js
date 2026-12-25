@@ -2,8 +2,8 @@
 // Redesigned per final curriculum plan:
 // 认识真实的尺规 → 亲手画直线、圆弧和圆 → 改变圆规开口观察变化 → 理解尺规作图规律 → 独立创作几何图案
 
-import { audio } from '../audio.js?v=223';
-import { createLessonSession } from '../lesson-session.js?v=223';
+import { audio } from '../audio.js?v=224';
+import { createLessonSession } from '../lesson-session.js?v=224';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -12,7 +12,7 @@ import {
   hasArcCoveringSpan,
   hasLineThrough,
   intervalCoverage
-} from '../compass-ruler.js?v=223';
+} from '../compass-ruler.js?v=224';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -20,7 +20,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=223';
+} from '../lesson-kit.js?v=224';
 
 const TOTAL_STEPS = 8;
 
@@ -42,57 +42,50 @@ function renderToolAnatomySVG() {
       <div class="cr-anatomy-panel">
         <svg viewBox="0 0 132 108" width="100%" height="auto" role="img" aria-label="无刻度直尺示意图">
           <g transform="rotate(-24 66 56)">
-            <rect x="14" y="42" width="104" height="24" rx="4" fill="rgba(182,211,236,0.52)" stroke="#5B8BB8" stroke-width="1.6"/>
-            <line x1="18" y1="48" x2="114" y2="48" stroke="rgba(255,255,255,0.82)" stroke-width="1.5" stroke-linecap="round"/>
+            <rect x="14" y="42" width="104" height="24" rx="5" fill="#F1BD49"/>
+            <line x1="20" y1="48" x2="112" y2="48" stroke="#FAF1DD" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
           </g>
-          <text x="66" y="100" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D3557">无刻度直尺</text>
+          <text x="66" y="100" text-anchor="middle" font-size="11.5" font-weight="800" fill="#26374E">无刻度直尺</text>
         </svg>
       </div>
       <div class="cr-anatomy-divider"></div>
       <div class="cr-anatomy-panel cr-anatomy-compass">
         <svg viewBox="0 0 176 108" width="100%" height="auto" role="img" aria-label="圆规结构示意图：手柄、脚、固定针、笔尖">
           <!-- Handle (手柄) -->
-          <rect x="85.2" y="8" width="5.6" height="14" rx="2.6" fill="#1F2937" stroke="#0F172A" stroke-width="0.6"/>
-          <line x1="86.3" y1="11.5" x2="89.7" y2="11.5" stroke="#64748B" stroke-width="0.8"/>
-          <line x1="86.3" y1="14.5" x2="89.7" y2="14.5" stroke="#64748B" stroke-width="0.8"/>
+          <rect x="85.2" y="8" width="5.6" height="14" rx="2.6" fill="#26374E"/>
           <!-- Circular Hinge -->
-          <circle cx="88" cy="26" r="6" fill="#232D3F" stroke="#0F172A" stroke-width="0.8"/>
-          <circle cx="88" cy="26" r="2.2" fill="#CBD5E1"/>
+          <circle cx="88" cy="26" r="6.2" fill="#5996C9"/>
+          <circle cx="88" cy="26" r="2.4" fill="#FAF1DD"/>
 
-          <!-- Left Drawing Leg (蓝色绘图脚 + 铅笔笔尖, matches textbook layout) -->
-          <polygon points="84.5,29 90.2,31.5 76.2,68 71.2,65.5" fill="#2D74C4" stroke="#1A4D8F" stroke-width="0.7" stroke-linejoin="round"/>
-          <circle cx="73.6" cy="66.5" r="3.2" fill="#232F42" stroke="#94A3B8" stroke-width="0.6"/>
-          <!-- Pencil shaft + wood cone + graphite tip -->
-          <polygon points="75.5,68.2 71.6,66.4 66.8,79.5 70.5,81" fill="#5B9AE8" stroke="#1E4B8A" stroke-width="0.5"/>
-          <polygon points="70.5,81 66.8,79.5 64.6,86.2 66.4,86.9" fill="#EAC78E" stroke="#B68B4C" stroke-width="0.45"/>
-          <polygon points="66.4,86.9 64.6,86.2 63.6,89.4" fill="#1E293B"/>
+          <!-- Left Drawing Leg (蓝色绘图脚 + 铅笔笔尖) -->
+          <polygon points="84.5,29 90.2,31.5 76.2,68 71.2,65.5" fill="#5996C9"/>
+          <circle cx="73.6" cy="66.5" r="3.2" fill="#26374E"/>
+          <polygon points="75.5,68.2 71.6,66.4 66.8,79.5 70.5,81" fill="#E46B4D"/>
+          <polygon points="70.5,81 66.8,79.5 64.6,86.2 66.4,86.9" fill="#E5B477"/>
+          <polygon points="66.4,86.9 64.6,86.2 63.6,89.4" fill="#26374E"/>
 
-          <!-- Right Fixed Leg (金属脚 + 固定针) -->
-          <polygon points="86.2,31.2 91.5,29.2 106.4,73.8 102.6,75" fill="#3E4B5E" stroke="#1E293B" stroke-width="0.7" stroke-linejoin="round"/>
-          <polygon points="105.6,74 103.3,74.8 108.4,89.6" fill="#94A3B8" stroke="#334155" stroke-width="0.55"/>
+          <!-- Right Fixed Leg (墨青蓝脚 + 固定针) -->
+          <polygon points="86.2,31.2 91.5,29.2 106.4,73.8 102.6,75" fill="#26374E"/>
+          <polygon points="105.6,74 103.3,74.8 108.4,89.6" fill="#91613F"/>
 
           <!-- Textbook-style Callout Labels: 脚、手柄、笔尖、固定针 -->
-          <!-- 脚 (top-left) -->
-          <line x1="76" y1="44" x2="46" y2="38" stroke="#64748B" stroke-width="1" stroke-dasharray="2 1.8"/>
-          <rect x="20" y="29" width="26" height="17" rx="5" fill="#FFFDF8" stroke="#D8C9AA" stroke-width="1"/>
-          <text x="33" y="41" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1E293B">脚</text>
+          <line x1="76" y1="44" x2="46" y2="38" stroke="#91613F" stroke-width="1" stroke-dasharray="2 1.8"/>
+          <rect x="20" y="29" width="26" height="17" rx="5" fill="#FAF1DD" stroke="#E5B477" stroke-width="1"/>
+          <text x="33" y="41" text-anchor="middle" font-size="10.5" font-weight="800" fill="#26374E">脚</text>
 
-          <!-- 手柄 (top-right) -->
-          <line x1="93" y1="15" x2="122" y2="15" stroke="#64748B" stroke-width="1" stroke-dasharray="2 1.8"/>
-          <rect x="122" y="6.5" width="34" height="17" rx="5" fill="#FFFDF8" stroke="#D8C9AA" stroke-width="1"/>
-          <text x="139" y="18.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1E293B">手柄</text>
+          <line x1="93" y1="15" x2="122" y2="15" stroke="#91613F" stroke-width="1" stroke-dasharray="2 1.8"/>
+          <rect x="122" y="6.5" width="34" height="17" rx="5" fill="#FAF1DD" stroke="#E5B477" stroke-width="1"/>
+          <text x="139" y="18.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="#26374E">手柄</text>
 
-          <!-- 笔尖 (bottom-left) -->
-          <line x1="62" y1="86" x2="42" y2="82" stroke="#2D74C4" stroke-width="1" stroke-dasharray="2 1.8"/>
-          <rect x="8" y="73" width="34" height="17" rx="5" fill="#EFF6FF" stroke="#93C5FD" stroke-width="1"/>
-          <text x="25" y="85" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1D4ED8">笔尖</text>
+          <line x1="62" y1="86" x2="42" y2="82" stroke="#5996C9" stroke-width="1" stroke-dasharray="2 1.8"/>
+          <rect x="8" y="73" width="34" height="17" rx="5" fill="#DCEBF5" stroke="#5996C9" stroke-width="1"/>
+          <text x="25" y="85" text-anchor="middle" font-size="10.5" font-weight="800" fill="#26374E">笔尖</text>
 
-          <!-- 固定针 (bottom-right) -->
-          <line x1="110" y1="85" x2="128" y2="80" stroke="#9A6212" stroke-width="1" stroke-dasharray="2 1.8"/>
-          <rect x="128" y="71" width="42" height="17" rx="5" fill="#FFF7E6" stroke="#E4C17A" stroke-width="1"/>
-          <text x="149" y="83" text-anchor="middle" font-size="10.5" font-weight="800" fill="#8A550B">固定针</text>
+          <line x1="110" y1="85" x2="128" y2="80" stroke="#91613F" stroke-width="1" stroke-dasharray="2 1.8"/>
+          <rect x="128" y="71" width="42" height="17" rx="5" fill="#FAF1DD" stroke="#E5B477" stroke-width="1"/>
+          <text x="149" y="83" text-anchor="middle" font-size="10.5" font-weight="800" fill="#91613F">固定针</text>
 
-          <text x="88" y="102" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D3557">圆规</text>
+          <text x="88" y="102" text-anchor="middle" font-size="11.5" font-weight="800" fill="#26374E">圆规</text>
         </svg>
       </div>
     </div>

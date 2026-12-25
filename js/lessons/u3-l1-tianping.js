@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=223';
-import { createLessonSession } from '../lesson-session.js?v=223';
-import { keypad } from '../keypad.js?v=223';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=223';
+import { audio } from '../audio.js?v=224';
+import { createLessonSession } from '../lesson-session.js?v=224';
+import { keypad } from '../keypad.js?v=224';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=224';
 
 const TOTAL_STEPS = 8;
 
@@ -148,10 +148,10 @@ function svgApple(x, y, attrs = '', pop = false, scale = 1) {
     <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}" ${attrs}>
       <g${pop ? ' class="duo-pan-pop"' : ''}>
         <circle cx="8" cy="9.5" r="10.2" fill="transparent"/>
-        <circle cx="8" cy="9.5" r="7.2" fill="#DC463B" stroke="#96241C" stroke-width="1.2"/>
-        <path d="M8,2.5 Q9.8,0 11.6,1.3" fill="none" stroke="#5E401C" stroke-width="1.3" stroke-linecap="round"/>
-        <ellipse cx="11" cy="3" rx="2.6" ry="1.3" fill="#46984E" transform="rotate(-22 11 3)"/>
-        <circle cx="5.6" cy="7.2" r="1.7" fill="rgba(255,255,255,0.42)"/>
+        <circle cx="8" cy="9.5" r="7.4" fill="#E46B4D"/>
+        <path d="M8,2.4 Q9.8,0 11.6,1.3" fill="none" stroke="#91613F" stroke-width="1.4" stroke-linecap="round"/>
+        <ellipse cx="11" cy="3" rx="2.8" ry="1.4" fill="#27966D" transform="rotate(-22 11 3)"/>
+        <circle cx="5.6" cy="7.2" r="1.6" fill="#FAF1DD" opacity="0.35"/>
       </g>
     </g>
   `;
@@ -162,24 +162,23 @@ function svgOrange(x, y, attrs = '', pop = false, scale = 1) {
     <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}" ${attrs}>
       <g${pop ? ' class="duo-pan-pop"' : ''}>
         <circle cx="7" cy="8" r="9.4" fill="transparent"/>
-        <circle cx="7" cy="8" r="6.2" fill="#F09428" stroke="#AD5C0A" stroke-width="1.15"/>
-        <circle cx="4.9" cy="5.9" r="1.4" fill="rgba(255,255,255,0.44)"/>
-        <ellipse cx="8.5" cy="2.1" rx="2.2" ry="1.1" fill="#46984E" transform="rotate(-16 8.5 2.1)"/>
+        <circle cx="7" cy="8" r="6.4" fill="#F1BD49"/>
+        <circle cx="4.9" cy="5.9" r="1.4" fill="#FAF1DD" opacity="0.38"/>
+        <ellipse cx="8.5" cy="2.1" rx="2.4" ry="1.2" fill="#27966D" transform="rotate(-16 8.5 2.1)"/>
       </g>
     </g>
   `;
 }
 
-// Everyday supermarket grocery SVG helpers for Step 2 (matches user's exact milk carton, rice sack & U-arm scale!)
-// Always keep CSS pop animation on an inner <g> so SVG translate() is never overridden!
+// Everyday supermarket grocery SVG helpers for Step 2 (matte editorial palette!)
 function svgMilkBox(x, y, attrs = '', pop = false, scale = 1) {
   return `
     <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}" ${attrs}>
       <g${pop ? ' class="duo-pan-pop"' : ''}>
         <rect x="-2" y="-2" width="32" height="38" fill="transparent"/>
-        <path d="M1,8 L5.5,1 L22.5,1 L27,8 L27,33 L1,33 Z" fill="#FFFDF8" stroke="#6E8276" stroke-width="1.35" stroke-linejoin="round"/>
-        <rect x="1.8" y="21" width="24.4" height="11.2" fill="#77B88D"/>
-        <text x="14" y="16.8" text-anchor="middle" font-size="9.5" font-weight="800" fill="#2E4438" pointer-events="none">牛奶</text>
+        <path d="M1,8 L5.5,1 L22.5,1 L27,8 L27,33 L1,33 Z" fill="#FAF1DD" stroke="#5996C9" stroke-width="1.2" stroke-linejoin="round"/>
+        <rect x="1.8" y="21" width="24.4" height="11.2" fill="#5996C9"/>
+        <text x="14" y="16.8" text-anchor="middle" font-size="9.5" font-weight="800" fill="#26374E" pointer-events="none">牛奶</text>
       </g>
     </g>
   `;
@@ -189,9 +188,9 @@ function svgRiceBag(x, y, attrs = '', pop = false, scale = 1) {
   return `
     <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}" ${attrs}>
       <g${pop ? ' class="duo-pan-pop"' : ''}>
-        <path d="M4,2 L52,2 L48,11 L54,53 Q28,61 2,53 L8,11 Z" fill="#EED5A4" stroke="#B68946" stroke-width="1.7" stroke-linejoin="round"/>
-        <ellipse cx="28" cy="45" rx="16" ry="8.5" fill="rgba(255,250,238,0.62)"/>
-        <text x="28" y="32" text-anchor="middle" font-size="14.5" font-weight="800" fill="#5D421C" pointer-events="none">大米</text>
+        <path d="M4,2 L52,2 L48,11 L54,53 Q28,61 2,53 L8,11 Z" fill="#E5B477" stroke="#91613F" stroke-width="1.4" stroke-linejoin="round"/>
+        <ellipse cx="28" cy="45" rx="16" ry="8.5" fill="#FAF1DD" opacity="0.58"/>
+        <text x="28" y="32" text-anchor="middle" font-size="14.5" font-weight="800" fill="#26374E" pointer-events="none">大米</text>
       </g>
     </g>
   `;
@@ -2116,7 +2115,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=223');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=224');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

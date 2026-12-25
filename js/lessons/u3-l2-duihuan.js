@@ -9,10 +9,11 @@
 // 6: ③ 做练习 2/3 — 绿色公益（2000km→3 棵树、100 度电→1 棵树，生活迁移 + 可选倍数提示）
 // 7: ③ 做练习 3/3 — 赫尔墨斯宝物兑换机（95 碎片多级兑换 + 余数思考 + 可选模拟器与答对后多级展示）
 
-import { audio } from '../audio.js?v=223';
-import { createLessonSession } from '../lesson-session.js?v=223';
-import { keypad } from '../keypad.js?v=223';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=223';
+import { audio } from '../audio.js?v=224';
+import { createLessonSession } from '../lesson-session.js?v=224';
+import { keypad } from '../keypad.js?v=224';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=224';
+import { renderEditorialBottleSVG } from '../editorial-art.js?v=224';
 
 const TOTAL_STEPS = 8;
 
@@ -32,27 +33,10 @@ const STEP_KP_BANNERS = [
    ============================================================================ */
 
 function renderBottleSVG(size = 30, muted = false) {
-  return `
-    <svg viewBox="0 0 36 48" width="${Math.round(size * 0.75)}" height="${size}" aria-hidden="true">
-      <defs>
-        <linearGradient id="btlBody" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="${muted ? '#D5DFE8' : '#BCE3F8'}"/>
-          <stop offset="45%" stop-color="${muted ? '#EDF2F6' : '#EBF7FE'}"/>
-          <stop offset="100%" stop-color="${muted ? '#C5D2DD' : '#8FC9EC'}"/>
-        </linearGradient>
-      </defs>
-      <!-- Cap -->
-      <rect x="13" y="2" width="10" height="5" rx="1.6" fill="${muted ? '#94A3B4' : '#2678B8'}"/>
-      <rect x="14" y="7" width="8" height="3" fill="${muted ? '#B5C2CF' : '#63B0DF'}"/>
-      <!-- Neck & shoulder -->
-      <path d="M14 10 L10 16 V42 C10 44.2 11.8 46 14 46 H22 C24.2 46 26 44.2 26 42 V16 L22 10 Z" fill="url(#btlBody)" stroke="${muted ? '#9BA8B6' : '#4290C5'}" stroke-width="1.4"/>
-      <!-- Water label band -->
-      <rect x="10.7" y="22" width="14.6" height="11" fill="${muted ? '#B9C7D4' : '#4BA4DC'}" opacity="0.88"/>
-      <path d="M11 28 Q14.5 25.5 18 28 T25 28" fill="none" stroke="#FFFFFF" stroke-width="1.3" opacity="0.85"/>
-      <!-- Specular highlight -->
-      <line x1="14" y1="16" x2="14" y2="42" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.72"/>
-    </svg>
-  `;
+  return renderEditorialBottleSVG({
+    variant: muted ? 'clear' : 'blue',
+    size: Math.max(18, Math.round(size * 0.72))
+  });
 }
 
 function renderOceanCardSVG(variant = 0, size = 28) {
@@ -1249,7 +1233,7 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
         <div class="ex-ride-grid">
           <div class="duo-method-card" style="padding:10px;gap:6px;background:#EEF8F2;border-color:#C5E4D2;">
             <div style="font-size:13.5px;font-weight:800;color:#1A6340;">🚲 绿色出行</div>
-            <img src="./assets/u3l2_eco_bike.jpg?v=223" alt="绿色出行骑行" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
+            <img src="./assets/u3l2_eco_bike.jpg?v=224" alt="绿色出行骑行" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
             <div style="font-size:11px;font-weight:700;color:#2E7D57;">步行、骑自行车等</div>
             <div style="display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#1F3128;line-height:1.45;">
               <div style="white-space:nowrap;">团队每累计出行 <strong class="num-font">2000</strong> 千米</div>
@@ -1258,7 +1242,7 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
           </div>
           <div class="duo-method-card" style="padding:10px;gap:6px;background:#FDF8EC;border-color:#EADAB5;">
             <div style="font-size:13.5px;font-weight:800;color:#8D5F16;">💡 节约用电</div>
-            <img src="./assets/u3l2_eco_switch.jpg?v=223" alt="随手关灯节约用电" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
+            <img src="./assets/u3l2_eco_switch.jpg?v=224" alt="随手关灯节约用电" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
             <div style="font-size:11px;font-weight:700;color:#9B6D21;">随手关灯、减少电器空转</div>
             <div style="display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#3A301F;line-height:1.45;">
               <div style="white-space:nowrap;">社区每累计节约 <strong class="num-font">100</strong> 度电</div>
@@ -1552,7 +1536,7 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=223');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=224');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">
