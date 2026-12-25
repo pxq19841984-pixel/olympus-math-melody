@@ -11,21 +11,21 @@
 // - Step 6 (PR2): Mini Audio Editor ★★ (50s waveform, NO reserved anim height before check, inline horizontal "占原录音的 [2/5]", on-demand trim merge "共剪去20秒", NO duplicate 2/5 or extra "回答正确" row)
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
-import { audio } from '../audio.js?v=218';
-import { createLessonSession } from '../lesson-session.js?v=218';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=218';
-import { keypad } from '../keypad.js?v=218';
+import { audio } from '../audio.js?v=219';
+import { createLessonSession } from '../lesson-session.js?v=219';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=219';
+import { keypad } from '../keypad.js?v=219';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=218';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=218';
-import { narrationSync } from '../narration-sync.js?v=218';
-import { mountFraction2Outro } from '../lesson-outro.js?v=218';
-import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=218';
+} from '../lesson-kit.js?v=219';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=219';
+import { narrationSync } from '../narration-sync.js?v=219';
+import { mountFraction2Outro } from '../lesson-outro.js?v=219';
+import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=219';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -134,8 +134,7 @@ function makeInitialLocal() {
     knPick: '',
     knHlPart: -1,        // -1 | 0..3 | 10(left 2) | 11(right 2)
     knGridStage: 0,      // 0 | 1(v) | 2(v+h)
-    knCounted: 0,        // 0..4 (shows 4格 badge up to piece index)
-    knShowQuarters: false,
+    knLitCells: 0,       // 0..16 progressive individual small-square illumination across pieces 0->1->2->3
     knShowConcl: false,
     knWrongGuiding: false,
 
@@ -1279,8 +1278,8 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
   }
 
   /* ==========================================================================
-     STEP 4 — ② 理知识｜不同形状的平均分（从第一节迁移并按终稿精修）
-     NO grid lines before checking -> progressive 4x4 grid -> sequential 4格 -> 1/4!
+     STEP 4 — ② 理知识｜不同形状的平均分（无遮挡辅助线 + 逐格点亮4个小方格）
+     NO grid lines before checking -> progressive white 4x4 grid -> sequentially light 4 small squares per piece -> show conclusion!
      ========================================================================== */
   function renderStep4(mainEl, footerEl) {
     const stepKey = 'kn';
@@ -1288,7 +1287,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     const doneFinal = locked && !local.narrationActive && Boolean(local.explained[stepKey]);
     const hl = doneFinal ? -1 : local.knHlPart;
     const gridStage = doneFinal ? 2 : local.knGridStage;
-    const counted = doneFinal ? 4 : local.knCounted;
+    const litCells = doneFinal ? 16 : (local.knLitCells || 0);
     const showConcl = doneFinal ? true : local.knShowConcl;
 
     if (state.soundEnabled) {
@@ -1298,10 +1297,27 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
 
     const x0 = 80, y0 = 12, u = 40;
     const pieces = [
-      { id: 0, x: x0, y: y0, w: 2 * u, h: 2 * u, cx: x0 + u, cy: y0 + u },
-      { id: 1, x: x0, y: y0 + 2 * u, w: 2 * u, h: 2 * u, cx: x0 + u, cy: y0 + 3 * u },
-      { id: 2, x: x0 + 2 * u, y: y0, w: u, h: 4 * u, cx: x0 + 2.5 * u, cy: y0 + 2 * u },
-      { id: 3, x: x0 + 3 * u, y: y0, w: u, h: 4 * u, cx: x0 + 3.5 * u, cy: y0 + 2 * u }
+      { id: 0, x: x0, y: y0, w: 2 * u, h: 2 * u },
+      { id: 1, x: x0, y: y0 + 2 * u, w: 2 * u, h: 2 * u },
+      { id: 2, x: x0 + 2 * u, y: y0, w: u, h: 4 * u },
+      { id: 3, x: x0 + 3 * u, y: y0, w: u, h: 4 * u }
+    ];
+    // Ordered 16 small squares: Piece 0 (左上 4格) -> Piece 1 (左下 4格) -> Piece 2 (右一 4格) -> Piece 3 (右二 4格)
+    const orderedCells = [
+      // Piece 0 (top-left 2x2)
+      { r: 0, c: 0, p: 0 }, { r: 0, c: 1, p: 0 }, { r: 1, c: 0, p: 0 }, { r: 1, c: 1, p: 0 },
+      // Piece 1 (bottom-left 2x2)
+      { r: 2, c: 0, p: 1 }, { r: 2, c: 1, p: 1 }, { r: 3, c: 0, p: 1 }, { r: 3, c: 1, p: 1 },
+      // Piece 2 (right strip 1, 1x4)
+      { r: 0, c: 2, p: 2 }, { r: 1, c: 2, p: 2 }, { r: 2, c: 2, p: 2 }, { r: 3, c: 2, p: 2 },
+      // Piece 3 (right strip 2, 1x4)
+      { r: 0, c: 3, p: 3 }, { r: 1, c: 3, p: 3 }, { r: 2, c: 3, p: 3 }, { r: 3, c: 3, p: 3 }
+    ];
+    const pieceTint = [
+      'rgba(59,130,246,0.26)',
+      'rgba(16,185,129,0.24)',
+      'rgba(245,158,11,0.24)',
+      'rgba(139,92,246,0.22)'
     ];
     const isPieceHl = (id) => hl === id || (hl === 10 && (id === 0 || id === 1)) || (hl === 11 && (id === 2 || id === 3));
 
@@ -1314,16 +1330,27 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         <div class="f2-safe-canvas">
           <svg class="f1-svg" id="kn-svg" viewBox="0 0 320 184" role="img" aria-label="一张正方形彩纸分成形状不同但面积相等的4块">
             <rect x="${x0}" y="${y0}" width="${4 * u}" height="${4 * u}" rx="3" fill="#F2DFBA" stroke="#1E3A5F" stroke-width="2.2"/>
+
+            <!-- 16 individual small cells lit sequentially (ZERO center label blocking the white grid lines!) -->
+            ${orderedCells.map((cell, idx) => {
+              const cx = x0 + cell.c * u;
+              const cy = y0 + cell.r * u;
+              const isLit = litCells > idx;
+              const fill = isLit ? pieceTint[cell.p] : 'transparent';
+              return `<rect id="kn-cell-${idx}" x="${cx}" y="${cy}" width="${u}" height="${u}" fill="${fill}" style="transition:fill 0.22s ease;"/>`;
+            }).join('')}
+
+            <!-- Piece highlight borders -->
             ${pieces.map((p) => {
               const active = isPieceHl(p.id);
               return `<rect id="kn-p-${p.id}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"
-                fill="${active ? 'rgba(59,130,246,0.28)' : 'transparent'}"
-                stroke="${active ? '#2563EB' : 'none'}" stroke-width="${active ? 2.6 : 0}"
-                style="transition:fill 0.25s ease,stroke 0.25s ease;"/>`;
+                fill="${active && litCells === 0 ? 'rgba(59,130,246,0.24)' : 'transparent'}"
+                stroke="${active ? '#2563EB' : 'none'}" stroke-width="${active ? 2.8 : 0}"
+                style="transition:fill 0.22s ease,stroke 0.22s ease;"/>`;
             }).join('')}
 
-            <!-- Hidden 4x4 internal grid lines (ONLY drawn after checking / wrong guide!) -->
-            <g id="kn-grid-lines" stroke="#FFFFFF" stroke-width="1.6" pointer-events="none">
+            <!-- Hidden 4x4 internal white grid lines (100% unobstructed on top of tinted cells!) -->
+            <g id="kn-grid-lines" stroke="#FFFFFF" stroke-width="1.8" pointer-events="none">
               <line data-dir="v" class="f1-kn0-grid-line ${gridStage >= 1 ? 'is-drawn' : ''}" x1="${x0 + u}" y1="${y0}" x2="${x0 + u}" y2="${y0 + 4 * u}"/>
               <line data-dir="h" class="f1-kn0-grid-line ${gridStage >= 2 ? 'is-drawn' : ''}" x1="${x0}" y1="${y0 + u}" x2="${x0 + 4 * u}" y2="${y0 + u}"/>
               <line data-dir="h" class="f1-kn0-grid-line ${gridStage >= 2 ? 'is-drawn' : ''}" style="transition-delay:0.12s" x1="${x0 + 2 * u}" y1="${y0 + 2 * u}" x2="${x0 + 4 * u}" y2="${y0 + 2 * u}"/>
@@ -1337,19 +1364,11 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
               <line x1="${x0}" y1="${y0 + 2 * u}" x2="${x0 + 2 * u}" y2="${y0 + 2 * u}"/>
               <line x1="${x0 + 3 * u}" y1="${y0}" x2="${x0 + 3 * u}" y2="${y0 + 4 * u}"/>
             </g>
-
-            <!-- Sequential "4格" badges appearing piece by piece -->
-            ${pieces.map((p) => `
-              <g id="kn-lbl-${p.id}" transform="translate(${p.cx}, ${p.cy})" style="opacity:${counted > p.id ? 1 : 0};transition:opacity 0.28s ease;" pointer-events="none">
-                <rect x="-15" y="-11" width="30" height="22" rx="6" fill="rgba(255,253,248,0.93)" stroke="#1E3A5F" stroke-width="1.2"/>
-                <text x="0" y="1" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#1E3A5F">4格</text>
-              </g>
-            `).join('')}
           </svg>
         </div>
 
         <div class="f1-kn-status-line ${showConcl ? 'is-ok' : ''}" id="kn-concl">
-          ${showConcl ? '每块面积相同，都是整张纸的四分之一' : ''}
+          ${showConcl ? '每块都占 4 个小方格，面积相同，都是整张纸的四分之一' : ''}
         </div>
 
         ${showSilentFallback ? `<div class="f1-silent-caption" id="f1-sub-text">${local.narrationSubtitle}</div>` : ''}
@@ -1367,30 +1386,32 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
 
     const syncKnInPlace = () => {
       const activeFn = (id) => local.knHlPart === id || (local.knHlPart === 10 && (id === 0 || id === 1)) || (local.knHlPart === 11 && (id === 2 || id === 3));
+      orderedCells.forEach((cell, idx) => {
+        const el = container.querySelector(`#kn-cell-${idx}`);
+        if (el) el.setAttribute('fill', (local.knLitCells || 0) > idx ? pieceTint[cell.p] : 'transparent');
+      });
       [0, 1, 2, 3].forEach((id) => {
         const r = container.querySelector(`#kn-p-${id}`);
         if (r) {
           const on = activeFn(id);
-          r.setAttribute('fill', on ? 'rgba(59,130,246,0.28)' : 'transparent');
+          r.setAttribute('fill', on && !(local.knLitCells > 0) ? 'rgba(59,130,246,0.24)' : 'transparent');
           r.setAttribute('stroke', on ? '#2563EB' : 'none');
-          r.setAttribute('stroke-width', on ? '2.6' : '0');
+          r.setAttribute('stroke-width', on ? '2.8' : '0');
         }
-        const lbl = container.querySelector(`#kn-lbl-${id}`);
-        if (lbl) lbl.style.opacity = local.knCounted > id ? '1' : '0';
       });
       container.querySelectorAll('#kn-grid-lines [data-dir="v"]').forEach((ln) => ln.classList.toggle('is-drawn', local.knGridStage >= 1));
       container.querySelectorAll('#kn-grid-lines [data-dir="h"]').forEach((ln) => ln.classList.toggle('is-drawn', local.knGridStage >= 2));
       const cc = container.querySelector('#kn-concl');
       if (cc) {
         cc.classList.toggle('is-ok', local.knShowConcl);
-        cc.textContent = local.knShowConcl ? '每块面积相同，都是整张纸的四分之一' : '';
+        cc.textContent = local.knShowConcl ? '每块都占 4 个小方格，面积相同，都是整张纸的四分之一' : '';
       }
     };
 
     const startVerify = (isReplay = false) => {
       local.knHlPart = -1;
       local.knGridStage = 0;
-      local.knCounted = 0;
+      local.knLitCells = 0;
       local.knShowConcl = false;
       syncKnInPlace();
       runMandatoryVerification({
@@ -1404,16 +1425,28 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
             subCues: [
               // "这4块彩纸的形状确实不完全相同" (0.16..2.96s)
               { atSec: 1.50, fn: () => { local.knHlPart = 11; syncKnInPlace(); } },
-              // "我们用同样大小的小方格来比较它们的面积" (3.54..6.62s)
+              // "我们用同样大小的小方格来比较它们的面积" (3.54..6.62s) -> draw white 4x4 grid!
               { atSec: 3.55, fn: () => { local.knHlPart = -1; local.knGridStage = 1; syncKnInPlace(); } },
               { atSec: 4.55, fn: () => { local.knGridStage = 2; syncKnInPlace(); } },
-              // "第一块占4格" (7.22..8.26s)
-              { atSec: 7.22, fn: () => { local.knHlPart = 0; local.knCounted = 1; syncKnInPlace(); } },
-              // "第二块也占4格" (8.58..9.80s)
-              { atSec: 8.58, fn: () => { local.knHlPart = 1; local.knCounted = 2; syncKnInPlace(); } },
-              // "两个长方形同样各占4格" (10.12..12.20s)
-              { atSec: 10.12, fn: () => { local.knHlPart = 2; local.knCounted = 3; syncKnInPlace(); } },
-              { atSec: 11.15, fn: () => { local.knHlPart = 3; local.knCounted = 4; syncKnInPlace(); } },
+              // "第一块占4格" (7.22..8.26s) -> light Piece 0's 4 small squares sequentially!
+              { atSec: 7.20, fn: () => { local.knHlPart = 0; local.knLitCells = 1; syncKnInPlace(); } },
+              { atSec: 7.45, fn: () => { local.knLitCells = 2; syncKnInPlace(); } },
+              { atSec: 7.70, fn: () => { local.knLitCells = 3; syncKnInPlace(); } },
+              { atSec: 7.95, fn: () => { local.knLitCells = 4; syncKnInPlace(); } },
+              // "第二块也占4格" (8.58..9.80s) -> light Piece 1's 4 small squares sequentially!
+              { atSec: 8.58, fn: () => { local.knHlPart = 1; local.knLitCells = 5; syncKnInPlace(); } },
+              { atSec: 8.83, fn: () => { local.knLitCells = 6; syncKnInPlace(); } },
+              { atSec: 9.08, fn: () => { local.knLitCells = 7; syncKnInPlace(); } },
+              { atSec: 9.33, fn: () => { local.knLitCells = 8; syncKnInPlace(); } },
+              // "两个长方形同样各占4格" (10.12..12.20s) -> light Piece 2 & Piece 3's 4 small squares each!
+              { atSec: 10.10, fn: () => { local.knHlPart = 2; local.knLitCells = 9; syncKnInPlace(); } },
+              { atSec: 10.32, fn: () => { local.knLitCells = 10; syncKnInPlace(); } },
+              { atSec: 10.54, fn: () => { local.knLitCells = 11; syncKnInPlace(); } },
+              { atSec: 10.76, fn: () => { local.knLitCells = 12; syncKnInPlace(); } },
+              { atSec: 11.15, fn: () => { local.knHlPart = 3; local.knLitCells = 13; syncKnInPlace(); } },
+              { atSec: 11.37, fn: () => { local.knLitCells = 14; syncKnInPlace(); } },
+              { atSec: 11.59, fn: () => { local.knLitCells = 15; syncKnInPlace(); } },
+              { atSec: 11.81, fn: () => { local.knLitCells = 16; syncKnInPlace(); } },
               // "原来，平均分不要求形状相同。只要每一份的面积相等，就是平均分。" (12.80..18.52s)
               { atSec: 13.40, fn: () => { local.knHlPart = -1; local.knShowConcl = true; syncKnInPlace(); } }
             ]
@@ -1423,7 +1456,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
           if (st === 'done') {
             local.knHlPart = -1;
             local.knGridStage = 2;
-            local.knCounted = 4;
+            local.knLitCells = 16;
             local.knShowConcl = true;
           }
         }
@@ -1584,15 +1617,10 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
                     <path d="M 172 72 L 186 73 L 188 77 L 173 77 Z"/>
                     <!-- Australia -->
                     <path d="M 184 88 L 202 85 L 214 93 L 212 104 L 198 107 L 185 101 Z"/>
-                    <!-- Antarctica polar ice rim -->
-                    <path d="M 0 135 Q 65 128 130 133 Q 195 128 260 135 L 260 146 L 0 146 Z" fill="#E8F1FA" stroke="none" opacity="0.72"/>
                   </g>
                 `).join('')}
               </g>
-              <!-- Soft translucent cloud wisps -->
-              <ellipse cx="66" cy="48" rx="18" ry="3.8" fill="rgba(255,255,255,0.28)"/>
-              <ellipse cx="118" cy="96" rx="21" ry="4.2" fill="rgba(255,255,255,0.22)"/>
-              <!-- 3D sphere shading & specular highlight -->
+              <!-- 3D sphere shading & specular highlight (clean blue ocean all around, NO white cloud ovals or white bottom rim!) -->
               <circle cx="90" cy="78" r="64" fill="url(#f2Spec)"/>
             </g>
           </svg>
@@ -1983,7 +2011,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         ${renderGuideBar({ locked, narrationMode: local.narrationMode })}
 
         <div class="f2-mural-caption">${snapped ? '完整壁画（4 个四分之一 = 完整整体）' : '现有壁画（占完整壁画的四分之三）'}</div>
-        <svg class="f1-svg" id="pr3-mural-svg" viewBox="0 0 320 ${matchGlow || snapped ? 104 : 92}" role="img" aria-label="奥林匹斯蓝金马赛克神殿壁画">
+        <svg class="f1-svg" id="pr3-mural-svg" viewBox="0 0 320 ${matchGlow || snapped ? 114 : 92}" role="img" aria-label="奥林匹斯蓝金马赛克神殿壁画">
           ${renderMosaicPatternDefs('pr3m')}
 
           <!-- Existing 3/4 mural: 180x84 (120x60 units) at (40, 4) -->
@@ -2014,7 +2042,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
               style="opacity:${litQ > i ? 1 : 0};transition:opacity 0.25s ease;" pointer-events="none"/>
           `).join('')}
 
-          <text id="pr3-match-txt" x="160" y="100" text-anchor="middle" font-size="11.5" font-weight="900" fill="#15803D"
+          <text id="pr3-match-txt" x="160" y="108" text-anchor="middle" font-size="11.5" font-weight="900" fill="#15803D"
             style="opacity:${matchGlow || snapped ? 1 : 0};transition:opacity 0.3s ease;">${snapped ? '3 个四分之一 + 1 个四分之一 = 完整的壁画' : '正好一样大！'}</text>
         </svg>
 
@@ -2049,7 +2077,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
 
     const syncPr3InPlace = () => {
       const mSvg = container.querySelector('#pr3-mural-svg');
-      if (mSvg) mSvg.setAttribute('viewBox', `0 0 320 ${(local.pr3MatchGlow || local.pr3Snapped) ? 104 : 92}`);
+      if (mSvg) mSvg.setAttribute('viewBox', `0 0 320 ${(local.pr3MatchGlow || local.pr3Snapped) ? 114 : 92}`);
       const hm = container.querySelector('#pr3-hl-mural');
       const s1 = container.querySelector('#pr3-sp-1');
       const s2 = container.querySelector('#pr3-sp-2');
