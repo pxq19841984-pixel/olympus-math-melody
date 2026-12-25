@@ -11,21 +11,21 @@
 // - Step 6 (PR2): Mini Audio Editor ★★ (50s waveform, NO reserved anim height before check, inline horizontal "占原录音的 [2/5]", on-demand trim merge "共剪去20秒", NO duplicate 2/5 or extra "回答正确" row)
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
-import { audio } from '../audio.js?v=219';
-import { createLessonSession } from '../lesson-session.js?v=219';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=219';
-import { keypad } from '../keypad.js?v=219';
+import { audio } from '../audio.js?v=220';
+import { createLessonSession } from '../lesson-session.js?v=220';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=220';
+import { keypad } from '../keypad.js?v=220';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=219';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=219';
-import { narrationSync } from '../narration-sync.js?v=219';
-import { mountFraction2Outro } from '../lesson-outro.js?v=219';
-import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=219';
+} from '../lesson-kit.js?v=220';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=220';
+import { narrationSync } from '../narration-sync.js?v=220';
+import { mountFraction2Outro } from '../lesson-outro.js?v=220';
+import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=220';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -2280,6 +2280,11 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
   function render() {
     replayFn = null;
 
+    if (local.phase === 'outro') {
+      renderOutro();
+      return;
+    }
+
     if (local.phase === 'victory' || local.step >= TOTAL_STEPS) {
       cleanupActive();
       document.body.classList.remove('olympus-dark-body');
@@ -2297,11 +2302,6 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         onRestart: restartLesson,
         onNotes: openNotes
       });
-      return;
-    }
-
-    if (local.phase === 'outro') {
-      renderOutro();
       return;
     }
 
