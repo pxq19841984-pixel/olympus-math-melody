@@ -3,21 +3,21 @@
 // Structure: 4 学例题 + 1 理知识 + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白（串联三节课） -> Victory
 // Visual Standard: Olympus Editorial Illustration (js/editorial-art.js)
 
-import { audio } from '../audio.js?v=224';
-import { createLessonSession } from '../lesson-session.js?v=224';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=224';
-import { keypad } from '../keypad.js?v=224';
+import { audio } from '../audio.js?v=225';
+import { createLessonSession } from '../lesson-session.js?v=225';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=225';
+import { keypad } from '../keypad.js?v=225';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=224';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=224';
-import { narrationSync } from '../narration-sync.js?v=224';
-import { mountFraction3Outro } from '../lesson-outro.js?v=224';
-import { T07_L3_AUDIO } from '../t07-l3-audio-manifest.js?v=224';
+} from '../lesson-kit.js?v=225';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=225';
+import { narrationSync } from '../narration-sync.js?v=225';
+import { mountFraction3Outro } from '../lesson-outro.js?v=225';
+import { T07_L3_AUDIO } from '../t07-l3-audio-manifest.js?v=225';
 import {
   renderEditorialGemSVG,
   renderEditorialButterflySVG,
@@ -26,7 +26,7 @@ import {
   renderEditorialExplorerSVG,
   renderEditorial3DPrinterSVG,
   renderEditorialRobotPartSVG
-} from '../editorial-art.js?v=224';
+} from '../editorial-art.js?v=225';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -388,17 +388,20 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
   function preloadStepAudio(stepIdx) {
     if (!state.soundEnabled) return;
     const map = {
-      0: ['ex1_enter', 'ex1_cut', 'ex1_ok_full', 'ex1_wrong'],
-      1: ['ex2_enter', 'ex2_ok_full', 'ex2_wrong'],
-      2: ['ex3_enter_full', 'ex3_ok_full', 'ex3_ok_equiv', 'ex3_wrong'],
-      3: ['ex4_enter', 'ex4_ok_full', 'ex4_wrong'],
-      4: ['kn_enter', 'kn_ok_full', 'kn_wrong'],
-      5: ['pr1_enter', 'pr1_ok_full', 'pr1_wrong'],
-      6: ['pr2_enter', 'pr2_ok_full', 'pr2_wrong'],
-      7: ['pr3_enter', 'pr3_ok_full', 'pr3_wrong', 'outro_full']
+      0: ['ex1_cut', 'ex1_ok_full', 'ex1_wrong'],
+      1: ['ex2_ok_full', 'ex2_wrong'],
+      2: ['ex3_ok_full', 'ex3_ok_equiv', 'ex3_wrong'],
+      3: ['ex4_ok_full', 'ex4_wrong'],
+      4: ['kn_ok_full', 'kn_wrong'],
+      5: ['pr1_ok_full', 'pr1_wrong'],
+      6: ['pr2_ok_full', 'pr2_wrong'],
+      7: ['pr3_ok_full', 'pr3_wrong', 'outro_full']
     };
     const ids = map[stepIdx] || [];
-    narrationSync.preload(ids.map((id) => T07_L3_AUDIO[id]?.url).filter(Boolean));
+    // Delay preloading follow-up cues by 1.8s so the current step's enter MP3 gets 100% exclusive bandwidth!
+    animState.timers.push(setTimeout(() => {
+      narrationSync.preloadBackground(ids.map((id) => T07_L3_AUDIO[id]?.url).filter(Boolean));
+    }, 1800));
   }
 
   function refreshVoiceHeaderOnly() {
@@ -539,7 +542,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
 
     if (stepIdx === 2) {
       if (!isReplay && local.ex3FlownIn) {
-        runVoiceSequence([cueObj('ex3_enter_full')], { preDelayMs: 80 });
+        runVoiceSequence([cueObj('ex3_enter_full')], { preDelayMs: 0 });
         return;
       }
       local.ex3FlownIn = false;
@@ -557,7 +560,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
         ]
       });
       runVoiceSequence([cue], {
-        preDelayMs: 80,
+        preDelayMs: 0,
         onComplete: () => {
           local.ex3FlownIn = true;
           session.persist();
@@ -568,7 +571,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
 
     const enterId = ['ex1_enter', 'ex2_enter', 'ex3_enter_full', 'ex4_enter', 'kn_enter', 'pr1_enter', 'pr2_enter', 'pr3_enter'][stepIdx];
     if (enterId) {
-      runVoiceSequence([cueObj(enterId)], { preDelayMs: stepIdx === 0 ? 0 : 80 });
+      runVoiceSequence([cueObj(enterId)], { preDelayMs: 0 });
     }
   }
 

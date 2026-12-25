@@ -11,22 +11,22 @@
 // - Step 6 (PR2): Mini Audio Editor ★★ (50s waveform, NO reserved anim height before check, inline horizontal "占原录音的 [2/5]", on-demand trim merge "共剪去20秒", NO duplicate 2/5 or extra "回答正确" row)
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
-import { audio } from '../audio.js?v=224';
-import { createLessonSession } from '../lesson-session.js?v=224';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=224';
-import { keypad } from '../keypad.js?v=224';
+import { audio } from '../audio.js?v=225';
+import { createLessonSession } from '../lesson-session.js?v=225';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=225';
+import { keypad } from '../keypad.js?v=225';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=224';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=224';
-import { narrationSync } from '../narration-sync.js?v=224';
-import { mountFraction2Outro } from '../lesson-outro.js?v=224';
-import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=224';
-import { renderEditorialMooncakeSVG, renderEditorialEarthSVG } from '../editorial-art.js?v=224';
+} from '../lesson-kit.js?v=225';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=225';
+import { narrationSync } from '../narration-sync.js?v=225';
+import { mountFraction2Outro } from '../lesson-outro.js?v=225';
+import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=225';
+import { renderEditorialMooncakeSVG, renderEditorialEarthSVG } from '../editorial-art.js?v=225';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -590,7 +590,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     const bothGlow = done ? true : local.ex1BothGlow;
 
     if (state.soundEnabled) {
-      narrationSync.preload([T07_L2_AUDIO.ex1_teach_full?.url]);
+      
     }
     const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
@@ -704,7 +704,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     const showConcl = doneFinal ? true : local.ex2ShowConcl;
 
     if (state.soundEnabled) {
-      narrationSync.preload(['ex2_enter', 'ex2_ok_full', 'ex2_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
+      narrationSync.preloadBackground(['ex2_ok_full', 'ex2_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
     }
     const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
@@ -891,7 +891,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     const showConcl = doneFinal ? true : local.ex3ShowConcl;
 
     if (state.soundEnabled) {
-      narrationSync.preload(['ex3_enter', 'ex3_ok_full', 'ex3_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
+      narrationSync.preloadBackground(['ex3_ok_full', 'ex3_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
     }
     const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
@@ -1121,7 +1121,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     const zoomLit = doneFinal ? true : local.ex4ZoomLit;
 
     if (state.soundEnabled) {
-      narrationSync.preload(['ex4_enter', 'ex4_ok_full', 'ex4_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
+      narrationSync.preloadBackground(['ex4_ok_full', 'ex4_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
     }
     const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
@@ -1292,7 +1292,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     const showConcl = doneFinal ? true : local.knShowConcl;
 
     if (state.soundEnabled) {
-      narrationSync.preload(['kn_enter', 'kn_ok_full', 'kn_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
+      narrationSync.preloadBackground(['kn_ok_full', 'kn_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
     }
     const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
@@ -1553,7 +1553,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     const showLeg = doneFinal ? true : local.pr1ShowLegend;
 
     if (state.soundEnabled) {
-      narrationSync.preload(['pr1_enter', 'pr1_ok_full', 'pr1_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
+      narrationSync.preloadBackground(['pr1_ok_full', 'pr1_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
     }
     const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
@@ -1705,7 +1705,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     const pulseAns = doneFinal ? false : local.pr2PulseAns;
 
     if (state.soundEnabled) {
-      narrationSync.preload(['pr2_enter', 'pr2_ok_full', 'pr2_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
+      narrationSync.preloadBackground(['pr2_ok_full', 'pr2_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
     }
     const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
@@ -1935,7 +1935,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     const litQ = doneFinal ? 4 : local.pr3LitQuarters;
 
     if (state.soundEnabled) {
-      narrationSync.preload(['pr3_enter', 'pr3_ok_full', 'pr3_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
+      narrationSync.preloadBackground(['pr3_ok_full', 'pr3_wrong'].map((k) => T07_L2_AUDIO[k]?.url));
     }
     const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 

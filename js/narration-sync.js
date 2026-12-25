@@ -261,8 +261,9 @@ class NarrationSyncController {
     this._cueIdx = 0;
     this._blockedTriedOnce = false;
 
-    if (soundEnabled) {
-      this.preload(cues.map((c) => c?.audioUrl).filter(Boolean));
+    if (soundEnabled && cues.length > 1) {
+      // ONLY preload future cues (index 1+); NEVER start a duplicate competing fetch for cue 0 which plays immediately!
+      this.preloadBackground(cues.slice(1).map((c) => c?.audioUrl).filter(Boolean));
     }
 
     if (preDelayMs > 0) {
@@ -388,14 +389,14 @@ class NarrationSyncController {
 
     let settled = false;
 
-    // 4.5s initial load watchdog (balanced for mobile Wi-Fi/4G to avoid false fallbacks while preventing freezes)
+    // 9.0s initial load watchdog (handles GitHub Pages latency on mobile 5G without prematurely giving up!)
     const loadWatchdog = setTimeout(() => {
       if (this._runId !== myRunId || settled || this._paused) return;
       if (el.paused || el.currentTime === 0) {
         settled = true;
         this._handoffFromAudioToFallback(myRunId, idx, 0);
       }
-    }, 4500);
+    }, 9000);
     this._timers.push(loadWatchdog);
 
     el.onplaying = () => {
