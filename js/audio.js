@@ -114,18 +114,32 @@ class OlympusAudio {
 
   leaveHomeForStudy() {
     this.isHomeActive = false;
-    this.stopHomeBgm(false);
+    this.stopHomeBgm(true);
+  }
+
+  _isInLessonView() {
+    if (typeof document === 'undefined') return false;
+    return Boolean(document.querySelector('.duo-shell, #olympus-intro-overlay'));
   }
 
   unlockOnGesture() {
     if (!this.enabled) return;
     this._ensureContext();
+    if (this._isInLessonView()) {
+      this.leaveHomeForStudy();
+      return;
+    }
     if (this.isHomeActive && this.bgmEnabled && !this.bgmPlaying) {
       this.startHomeBgm();
     }
   }
 
   startHomeBgm() {
+    if (this._isInLessonView()) {
+      this.isHomeActive = false;
+      this.stopHomeBgm(true);
+      return;
+    }
     if (!this.enabled || !this.bgmEnabled || !this.isHomeActive || this.bgmPlaying) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
