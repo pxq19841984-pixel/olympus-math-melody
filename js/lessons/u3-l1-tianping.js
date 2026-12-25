@@ -101,11 +101,24 @@ function svgCrate(x, y, attrs = '', pop = false) {
   `;
 }
 
+let _wmClipSeq = 0;
 function svgWatermelon(x, y, scale = 1) {
+  const cid = `u3wm_${++_wmClipSeq}`;
   return `
     <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}">
-      <ellipse cx="22" cy="18" rx="20" ry="16" fill="#27966D"/>
-      <path d="M12,4 Q16,18 12,32 M22,2 Q25,18 22,34 M32,4 Q28,18 32,32" fill="none" stroke="#26374E" stroke-width="2" opacity="0.35"/>
+      <defs><clipPath id="${cid}"><circle cx="22" cy="18" r="17"/></clipPath></defs>
+      <!-- Cute curly stem -->
+      <path d="M22,2 Q21,-2.5 26,-2 Q28.5,-1.5 27.5,1" fill="none" stroke="#91613F" stroke-width="1.8" stroke-linecap="round"/>
+      <!-- Perfect round matte watermelon -->
+      <circle cx="22" cy="18" r="17" fill="#27966D"/>
+      <!-- Authentic wavy dark-green watermelon stripes (NOT straight basketball lines!) -->
+      <g clip-path="url(#${cid})" fill="none" stroke="#185C43" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.62">
+        <path d="M10,3 L12.5,8 L9,13 L12.5,18 L9,23 L12.5,28 L10,33"/>
+        <path d="M17.5,1 L20,7 L17,13 L20,18 L17,23 L20,29 L17.5,35"/>
+        <path d="M26.5,1 L24,7 L27,13 L24,18 L27,23 L24,29 L26.5,35"/>
+        <path d="M34,3 L31.5,8 L35,13 L31.5,18 L35,23 L31.5,28 L34,33"/>
+      </g>
+      <ellipse cx="15" cy="10" rx="3" ry="1.6" transform="rotate(-30 15 10)" fill="#FAF1DD" opacity="0.28"/>
     </g>
   `;
 }
@@ -129,8 +142,8 @@ function svgOrange(x, y, attrs = '', pop = false, scale = 1) {
     <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}" ${attrs}>
       <g${pop ? ' class="duo-pan-pop"' : ''}>
         <circle cx="7" cy="8" r="9.4" fill="transparent"/>
-        <circle cx="7" cy="8" r="6.4" fill="#F1BD49"/>
-        <circle cx="4.9" cy="5.9" r="1.4" fill="#FAF1DD" opacity="0.38"/>
+        <circle cx="7" cy="8" r="6.4" fill="#F29538"/>
+        <circle cx="4.9" cy="5.9" r="1.4" fill="#FAF1DD" opacity="0.36"/>
         <ellipse cx="8.5" cy="2.1" rx="2.4" ry="1.2" fill="#27966D" transform="rotate(-16 8.5 2.1)"/>
       </g>
     </g>

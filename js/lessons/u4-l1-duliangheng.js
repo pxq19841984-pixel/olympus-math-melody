@@ -348,7 +348,7 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
                 </div>
                 <button class="cr-util-btn" id="btn-s1-reset" type="button">重测</button>
               ` : `
-                <button class="cr-cut-btn is-ready b1-breath-btn ${isLeleTurn ? 'is-blue' : ''}" id="btn-s1-add" type="button" style="flex:1;${isLeleTurn ? 'background:linear-gradient(180deg,#2D6DA6 0%,#1E4E8C 100%);color:#FFFDF8;border-color:#1A4378;' : ''}">
+                <button class="cr-cut-btn is-ready b1-breath-btn ${isLeleTurn ? 'is-blue' : ''}" id="btn-s1-add" type="button" style="flex:1;${isLeleTurn ? 'background:#5996C9;color:#FAF1DD;border-color:#447EAD;' : ''}">
                   ${isLeleTurn ? '✋ 用乐乐的手掌尺量一量' : `✋ 用 ${state.studentName} 的手掌尺量一量`}
                 </button>
                 <button class="cr-util-btn" id="btn-s1-undo" type="button" ${!anyMeasured ? 'disabled' : ''}>撤销</button>

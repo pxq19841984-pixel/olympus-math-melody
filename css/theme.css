@@ -8779,9 +8779,9 @@ body.keypad-is-open .duo-main {
 }
 
 .cr-cut-btn.is-ready {
-  background: linear-gradient(180deg, #E7BE67 0%, #C6933A 100%);
-  border-color: #B47E22;
-  color: #172336;
+  background: #F1BD49;
+  border-color: #D49C2C;
+  color: #26374E;
 }
 
 @keyframes crTreePop {
@@ -9149,9 +9149,9 @@ body.keypad-is-open .duo-main {
   max-width: 100%;
   padding: 4px 10px 4px 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #FFF5DB 0%, #FFFDF5 100%);
-  border: 1.5px solid #DFB763;
-  box-shadow: 0 3px 10px rgba(173, 132, 56, 0.22);
+  background: #FAF1DD;
+  border: 1.5px solid #E5B477;
+  box-shadow: 0 3px 10px rgba(145, 97, 63, 0.16);
   animation: b2BubbleBob 1.6s ease-in-out infinite;
   white-space: nowrap;
 }
@@ -13467,53 +13467,52 @@ body.keypad-is-open .duo-main {
   background: #FAF6EE;
 }
 
-/* 图2 & 图5: 4 green dashed groups (dots top, blue 10-tiles bottom) */
+/* 图2 & 图5: 4 green dashed groups (generous spacing, zero crowding!) */
 .u1v-unit-lbl {
   font-size: 12.5px;
   font-weight: 800;
   color: #26374E;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 .u1v-group-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: 10px;
 }
 .u1v-gbox {
   border: 2px dashed #27966D;
   background: #F1F7F4;
   border-radius: 11px;
-  padding: 8px 4px;
+  padding: 8px 3px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   min-height: 48px;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  transition: background 0.25s ease, border-color 0.25s ease;
 }
 .u1v-gbox.is-sync {
   background: rgba(39, 150, 109, 0.2);
-  box-shadow: 0 0 0 2px rgba(39, 150, 109, 0.32);
-  transform: scale(1.03);
+  border-color: #1B7A56;
 }
 .u1v-gbox.is-empty-slot {
   border-color: rgba(145, 97, 63, 0.24);
   background: rgba(250, 241, 221, 0.45);
 }
 .u1v-dot {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #27966D;
   flex-shrink: 0;
 }
 .u1v-ten-tile {
-  width: 26px;
-  height: 30px;
+  width: 24px;
+  height: 28px;
   border-radius: 6px;
   background: #5996C9;
   color: #FAF1DD;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 900;
   display: inline-flex;
   align-items: center;
@@ -13521,19 +13520,26 @@ body.keypad-is-open .duo-main {
   border: 2px solid transparent;
   cursor: pointer;
   flex-shrink: 0;
-  transition: transform 0.14s ease, border-color 0.14s ease;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.u1v-ten-tile.is-loose {
+  width: 100%;
+  max-width: 68px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 16px;
 }
 .u1v-ten-tile.is-picked {
   border-color: #F1BD49;
-  transform: translateY(-3px) scale(1.07);
-  box-shadow: 0 4px 10px rgba(38, 55, 78, 0.22);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 4px 10px rgba(38, 55, 78, 0.24);
 }
 .u1v-loose-tens {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 5px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
   justify-items: center;
-  padding: 6px 2px;
+  padding: 8px 4px 2px;
 }
 .u1v-eq-line {
   text-align: center;
@@ -13543,11 +13549,11 @@ body.keypad-is-open .duo-main {
   margin-top: 6px;
 }
 
-/* 图3: 5:1 proportional split bar + 10+2 poplars */
+/* 图3: 5:1 proportional split bar + 10+2 poplars (clean breathing gap!) */
 .u1v-ratio-bar {
   display: flex;
   width: 100%;
-  gap: 4px;
+  gap: 10px;
   height: 34px;
 }
 .u1v-rseg {
@@ -13557,15 +13563,15 @@ body.keypad-is-open .duo-main {
   justify-content: center;
   font-size: 13px;
   font-weight: 900;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: box-shadow 0.25s ease, opacity 0.25s ease;
 }
 .u1v-rseg.is-blue { background: #5996C9; color: #FAF1DD; }
 .u1v-rseg.is-malt { background: #E5B477; color: #26374E; }
-.u1v-rseg.is-hl { box-shadow: 0 0 0 2.5px #26374E; transform: scale(1.015); }
+.u1v-rseg.is-hl { box-shadow: inset 0 0 0 2.5px #26374E; }
 .u1v-poplar-split-cols {
   display: flex;
   width: 100%;
-  gap: 4px;
+  gap: 10px;
   margin-top: 8px;
   align-items: flex-end;
 }
@@ -13580,7 +13586,7 @@ body.keypad-is-open .duo-main {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
   width: 100%;
-  gap: 1px;
+  gap: 2px;
   align-items: end;
 }
 .u1v-poplar-row2 {
@@ -13593,8 +13599,10 @@ body.keypad-is-open .duo-main {
 .u1v-poplar-row10 svg,
 .u1v-poplar-row2 svg {
   width: 100%;
+  max-width: 26px;
   height: auto;
   display: block;
+  margin: 0 auto;
 }
 .u1v-poplar-row2 svg { opacity: 0.68; }
 
@@ -13743,4 +13751,281 @@ body.keypad-is-open .duo-main {
   font-size: 12.5px;
   font-weight: 800;
   line-height: 1.45;
+}
+
+/* ============================================================================
+   v236: Subtle Smart Skip Button + U1L1 EX4 (10+3 Trees), PR1 (350->420 Bar), PR2 Status Cards
+   ============================================================================ */
+.u1v-voice-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.u1v-voice-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.u1v-skip-btn {
+  background: none;
+  border: none;
+  padding: 4px 4px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #7D6A4E;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.u1v-skip-btn:active {
+  opacity: 0.65;
+}
+.u1v-skip-btn.is-dark {
+  color: rgba(250, 241, 221, 0.82);
+}
+
+/* EX4: 先买10棵 + 再买3棵 Visual Dashed Tree Boxes above 600元/180元 bar */
+.u1v-ex4-boxes {
+  display: grid;
+  grid-template-columns: 5fr 3fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.u1v-ex4-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.u1v-ex4-col.is-dim {
+  opacity: 0.42;
+}
+.u1v-ex4-box {
+  width: 100%;
+  flex: 1;
+  border-radius: 14px;
+  padding: 9px 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFEFA;
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+.u1v-ex4-box.is-blue {
+  border: 2px dashed #5996C9;
+}
+.u1v-ex4-box.is-malt {
+  border: 2px dashed #E5B477;
+}
+.u1v-ex4-box.is-hl {
+  background: #F4F9FD;
+  box-shadow: inset 0 0 0 1.5px rgba(89, 150, 201, 0.35);
+}
+.u1v-ex4-box.is-malt.is-hl {
+  background: #FCF6E8;
+  box-shadow: inset 0 0 0 1.5px rgba(229, 180, 119, 0.45);
+}
+.u1v-ex4-grid10 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px 2px;
+  width: 100%;
+  align-items: end;
+}
+.u1v-ex4-grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  align-items: end;
+}
+.u1v-ex4-grid10 svg,
+.u1v-ex4-grid3 svg {
+  width: 100%;
+  max-width: 34px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.u1v-ex4-cap {
+  font-size: 13px;
+  font-weight: 900;
+  color: #26374E;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+
+/* PR1: True-Scale 0..420 Verification Bar (6th 70 starts at 350 -> protrudes 60 past 360 to 420!) */
+.u1v-pr1-track-wrap {
+  position: relative;
+  width: 100%;
+  padding-top: 20px;
+  padding-bottom: 22px;
+}
+.u1v-pr1-track {
+  position: relative;
+  width: 100%;
+  height: 34px;
+  border-radius: 8px;
+  background: #F4EFE3;
+}
+.u1v-pr1-five {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 83.3333%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+}
+.u1v-pr1-blk {
+  height: 100%;
+  border-radius: 6px;
+  background: #5996C9;
+  color: #FAF1DD;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.u1v-pr1-blk.is-win {
+  box-shadow: inset 0 0 0 2px #26374E;
+}
+.u1v-pr1-rem10 {
+  position: absolute;
+  top: 2px;
+  left: 83.3333%;
+  width: 2.381%;
+  height: 30px;
+  background: #E5B477;
+  border-radius: 3px;
+}
+.u1v-pr1-limit {
+  position: absolute;
+  top: 14px;
+  bottom: 16px;
+  left: 85.7143%;
+  width: 2px;
+  background: #26374E;
+  z-index: 4;
+}
+.u1v-pr1-limit-top {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  font-weight: 900;
+  color: #26374E;
+  white-space: nowrap;
+}
+.u1v-pr1-6th {
+  position: absolute;
+  top: -2px;
+  left: 83.3333%;
+  width: 16.6667%;
+  height: 38px;
+  border: 2px dashed #E46B4D;
+  border-radius: 7px;
+  display: flex;
+  overflow: hidden;
+  z-index: 3;
+  opacity: 0;
+  transform: translateX(10px) scale(0.95);
+  transition: opacity 0.35s ease, transform 0.35s ease, background 0.25s ease;
+  pointer-events: none;
+}
+.u1v-pr1-6th.is-show {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+}
+.u1v-pr1-6th.is-faded {
+  opacity: 0.42;
+  transform: translateX(0) scale(1);
+}
+.u1v-pr1-6th-in {
+  width: 14.2857%;
+  height: 100%;
+  background: rgba(241, 189, 73, 0.38);
+}
+.u1v-pr1-6th-over {
+  width: 85.7143%;
+  height: 100%;
+  background: rgba(228, 107, 77, 0.22);
+  color: #B4381E;
+  font-size: 10.5px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+.u1v-pr1-6th.is-alert .u1v-pr1-6th-over {
+  background: rgba(228, 107, 77, 0.36);
+}
+.u1v-pr1-ticks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.u1v-pr1-t350 {
+  position: absolute;
+  left: 83.3333%;
+  transform: translateX(-85%);
+  color: #5996C9;
+}
+.u1v-pr1-t420 {
+  position: absolute;
+  right: 0;
+  color: #E46B4D;
+}
+
+/* PR2: Per-field Status Cards & Progressive Hint Box */
+.u1v-pr2-stat-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.u1v-pr2-stat {
+  border-radius: 11px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.u1v-pr2-stat.is-ok {
+  background: #E6F5EE;
+  border: 1.5px solid #27966D;
+  color: #1B6D4E;
+}
+.u1v-pr2-stat.is-err {
+  background: #FCEEEB;
+  border: 1.5px solid #E46B4D;
+  color: #A6331D;
+}
+.u1v-pr2-hint-card {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: #FAF6EE;
+  border: 1.4px solid #E5B477;
+  color: #26374E;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.5;
 }

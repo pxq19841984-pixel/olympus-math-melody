@@ -16,7 +16,7 @@ import {
 } from '../lesson-kit.js?v=233';
 import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
 import { narrationSync } from '../narration-sync.js?v=230';
-import { mountFraction3Outro } from '../lesson-outro.js?v=233';
+import { mountFraction3Outro } from '../lesson-outro.js?v=236';
 import { T07_L3_AUDIO } from '../t07-l3-audio-manifest.js?v=235';
 import {
   renderEditorialGemSVG,
@@ -447,12 +447,44 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
       if (nEl) nEl.textContent = local.narrationNotice || '';
       if (tEl) tEl.textContent = local.narrationSubtitle || '';
     }
+    const skipBtn = container.querySelector('#btn-f3-skip');
+    if (skipBtn) skipBtn.style.display = local.narrationActive ? '' : 'none';
     const cta = container.querySelector('#btn-f3-cta');
     if (cta && local.narrationActive && local.narrationMode === 'blocked') {
       cta.disabled = false;
       cta.className = 'duo-cta-btn is-ready';
       cta.textContent = '▶ 点击播放讲解';
     }
+  }
+
+  function skipF3Voice() {
+    narrationSync.stop();
+    stopAnimState(animState);
+    local.narrationActive = false;
+    local.narrationMode = 'ended';
+    const s = local.step;
+    if (s === 0) {
+      local.ex1Cut = true;
+      local.ex1HlBlue = true;
+      local.ex1WholeRing = true;
+      local.feedback = { ok: true };
+      local.explained[0] = true;
+    } else if (local.feedback?.ok) {
+      if (s === 1) { local.ex2CountLit = 8; local.ex2HlBlue = true; local.ex2UnitBadges = true; }
+      else if (s === 2) { local.ex3HlBlue = true; local.ex3HlNew = true; local.ex3ShowCompare = true; }
+      else if (s === 3) { local.ex4HlCrates = true; local.ex4HlFirst = true; local.ex4ShowFormula = true; }
+      else if (s === 4) { local.knHlBlue = true; local.knShowWeightQ = true; }
+      else if (s === 5) { local.pr1HlMode = 'all'; }
+      else if (s === 6) { local.pr2Mode = 'all'; }
+      else if (s === 7) {
+        local.pr3Grouped = true; local.pr3Show4thBox = true;
+        local.pr3PrintLayer = 0; local.pr3NozzleX = 110;
+        local.pr3NewPartsDone = true; local.pr3ShowFormula = true;
+      }
+      local.explained[s] = true;
+    }
+    session.persist();
+    render();
   }
 
   function runVoiceSequence(cues, { onComplete: onDone, preDelayMs = 80 } = {}) {
@@ -959,13 +991,18 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
     }
     const isPlaying = local.narrationMode === 'playing';
     const isBlocked = local.narrationMode === 'blocked';
+    // Allow skipping post-answer verification & wrong-answer guidance (never skips entry butterfly fly-in)
+    const canSkip = local.narrationActive && (Boolean(local.feedback) || local.step === 0);
     return `
       <div class="f1-stage-mini-bar f2-guide-bar">
         ${showOkBadge ? `<span class="f1-ok-chip">✓ 回答正确</span>` : `<span class="f1-stage-hint-chip">${ARTEMIS.name}引导</span>`}
-        <button type="button" class="mj-demeter-bubble-btn f1-voice-pill ${isPlaying ? 'is-playing' : ''} ${isBlocked ? 'is-needs-tap' : ''}" id="btn-f3-voice">
-          <span id="f3-voice-ico">${isPlaying ? '<span class="intro-eq-bars"><i></i><i></i><i></i></span>' : (isBlocked ? '▶' : '↺')}</span>
-          <span id="f3-voice-lbl">${isPlaying ? '正在解说' : (isBlocked ? '点击播讲解' : '重听')}</span>
-        </button>
+        <div class="u1v-voice-inline">
+          <button type="button" class="mj-demeter-bubble-btn f1-voice-pill ${isPlaying ? 'is-playing' : ''} ${isBlocked ? 'is-needs-tap' : ''}" id="btn-f3-voice">
+            <span id="f3-voice-ico">${isPlaying ? '<span class="intro-eq-bars"><i></i><i></i><i></i></span>' : (isBlocked ? '▶' : '↺')}</span>
+            <span id="f3-voice-lbl">${isPlaying ? '正在解说' : (isBlocked ? '点击播讲解' : '重听')}</span>
+          </button>
+          ${canSkip ? `<button type="button" class="u1v-skip-btn" id="btn-f3-skip">跳过</button>` : ''}
+        </div>
       </div>
       <div class="f2-fallback-bar" id="f3-fallback-bar" style="display:none;">
         <div class="f2-fb-notice"></div>
@@ -1384,6 +1421,11 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
       if (step === 0) startStepEnter(0, true);
       else if (local.feedback?.ok) playVerifyAnimation(step);
       else startStepEnter(step, true);
+    });
+
+    container.querySelector('#btn-f3-skip')?.addEventListener('click', () => {
+      audio.tap();
+      skipF3Voice();
     });
 
     container.querySelector('#btn-f3-cta')?.addEventListener('click', () => {

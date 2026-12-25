@@ -3,91 +3,104 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <title>全站插画风格总览 · 奥林匹斯数学冒险</title>
+  <title>奥林匹斯数学冒险 · 样式规范（V1.0）</title>
+  <!-- Direct single-source production stylesheet: ZERO duplicated component CSS! -->
+  <link rel="stylesheet" href="./css/theme.css?v=236"/>
   <style>
     :root {
-      --bg: #FAF6EE;
-      --card: #FFFDF8;
-      --ink: #26374E;
-      --muted: #6C5D49;
-      --border: #E4D7BE;
-      --gold: #F1BD49;
-      --blue: #5996C9;
-      --green: #27966D;
-      --coral: #E46B4D;
+      --ds-bg: #FAF6EE;
+      --ds-card: #FFFDF8;
+      --ds-ink: #26374E;
+      --ds-muted: #6C5D49;
+      --ds-border: #E4D7BE;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
+    html { scroll-behavior: smooth; }
+    body.ds-body {
+      background: var(--ds-bg);
+      color: var(--ds-ink);
       line-height: 1.5;
-      padding-bottom: 48px;
+      padding-bottom: 56px;
+      overflow-y: auto;
+      height: auto;
+      min-height: 100vh;
     }
-    .topbar {
+    .ds-topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(250, 246, 238, 0.94);
+      background: rgba(250, 246, 238, 0.96);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      border-bottom: 1.5px solid var(--ds-border);
+      padding: 10px 14px;
     }
-    .topbar-inner {
-      max-width: 1120px;
+    .ds-topbar-inner {
+      max-width: 1140px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ds-brand-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .brand h1 {
-      font-size: 18px;
+    .ds-brand h1 {
+      font-size: 17px;
       font-weight: 900;
-      letter-spacing: 0.2px;
+      color: var(--ds-ink);
+      margin: 0;
     }
-    .brand p {
-      font-size: 12px;
-      color: var(--muted);
+    .ds-brand p {
+      font-size: 11.5px;
+      color: var(--ds-muted);
       font-weight: 700;
+      margin: 1px 0 0;
     }
-    .controls {
+    .ds-top-actions {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
-    .tab-btn, .size-btn, .back-link {
-      height: 32px;
-      padding: 0 12px;
+    .ds-nav-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .ds-nav-row::-webkit-scrollbar { display: none; }
+    .ds-nav-btn, .tab-btn, .size-btn, .back-link {
+      height: 31px;
+      padding: 0 11px;
       border-radius: 999px;
-      border: 1.4px solid var(--border);
-      background: var(--card);
-      color: var(--ink);
-      font-size: 12.5px;
+      border: 1.4px solid var(--ds-border);
+      background: var(--ds-card);
+      color: var(--ds-ink);
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    .tab-btn.is-active {
-      background: var(--ink);
-      border-color: var(--ink);
+    .ds-nav-btn.is-active, .tab-btn.is-active {
+      background: var(--ds-ink);
+      border-color: var(--ds-ink);
       color: #FAF1DD;
     }
     .size-btn.is-active {
       background: #EFF6FF;
-      border-color: var(--blue);
+      border-color: #5996C9;
       color: #1D4ED8;
     }
     .back-link {
@@ -96,14 +109,16 @@
       color: #7A5112;
     }
 
-    .page-wrap {
-      max-width: 1120px;
-      margin: 18px auto 0;
-      padding: 0 16px;
+    .ds-page {
+      max-width: 1140px;
+      margin: 16px auto 0;
+      padding: 0 14px;
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      gap: 26px;
     }
+    .ds-sec { scroll-margin-top: 108px; }
+    .ds-sec[hidden] { display: none; }
     .section-block[hidden] { display: none; }
     .section-head {
       display: flex;
@@ -113,103 +128,88 @@
       gap: 6px;
       margin-bottom: 12px;
       padding-bottom: 6px;
-      border-bottom: 1.5px solid var(--border);
+      border-bottom: 1.5px solid var(--ds-border);
     }
     .section-head h2 {
       font-size: 16px;
       font-weight: 900;
-      color: var(--ink);
+      color: var(--ds-ink);
+      margin: 0;
     }
     .section-head span {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--ds-muted);
     }
 
-    /* Palette Row */
+    /* Swatches & Tokens */
     .palette-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+      gap: 9px;
     }
     .swatch-card {
-      background: var(--card);
-      border: 1.4px solid var(--border);
+      background: var(--ds-card);
+      border: 1.4px solid var(--ds-border);
       border-radius: 13px;
       padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
     .swatch-chip {
-      height: 44px;
-      border-radius: 9px;
-      border: 1px solid rgba(38, 55, 78, 0.1);
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid rgba(38, 55, 78, 0.12);
     }
-    .swatch-name { font-size: 12.5px; font-weight: 900; }
-    .swatch-hex { font-size: 11px; font-weight: 700; color: var(--muted); font-family: ui-monospace, monospace; }
+    .swatch-name { font-size: 12px; font-weight: 900; color: var(--ds-ink); }
+    .swatch-hex { font-size: 10.5px; font-weight: 700; color: var(--ds-muted); font-family: ui-monospace, monospace; }
 
-    /* Acceptance Checklist Strip */
-    .qa-strip {
-      margin-top: 10px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 8px;
-    }
-    .qa-chip {
-      background: var(--card);
-      border: 1.2px solid var(--border);
-      border-radius: 11px;
-      padding: 8px 10px;
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-    .qa-chip strong { color: var(--ink); display: block; margin-bottom: 2px; font-size: 12.5px; }
-
-    /* Art Cards Grid */
+    /* Cards Grid */
     .art-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 13px;
+    }
+    .ds-two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 13px;
     }
     body.is-large .art-grid {
       grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     }
     .art-card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
+      background: var(--ds-card);
+      border: 1.5px solid var(--ds-border);
       border-radius: 16px;
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .art-card.is-wide {
-      grid-column: 1 / -1;
-    }
+    .art-card.is-wide { grid-column: 1 / -1; }
     .art-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      flex-wrap: wrap;
     }
-    .art-title {
-      font-size: 14px;
-      font-weight: 900;
-      color: var(--ink);
-    }
+    .art-title { font-size: 14px; font-weight: 900; color: var(--ds-ink); }
     .art-tag {
       padding: 2px 8px;
       border-radius: 999px;
       background: #F2E9D6;
       color: #6B4D22;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       white-space: nowrap;
     }
+    .art-tag.is-ok { background: #E6F5EE; color: #1B6D4E; }
+    .art-tag.is-warn { background: #FFF2D6; color: #8A5B10; }
     .art-stage {
-      min-height: 148px;
+      min-height: 136px;
       border-radius: 12px;
       background: #FAF5E8;
       border: 1px solid #ECE1CC;
@@ -220,127 +220,197 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    body.is-large .art-stage {
-      min-height: 200px;
-      padding: 16px;
+    .ds-live-box {
+      border-radius: 12px;
+      background: #FAF6EE;
+      border: 1px solid #ECE1CC;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
-    .art-stage svg {
-      max-width: 100%;
-      height: auto;
-    }
+    body.is-large .art-stage { min-height: 190px; padding: 16px; }
+    .art-stage svg { max-width: 100%; height: auto; }
     .art-note {
       font-size: 11.5px;
       font-weight: 700;
-      color: var(--muted);
+      color: var(--ds-muted);
+      line-height: 1.5;
+    }
+    .art-note code, .ds-table code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: #F3ECDD;
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: #26374E;
     }
 
-    /* Specific mini layouts inside overview cards */
-    .mini-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      width: 100%;
-      justify-items: center;
-      align-items: center;
+    /* Interactive Switcher Bar inside Live Previews */
+    .ds-ctrl-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
     }
-    .mini-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      width: 100%;
-      justify-items: center;
-      align-items: end;
+    .ds-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.3px solid #D8C9AA;
+      background: #FFFFFF;
+      color: #4A3E2D;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
     }
-    .mini-explorers {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(98px, 1fr));
-      gap: 10px;
-      width: 100%;
+    .ds-pill.is-on {
+      background: #26374E;
+      border-color: #26374E;
+      color: #FAF1DD;
     }
-    .exp-box {
-      background: #FFFDF8;
-      border: 1px solid #E9DEC9;
-      border-radius: 11px;
-      padding: 6px 4px;
+
+    /* Compact Spec Table */
+    .ds-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1.4px solid var(--ds-border);
+      border-radius: 14px;
+      background: var(--ds-card);
+    }
+    .ds-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 620px;
+    }
+    .ds-table th {
+      background: #F4EDE0;
+      color: #26374E;
+      font-weight: 900;
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1.4px solid var(--ds-border);
+      white-space: nowrap;
+    }
+    .ds-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #EFE6D5;
+      color: #2C3A4E;
+      font-weight: 700;
+      vertical-align: top;
+    }
+    .ds-table tr:last-child td { border-bottom: none; }
+
+    /* Mini Phone Frame for Page Templates */
+    .ds-phone {
+      width: 100%;
+      max-width: 345px;
+      margin: 0 auto;
+      border-radius: 18px;
+      border: 2px solid #D8CAAE;
+      background: #FAF6EE;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 4px;
     }
-    .exp-tags {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .exp-pill {
-      font-size: 10px;
+    .ds-phone-head {
+      background: #12233B;
+      color: #FAF1DD;
+      padding: 8px 11px;
+      font-size: 11.5px;
       font-weight: 800;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: #EFE7D6;
-      color: #5C4D38;
-    }
-    .exp-pill.is-hat  { background: #FBF0D1; color: #8A5B10; }
-    .exp-pill.is-pack { background: #E3F3EC; color: #1B7251; }
-
-    .paper-demo {
-      display: grid;
-      grid-template-columns: repeat(5, 32px);
-      gap: 5px;
-      padding: 8px;
-      border-radius: 10px;
-      border: 2px dashed #F1BD49;
-    }
-    .paper-sq {
-      width: 32px;
-      height: 32px;
-      border-radius: 5px;
-    }
-    .crates-demo {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      width: 100%;
-    }
-    .crate-box {
-      border-radius: 9px;
-      padding: 6px 4px;
-      background: #FFFDF8;
-      border: 1.5px solid #D9C49D;
       display: flex;
-      justify-content: center;
-      gap: 2px;
+      justify-content: space-between;
+      align-items: center;
     }
-    .crate-box.is-hl {
-      border-color: #27966D;
-      background: #E7F6EF;
+    .ds-phone-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
+    .ds-phone-foot {
+      padding: 8px 10px;
+      background: #FFFDF8;
+      border-top: 1px solid #E5DAC4;
+    }
+
+    /* Existing Illustration Sub-layouts */
+    .mini-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; justify-items: center; align-items: center; }
+    .mini-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; justify-items: center; align-items: end; }
+    .mini-explorers { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; width: 100%; }
+    .exp-box { background: #FFFDF8; border: 1px solid #E9DEC9; border-radius: 11px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .exp-tags { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+    .exp-pill { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: #EFE7D6; color: #5C4D38; }
+    .exp-pill.is-hat { background: #FBF0D1; color: #8A5B10; }
+    .exp-pill.is-pack { background: #E3F3EC; color: #1B7251; }
+    .crates-demo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+    .crate-box { border-radius: 9px; padding: 6px 4px; background: #FFFDF8; border: 1.5px solid #D9C49D; display: flex; justify-content: center; gap: 2px; }
+    .crate-box.is-hl { border-color: #27966D; background: #E7F6EF; }
+
+    /* Input State Badges for Live Preview */
+    .ds-inp-ok {
+      border-color: #27966D !important;
+      background: #E6F5EE !important;
+      color: #1B6D4E !important;
+    }
+    .ds-inp-err {
+      border-color: #E46B4D !important;
+      background: #FCEEEB !important;
+      color: #A6331D !important;
+    }
+    .ds-art-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .ds-spec-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .ds-spec-chip {
+      background: var(--ds-card);
+      border: 1.3px solid var(--ds-border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ds-muted);
+    }
+    .ds-spec-chip strong { color: var(--ds-ink); display: block; margin-bottom: 2px; font-size: 12.5px; }
   </style>
 </head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <h1>全站插画总览 · 奥林匹斯现代绘本风</h1>
-        <p>Olympus Editorial Illustration｜直接调用正式素材库（js/editorial-art.js），所见即课内真实渲染</p>
+<body class="ds-body">
+  <header class="ds-topbar">
+    <div class="ds-topbar-inner">
+      <div class="ds-brand-row">
+        <div class="ds-brand">
+          <h1>奥林匹斯数学冒险 · 样式规范</h1>
+          <p>全站共用 Design System & 可交互组件库（V1.0 · v236）｜直接引用 <code>css/theme.css</code> 与 <code>js/editorial-art.js</code></p>
+        </div>
+        <div class="ds-top-actions">
+          <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
+          <a class="back-link" href="./index.html?v=236">返回课程首页 →</a>
+        </div>
       </div>
-      <div class="controls">
-        <button class="tab-btn is-active" data-filter="all" type="button">全部章节</button>
-        <button class="tab-btn" data-filter="master" type="button">母版与角色</button>
-        <button class="tab-btn" data-filter="u1" type="button">第一单元</button>
-        <button class="tab-btn" data-filter="u2" type="button">第二单元</button>
-        <button class="tab-btn" data-filter="u3" type="button">第三单元</button>
-        <button class="tab-btn" data-filter="u4" type="button">第四单元</button>
-        <button class="tab-btn" data-filter="u5" type="button">第五单元</button>
-        <button class="tab-btn" data-filter="u6" type="button">第六单元</button>
-        <button class="size-btn" id="btn-size-toggle" type="button">切换大图</button>
-        <a class="back-link" href="./index.html?v=235">返回课程首页 →</a>
-      </div>
+
+      <nav class="ds-nav-row" aria-label="样式规范目录">
+        <a class="ds-nav-btn is-active" href="#ds-tokens" data-nav="ds-tokens">1. 基础视觉</a>
+        <a class="ds-nav-btn" href="#ds-ui" data-nav="ds-ui">2. 界面组件</a>
+        <a class="ds-nav-btn" href="#ds-pedagogy" data-nav="ds-pedagogy">3. 教学组件</a>
+        <a class="ds-nav-btn" href="#ds-math" data-nav="ds-math">4. 数学图示</a>
+        <a class="ds-nav-btn" href="#ds-motion" data-nav="ds-motion">5. 交互与动效</a>
+        <a class="ds-nav-btn" href="#ds-art" data-nav="ds-art">6. 插画素材库</a>
+        <a class="ds-nav-btn" href="#ds-templates" data-nav="ds-templates">7. 页面模板</a>
+        <a class="ds-nav-btn" href="#ds-reuse" data-nav="ds-reuse">8. 开发与复用</a>
+      </nav>
     </div>
   </header>
 
-  <main class="page-wrap" id="gallery-root"></main>
+  <main class="ds-page" id="gallery-root"></main>
 
   <script type="module">
     import {
@@ -357,6 +427,8 @@
       renderEditorial3DPrinterSVG,
       renderEditorialRobotPartSVG,
       renderEditorialAppleSVG,
+      renderEditorialWatermelonSVG,
+      renderEditorialOrangeSVG,
       renderEditorialTreeSVG,
       renderEditorialWindowSVG,
       renderEditorialChocolateSVG,
@@ -381,17 +453,28 @@
       renderEditorialWoodStampGroup,
       renderEditorialPuppyGroup,
       renderEditorialSolarCellGroup
-    } from './js/editorial-art.js?v=235';
+    } from './js/editorial-art.js?v=236';
 
     const PALETTE_LIST = [
-      { name: '森林绿', hex: EDITORIAL_PALETTE.forestGreen },
-      { name: '晴空蓝', hex: EDITORIAL_PALETTE.skyBlue },
-      { name: '暖金黄', hex: EDITORIAL_PALETTE.warmGold },
-      { name: '珊瑚橙', hex: EDITORIAL_PALETTE.coralOrange },
-      { name: '墨青蓝', hex: EDITORIAL_PALETTE.inkNavy },
-      { name: '麦芽色', hex: EDITORIAL_PALETTE.maltTan },
-      { name: '可可棕', hex: EDITORIAL_PALETTE.cocoaBrown },
-      { name: '暖奶白', hex: EDITORIAL_PALETTE.warmCream }
+      { name: '森林绿', hex: EDITORIAL_PALETTE.forestGreen, role: '插画树冠 / 正确与继续' },
+      { name: '晴空蓝', hex: EDITORIAL_PALETTE.skyBlue, role: '插画高亮 / 焦点与10块' },
+      { name: '暖金黄', hex: EDITORIAL_PALETTE.warmGold, role: '插画主色 / 操作主色' },
+      { name: '珊瑚橙', hex: EDITORIAL_PALETTE.coralOrange, role: '插画点缀 / 越界与纠错' },
+      { name: '墨青蓝', hex: EDITORIAL_PALETTE.inkNavy, role: '主文字 / 页签选中' },
+      { name: '麦芽色', hex: EDITORIAL_PALETTE.maltTan, role: '次级分段 / 边框辅助' },
+      { name: '可可棕', hex: EDITORIAL_PALETTE.cocoaBrown, role: '树干 / 括线 / 辅助文字' },
+      { name: '暖奶白', hex: EDITORIAL_PALETTE.warmCream, role: '浅底画布 / 气泡背景' }
+    ];
+
+    const UI_SEMANTIC_COLORS = [
+      { name: '课程顶栏深蓝', hex: '#12233B', token: 'header / outro-shell' },
+      { name: '页面浅米底色', hex: '#FAF6EE', token: 'body / duo-main' },
+      { name: '白色内容卡片', hex: '#FFFFFF', token: '.u1v-card.is-white' },
+      { name: '金色可检查按钮', hex: '#C89433', token: '.duo-cta-btn.is-ready' },
+      { name: '绿色继续按钮', hex: '#27966D', token: '.duo-cta-btn.is-ok' },
+      { name: '禁用灰米按钮', hex: '#E3DACB', token: '.duo-cta-btn.is-disabled' },
+      { name: '焦点蓝描边', hex: '#2563EB', token: '.f2-int-box.is-active' },
+      { name: '规则框金褐虚线', hex: '#DFCFAF', token: '.ex-rule-bar (1.5px dashed)' }
     ];
 
     const GEMS = [
@@ -400,401 +483,999 @@
       { color: 'gold', scale: 1.04 }, { color: 'blue', scale: 0.96 },
       { color: 'gold', scale: 0.78 }, { color: 'gold', scale: 1.12 }
     ];
-
     const EXPLORERS = [
-      { hasHat: true,  hasPack: false },
-      { hasHat: false, hasPack: true  },
-      { hasHat: true,  hasPack: true  },
-      { hasHat: false, hasPack: true  },
-      { hasHat: false, hasPack: true  },
-      { hasHat: true,  hasPack: false },
-      { hasHat: false, hasPack: false },
-      { hasHat: false, hasPack: true  }
+      { hasHat: true, hasPack: false }, { hasHat: false, hasPack: true },
+      { hasHat: true, hasPack: true },  { hasHat: false, hasPack: true },
+      { hasHat: false, hasPack: true }, { hasHat: true, hasPack: false },
+      { hasHat: false, hasPack: false },{ hasHat: false, hasPack: true }
     ];
-
-    const RECYCLE = [
-      'blue', 'green', 'blue',
-      'can',  'blue',  'green',
-      'green','can',   'blue'
-    ];
-
+    const RECYCLE = ['blue', 'green', 'blue', 'can', 'blue', 'green', 'green', 'can', 'blue'];
     const EX1_SQUARES = [true, false, false, true, false, false, true, false];
-
     const PARCELS = [
       { color: 'blue', wt: '2kg' }, { color: 'gold', wt: '1kg' }, { color: 'blue', wt: '2kg' }, { color: 'gold', wt: '1kg' },
       { color: 'gold', wt: '1kg' }, { color: 'blue', wt: '2kg' }, { color: 'gold', wt: '1kg' }, { color: 'gold', wt: '1kg' }
     ];
 
+    function miniOceanCard(color) {
+      return `<svg viewBox="0 0 28 34" width="24" height="30" role="img" aria-label="海洋动物卡片">
+        <rect x="1.5" y="1.5" width="25" height="31" rx="5" fill="#FFFDF8" stroke="${color}" stroke-width="1.8"/>
+        <ellipse cx="14" cy="17" rx="7" ry="4.5" fill="${color}"/>
+        <polygon points="19,17 24,13 24,21" fill="${color}"/>
+        <circle cx="10.5" cy="16" r="1.2" fill="#FAF1DD"/>
+      </svg>`;
+    }
+
     const root = document.getElementById('gallery-root');
     root.innerHTML = `
-      <!-- SECTION 0: MASTER PALETTE & PERMANENT CHARACTERS -->
-      <section class="section-block" data-cat="master">
+      <!-- ==================================================================
+           1. 基础视觉 (Design Tokens)
+           ================================================================== -->
+      <section class="ds-sec" id="ds-tokens">
         <div class="section-head">
-          <h2>一、锁定母版 8 色板与常驻主角形象</h2>
-          <span>全站唯一视觉规范 · 每新增一个插画均同步收录于此按章节排布，便于跨课反复复用</span>
+          <h2>1. 基础视觉（Design Tokens）</h2>
+          <span>纯平哑光色块 · 零渐变 · 375/390px 手机端优先排版</span>
         </div>
-        <div class="palette-grid">
+
+        <div style="font-size:12.5px;font-weight:900;color:#26374E;margin-bottom:8px;">锁定插画母版 8 色板（js/editorial-art.js · EDITORIAL_PALETTE）</div>
+        <div class="palette-grid" style="margin-bottom:14px;">
           ${PALETTE_LIST.map((p) => `
             <div class="swatch-card">
               <div class="swatch-chip" style="background:${p.hex};"></div>
               <div class="swatch-name">${p.name}</div>
-              <div class="swatch-hex">${p.hex}</div>
+              <div class="swatch-hex">${p.hex} · ${p.role}</div>
             </div>
           `).join('')}
         </div>
-        <div class="qa-strip" style="margin-bottom:14px;">
-          <div class="qa-chip"><strong>1. 风格统一性</strong>全站共用一套母版色板与哑光扁平大色块</div>
-          <div class="qa-chip"><strong>2. 视觉品质</strong>雅致、松弛、生活化数学科普，不低幼</div>
-          <div class="qa-chip"><strong>3. 物品辨识度</strong>帽子/背包/瓶罐/包裹/零件剪影一眼可辨</div>
-          <div class="qa-chip"><strong>4. 数学准确性</strong>严格保留原平均分、比例与数量关系</div>
-          <div class="qa-chip"><strong>5. 跨课复用</strong>同类物体优先复用本页已收录母版素材</div>
-        </div>
-        <div class="art-grid">
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">常驻角色母版 · Melody 与 乐乐</span><span class="art-tag">全站主角</span></div>
-            <div class="art-stage" style="gap:18px;">
-              ${renderEditorialMelodyAvatarSVG({ size: 74 })}
-              ${renderEditorialLeleAvatarSVG({ size: 74 })}
+
+        <div style="font-size:12.5px;font-weight:900;color:#26374E;margin-bottom:8px;">线上已验收 UI 语义色（css/theme.css 实测提取）</div>
+        <div class="palette-grid">
+          ${UI_SEMANTIC_COLORS.map((p) => `
+            <div class="swatch-card">
+              <div class="swatch-chip" style="background:${p.hex};"></div>
+              <div class="swatch-name">${p.name}</div>
+              <div class="swatch-hex">${p.hex} · ${p.token}</div>
             </div>
-            <p class="art-note">圆形裁切贴合圆框、自然绘本比例与豆豆眼风格。复用：<code>renderEditorialMelodyAvatarSVG</code> / <code>renderEditorialLeleAvatarSVG</code></p>
-          </article>
+          `).join('')}
+        </div>
+
+        <div class="ds-spec-chips">
+          <div class="ds-spec-chip"><strong>字号与字重</strong>题干 17–18px / 900；算式数字 18–22px (<code>.num-font</code>)；正文 13.5–14px；辅助说明 11.5–12.5px</div>
+          <div class="ds-spec-chip"><strong>圆角与描边</strong>主卡片 14–16px；按钮 13–14px；输入框 11px / 2px 描边；规则虚线框 14px / 1.5px dashed</div>
+          <div class="ds-spec-chip"><strong>触控与安全区</strong>手机宽 375/390px；可点热区 ≥ 44×44px（如松散 10 块）；底栏按钮独占一行不遮挡键盘</div>
+          <div class="ds-spec-chip"><strong>绝对禁用样式</strong>禁止渐变按钮、禁止 3D 重描边、禁止答对后重复弹“✓ 回答正确”角标与大段解释文字</div>
         </div>
       </section>
 
-      <!-- SECTION 1: UNIT 1 整数除法（二） -->
-      <section class="section-block" data-cat="u1">
+      <!-- ==================================================================
+           2. 界面组件（真实生产类名可交互预览）
+           ================================================================== -->
+      <section class="ds-sec" id="ds-ui">
         <div class="section-head">
-          <h2>二、第一单元 · 整数除法（二）</h2>
-          <span>捐旧还绿 · 图书包装 · 读书计划 · 研学旅行 · 找规律 · 整理与复习</span>
+          <h2>2. 界面组件（基础 UI · 真实生产类名实时切换）</h2>
+          <span>直接调用 css/theme.css 生产类，点击切换状态现场验收</span>
         </div>
-        <div class="art-grid">
+
+        <div class="ds-two-col">
+          <!-- 4-State Bottom CTA -->
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">松树与白杨树</span><span class="art-tag">U1L1 捐旧还绿</span></div>
-            <div class="art-stage">
-              ${renderEditorialTreeSVG({ kind: 'evergreen', size: 70 })}
-              ${renderEditorialTreeSVG({ kind: 'poplar', size: 70 })}
+            <div class="art-meta"><span class="art-title">底栏 4 态统一主按钮</span><span class="art-tag is-ok">已验收 · .duo-cta-btn</span></div>
+            <div class="ds-ctrl-bar" id="demo-cta-bar">
+              <button type="button" class="ds-pill is-on" data-cta="disabled">① 未完成(灰)</button>
+              <button type="button" class="ds-pill" data-cta="ready">② 可提交(金)</button>
+              <button type="button" class="ds-pill" data-cta="voice">③ 讲解中(灰)</button>
+              <button type="button" class="ds-pill" data-cta="ok">④ 继续(绿)</button>
             </div>
-            <p class="art-note">哑光森林绿树冠 + 可可棕树干，纯平零渐变。复用：<code>renderEditorialTreeSVG</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">玩具商店（小熊 / 恐龙 / 飞机）</span><span class="art-tag">U1 玩具候选题</span></div>
-            <div class="art-stage">
-              ${renderEditorialBearToySVG({ size: 54 })}
-              ${renderEditorialDinoToySVG({ size: 54 })}
-              ${renderEditorialPlaneToySVG({ size: 54 })}
-            </div>
-            <p class="art-note">纯平 8 色绘本 SVG，彻底替代 Emoji。复用：<code>renderEditorialBearToySVG</code> / <code>Dino</code> / <code>Plane</code></p>
-          </article>
-        </div>
-      </section>
-
-      <!-- SECTION 2: UNIT 2 认识三角形和四边形 -->
-      <section class="section-block" data-cat="u2">
-        <div class="section-head">
-          <h2>三、第二单元 · 认识三角形和四边形</h2>
-          <span>图形分类 · 三角形分类 · 四边形分类 · 整理与复习</span>
-        </div>
-        <div class="art-grid">
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">木质与竹篱笆</span><span class="art-tag">U2L4 稳定性</span></div>
-            <div class="art-stage">${renderEditorialFenceSVG({ width: 196, height: 100 })}</div>
-            <p class="art-note">麦芽木色板条 + 暖金横梁 + 可可棕圆钉。复用：<code>renderEditorialFenceSVG</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">几何图形标准色板</span><span class="art-tag">U2L1–L4</span></div>
-            <div class="art-stage">
-              <svg viewBox="0 0 210 92" width="198" height="86" role="img" aria-label="几何图形统一8色板示例">
-                <polygon points="34,16 62,74 6,74" fill="#5996C9" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
-                <polygon points="84,22 134,22 122,74 72,74" fill="#27966D" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
-                <polygon points="154,24 190,24 202,74 142,74" fill="#F1BD49" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
-              </svg>
-            </div>
-            <p class="art-note">三角形、平行四边形、梯形统一使用晴空蓝 / 森林绿 / 暖金黄 + 墨青蓝边线。</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- SECTION 3: UNIT 3 运算与等量关系 -->
-      <section class="section-block" data-cat="u3">
-        <div class="section-head">
-          <h2>四、第三单元 · 运算与等量关系</h2>
-          <span>天平 · 兑换卡片 · 按键失灵了 · 换数</span>
-        </div>
-        <div class="art-grid">
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">书店三件套（练习本 / 字典 / 百科全书）</span><span class="art-tag">U3L1 天平</span></div>
-            <div class="art-stage" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
-              ${renderEditorialNotebookSVG({ width: 88 })}
-              ${renderEditorialDictionarySVG({ width: 88 })}
-              ${renderEditorialEncyclopediaSVG({ width: 88 })}
-            </div>
-            <p class="art-note">纯平绘本装帧，无旧式 3D 透视重描边。复用：<code>renderEditorialNotebookSVG</code> / <code>Dictionary</code> / <code>Encyclopedia</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">超市商品与货币（奶粉 / 饼干 / 礼盒 / 纸币）</span><span class="art-tag">U3L1 & U3L2</span></div>
-            <div class="art-stage" style="flex-direction:column;gap:6px;">
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;">
-                ${renderEditorialMilkTinSVG({ width: 82 })}
-                ${renderEditorialBiscuitPackSVG({ width: 82 })}
-                ${renderEditorialGiftBoxSVG({ width: 82 })}
+            <div class="ds-live-box">
+              <button type="button" class="duo-cta-btn is-disabled" id="demo-cta-btn" disabled>检查</button>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="u1v-shop-btn" style="flex:1;min-height:40px;font-size:12.5px;">主操作次按钮</button>
+                <button type="button" class="u1v-shop-btn is-undo" style="min-height:40px;font-size:12.5px;">撤销</button>
               </div>
-              <div style="display:flex;gap:8px;justify-content:center;">
-                ${renderEditorialBanknoteSVG({ currency: 'rmb' })}
-                ${renderEditorialBanknoteSVG({ currency: 'usd' })}
+              <div class="u1v-method-tabs" style="margin:0;">
+                <button type="button" class="u1v-mtab is-active">先买10棵</button>
+                <button type="button" class="u1v-mtab">用十来数</button>
+                <button type="button" class="u1v-mtab">用乘法推算</button>
               </div>
             </div>
-            <p class="art-note">全纯平 8 色板商品与货币。复用：<code>MilkTin</code> / <code>BiscuitPack</code> / <code>GiftBox</code> / <code>Banknote</code></p>
+            <p class="art-note">纯平无渐变。无必要语音时答对直接变绿色 <code>继续</code>，禁止堆叠“✓ 回答正确”角标。源：<code>.duo-cta-btn</code> / <code>.u1v-mtab</code></p>
           </article>
 
+          <!-- Numeric & Fraction Inputs -->
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">环保塑料瓶与天平苹果</span><span class="art-tag">U3L1 & U3L2（跨课复用）</span></div>
-            <div class="art-stage">
-              ${renderEditorialBottleSVG({ variant: 'blue', size: 52 })}
-              ${renderEditorialBottleSVG({ variant: 'green', size: 52 })}
-              ${renderEditorialAppleSVG({ size: 46 })}
+            <div class="art-meta"><span class="art-title">答题输入框 5 种状态</span><span class="art-tag is-ok">已验收 · .f2-int-box</span></div>
+            <div class="ds-ctrl-bar" id="demo-inp-bar">
+              <button type="button" class="ds-pill is-on" data-inp="pulse">呼吸引导</button>
+              <button type="button" class="ds-pill" data-inp="active">焦点选中</button>
+              <button type="button" class="ds-pill" data-inp="filled">已填写</button>
+              <button type="button" class="ds-pill" data-inp="ok">判对(绿)</button>
+              <button type="button" class="ds-pill" data-inp="err">判错(红)</button>
             </div>
-            <p class="art-note">与第六单元复用同一套塑料瓶/苹果母版。复用：<code>renderEditorialBottleSVG</code> / <code>renderEditorialAppleSVG</code></p>
-          </article>
-        </div>
-      </section>
-
-      <!-- SECTION 4: UNIT 4 尺规作图 -->
-      <section class="section-block" data-cat="u4">
-        <div class="section-head">
-          <h2>五、第四单元 · 尺规作图</h2>
-          <span>了解尺规作图 · 捕食范围 · 画等长线段 · 路程 · 拼三角形</span>
-        </div>
-        <div class="art-grid">
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">无刻度直尺与圆规</span><span class="art-tag">U4L1 尺规</span></div>
-            <div class="art-stage">${renderEditorialRulerAndCompassSVG({ width: 196 })}</div>
-            <p class="art-note">暖金黄直尺 + 墨青蓝/晴空蓝/珊瑚橙圆规。复用：<code>renderEditorialRulerAndCompassSVG</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">变色龙、蚊子、喷头与花朵</span><span class="art-tag">U4L2 捕食范围</span></div>
-            <div class="art-stage">
-              <svg viewBox="0 0 240 116" width="224" height="108" role="img" aria-label="变色龙、蚊子、喷头与花朵母版展示">
-                ${renderEditorialChameleonGroup({ mouthX: 72, mouthY: 42, scale: 1.0, label: '变色龙' })}
-                ${renderEditorialMosquitoGroup({ x: 118, y: 36, label: '蚊子', dx: 24, dy: 4 })}
-                ${renderEditorialSprinklerGroup({ x: 168, y: 74 })}
-                ${renderEditorialFlowerGroup({ x: 214, y: 84, label: '花', dx: 14, dy: 3 })}
-              </svg>
-            </div>
-            <p class="art-note">保留精确几何锚点，蚊子具清晰双翅与 4 条细腿。复用：<code>Chameleon</code> / <code>Mosquito</code> / <code>Sprinkler</code> / <code>Flower</code></p>
-          </article>
-        </div>
-      </section>
-
-      <!-- SECTION 5: UNIT 5 面积 -->
-      <section class="section-block" data-cat="u5">
-        <div class="section-head">
-          <h2>六、第五单元 · 面积</h2>
-          <span>什么是面积 · 面积单位 · 长方形的面积</span>
-        </div>
-        <div class="art-grid">
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">木质印章、小狗与太阳能板</span><span class="art-tag">U5L1 面积</span></div>
-            <div class="art-stage">
-              <svg viewBox="0 0 246 112" width="230" height="104" role="img" aria-label="甲乙木质印章、宠物小狗与太阳能板">
-                ${renderEditorialWoodStampGroup({ cx: 46, cy: 62, type: 'circle', label: '甲' })}
-                ${renderEditorialWoodStampGroup({ cx: 126, cy: 62, type: 'square', label: '乙' })}
-                ${renderEditorialPuppyGroup({ cx: 196, cy: 42, scale: 1.55 })}
-                ${renderEditorialSolarCellGroup({ x: 184, y: 66, u: 30, glint: false })}
-                ${renderEditorialSolarCellGroup({ x: 214, y: 66, u: 30, glint: false })}
-              </svg>
-            </div>
-            <p class="art-note">麦芽木色印章 + 纯平宠物小狗 + 太阳能电池板。复用：<code>WoodStamp</code> / <code>Puppy</code> / <code>SolarCell</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">面积方格对比标准色</span><span class="art-tag">U5L1 割补方格</span></div>
-            <div class="art-stage">
-              <svg viewBox="0 0 210 82" width="198" height="78" role="img" aria-label="面积方格统一色板示例">
-                <rect x="10" y="16" width="84" height="50" rx="4" fill="#F1BD49"/>
-                <line x1="38" y1="16" x2="38" y2="66" stroke="#FAF1DD" stroke-width="2"/>
-                <line x1="66" y1="16" x2="66" y2="66" stroke="#FAF1DD" stroke-width="2"/>
-                <rect x="116" y="16" width="84" height="50" rx="4" fill="#5996C9"/>
-                <line x1="144" y1="16" x2="144" y2="66" stroke="#FAF1DD" stroke-width="2"/>
-                <line x1="172" y1="16" x2="172" y2="66" stroke="#FAF1DD" stroke-width="2"/>
-                <line x1="172" y1="66" x2="200" y2="16" stroke="#FAF1DD" stroke-width="2"/>
-              </svg>
-            </div>
-            <p class="art-note">割补方格统一采用暖金黄 #F1BD49、晴空蓝 #5996C9 与暖奶白 #FAF1DD 分格线。</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- SECTION 6: UNIT 6 认识分数（第1/2/3课全部插画） -->
-      <section class="section-block" data-cat="u6">
-        <div class="section-head">
-          <h2>七、第六单元 · 认识分数（分一分 一 / 二 / 三）</h2>
-          <span>从单个物体平均分 → 整体对应关系 → 多个独立物体组成整体</span>
-        </div>
-        <div class="art-grid">
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">平滑巧克力</span><span class="art-tag">U6L1 例1</span></div>
-            <div class="art-stage">${renderEditorialChocolateSVG({ parts: 4, hlOne: true, width: 175 })}</div>
-            <p class="art-note">可可棕哑光块面 + 晴空蓝高亮 + 暖奶白切分线。复用：<code>renderEditorialChocolateSVG</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">神殿四格彩窗</span><span class="art-tag">U6L1 例3</span></div>
-            <div class="art-stage">${renderEditorialWindowSVG({ installed: 3, width: 170 })}</div>
-            <p class="art-note">暖金木窗框 + 晴空蓝哑光玻璃 + 暖奶白空窗格。复用：<code>renderEditorialWindowSVG</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">巡检机器人</span><span class="art-tag">U6L1 例4</span></div>
-            <div class="art-stage">
-              <svg viewBox="-46 -56 96 76" width="176" height="140">
-                ${renderEditorialRoverGroup({ x: 0, y: 4, scale: 1.05 })}
-              </svg>
-            </div>
-            <p class="art-note">奶白机身 + 墨青蓝履带轮与镜头面罩 + 暖金天线。复用：<code>renderEditorialRoverGroup</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">平均分苹果</span><span class="art-tag">U6L1 小结</span></div>
-            <div class="art-stage">
-              ${renderEditorialAppleSVG({ size: 54 })}
-              ${renderEditorialAppleSVG({ size: 54 })}
-            </div>
-            <p class="art-note">珊瑚橙果身 + 森林绿叶片 + 可可棕果蒂。复用：<code>renderEditorialAppleSVG</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">花边月饼</span><span class="art-tag">U6L2 例1</span></div>
-            <div class="art-stage">${renderEditorialMooncakeSVG({ cutStage: 2, hlQ: true, id: 'gal-mc' })}</div>
-            <p class="art-note">暖金黄花边月饼 + 可可棕手绘花纹，零厚重阴影。复用：<code>renderEditorialMooncakeSVG</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">地球观察员</span><span class="art-tag">U6L2 练1</span></div>
-            <div class="art-stage">${renderEditorialEarthSVG({ auraOn: true, rotating: false, uid: 'galEarth' })}</div>
-            <p class="art-note">晴空蓝海洋铺满整球 + 森林绿扁平大洲。复用：<code>renderEditorialEarthSVG</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">被剪开的 8 片拼片</span><span class="art-tag">U6L3 例1（3/8）</span></div>
-            <div class="art-stage">
-              <div style="display:grid;grid-template-columns:repeat(4,34px);gap:6px;padding:10px;border:2px dashed #91613F;border-radius:12px;">
-                ${EX1_SQUARES.map((b) => `<div style="width:34px;height:28px;border-radius:6px;background:${b ? '#5996C9' : '#F1BD49'};"></div>`).join('')}
-              </div>
-            </div>
-            <p class="art-note">整张纸剪散为 8 片独立拼片（3 蓝 5 金），可可棕虚线框合为一个整体（3/8 按个数计）。</p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">大小不一的切面宝石</span><span class="art-tag">U6L3 例2</span></div>
-            <div class="art-stage">
-              <div class="mini-grid-4">
-                ${GEMS.map((g) => renderEditorialGemSVG({ color: g.color, scale: g.scale, size: 42 })).join('')}
-              </div>
-            </div>
-            <p class="art-note">晴空蓝与暖金黄哑光切面宝石（支持任意缩放比例）。复用：<code>renderEditorialGemSVG</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">飞来的蝴蝶</span><span class="art-tag">U6L3 例3</span></div>
-            <div class="art-stage">
-              <div class="mini-grid-3">
-                ${['blue','gold','blue','gold','blue','gold','gold','gold','gold'].map((c) => renderEditorialButterflySVG({ color: c, size: 44 })).join('')}
-              </div>
-            </div>
-            <p class="art-note">晴空蓝与暖金黄双色蝴蝶（支持动态飞入动画）。复用：<code>renderEditorialButterflySVG</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">救援物资箱（瓶装水复用）</span><span class="art-tag">U6L3 例4</span></div>
-            <div class="art-stage">
-              <div class="crates-demo">
-                ${[0,1,2,3].map((ci) => `
-                  <div class="crate-box ${ci === 0 ? 'is-hl' : ''}">
-                    ${[0,1,2].map(() => renderEditorialBottleSVG({ variant: 'blue', size: 17 })).join('')}
+            <div class="ds-live-box">
+              <div style="display:flex;align-items:center;justify-content:space-around;flex-wrap:wrap;gap:10px;" class="num-font">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                  <button type="button" class="f2-int-box is-frac-pulse" id="demo-inp-live">?</button>
+                  <span style="font-size:11px;font-weight:800;color:#6C5D49;" id="demo-inp-lbl">当前：呼吸引导</span>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <div style="text-align:center;">
+                    <button type="button" class="f2-int-box" disabled>?</button>
+                    <div style="font-size:10.5px;color:#6C5D49;margin-top:3px;">待填写</div>
                   </div>
-                `).join('')}
+                  <div style="text-align:center;">
+                    <button type="button" class="f2-int-box ds-inp-ok" disabled>7</button>
+                    <div style="font-size:10.5px;color:#1B6D4E;margin-top:3px;">正确</div>
+                  </div>
+                  <div style="text-align:center;">
+                    <button type="button" class="f2-int-box ds-inp-err" disabled>11</button>
+                    <div style="font-size:10.5px;color:#A6331D;margin-top:3px;">局部错</div>
+                  </div>
+                </div>
               </div>
             </div>
-            <p class="art-note">4 箱 × 3 瓶 = 12 瓶，直接复用母版蓝色塑料瓶素材。</p>
+            <p class="art-note">同一时刻仅 1 个待填框柔和呼吸（<code>.is-frac-pulse</code>），填入即停；复合题只标错项、保留正确项。</p>
           </article>
 
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">快递分拣站包裹（2kg / 1kg）</span><span class="art-tag">U6L3 理知识 · 新收录</span></div>
-            <div class="art-stage">
-              <div class="mini-grid-4">
-                ${PARCELS.map((p) => renderEditorialWeightParcelSVG({ color: p.color, weightText: p.wt, size: 46 })).join('')}
-              </div>
-            </div>
-            <p class="art-note">同等大小纯平快递箱（晴空蓝 2kg / 暖金黄 1kg），支持自定义重量标签。复用：<code>renderEditorialWeightParcelSVG</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">智能垃圾分类站（蓝瓶 / 绿瓶 / 易拉罐）</span><span class="art-tag">U6L3 练2</span></div>
-            <div class="art-stage">
-              <div class="mini-grid-3">
-                ${RECYCLE.map((t) => t === 'can' ? renderEditorialCanSVG({ size: 38 }) : renderEditorialBottleSVG({ variant: t, size: 36 })).join('')}
-              </div>
-            </div>
-            <p class="art-note">4 晴空蓝塑料瓶 + 3 森林绿塑料瓶 + 2 珊瑚橙易拉罐（无商标，色彩清晰区分）。复用：<code>Bottle</code> / <code>Can</code></p>
-          </article>
-
-          <article class="art-card">
-            <div class="art-meta"><span class="art-title">3D 打印机与机器人零件</span><span class="art-tag">U6L3 练3</span></div>
-            <div class="art-stage" style="flex-direction:column;gap:8px;">
-              ${renderEditorial3DPrinterSVG({ printingLayer: 2, nozzleX: 112, id: 'gal-printer' })}
-              <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
-                ${[0,1,2,3,4,5].map(() => renderEditorialRobotPartSVG({ size: 34 })).join('')}
-                ${[0,1].map(() => renderEditorialRobotPartSVG({ size: 34, isNew: true })).join('')}
-              </div>
-            </div>
-            <p class="art-note">麦芽色哑光机身 + 顶部蓝耗材卷盘 + 蓝/绿零件。复用：<code>renderEditorial3DPrinterSVG</code> / <code>RobotPart</code></p>
-          </article>
-
+          <!-- Radio Option States -->
           <article class="art-card is-wide">
-            <div class="art-meta"><span class="art-title">奥林匹斯探险队（8 人完整阵容）</span><span class="art-tag">U6L3 练1</span></div>
-            <div class="art-stage">
-              <div class="mini-explorers">
-                ${EXPLORERS.map((sp, i) => `
-                  <div class="exp-box">
-                    ${renderEditorialExplorerSVG({ index: i, hasHat: sp.hasHat, hasPack: sp.hasPack, size: 74 })}
-                    <div class="exp-tags">
-                      ${sp.hasHat ? '<span class="exp-pill is-hat">帽子 ✓</span>' : ''}
-                      ${sp.hasPack ? '<span class="exp-pill is-pack">背包 ✓</span>' : ''}
-                      ${!sp.hasHat && !sp.hasPack ? '<span class="exp-pill">无帽无包</span>' : ''}
+            <div class="art-meta"><span class="art-title">概念单选项 4 态（点击体验选中切换）</span><span class="art-tag is-ok">已验收 · .u1v-radio-opt</span></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;" id="demo-radio-grid">
+              <button type="button" class="u1v-radio-opt" data-dr="0"><span class="u1v-radio-dot"></span><span>默认未选状态（可点）</span></button>
+              <button type="button" class="u1v-radio-opt is-selected" data-dr="1"><span class="u1v-radio-dot"></span><span>已选中（晴空蓝高亮）</span></button>
+              <button type="button" class="u1v-radio-opt is-correct" disabled><span class="u1v-radio-dot"></span><span>已检查 · 正确（森林绿）</span></button>
+              <button type="button" class="u1v-radio-opt is-wrong" disabled><span class="u1v-radio-dot"></span><span>已检查 · 错误（珊瑚橙）</span></button>
+            </div>
+            <p class="art-note">整卡可点，不额外堆叠单选框外按钮。源：<code>css/theme.css · .u1v-radio-opt</code></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           3. 教学组件（严格区分“看什么”与“做什么”）
+           ================================================================== -->
+      <section class="ds-sec" id="ds-pedagogy">
+        <div class="section-head">
+          <h2>3. 教学组件（严格区分：规则只读 / 操作可点 / 气泡指引 / 语音跳过）</h2>
+          <span>4 类框体功能互不混用 · 全部使用课内真实生产 CSS 类</span>
+        </div>
+
+        <div class="ds-two-col">
+          <!-- 01 Rule Box (Read-Only) -->
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">01 · 规则说明框（只读，不可操作）</span><span class="art-tag is-ok">已验收 · .ex-rule-bar</span></div>
+            <div class="ds-live-box">
+              <div class="ex-rule-bar">
+                <div class="ex-rule-label">兑换规则：每 4 个塑料瓶 → 3 张海洋动物卡片</div>
+                <div style="display:inline-flex;align-items:center;gap:4px;">
+                  ${renderEditorialBottleSVG({ variant: 'blue', size: 22 })}
+                  ${renderEditorialBottleSVG({ variant: 'blue', size: 22 })}
+                  ${renderEditorialBottleSVG({ variant: 'blue', size: 22 })}
+                  ${renderEditorialBottleSVG({ variant: 'blue', size: 22 })}
+                </div>
+                <span style="font-size:17px;font-weight:900;color:#9A6C22;">→</span>
+                <div style="display:inline-flex;align-items:center;gap:4px;">
+                  ${miniOceanCard('#5996C9')}${miniOceanCard('#27966D')}${miniOceanCard('#5996C9')}
+                </div>
+              </div>
+            </div>
+            <p class="art-note">暖奶油底 <code>#FBF7EE</code> + 金褐虚线框 <code>1.5px dashed #DFCFAF</code>。<strong>严禁</strong>加按钮感、蓝框、呼吸或步骤气泡，避免孩子误认为可点击区。</p>
+          </article>
+
+          <!-- 02 Interactive Operation Canvas -->
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">02 · 操作框 + 03 · 步骤提示气泡（可点击试玩）</span><span class="art-tag is-ok">已验收 · .u1v-card / .b2-float-tip</span></div>
+            <div class="ds-ctrl-bar" id="demo-bub-bar">
+              <button type="button" class="ds-pill is-on" data-bub="1">模拟第一步（箭头偏左）</button>
+              <button type="button" class="ds-pill" data-bub="2">模拟第二步（箭头居中）</button>
+            </div>
+            <section class="u1v-card is-white" style="margin:0;">
+              <div class="b2-float-wrap" style="margin:0 0 8px;">
+                <div class="b2-float-tip" id="demo-bub-tip" style="--tip-arrow:26%;">
+                  <span class="b2-float-tag" id="demo-bub-tag">第一步</span>
+                  <span class="b2-float-txt" id="demo-bub-txt">点击两个 10 分成一组</span>
+                </div>
+              </div>
+              <div class="u1v-loose-tens" style="padding-top:2px;">
+                <button type="button" class="u1v-ten-tile is-loose is-picked num-font">10</button>
+                <button type="button" class="u1v-ten-tile is-loose num-font">10</button>
+                <button type="button" class="u1v-ten-tile is-loose num-font">10</button>
+                <button type="button" class="u1v-ten-tile is-loose num-font">10</button>
+              </div>
+            </section>
+            <p class="art-note">实线边框（<code>.u1v-card</code>）承载真实可交互对象；步骤气泡（<code>.b2-float-tip</code>）尖角动态指向当下操作目标，完成后即消失。</p>
+          </article>
+
+          <!-- 04 Voice Narration Bar & Smart Skip -->
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">04 · 语音解说栏与智能「跳过」（点「跳过」实测）</span><span class="art-tag is-ok">已验收 · .f1-voice-pill + .u1v-skip-btn</span></div>
+            <div class="ds-live-box" id="demo-voice-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <span class="f1-stage-hint-chip">宙斯引导</span>
+                <div class="u1v-voice-inline">
+                  <button type="button" class="mj-demeter-bubble-btn f1-voice-pill is-playing" id="demo-v-pill">
+                    <span id="demo-v-ico"><span class="intro-eq-bars"><i></i><i></i><i></i></span></span>
+                    <span id="demo-v-lbl">正在解说</span>
+                  </button>
+                  <button type="button" class="u1v-skip-btn" id="demo-v-skip">跳过</button>
+                </div>
+              </div>
+              <div id="demo-v-stage" style="padding:9px 10px;border-radius:10px;background:#FFFFFF;border:1.2px solid #E5DAC5;font-size:12.5px;font-weight:800;color:#26374E;text-align:center;">
+                播报中：正在分步高亮验证过程…
+              </div>
+              <button type="button" class="duo-cta-btn is-disabled" id="demo-v-cta" disabled>正在讲解，请观察动画…</button>
+            </div>
+            <p class="art-note">未播音页面<strong>不占空行</strong>。允许跳过的讲解在右侧提供纯文字下划线 <code>跳过</code>，点击即停音、直达完整验证终态、不扣星星。</p>
+          </article>
+
+          <!-- 05 Partial Error Feedback & Progressive Hint -->
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">05 · 局部错题状态卡与渐进引导</span><span class="art-tag is-ok">已验收 · .u1v-pr2-stat-row</span></div>
+            <div class="ds-live-box">
+              <div class="u1v-pr2-stat-row num-font" style="margin-top:0;">
+                <div class="u1v-pr2-stat is-ok"><span>琵琶结 7 个</span><span>✓</span></div>
+                <div class="u1v-pr2-stat is-err"><span>团锦结 11 个</span><span>再想一想</span></div>
+              </div>
+              <div class="u1v-pr2-hint-card num-font" style="margin-top:0;">
+                💡 拆开算 780 ÷ 60：先算 600 ÷ 60 = 10，还剩 180 厘米，还能编几个？
+              </div>
+              <div class="f2-wrong-banner" style="margin-top:0;">单空轻量报错条示例：再试一试 6 × 70 会不会超过 360</div>
+            </div>
+            <p class="art-note">复合题答错时<strong>保留正确项绿色 ✓</strong>，仅对错项标红并按 1→2→3 阶逐步递进引导，避免泛化报错。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           4. 数学图示组件（程序化精确比例，与普通插画分离）
+           ================================================================== -->
+      <section class="ds-sec" id="ds-math">
+        <div class="section-head">
+          <h2>4. 数学图示组件（程序化精确比例 · 真实课堂组件）</h2>
+          <span>插画仅作物体识别层，数学数量/比例/跨界均由精确比例计算生成</span>
+        </div>
+
+        <div class="ds-two-col">
+          <!-- Unit Grouping + Split Tree Box -->
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">拆分口算模型（先买 10 棵 + 再买 3 棵）</span><span class="art-tag is-ok">U1L1 例4 · .u1v-ex4-boxes</span></div>
+            <section class="u1v-card is-white" style="margin:0;">
+              <div class="u1v-ex4-boxes">
+                <div class="u1v-ex4-col">
+                  <div class="u1v-ex4-box is-blue">
+                    <div class="u1v-ex4-grid10">
+                      ${Array.from({ length: 10 }, () => renderEditorialTreeSVG({ kind: 'ginkgo', size: 0 })).join('')}
                     </div>
                   </div>
-                `).join('')}
+                  <div class="u1v-ex4-cap">先买 10 棵</div>
+                </div>
+                <div class="u1v-ex4-col">
+                  <div class="u1v-ex4-box is-malt">
+                    <div class="u1v-ex4-grid3">
+                      ${Array.from({ length: 3 }, () => renderEditorialTreeSVG({ kind: 'ginkgo', size: 0, soft: true })).join('')}
+                    </div>
+                  </div>
+                  <div class="u1v-ex4-cap">再买 3 棵</div>
+                </div>
+              </div>
+              <div class="u1v-ratio-bar">
+                <div class="u1v-rseg is-blue num-font" style="flex:10;">600 元</div>
+                <div class="u1v-rseg is-malt num-font" style="flex:3;">180 元</div>
+              </div>
+              <div class="u1v-eq-line num-font" style="color:#27966D;">10 + 3 = 13（棵）</div>
+            </section>
+            <p class="art-note">10:3 严格比例条与上方 2×5 / 1×3 虚线树框一一对应，直观呈现 780 拆成 600 + 180 的由来。</p>
+          </article>
+
+          <!-- True-Scale Overshoot Bar (PR1) -->
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">跨界比例验证条（第 6 个 70 从 350→420）</span><span class="art-tag is-ok">U1L1 练1 · .u1v-pr1-track-wrap</span></div>
+            <div class="ds-ctrl-bar" id="demo-pr1-bar">
+              <button type="button" class="ds-pill" data-p1="1">阶段1: 5个70=350</button>
+              <button type="button" class="ds-pill is-on" data-p1="3">阶段2: 第6个70超60</button>
+              <button type="button" class="ds-pill" data-p1="4">阶段3: 终态最大填5</button>
+            </div>
+            <section class="u1v-card is-white" style="margin:0;">
+              <div style="font-size:11.5px;font-weight:800;color:#26374E;display:flex;justify-content:space-between;" class="num-font">
+                <span>5 个 70 = 350（剩 10）</span>
+                <span style="color:#E46B4D;">第 6 个 70 → 420（超出 60）</span>
+              </div>
+              <div class="u1v-pr1-track-wrap">
+                <div class="u1v-pr1-limit"><span class="u1v-pr1-limit-top num-font">360</span></div>
+                <div class="u1v-pr1-track">
+                  <div class="u1v-pr1-five">
+                    ${[1,2,3,4,5].map(() => `<div class="u1v-pr1-blk num-font" data-demo-p1-blk>70</div>`).join('')}
+                  </div>
+                  <div class="u1v-pr1-rem10"></div>
+                  <div id="demo-pr1-sixth" class="u1v-pr1-6th is-show is-alert">
+                    <div class="u1v-pr1-6th-in"></div>
+                    <div class="u1v-pr1-6th-over num-font">+70</div>
+                  </div>
+                </div>
+                <div class="u1v-pr1-ticks num-font">
+                  <span class="u1v-pr1-t350">350</span>
+                  <span class="u1v-pr1-t420">420</span>
+                </div>
+              </div>
+              <div class="num-font" style="text-align:center;font-size:13px;font-weight:900;color:#27966D;">70 × 5 = 350 ＜ 360，最大能填 5</div>
+            </section>
+            <p class="art-note">数学精确对齐：第 6 个 70 起点在 350（覆盖剩 10），越过 360 界线向右超出 60 至 420。</p>
+          </article>
+
+          <!-- Unit Conversion Grouping -->
+          <article class="art-card is-wide">
+            <div class="art-meta"><span class="art-title">计数单位分组模型（8 个一 ↔ 8 个十，可点击配对体验）</span><span class="art-tag is-ok">U1L1 例2/理知识 · .u1v-group-row</span></div>
+            <section class="u1v-card is-white" style="margin:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span class="u1v-unit-lbl" style="margin:0;">8 个十，每 2 个十为一组（点击任意两个 10 配对）</span>
+                <button type="button" class="ds-pill" id="demo-grp-reset">↺ 重置演示</button>
+              </div>
+              <div class="u1v-group-row" id="demo-grp-boxes" style="margin-bottom:8px;"></div>
+              <div class="u1v-loose-tens" id="demo-grp-loose"></div>
+            </section>
+            <p class="art-note">组框间距 10px 绝不拥挤，松散 10 块高 44px 适合手机单指点选。源：<code>.u1v-group-row</code> / <code>.u1v-gbox</code></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           5. 交互与动效规范
+           ================================================================== -->
+      <section class="ds-sec" id="ds-motion">
+        <div class="section-head">
+          <h2>5. 交互与动效规范（语音分级跳过规则与统一动效标准）</h2>
+          <span>不以强制听完代替理解 · 跳过即呈现完整终态图示</span>
+        </div>
+
+        <div class="ds-table-wrap" style="margin-bottom:12px;">
+          <table class="ds-table">
+            <thead>
+              <tr><th>解说类型</th><th>代表场景</th><th>是否允许跳过</th><th>点击「跳过」后行为</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>核心知识教学</strong></td>
+                <td>平均分切分、计数单位配对、竖式数位关系</td>
+                <td>完成关键演示/操作即可，不强制开声音</td>
+                <td>静音/降级下仍可正常完成并继续</td>
+              </tr>
+              <tr>
+                <td><strong>答后验证讲解</strong></td>
+                <td>780÷60 三种算法、最大填几、应用题解析、课后总结</td>
+                <td><span class="art-tag is-ok">允许跳过</span></td>
+                <td>立即停音 → 展示完整终态验证图 → 胶囊变 <code>↺ 重听</code> → 底部变绿 <code>继续</code>，不扣星星</td>
+              </tr>
+              <tr>
+                <td><strong>错题引导</strong></td>
+                <td>中国结 3 阶纠错、分数整体判断纠错</td>
+                <td><span class="art-tag is-warn">可停音，需改对</span></td>
+                <td>立即停音，保留拆条与局部状态卡，允许孩子立刻修改重填</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead>
+              <tr><th>动效名称</th><th>生产类名 / 机制</th><th>使用规则与禁止事项</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>输入框呼吸</td><td><code>.f2-int-box.is-frac-pulse</code></td><td>仅唯一当前待填框柔和呼吸；填入或点开键盘立即停止；禁止多框齐闪或位移动画</td></tr>
+              <tr><td>步骤气泡跟随</td><td><code>.b2-float-wrap</code> + <code>--tip-arrow</code></td><td>第一步立即可见；完成后自然切换至下一步并避开操作热区；静态题不显示假气泡</td></tr>
+              <tr><td>语音同步高亮</td><td><code>narrationSync</code> + <code>subCues</code></td><td>按 WordBoundary 精准触发 <code>.is-hl</code> / <code>.is-dim</code>；切题立即清理音频与计时器</td></tr>
+              <tr><td>答对与局部报错</td><td><code>.duo-cta-btn.is-ok</code> / <code>.u1v-pr2-stat</code></td><td>答对仅用绿底继续按钮（不堆叠正确角标）；复合题答错局部标红并保留已对项</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           6. 插画素材库（100% 完整保留全部已有章节插画 + 新增银杏树）
+           ================================================================== -->
+      <section class="ds-sec" id="ds-art">
+        <div class="section-head">
+          <h2>6. 插画素材库（按教材章节排布 · 100% 实时调用 js/editorial-art.js）</h2>
+          <span>每新增一个插画均同步收录于此，跨课直接复用真实导出函数</span>
+        </div>
+
+        <div class="ds-art-filter-row" id="art-filter-bar">
+          <button class="tab-btn is-active" data-filter="all" type="button">全部章节</button>
+          <button class="tab-btn" data-filter="master" type="button">母版与角色</button>
+          <button class="tab-btn" data-filter="u1" type="button">第一单元</button>
+          <button class="tab-btn" data-filter="u2" type="button">第二单元</button>
+          <button class="tab-btn" data-filter="u3" type="button">第三单元</button>
+          <button class="tab-btn" data-filter="u4" type="button">第四单元</button>
+          <button class="tab-btn" data-filter="u5" type="button">第五单元</button>
+          <button class="tab-btn" data-filter="u6" type="button">第六单元</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <!-- MASTER CHARACTERS -->
+          <section class="section-block" data-cat="master">
+            <div class="section-head">
+              <h2>母版角色 · 常驻主角形象</h2>
+              <span>圆形裁切贴合圆框 · 全站统一</span>
+            </div>
+            <div class="art-grid">
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">常驻角色母版 · Melody 与 乐乐</span><span class="art-tag">全站主角</span></div>
+                <div class="art-stage" style="gap:18px;">
+                  ${renderEditorialMelodyAvatarSVG({ size: 74 })}
+                  ${renderEditorialLeleAvatarSVG({ size: 74 })}
+                </div>
+                <p class="art-note">SVG <code>clipPath</code> 精准裁切。复用：<code>renderEditorialMelodyAvatarSVG</code> / <code>renderEditorialLeleAvatarSVG</code></p>
+              </article>
+            </div>
+          </section>
+
+          <!-- UNIT 1 -->
+          <section class="section-block" data-cat="u1">
+            <div class="section-head">
+              <h2>第一单元 · 整数除法（二）</h2>
+              <span>捐旧还绿 · 图书包装 · 读书计划 · 研学旅行 · 找规律 · 整理与复习</span>
+            </div>
+            <div class="art-grid">
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">松树、白杨树与银杏树</span><span class="art-tag">U1L1 捐旧还绿</span></div>
+                <div class="art-stage" style="gap:12px;">
+                  ${renderEditorialTreeSVG({ kind: 'evergreen', size: 62 })}
+                  ${renderEditorialTreeSVG({ kind: 'poplar', size: 62 })}
+                  ${renderEditorialTreeSVG({ kind: 'ginkgo', size: 58 })}
+                  ${renderEditorialTreeSVG({ kind: 'ginkgo', size: 58, soft: true })}
+                </div>
+                <p class="art-note">哑光森林绿树冠 + 可可棕树干，纯平零渐变，银杏支持 <code>soft:true</code> 区分余数树。复用：<code>renderEditorialTreeSVG</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">玩具商店（小熊 / 恐龙 / 飞机）</span><span class="art-tag">U1 玩具候选题</span></div>
+                <div class="art-stage">
+                  ${renderEditorialBearToySVG({ size: 54 })}
+                  ${renderEditorialDinoToySVG({ size: 54 })}
+                  ${renderEditorialPlaneToySVG({ size: 54 })}
+                </div>
+                <p class="art-note">纯平 8 色绘本 SVG，彻底替代 Emoji。复用：<code>renderEditorialBearToySVG</code> / <code>Dino</code> / <code>Plane</code></p>
+              </article>
+            </div>
+          </section>
+
+          <!-- UNIT 2 -->
+          <section class="section-block" data-cat="u2">
+            <div class="section-head">
+              <h2>第二单元 · 认识三角形和四边形</h2>
+              <span>图形分类 · 三角形分类 · 四边形分类 · 整理与复习</span>
+            </div>
+            <div class="art-grid">
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">木质与竹篱笆</span><span class="art-tag">U2L4 稳定性</span></div>
+                <div class="art-stage">${renderEditorialFenceSVG({ width: 196, height: 100 })}</div>
+                <p class="art-note">麦芽木色板条 + 暖金横梁 + 可可棕圆钉。复用：<code>renderEditorialFenceSVG</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">几何图形标准色板</span><span class="art-tag">U2L1–L4</span></div>
+                <div class="art-stage">
+                  <svg viewBox="0 0 210 92" width="198" height="86" role="img" aria-label="几何图形统一8色板示例">
+                    <polygon points="34,16 62,74 6,74" fill="#5996C9" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
+                    <polygon points="84,22 134,22 122,74 72,74" fill="#27966D" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
+                    <polygon points="154,24 190,24 202,74 142,74" fill="#F1BD49" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+                <p class="art-note">三角形、平行四边形、梯形统一使用晴空蓝 / 森林绿 / 暖金黄 + 墨青蓝边线。</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- UNIT 3 -->
+          <section class="section-block" data-cat="u3">
+            <div class="section-head">
+              <h2>第三单元 · 运算与等量关系</h2>
+              <span>天平 · 兑换卡片 · 按键失灵了 · 换数</span>
+            </div>
+            <div class="art-grid">
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">书店三件套（练习本 / 字典 / 百科全书）</span><span class="art-tag">U3L1 天平</span></div>
+                <div class="art-stage" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+                  ${renderEditorialNotebookSVG({ width: 88 })}
+                  ${renderEditorialDictionarySVG({ width: 88 })}
+                  ${renderEditorialEncyclopediaSVG({ width: 88 })}
+                </div>
+                <p class="art-note">纯平绘本装帧，无旧式 3D 透视重描边。复用：<code>Notebook</code> / <code>Dictionary</code> / <code>Encyclopedia</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">超市商品与货币（奶粉 / 饼干 / 礼盒 / 纸币）</span><span class="art-tag">U3L1 & U3L2</span></div>
+                <div class="art-stage" style="flex-direction:column;gap:6px;">
+                  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;">
+                    ${renderEditorialMilkTinSVG({ width: 82 })}
+                    ${renderEditorialBiscuitPackSVG({ width: 82 })}
+                    ${renderEditorialGiftBoxSVG({ width: 82 })}
+                  </div>
+                  <div style="display:flex;gap:8px;justify-content:center;">
+                    ${renderEditorialBanknoteSVG({ currency: 'rmb' })}
+                    ${renderEditorialBanknoteSVG({ currency: 'usd' })}
+                  </div>
+                </div>
+                <p class="art-note">全纯平 8 色板商品与货币。复用：<code>MilkTin</code> / <code>BiscuitPack</code> / <code>GiftBox</code> / <code>Banknote</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">天平水果（正圆西瓜 / 苹果 / 橙黄橘子）</span><span class="art-tag">U3L1 天平代换</span></div>
+                <div class="art-stage" style="gap:14px;">
+                  ${renderEditorialWatermelonSVG({ size: 58 })}
+                  ${renderEditorialAppleSVG({ size: 46 })}
+                  ${renderEditorialOrangeSVG({ size: 46 })}
+                </div>
+                <p class="art-note">正圆波浪纹西瓜 + 珊瑚橙苹果 + 橙黄色橘子（#F29538），纯平无渐变。复用：<code>Watermelon</code> / <code>Apple</code> / <code>Orange</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">环保塑料瓶（跨课复用）</span><span class="art-tag">U3L2 兑换卡片</span></div>
+                <div class="art-stage" style="gap:14px;">
+                  ${renderEditorialBottleSVG({ variant: 'blue', size: 52 })}
+                  ${renderEditorialBottleSVG({ variant: 'green', size: 52 })}
+                </div>
+                <p class="art-note">与第六单元复用同一套塑料瓶母版。复用：<code>renderEditorialBottleSVG</code></p>
+              </article>
+            </div>
+          </section>
+
+          <!-- UNIT 4 -->
+          <section class="section-block" data-cat="u4">
+            <div class="section-head">
+              <h2>第四单元 · 尺规作图</h2>
+              <span>了解尺规作图 · 捕食范围 · 画等长线段 · 路程 · 拼三角形</span>
+            </div>
+            <div class="art-grid">
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">无刻度直尺与圆规</span><span class="art-tag">U4L1 尺规</span></div>
+                <div class="art-stage">${renderEditorialRulerAndCompassSVG({ width: 196 })}</div>
+                <p class="art-note">暖金黄直尺 + 墨青蓝/晴空蓝/珊瑚橙圆规。复用：<code>renderEditorialRulerAndCompassSVG</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">变色龙、蚊子、喷头与花朵</span><span class="art-tag">U4L2 捕食范围</span></div>
+                <div class="art-stage">
+                  <svg viewBox="0 0 240 116" width="224" height="108" role="img" aria-label="变色龙、蚊子、喷头与花朵母版展示">
+                    ${renderEditorialChameleonGroup({ mouthX: 72, mouthY: 42, scale: 1.0, label: '变色龙' })}
+                    ${renderEditorialMosquitoGroup({ x: 118, y: 36, label: '蚊子', dx: 24, dy: 4 })}
+                    ${renderEditorialSprinklerGroup({ x: 168, y: 74 })}
+                    ${renderEditorialFlowerGroup({ x: 214, y: 84, label: '花', dx: 14, dy: 3 })}
+                  </svg>
+                </div>
+                <p class="art-note">保留精确几何锚点，蚊子具清晰双翅与 4 条细腿。复用：<code>Chameleon</code> / <code>Mosquito</code> / <code>Sprinkler</code> / <code>Flower</code></p>
+              </article>
+            </div>
+          </section>
+
+          <!-- UNIT 5 -->
+          <section class="section-block" data-cat="u5">
+            <div class="section-head">
+              <h2>第五单元 · 面积</h2>
+              <span>什么是面积 · 面积单位 · 长方形的面积</span>
+            </div>
+            <div class="art-grid">
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">木质印章、小狗与太阳能板</span><span class="art-tag">U5L1 面积</span></div>
+                <div class="art-stage">
+                  <svg viewBox="0 0 246 112" width="230" height="104" role="img" aria-label="甲乙木质印章、宠物小狗与太阳能板">
+                    ${renderEditorialWoodStampGroup({ cx: 46, cy: 62, type: 'circle', label: '甲' })}
+                    ${renderEditorialWoodStampGroup({ cx: 126, cy: 62, type: 'square', label: '乙' })}
+                    ${renderEditorialPuppyGroup({ cx: 196, cy: 42, scale: 1.55 })}
+                    ${renderEditorialSolarCellGroup({ x: 184, y: 66, u: 30, glint: false })}
+                    ${renderEditorialSolarCellGroup({ x: 214, y: 66, u: 30, glint: false })}
+                  </svg>
+                </div>
+                <p class="art-note">麦芽木色印章 + 纯平宠物小狗 + 太阳能电池板。复用：<code>WoodStamp</code> / <code>Puppy</code> / <code>SolarCell</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">面积方格对比标准色</span><span class="art-tag">U5L1 割补方格</span></div>
+                <div class="art-stage">
+                  <svg viewBox="0 0 210 82" width="198" height="78" role="img" aria-label="面积方格统一色板示例">
+                    <rect x="10" y="16" width="84" height="50" rx="4" fill="#F1BD49"/>
+                    <line x1="38" y1="16" x2="38" y2="66" stroke="#FAF1DD" stroke-width="2"/>
+                    <line x1="66" y1="16" x2="66" y2="66" stroke="#FAF1DD" stroke-width="2"/>
+                    <rect x="116" y="16" width="84" height="50" rx="4" fill="#5996C9"/>
+                    <line x1="144" y1="16" x2="144" y2="66" stroke="#FAF1DD" stroke-width="2"/>
+                    <line x1="172" y1="16" x2="172" y2="66" stroke="#FAF1DD" stroke-width="2"/>
+                    <line x1="172" y1="66" x2="200" y2="16" stroke="#FAF1DD" stroke-width="2"/>
+                  </svg>
+                </div>
+                <p class="art-note">割补方格统一采用暖金黄 #F1BD49、晴空蓝 #5996C9 与暖奶白 #FAF1DD 分格线。</p>
+              </article>
+            </div>
+          </section>
+
+          <!-- UNIT 6 -->
+          <section class="section-block" data-cat="u6">
+            <div class="section-head">
+              <h2>第六单元 · 认识分数（分一分 一 / 二 / 三）</h2>
+              <span>从单个物体平均分 → 整体对应关系 → 多个独立物体组成整体</span>
+            </div>
+            <div class="art-grid">
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">平滑巧克力</span><span class="art-tag">U6L1 例1</span></div>
+                <div class="art-stage">${renderEditorialChocolateSVG({ parts: 4, hlOne: true, width: 175 })}</div>
+                <p class="art-note">可可棕哑光块面 + 晴空蓝高亮 + 暖奶白切分线。复用：<code>renderEditorialChocolateSVG</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">神殿四格彩窗</span><span class="art-tag">U6L1 例3</span></div>
+                <div class="art-stage">${renderEditorialWindowSVG({ installed: 3, width: 170 })}</div>
+                <p class="art-note">暖金木窗框 + 晴空蓝哑光玻璃 + 暖奶白空窗格。复用：<code>renderEditorialWindowSVG</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">巡检机器人</span><span class="art-tag">U6L1 例4</span></div>
+                <div class="art-stage">
+                  <svg viewBox="-46 -56 96 76" width="176" height="140">
+                    ${renderEditorialRoverGroup({ x: 0, y: 4, scale: 1.05 })}
+                  </svg>
+                </div>
+                <p class="art-note">奶白机身 + 墨青蓝履带轮与镜头面罩 + 暖金天线。复用：<code>renderEditorialRoverGroup</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">平均分苹果</span><span class="art-tag">U6L1 小结</span></div>
+                <div class="art-stage">
+                  ${renderEditorialAppleSVG({ size: 54 })}
+                  ${renderEditorialAppleSVG({ size: 54 })}
+                </div>
+                <p class="art-note">珊瑚橙果身 + 森林绿叶片 + 可可棕果蒂。复用：<code>renderEditorialAppleSVG</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">花边月饼</span><span class="art-tag">U6L2 例1</span></div>
+                <div class="art-stage">${renderEditorialMooncakeSVG({ cutStage: 2, hlQ: true, id: 'gal-mc' })}</div>
+                <p class="art-note">暖金黄花边月饼 + 可可棕手绘花纹，零厚重阴影。复用：<code>renderEditorialMooncakeSVG</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">地球观察员</span><span class="art-tag">U6L2 练1</span></div>
+                <div class="art-stage">${renderEditorialEarthSVG({ auraOn: true, rotating: false, uid: 'galEarth' })}</div>
+                <p class="art-note">晴空蓝海洋铺满整球 + 森林绿扁平大洲。复用：<code>renderEditorialEarthSVG</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">被剪开的 8 片拼片</span><span class="art-tag">U6L3 例1（3/8）</span></div>
+                <div class="art-stage">
+                  <div style="display:grid;grid-template-columns:repeat(4,34px);gap:6px;padding:10px;border:2px dashed #91613F;border-radius:12px;">
+                    ${EX1_SQUARES.map((b) => `<div style="width:34px;height:28px;border-radius:6px;background:${b ? '#5996C9' : '#F1BD49'};"></div>`).join('')}
+                  </div>
+                </div>
+                <p class="art-note">整张纸剪散为 8 片独立拼片（3 蓝 5 金），可可棕虚线框合为一个整体（3/8 按个数计）。</p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">大小不一的切面宝石</span><span class="art-tag">U6L3 例2</span></div>
+                <div class="art-stage">
+                  <div class="mini-grid-4">
+                    ${GEMS.map((g) => renderEditorialGemSVG({ color: g.color, scale: g.scale, size: 42 })).join('')}
+                  </div>
+                </div>
+                <p class="art-note">晴空蓝与暖金黄哑光切面宝石（支持任意缩放比例）。复用：<code>renderEditorialGemSVG</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">飞来的蝴蝶</span><span class="art-tag">U6L3 例3</span></div>
+                <div class="art-stage">
+                  <div class="mini-grid-3">
+                    ${['blue','gold','blue','gold','blue','gold','gold','gold','gold'].map((c) => renderEditorialButterflySVG({ color: c, size: 44 })).join('')}
+                  </div>
+                </div>
+                <p class="art-note">晴空蓝与暖金黄双色蝴蝶（支持动态飞入动画）。复用：<code>renderEditorialButterflySVG</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">救援物资箱（瓶装水复用）</span><span class="art-tag">U6L3 例4</span></div>
+                <div class="art-stage">
+                  <div class="crates-demo">
+                    ${[0,1,2,3].map((ci) => `
+                      <div class="crate-box ${ci === 0 ? 'is-hl' : ''}">
+                        ${[0,1,2].map(() => renderEditorialBottleSVG({ variant: 'blue', size: 17 })).join('')}
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                <p class="art-note">4 箱 × 3 瓶 = 12 瓶，直接复用母版蓝色塑料瓶素材。</p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">快递分拣站包裹（2kg / 1kg）</span><span class="art-tag">U6L3 理知识</span></div>
+                <div class="art-stage">
+                  <div class="mini-grid-4">
+                    ${PARCELS.map((p) => renderEditorialWeightParcelSVG({ color: p.color, weightText: p.wt, size: 46 })).join('')}
+                  </div>
+                </div>
+                <p class="art-note">同等大小纯平快递箱（晴空蓝 2kg / 暖金黄 1kg），支持自定义重量标签。复用：<code>renderEditorialWeightParcelSVG</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">智能垃圾分类站（蓝瓶 / 绿瓶 / 易拉罐）</span><span class="art-tag">U6L3 练2</span></div>
+                <div class="art-stage">
+                  <div class="mini-grid-3">
+                    ${RECYCLE.map((t) => t === 'can' ? renderEditorialCanSVG({ size: 38 }) : renderEditorialBottleSVG({ variant: t, size: 36 })).join('')}
+                  </div>
+                </div>
+                <p class="art-note">4 晴空蓝塑料瓶 + 3 森林绿塑料瓶 + 2 珊瑚橙易拉罐（无商标）。复用：<code>Bottle</code> / <code>Can</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">3D 打印机与机器人零件</span><span class="art-tag">U6L3 练3</span></div>
+                <div class="art-stage" style="flex-direction:column;gap:8px;">
+                  ${renderEditorial3DPrinterSVG({ printingLayer: 2, nozzleX: 112, id: 'gal-printer' })}
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+                    ${[0,1,2,3,4,5].map(() => renderEditorialRobotPartSVG({ size: 34 })).join('')}
+                    ${[0,1].map(() => renderEditorialRobotPartSVG({ size: 34, isNew: true })).join('')}
+                  </div>
+                </div>
+                <p class="art-note">麦芽色哑光机身 + 顶部蓝耗材卷盘 + 蓝/绿零件。复用：<code>renderEditorial3DPrinterSVG</code> / <code>RobotPart</code></p>
+              </article>
+
+              <article class="art-card is-wide">
+                <div class="art-meta"><span class="art-title">奥林匹斯探险队（8 人完整阵容）</span><span class="art-tag">U6L3 练1</span></div>
+                <div class="art-stage">
+                  <div class="mini-explorers">
+                    ${EXPLORERS.map((sp, i) => `
+                      <div class="exp-box">
+                        ${renderEditorialExplorerSVG({ index: i, hasHat: sp.hasHat, hasPack: sp.hasPack, size: 74 })}
+                        <div class="exp-tags">
+                          ${sp.hasHat ? '<span class="exp-pill is-hat">帽子 ✓</span>' : ''}
+                          ${sp.hasPack ? '<span class="exp-pill is-pack">背包 ✓</span>' : ''}
+                          ${!sp.hasHat && !sp.hasPack ? '<span class="exp-pill">无帽无包</span>' : ''}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                <p class="art-note">自然绘本比例人物库（支持独立开关帽子/背包及局部高亮）。复用：<code>renderEditorialExplorerSVG</code></p>
+              </article>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           7. 页面模板（375px 手机视口真实骨架参考）
+           ================================================================== -->
+      <section class="ds-sec" id="ds-templates">
+        <div class="section-head">
+          <h2>7. 页面模板（375px 手机标准骨架）</h2>
+          <span>模板仅约束视觉结构与交互状态，不强制不同题型同质化</span>
+        </div>
+
+        <div class="ds-two-col">
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">模板 A · 学例题 / 做练习（无冗余占位）</span><span class="art-tag is-ok">U1L1 & U6L3 基准</span></div>
+            <div class="ds-phone">
+              <div class="ds-phone-head"><span>第一单元 · 第1课</span><span>进度 | 笔记</span></div>
+              <div class="ds-phone-body">
+                <div style="font-size:13.5px;font-weight:900;color:#26374E;">银杏树每棵 60 元，780 元可以买多少棵？</div>
+                <div class="f2-answer-card" style="margin:0;padding:12px;">
+                  <div class="f2-int-row num-font" style="font-size:17px;">
+                    <span>780 ÷ 60 =</span>
+                    <button type="button" class="f2-int-box is-frac-pulse" style="min-width:44px;height:36px;font-size:16px;">?</button>
+                    <span style="font-size:13px;">棵</span>
+                  </div>
+                </div>
+              </div>
+              <div class="ds-phone-foot">
+                <button type="button" class="duo-cta-btn is-disabled" style="height:40px;font-size:14px;" disabled>检查</button>
               </div>
             </div>
-            <p class="art-note">自然绘本比例人物库（支持独立开关帽子/背包及局部高亮）。复用：<code>renderEditorialExplorerSVG</code></p>
+            <p class="art-note">默认静默直接作答（无空语音条），填入后变金色检查，答对后出可跳过验证动画，播完或跳过变绿色继续。</p>
           </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">模板 B · 今天的数学发现（深蓝 3 幕总结）</span><span class="art-tag is-ok">lesson-outro.js</span></div>
+            <div class="ds-phone" style="background:#10223A;border-color:#26374E;">
+              <div class="ds-phone-head" style="border-bottom:1px solid rgba(250,241,221,0.12);">
+                <span>今天的数学发现</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;">
+                  <span style="padding:2px 8px;border-radius:999px;border:1px solid #F1BD49;color:#F1BD49;font-size:10.5px;">正在解说</span>
+                  <span style="text-decoration:underline;font-size:10.5px;color:rgba(250,241,221,0.8);">跳过</span>
+                </span>
+              </div>
+              <div class="ds-phone-body" style="color:#FAF1DD;text-align:center;padding:14px 10px;">
+                <div style="font-size:11px;color:rgba(250,241,221,0.75);">旧知识 → 本课新方法 → 下一课衔接</div>
+                <div class="num-font" style="font-size:15px;font-weight:900;margin:6px 0;">8 ÷ 2 = 4 &nbsp;→&nbsp; 80 ÷ 20 = 4</div>
+                <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(241,189,73,0.16);border:1px solid #F1BD49;color:#F1BD49;font-size:11px;font-weight:800;">下一课：图书包装 · 除法竖式</div>
+              </div>
+              <div class="ds-phone-foot" style="background:#0C1A2E;border-top-color:rgba(250,241,221,0.12);">
+                <button type="button" class="duo-cta-btn is-ok" style="height:40px;font-size:14px;">完成本课</button>
+              </div>
+            </div>
+            <p class="art-note">深蓝底色 + 纯图形递进总结，支持顶部 <code>跳过</code> 直达终态解锁完成，不重复出现神祇头像或冗长说明文字。</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           8. 开发与复用（唯一组件索引 + 强制调用规则）
+           ================================================================== -->
+      <section class="ds-sec" id="ds-reuse">
+        <div class="section-head">
+          <h2>8. 开发与复用（全站唯一组件登记表 · 一处定义，全站复用）</h2>
+          <span>新增任何章节前必须先检索此表；缺口需先扩展共用库再调用</span>
+        </div>
+
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead>
+              <tr><th>ID</th><th>组件名称</th><th>真实源码入口</th><th>生产类名 / 函数</th><th>状态</th><th>代表课程</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>DS-01</code></td><td>8 色母版与插画库</td><td><code>js/editorial-art.js</code></td><td><code>EDITORIAL_PALETTE</code> / <code>renderEditorial*SVG</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站 1–6 单元</td></tr>
+              <tr><td><code>DS-02</code></td><td>4 态底栏主按钮</td><td><code>css/theme.css</code></td><td><code>.duo-cta-btn</code> (.is-disabled / .is-ready / .is-ok)</td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U6L1–L3</td></tr>
+              <tr><td><code>DS-03</code></td><td>规则说明框（只读）</td><td><code>css/theme.css</code></td><td><code>.ex-rule-bar</code> / <code>.ex-rule-label</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U3L2 兑换卡片</td></tr>
+              <tr><td><code>DS-04</code></td><td>操作画布卡片</td><td><code>css/theme.css</code></td><td><code>.u1v-card</code> / <code>.f1-stage-card</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U6L3</td></tr>
+              <tr><td><code>DS-05</code></td><td>步骤提示气泡</td><td><code>css/theme.css</code></td><td><code>.b2-float-wrap</code> / <code>.b2-float-tip</code> (<code>--tip-arrow</code>)</td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U4L2</td></tr>
+              <tr><td><code>DS-06</code></td><td>数字输入框与呼吸</td><td><code>css/theme.css</code> + <code>js/keypad.js</code></td><td><code>.f2-int-box</code> (.is-frac-pulse / .is-active)</td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U6L3</td></tr>
+              <tr><td><code>DS-07</code></td><td>语音胶囊与智能跳过</td><td><code>css/theme.css</code> + <code>js/narration-sync.js</code></td><td><code>.f1-voice-pill</code> + <code>.u1v-skip-btn</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U6L3 / Outro</td></tr>
+              <tr><td><code>DS-08</code></td><td>局部错题状态卡</td><td><code>css/theme.css</code></td><td><code>.u1v-pr2-stat-row</code> / <code>.u1v-pr2-hint-card</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 练2 中国结</td></tr>
+              <tr><td><code>DS-09</code></td><td>拆分比例条与树框</td><td><code>css/theme.css</code></td><td><code>.u1v-ratio-bar</code> / <code>.u1v-ex4-boxes</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 例3 / 例4</td></tr>
+              <tr><td><code>DS-10</code></td><td>跨界比例验证条</td><td><code>css/theme.css</code></td><td><code>.u1v-pr1-track-wrap</code> / <code>.u1v-pr1-6th</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 练1</td></tr>
+              <tr><td><code>DS-11</code></td><td>课后 3 幕总结</td><td><code>js/lesson-outro.js</code></td><td><code>mountDivision1Outro</code> / <code>mountFraction3Outro</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U6L1–L3</td></tr>
+              <tr><td><code>DS-12</code></td><td>竖式交互与动态数位</td><td><code>css/theme.css</code> (U1L2–L6)</td><td><code>.duo-vdiv-grid</code></td><td><span class="art-tag is-warn">待统一</span></td><td>U1L2 起逐步重构</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ds-spec-chips" style="margin-top:12px;">
+          <div class="ds-spec-chip"><strong>复用铁律</strong>新做章节先查本页与登记表，直接调用已有 <code>.ex-rule-bar</code> / <code>.b2-float-tip</code> / <code>renderEditorial*</code>，严禁重复造轮子。</div>
+          <div class="ds-spec-chip"><strong>扩展同步</strong>确有新数学模型或新插画时，先扩展共用源码并同步收录进本页同次提交。</div>
+          <div class="ds-spec-chip"><strong>版本记录</strong>V1.0（v236）：由插画总览升级为全站样式规范，收录 8 大模块与实测可交互演示。</div>
         </div>
       </section>
     `;
 
-    // Interactive category filter tabs
-    const tabs = [...document.querySelectorAll('.tab-btn')];
-    const blocks = [...document.querySelectorAll('.section-block')];
-    tabs.forEach((btn) => {
+    /* ==================== INTERACTIVE LIVE DEMOS (ISOLATED, ZERO AUDIO) ==================== */
+    // 1. Top 8 Directory Nav highlight
+    const navBtns = [...document.querySelectorAll('.ds-nav-btn')];
+    navBtns.forEach((a) => {
+      a.addEventListener('click', () => {
+        navBtns.forEach((x) => x.classList.toggle('is-active', x === a));
+      });
+    });
+
+    // 2. 4-State Bottom CTA switcher
+    const ctaBtn = document.getElementById('demo-cta-btn');
+    document.querySelectorAll('#demo-cta-bar .ds-pill').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#demo-cta-bar .ds-pill').forEach((x) => x.classList.toggle('is-on', x === b));
+        const mode = b.dataset.cta;
+        if (mode === 'disabled') { ctaBtn.className = 'duo-cta-btn is-disabled'; ctaBtn.disabled = true; ctaBtn.textContent = '检查'; }
+        else if (mode === 'ready') { ctaBtn.className = 'duo-cta-btn is-ready'; ctaBtn.disabled = false; ctaBtn.textContent = '检查'; }
+        else if (mode === 'voice') { ctaBtn.className = 'duo-cta-btn is-disabled'; ctaBtn.disabled = true; ctaBtn.textContent = '正在讲解，请观察动画…'; }
+        else { ctaBtn.className = 'duo-cta-btn is-ok'; ctaBtn.disabled = false; ctaBtn.textContent = '继续'; }
+      });
+    });
+
+    // 3. Input 5-State switcher
+    const inpLive = document.getElementById('demo-inp-live');
+    const inpLbl = document.getElementById('demo-inp-lbl');
+    document.querySelectorAll('#demo-inp-bar .ds-pill').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#demo-inp-bar .ds-pill').forEach((x) => x.classList.toggle('is-on', x === b));
+        const m = b.dataset.inp;
+        inpLive.className = 'f2-int-box';
+        if (m === 'pulse') { inpLive.classList.add('is-frac-pulse'); inpLive.textContent = '?'; inpLbl.textContent = '当前：呼吸引导'; }
+        else if (m === 'active') { inpLive.classList.add('is-active'); inpLive.textContent = '?'; inpLbl.textContent = '当前：焦点选中'; }
+        else if (m === 'filled') { inpLive.textContent = '13'; inpLbl.textContent = '当前：已填写（呼吸停止）'; }
+        else if (m === 'ok') { inpLive.classList.add('ds-inp-ok'); inpLive.textContent = '13'; inpLbl.textContent = '当前：判对（森林绿）'; }
+        else { inpLive.classList.add('ds-inp-err'); inpLive.textContent = '11'; inpLbl.textContent = '当前：局部判错（珊瑚橙）'; }
+      });
+    });
+
+    // 4. Interactive Radio switcher
+    const radioBtns = [...document.querySelectorAll('#demo-radio-grid [data-dr]')];
+    radioBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        radioBtns.forEach((x) => x.classList.toggle('is-selected', x === b));
+      });
+    });
+
+    // 5. Step Bubble dynamic arrow switcher
+    const bubTip = document.getElementById('demo-bub-tip');
+    const bubTag = document.getElementById('demo-bub-tag');
+    const bubTxt = document.getElementById('demo-bub-txt');
+    document.querySelectorAll('#demo-bub-bar .ds-pill').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#demo-bub-bar .ds-pill').forEach((x) => x.classList.toggle('is-on', x === b));
+        if (b.dataset.bub === '1') {
+          bubTip.style.setProperty('--tip-arrow', '26%');
+          bubTag.textContent = '第一步';
+          bubTxt.textContent = '点击两个 10 分成一组';
+        } else {
+          bubTip.style.setProperty('--tip-arrow', '52%');
+          bubTag.textContent = '第二步';
+          bubTxt.textContent = '点击下方按钮购买万年青';
+        }
+      });
+    });
+
+    // 6. Voice Narration & Smart Skip simulator (muted, isolated)
+    const vPill = document.getElementById('demo-v-pill');
+    const vIco = document.getElementById('demo-v-ico');
+    const vLbl = document.getElementById('demo-v-lbl');
+    const vSkip = document.getElementById('demo-v-skip');
+    const vStage = document.getElementById('demo-v-stage');
+    const vCta = document.getElementById('demo-v-cta');
+    function setVoiceDemo(playing) {
+      vPill.classList.toggle('is-playing', playing);
+      vIco.innerHTML = playing ? '<span class="intro-eq-bars"><i></i><i></i><i></i></span>' : '↺';
+      vLbl.textContent = playing ? '正在解说' : '重听';
+      vSkip.style.display = playing ? '' : 'none';
+      vStage.textContent = playing ? '播报中：正在分步高亮验证过程…' : '已直达完整验证终态：70 × 5 = 350 ＜ 360，最大填 5';
+      vCta.className = playing ? 'duo-cta-btn is-disabled' : 'duo-cta-btn is-ok';
+      vCta.disabled = playing;
+      vCta.textContent = playing ? '正在讲解，请观察动画…' : '继续';
+    }
+    vSkip.addEventListener('click', () => setVoiceDemo(false));
+    vPill.addEventListener('click', () => setVoiceDemo(true));
+
+    // 7. PR1 Overshoot Bar stage switcher
+    const pr1Sixth = document.getElementById('demo-pr1-sixth');
+    const pr1Blks = [...document.querySelectorAll('[data-demo-p1-blk]')];
+    document.querySelectorAll('#demo-pr1-bar .ds-pill').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#demo-pr1-bar .ds-pill').forEach((x) => x.classList.toggle('is-on', x === b));
+        const st = Number(b.dataset.p1);
+        pr1Sixth.classList.toggle('is-show', st === 3);
+        pr1Sixth.classList.toggle('is-alert', st === 3);
+        pr1Sixth.classList.toggle('is-faded', st === 4);
+        pr1Blks.forEach((el) => el.classList.toggle('is-win', st === 4));
+      });
+    });
+
+    // 8. Interactive 8-tens Grouping Demo
+    let demoGrouped = 1;
+    let demoPicked = null;
+    const grpBoxesEl = document.getElementById('demo-grp-boxes');
+    const grpLooseEl = document.getElementById('demo-grp-loose');
+    function renderDemoGrouping() {
+      const loose = 8 - demoGrouped * 2;
+      grpBoxesEl.innerHTML = [0,1,2,3].map((g) => g < demoGrouped
+        ? `<div class="u1v-gbox"><span class="u1v-ten-tile num-font">10</span><span class="u1v-ten-tile num-font">10</span></div>`
+        : `<div class="u1v-gbox is-empty-slot"></div>`
+      ).join('');
+      grpLooseEl.innerHTML = loose > 0
+        ? Array.from({ length: loose }, (_, i) =>
+            `<button type="button" class="u1v-ten-tile is-loose num-font ${demoPicked === i ? 'is-picked' : ''}" data-dg-tile="${i}">10</button>`
+          ).join('')
+        : `<div style="grid-column:1/-1;text-align:center;font-size:13px;font-weight:900;color:#27966D;">80 ÷ 20 = 4（全部配对完成！）</div>`;
+      grpLooseEl.querySelectorAll('[data-dg-tile]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.dgTile);
+          if (demoPicked === null) { demoPicked = i; }
+          else if (demoPicked === i) { demoPicked = null; }
+          else { demoPicked = null; demoGrouped = Math.min(4, demoGrouped + 1); }
+          renderDemoGrouping();
+        });
+      });
+    }
+    document.getElementById('demo-grp-reset').addEventListener('click', () => {
+      demoGrouped = 0; demoPicked = null; renderDemoGrouping();
+    });
+    renderDemoGrouping();
+
+    // 9. Existing Illustration Chapter Filter & Large Toggle
+    const artTabs = [...document.querySelectorAll('#art-filter-bar .tab-btn')];
+    const artBlocks = [...document.querySelectorAll('#ds-art .section-block')];
+    artTabs.forEach((btn) => {
       btn.addEventListener('click', () => {
         const filter = btn.dataset.filter;
-        tabs.forEach((t) => t.classList.toggle('is-active', t === btn));
-        blocks.forEach((sec) => {
+        artTabs.forEach((t) => t.classList.toggle('is-active', t === btn));
+        artBlocks.forEach((sec) => {
           sec.hidden = filter !== 'all' && sec.dataset.cat !== filter;
         });
       });
     });
 
-    // Card size toggle
     const sizeBtn = document.getElementById('btn-size-toggle');
     sizeBtn.addEventListener('click', () => {
       const on = document.body.classList.toggle('is-large');
       sizeBtn.classList.toggle('is-active', on);
-      sizeBtn.textContent = on ? '恢复标准尺寸' : '切换大图';
+      sizeBtn.textContent = on ? '插画恢复标准尺寸' : '插画切换大图';
     });
   </script>
 </body>

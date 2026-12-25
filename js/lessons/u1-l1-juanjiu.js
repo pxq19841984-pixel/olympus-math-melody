@@ -15,12 +15,13 @@ import {
   stopAnimState
 } from '../lesson-kit.js?v=235';
 import { narrationSync } from '../narration-sync.js?v=235';
-import { mountDivision1Outro } from '../lesson-outro.js?v=235';
-import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=235';
-import { renderEditorialTreeSVG } from '../editorial-art.js?v=235';
+import { mountDivision1Outro } from '../lesson-outro.js?v=236';
+import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=236';
+import { renderEditorialTreeSVG } from '../editorial-art.js?v=236';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 3;
+const SCHEMA_VER = 4;
+const SKIPPABLE_STEPS = new Set([3, 5, 6, 7]);
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">80 元买万年青（实物分组）</span>',
@@ -36,6 +37,12 @@ const STEP_KP_BANNERS = [
 const CUE_TEXT = {
   ex2_group: '八十是八个十，二十是两个十。每两个十分成一组，还是四组。',
   ex3_split: '先算十棵，花三百元。还剩六十元，可以再买两棵。十加二，就是十二棵。',
+  ex4_split: '每棵银杏树六十元，先买十棵，需要六百元。还剩一百八十元，可以再买三棵。十加三，一共十三棵。',
+  pr1_verify: '我们来验证一下。七十乘五等于三百五十，小于三百六十，还剩十。如果再增加一个七十，变成四百二十，就超过了三百六十。所以括号里最大只能填五。',
+  pr2_err1_tuan: '琵琶结算对了，真棒！团锦结再想一想：红绳一共一千三百四十厘米，先剪去五百六十厘米，还剩七百八十厘米。每个团锦结用六十厘米，可以编几个呢？',
+  pr2_err1_pipa: '琵琶结再算一算：用五百六十厘米编琵琶结，每个用八十厘米，五百六十除以八十等于几呢？',
+  pr2_err2: '还剩七百八十厘米，可以把七百八十拆开算：先算六百除以六十等于十，还剩一百八十厘米，还能编几个呢？',
+  pr2_err3: '五百六十除以八十等于七，能编七个琵琶结。剩下的七百八十厘米里，六百除以六十等于十，一百八十除以六十等于三，合起来就是十三个团锦结。',
   pr3_reason: '相邻两页是四十和四十一，已经读到四十一页。还剩一百二十页，每天二十页，正好六天。',
   outro_full: '八里面有四个二。换成十来数，八个十每两个十分成一组，还是四组。还可以先算十份，再算剩下的几份。下一课，我们把这个过程写成竖式。'
 };
@@ -49,6 +56,17 @@ function cueObj(id, extra = {}) {
     dur: meta.dur || 6.0,
     ...extra
   };
+}
+
+function renderGuideBubble(stepTag, text, arrowPct = 50) {
+  return `
+    <div class="b2-float-wrap" style="margin:2px 0 6px;">
+      <div class="b2-float-tip" style="--tip-arrow:${arrowPct}%;">
+        <span class="b2-float-tag">${stepTag}</span>
+        <span class="b2-float-txt">${text}</span>
+      </div>
+    </div>
+  `;
 }
 
 function makeInitialLocal() {
@@ -88,16 +106,24 @@ function makeInitialLocal() {
     // Step 3 (EX4 图4: 780÷60)
     ex4Ans: '',
     ex4Tab: 'split', // 'split' | 'unit' | 'mul'
+    ex4SyncStage: 0, // 0=all/final, 1=10棵+600元, 2=3棵+180元, 3=10+3=13
 
     // Step 4 (KN 图5: 概念单选)
     knPick: '',
 
     // Step 5 (PR1: 70 × □ < 360)
     pr1Ans: '',
+    pr1Stage: 0, // 0=init, 1=5x70=350, 2=6th block 350->420, 3=overshoot alert, 4=final proof
 
     // Step 6 (PR2: 编织中国结)
     pr2Pipa: '',
     pr2Tuan: '',
+    pr2WrongCount: 0,
+    pr2SplitShown: false,
+    pr2PipaOk: false,
+    pr2TuanOk: false,
+    pr2ErrCue: '',
+    pr2SyncStage: 0,
 
     // Step 7 (PR3: 161页故事书)
     pr3Ans: '',
@@ -277,6 +303,8 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       if (nEl) nEl.textContent = local.narrationNotice || '';
       if (tEl) tEl.textContent = local.narrationSubtitle || '';
     }
+    const skipBtn = container.querySelector('#btn-u1v-skip');
+    if (skipBtn) skipBtn.style.display = local.narrationActive ? '' : 'none';
     const cta = container.querySelector('#btn-u1v-cta');
     if (cta && local.narrationActive && local.narrationMode === 'blocked') {
       cta.disabled = false;
@@ -285,18 +313,41 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     }
   }
 
+  function skipVoice(stepIdx) {
+    narrationSync.stop();
+    stopAnimState(animState);
+    local.narrationActive = false;
+    local.narrationMode = 'ended';
+    if (stepIdx === 3) {
+      local.ex4SyncStage = 0;
+      local.explained[3] = true;
+    } else if (stepIdx === 5) {
+      local.pr1Stage = 4;
+      local.explained[5] = true;
+    } else if (stepIdx === 6) {
+      local.pr2SyncStage = 3;
+    } else if (stepIdx === 7) {
+      local.pr3Stage = 3;
+      local.explained[7] = true;
+    }
+    session.persist();
+    render();
+  }
+
   function renderVoicePillHtml(stepIdx) {
     // STRICT RULE: Only show compact voice pill when narration is actively playing or has already played for this step!
-    const show = local.narrationActive || Boolean(local.explained[stepIdx]);
+    const show = local.narrationActive || Boolean(local.explained[stepIdx]) || (stepIdx === 6 && Boolean(local.pr2ErrCue) && !local.feedback?.ok);
     if (!show) return '';
     const isPlaying = local.narrationMode === 'playing';
     const isBlocked = local.narrationMode === 'blocked';
+    const canSkip = local.narrationActive && SKIPPABLE_STEPS.has(stepIdx);
     return `
       <div class="u1v-voice-row">
         <button type="button" class="mj-demeter-bubble-btn f1-voice-pill ${isPlaying ? 'is-playing' : ''} ${isBlocked ? 'is-needs-tap' : ''}" id="btn-u1v-voice">
           <span id="u1v-voice-ico">${isPlaying ? '<span class="intro-eq-bars"><i></i><i></i><i></i></span>' : (isBlocked ? '▶' : '↺')}</span>
           <span id="u1v-voice-lbl">${isPlaying ? '正在解说' : (isBlocked ? '点击播讲解' : '重听')}</span>
         </button>
+        ${canSkip ? `<button type="button" class="u1v-skip-btn" id="btn-u1v-skip">跳过</button>` : ''}
       </div>
       <div class="f2-fallback-bar" id="u1v-fallback-bar" style="display:none;margin-bottom:6px;">
         <div class="f2-fb-notice"></div>
@@ -333,7 +384,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     });
   }
 
-  function playStepVoice(stepIdx) {
+  function playStepVoice(stepIdx, extraCue = '') {
     if (stepIdx === 1) {
       runVoice([cueObj('ex2_group')], {
         onDone: () => {
@@ -354,6 +405,65 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         onDone: () => {
           local.ex3SyncStage = 0;
           local.explained[2] = true;
+          session.persist();
+        }
+      });
+    } else if (stepIdx === 3) {
+      local.ex4Tab = 'split';
+      local.ex4SyncStage = 1;
+      runVoice([cueObj('ex4_split', {
+        subCues: [
+          { atSec: 0.10, fn: () => { local.ex4SyncStage = 1; updateEx4Sync(); } },
+          { atSec: 3.55, fn: () => { local.ex4SyncStage = 2; updateEx4Sync(); } },
+          { atSec: 6.40, fn: () => { local.ex4SyncStage = 3; updateEx4Sync(); } }
+        ]
+      })], {
+        onDone: () => {
+          local.ex4SyncStage = 0;
+          local.explained[3] = true;
+          session.persist();
+        }
+      });
+    } else if (stepIdx === 5) {
+      local.pr1Stage = 1;
+      runVoice([cueObj('pr1_verify', {
+        subCues: [
+          { atSec: 0.10, fn: () => { local.pr1Stage = 1; updatePr1Sync(); } },
+          { atSec: 6.75, fn: () => { local.pr1Stage = 2; updatePr1Sync(); } },
+          { atSec: 9.50, fn: () => { local.pr1Stage = 3; updatePr1Sync(); } },
+          { atSec: 12.50, fn: () => { local.pr1Stage = 4; updatePr1Sync(); } }
+        ]
+      })], {
+        onDone: () => {
+          local.pr1Stage = 4;
+          local.explained[5] = true;
+          session.persist();
+        }
+      });
+    } else if (stepIdx === 6) {
+      const cueId = extraCue || local.pr2ErrCue;
+      if (!cueId) return;
+      local.pr2ErrCue = cueId;
+      local.pr2SyncStage = 1;
+      const subCues = cueId === 'pr2_err1_tuan'
+        ? [
+            { atSec: 6.10, fn: () => { local.pr2SyncStage = 2; updatePr2Sync(); } },
+            { atSec: 7.75, fn: () => { local.pr2SyncStage = 3; updatePr2Sync(); } }
+          ]
+        : cueId === 'pr2_err1_pipa'
+          ? [{ atSec: 1.65, fn: () => { local.pr2SyncStage = 2; updatePr2Sync(); } }]
+          : cueId === 'pr2_err2'
+            ? [
+                { atSec: 3.15, fn: () => { local.pr2SyncStage = 2; updatePr2Sync(); } },
+                { atSec: 5.85, fn: () => { local.pr2SyncStage = 3; updatePr2Sync(); } }
+              ]
+            : [
+                { atSec: 4.15, fn: () => { local.pr2SyncStage = 2; updatePr2Sync(); } },
+                { atSec: 5.35, fn: () => { local.pr2SyncStage = 3; updatePr2Sync(); } }
+              ];
+      runVoice([cueObj(cueId, { subCues })], {
+        onDone: () => {
+          local.pr2SyncStage = 3;
           session.persist();
         }
       });
@@ -385,6 +495,43 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     if (eq) eq.style.color = st === 3 ? '#27966D' : '#26374E';
   }
 
+  function updateEx4Sync() {
+    const st = local.ex4SyncStage;
+    container.querySelector('#ex4-col-10')?.classList.toggle('is-dim', st === 2);
+    container.querySelector('#ex4-col-3')?.classList.toggle('is-dim', st === 1);
+    container.querySelector('#ex4-box-10')?.classList.toggle('is-hl', st === 1);
+    container.querySelector('#ex4-box-3')?.classList.toggle('is-hl', st === 2);
+    container.querySelector('#ex4-bar-600')?.classList.toggle('is-hl', st === 1);
+    container.querySelector('#ex4-bar-180')?.classList.toggle('is-hl', st === 2);
+    const eq = container.querySelector('#ex4-sum-eq');
+    if (eq) eq.style.color = (st === 3 || st === 0) ? '#27966D' : '#26374E';
+  }
+
+  function updatePr1Sync() {
+    const st = local.pr1Stage;
+    const sixth = container.querySelector('#pr1-sixth');
+    if (sixth) {
+      sixth.classList.toggle('is-show', st === 2 || st === 3);
+      sixth.classList.toggle('is-alert', st === 3);
+      sixth.classList.toggle('is-faded', st >= 4);
+    }
+    container.querySelectorAll('.u1v-pr1-blk').forEach((el) => {
+      el.classList.toggle('is-win', st >= 4);
+    });
+    const overLbl = container.querySelector('#pr1-over-lbl');
+    if (overLbl) overLbl.style.opacity = st >= 2 ? '1' : '0.35';
+    const winLine = container.querySelector('#pr1-win-line');
+    if (winLine) winLine.style.opacity = st >= 4 ? '1' : '0.45';
+  }
+
+  function updatePr2Sync() {
+    const st = local.pr2SyncStage;
+    const seg560 = container.querySelector('#pr2-seg-560');
+    const seg780 = container.querySelector('#pr2-seg-780');
+    if (seg560) seg560.classList.toggle('is-hl', local.pr2ErrCue === 'pr2_err1_pipa' && st >= 2);
+    if (seg780) seg780.classList.toggle('is-hl', local.pr2ErrCue !== 'pr2_err1_pipa' && st >= 2);
+  }
+
   function updatePr3Sync() {
     const st = local.pr3Stage;
     const pL = container.querySelector('#pr3-pg-l');
@@ -399,8 +546,14 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
 
   function openSinglePad(key, { maxLen = 3, order = null } = {}) {
     if (local.feedback?.ok) return;
+    if (local.narrationActive && !local.feedback?.ok) {
+      narrationSync.stop();
+      stopAnimState(animState);
+      local.narrationActive = false;
+      local.narrationMode = 'ended';
+    }
     local.activeBlankKey = key;
-    if (local.feedback && !local.feedback.ok) local.feedback = null;
+    if (local.feedback && !local.feedback.ok && local.step !== 6) local.feedback = null;
     render();
     const anchorEl = container.querySelector(`[data-blank="${key}"]`);
     keypad.open({
@@ -438,7 +591,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     if (local.feedback?.ok) return false;
     switch (step) {
       case 0: return local.ex1Count > 0;
-      case 1: return local.ex2Grouped >= 4 && Boolean(local.ex2Ans.trim());
+      case 1: return false; // EX2 completes directly upon pairing all 4 groups of 10!
       case 2: return local.ex3Count > 0;
       case 3: return Boolean(local.ex4Ans.trim());
       case 4: return Boolean(local.knPick);
@@ -509,12 +662,14 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         audio.correct();
         local.feedback = { ok: true };
         local.ex4Tab = 'split';
+        session.persist();
+        playStepVoice(3);
       } else {
         audio.gentleWrong();
         local.feedback = { ok: false, msg: '先想 10 棵花 600 元，剩下 180 元还能买几棵？' };
+        session.persist();
+        render();
       }
-      session.persist();
-      render();
       return;
     }
 
@@ -537,26 +692,49 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         recordResult(5, true);
         audio.correct();
         local.feedback = { ok: true };
+        session.persist();
+        playStepVoice(5);
       } else {
         audio.gentleWrong();
         local.feedback = { ok: false, msg: '再试一试 6 × 70 会不会超过 360' };
+        session.persist();
+        render();
       }
-      session.persist();
-      render();
       return;
     }
 
     if (step === 6) {
-      if (local.pr2Pipa.trim() === '7' && local.pr2Tuan.trim() === '13') {
+      const pipaOk = local.pr2Pipa.trim() === '7';
+      const tuanOk = local.pr2Tuan.trim() === '13';
+      local.pr2PipaOk = pipaOk;
+      local.pr2TuanOk = tuanOk;
+      if (pipaOk && tuanOk) {
+        cleanupActive();
         recordResult(6, true);
         audio.correct();
         local.feedback = { ok: true };
+        local.pr2SplitShown = true;
+        local.pr2ErrCue = '';
+        session.persist();
+        render();
       } else {
         audio.gentleWrong();
-        local.feedback = { ok: false, msg: '先算 560 ÷ 80，再算剩下 1340 − 560 = 780 厘米能编几个团锦结。' };
+        local.pr2WrongCount = (local.pr2WrongCount || 0) + 1;
+        local.pr2SplitShown = true;
+        local.feedback = { ok: false, msg: '' };
+        let cueId = 'pr2_err1_tuan';
+        if (local.pr2WrongCount >= 3) {
+          cueId = 'pr2_err3';
+        } else if (!pipaOk) {
+          cueId = 'pr2_err1_pipa';
+        } else if (local.pr2WrongCount === 2) {
+          cueId = 'pr2_err2';
+        } else {
+          cueId = 'pr2_err1_tuan';
+        }
+        session.persist();
+        playStepVoice(6, cueId);
       }
-      session.persist();
-      render();
       return;
     }
 
@@ -604,7 +782,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
 
           <div class="u1v-tree-shelf">
             ${cnt === 0
-              ? `<div class="u1v-tree-empty">点击下方万年青开始购买</div>`
+              ? `<div class="u1v-tree-empty">已购万年青将显示在这里</div>`
               : Array.from({ length: cnt }, (_, i) => `
                 <button type="button" class="u1v-bought-item" data-ex1-rm="${i}" ${locked ? 'disabled' : ''} aria-label="已买第${i + 1}棵，点击撤销">
                   ${renderEditorialTreeSVG({ kind: 'evergreen', size: 52 })}
@@ -623,7 +801,8 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         </section>
 
         ${!locked ? `
-          <div class="u1v-shop-bar">
+          ${cnt === 0 ? renderGuideBubble('操作', '点击下方按钮购买万年青', 50) : ''}
+          <div class="u1v-shop-bar" style="${cnt === 0 ? 'margin-top:2px;' : ''}">
             <button type="button" class="u1v-shop-btn" id="btn-ex1-buy">
               ${renderEditorialTreeSVG({ kind: 'evergreen', size: 28 })}
               <span>买 1 棵（20元）</span>
@@ -635,13 +814,11 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       `;
     }
 
-    // STEP 1 — 图2：为什么 80÷20 可以变成 8÷2？（互动两两配对 + 简短语音 + 140÷20迁移）
+    // STEP 1 — 图2：为什么 80÷20 可以变成 8÷2？（大热区互动两两配对 + 指引气泡 + 极短语音，无多余140÷20题）
     if (step === 1) {
       const grouped = local.ex2Grouped;
       const looseCount = 8 - grouped * 2;
       const allGrouped = grouped >= 4;
-      const pulse = allGrouped && !locked && !local.activeBlankKey && !local.ex2Ans ? 'is-frac-pulse' : '';
-      const activeCls = local.activeBlankKey === 'ex2Ans' ? 'is-active' : pulse;
 
       return `
         <h2 class="duo-prompt-stem">为什么 80 ÷ 20 可以变成 8 ÷ 2 ？</h2>
@@ -656,15 +833,12 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
               </div>
             `).join('')}
           </div>
-          <div class="u1v-eq-line num-font" style="margin-bottom:10px;">8 ÷ 2 = 4</div>
+          <div class="u1v-eq-line num-font" style="margin-bottom:12px;">8 ÷ 2 = 4</div>
 
-          <div class="u1v-unit-lbl" style="display:flex;justify-content:space-between;align-items:center;">
-            <span>8 个十，每 2 个十为一组</span>
-            ${!allGrouped ? `<span style="font-size:11.5px;color:#27966D;">点两个 10 分成一组（${grouped}/4）</span>` : ''}
-          </div>
+          <div class="u1v-unit-lbl">8 个十，每 2 个十为一组</div>
 
           ${grouped > 0 ? `
-            <div class="u1v-group-row" style="margin-bottom:${looseCount > 0 ? '8px' : '0'};">
+            <div class="u1v-group-row" style="margin-bottom:${looseCount > 0 ? '10px' : '0'};">
               ${[0, 1, 2, 3].map((g) => g < grouped
                 ? `<div class="u1v-gbox"><span class="u1v-ten-tile num-font">10</span><span class="u1v-ten-tile num-font">10</span></div>`
                 : `<div class="u1v-gbox is-empty-slot"></div>`
@@ -672,28 +846,21 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
             </div>
           ` : ''}
 
+          ${!allGrouped ? renderGuideBubble('操作', `点两个 10 分成一组（${grouped}/4）`, 24) : ''}
+
           ${looseCount > 0 ? `
             <div class="u1v-loose-tens">
               ${Array.from({ length: looseCount }, (_, idx) => `
-                <button type="button" class="u1v-ten-tile num-font ${local.ex2PickedIdx === idx ? 'is-picked' : ''}" data-ex2-tile="${idx}">10</button>
+                <button type="button" class="u1v-ten-tile is-loose num-font ${local.ex2PickedIdx === idx ? 'is-picked' : ''}" data-ex2-tile="${idx}">10</button>
               `).join('')}
             </div>
           ` : ''}
 
           ${allGrouped ? `
-            <div class="u1v-eq-line num-font">80 ÷ 20 = 4</div>
-            <div style="text-align:center;font-size:12.5px;font-weight:800;color:#27966D;margin-top:3px;">换了计数单位，分出的组数不变。</div>
+            <div class="u1v-eq-line num-font" style="margin-top:8px;">80 ÷ 20 = 4</div>
+            <div style="text-align:center;font-size:12.5px;font-weight:800;color:#27966D;margin-top:4px;">换了计数单位，分出的组数不变。</div>
           ` : ''}
         </section>
-
-        ${allGrouped ? `
-          <section class="f2-answer-card" style="margin-top:10px;padding:12px;">
-            <div class="f2-int-row num-font" style="font-size:20px;font-weight:900;color:#26374E;">
-              <span>140 ÷ 20 =</span>
-              <button type="button" class="f2-int-box ${activeCls}" data-blank="ex2Ans" ${locked ? 'disabled' : ''}>${local.ex2Ans || '?'}</button>
-            </div>
-          </section>
-        ` : ''}
       `;
     }
 
@@ -744,25 +911,26 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
               ${rem > 0 ? `<div class="u1v-budget-rem num-font" style="width:${(rem / 360) * 100}%;opacity:0.45;">${rem}元</div>` : ''}
             </div>
 
-            <div style="min-height:76px;display:flex;align-items:flex-end;gap:6px;padding:4px 0;">
+            <div style="min-height:66px;display:flex;align-items:flex-end;gap:10px;padding:4px 0;">
               ${cnt === 0
-                ? `<div class="u1v-tree-empty" style="width:100%;text-align:center;">点下方选择买 10 棵一组或单棵杨树</div>`
+                ? `<div class="u1v-tree-empty" style="width:100%;text-align:center;">已购杨树将显示在这里</div>`
                 : `
-                  <div style="flex:5;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1px;align-items:end;">
+                  <div class="u1v-poplar-row10" style="flex:5;">
                     ${Array.from({ length: tenCount }, () => renderEditorialTreeSVG({ kind: 'poplar', size: 0 })).join('')}
                   </div>
                   ${extraCount > 0 ? `
-                    <div style="flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;align-items:end;opacity:0.72;">
+                    <div class="u1v-poplar-row2" style="flex:1;">
                       ${Array.from({ length: extraCount }, () => renderEditorialTreeSVG({ kind: 'poplar', size: 0 })).join('')}
                     </div>
-                  ` : ''}
+                  ` : `<div style="flex:1;"></div>`}
                 `}
             </div>
           `}
         </section>
 
         ${!locked ? `
-          <div class="u1v-shop-bar">
+          ${cnt === 0 ? renderGuideBubble('操作', '点击下方买 10 棵一组或单棵杨树', 36) : ''}
+          <div class="u1v-shop-bar" style="${cnt === 0 ? 'margin-top:2px;' : ''}">
             <button type="button" class="u1v-shop-btn" id="btn-ex3-buy10" ${rem < 300 ? 'disabled' : ''}>
               <span>买 10 棵（300元）</span>
             </button>
@@ -776,7 +944,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       `;
     }
 
-    // STEP 3 — 图4：780 ÷ 60（先独立算13，答对后同卡3页签切换，10:3精准比例条）
+    // STEP 3 — 图4：780 ÷ 60（先独立算13，答对后先买10棵[10棵+3棵虚线树框 + 600元/180元比例条] / 用十来数 / 用乘法推算 + 宙斯同步可跳过语音）
     if (step === 3) {
       const pulse = !locked && !local.activeBlankKey && !local.ex4Ans ? 'is-frac-pulse' : '';
       const activeCls = local.activeBlankKey === 'ex4Ans' ? 'is-active' : pulse;
@@ -794,24 +962,40 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
           </section>
         ` : `
           <section class="u1v-card is-white">
-            <div class="u1v-eq-line num-font" style="font-size:20px;margin-top:0;">780 ÷ 60 = 13</div>
+            ${renderVoicePillHtml(3)}
+            <div class="u1v-eq-line num-font" style="font-size:19px;margin-top:0;">780 ÷ 60 = 13</div>
             <div class="u1v-method-tabs" role="tablist">
-              <button type="button" class="u1v-mtab ${tab === 'split' ? 'is-active' : ''}" data-ex4-tab="split">拆分</button>
-              <button type="button" class="u1v-mtab ${tab === 'unit' ? 'is-active' : ''}" data-ex4-tab="unit">换单位</button>
-              <button type="button" class="u1v-mtab ${tab === 'mul' ? 'is-active' : ''}" data-ex4-tab="mul">想乘法</button>
+              <button type="button" class="u1v-mtab ${tab === 'split' ? 'is-active' : ''}" data-ex4-tab="split">先买10棵</button>
+              <button type="button" class="u1v-mtab ${tab === 'unit' ? 'is-active' : ''}" data-ex4-tab="unit">用十来数</button>
+              <button type="button" class="u1v-mtab ${tab === 'mul' ? 'is-active' : ''}" data-ex4-tab="mul">用乘法推算</button>
             </div>
 
             ${tab === 'split' ? `
-              <!-- Exact 10:3 proportional bar (600 : 180) with equations cleanly below so 180 never stretches! -->
+              <!-- 10+3 visual dashed boxes above 600元/180元 proportional bar -->
+              <div class="u1v-ex4-boxes">
+                <div class="u1v-ex4-col" id="ex4-col-10">
+                  <div class="u1v-ex4-box is-blue" id="ex4-box-10">
+                    <div class="u1v-ex4-grid10">
+                      ${Array.from({ length: 10 }, () => renderEditorialTreeSVG({ kind: 'ginkgo', size: 0 })).join('')}
+                    </div>
+                  </div>
+                  <div class="u1v-ex4-cap">先买 10 棵</div>
+                </div>
+                <div class="u1v-ex4-col" id="ex4-col-3">
+                  <div class="u1v-ex4-box is-malt" id="ex4-box-3">
+                    <div class="u1v-ex4-grid3">
+                      ${Array.from({ length: 3 }, () => renderEditorialTreeSVG({ kind: 'ginkgo', size: 0, soft: true })).join('')}
+                    </div>
+                  </div>
+                  <div class="u1v-ex4-cap">再买 3 棵</div>
+                </div>
+              </div>
+
               <div class="u1v-ratio-bar">
-                <div class="u1v-rseg is-blue num-font" style="flex:10;">600</div>
-                <div class="u1v-rseg is-malt num-font" style="flex:3;">180</div>
+                <div class="u1v-rseg is-blue num-font" id="ex4-bar-600" style="flex:10;">600 元</div>
+                <div class="u1v-rseg is-malt num-font" id="ex4-bar-180" style="flex:3;">180 元</div>
               </div>
-              <div style="display:flex;width:100%;gap:4px;margin-top:6px;text-align:center;font-size:12px;font-weight:800;color:#26374E;" class="num-font">
-                <div style="flex:10;">600 ÷ 60 = 10</div>
-                <div style="flex:3;white-space:nowrap;">180÷60=3</div>
-              </div>
-              <div class="u1v-eq-line num-font" style="margin-top:10px;color:#27966D;">10 + 3 = 13</div>
+              <div class="u1v-eq-line num-font" id="ex4-sum-eq" style="margin-top:10px;color:#27966D;">10 + 3 = 13（棵）</div>
             ` : ''}
 
             ${tab === 'unit' ? `
@@ -874,10 +1058,11 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       `;
     }
 
-    // STEP 5 — 做练习1：70 × □ < 360（答后真实比例验证条：5×70=350 + 剩10 + 虚线第6段420）
+    // STEP 5 — 做练习1：70 × □ < 360（数学严谨：第6个70从350开始，向右超出360达60至420！+ 4阶段宙斯同步可跳过讲解）
     if (step === 5) {
       const pulse = !locked && !local.activeBlankKey && !local.pr1Ans ? 'is-frac-pulse' : '';
       const activeCls = local.activeBlankKey === 'pr1Ans' ? 'is-active' : pulse;
+      const st = local.pr1Stage || 4;
       return `
         <h2 class="duo-prompt-stem">70 × □ ＜ 360，□ 里最大能填几？</h2>
         <section class="f2-answer-card" style="padding:16px 12px;">
@@ -890,47 +1075,74 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
 
         ${locked ? `
           <section class="u1v-card is-white" style="margin-top:10px;">
-            <div style="font-size:12px;font-weight:800;color:#26374E;margin-bottom:6px;display:flex;justify-content:space-between;" class="num-font">
-              <span>5 个 70 = 350（余 10）</span>
-              <span style="color:#E46B4D;">6 个 70 = 420 超出</span>
+            ${renderVoicePillHtml(5)}
+            <div style="font-size:12px;font-weight:800;color:#26374E;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px;" class="num-font">
+              <span>5 个 70 = 350（剩 10）</span>
+              <span id="pr1-over-lbl" style="color:#E46B4D;transition:opacity 0.25s;">第 6 个 70 → 420（超出 60）</span>
             </div>
-            <!-- True-scale 420 total width: 5x70 (350) + 10 + dashed 60 overshoot -->
-            <div style="display:flex;width:100%;height:30px;gap:2px;">
-              ${[1, 2, 3, 4, 5].map(() => `<div class="u1v-rseg is-blue num-font" style="flex:70;font-size:11px;border-radius:6px;">70</div>`).join('')}
-              <div class="u1v-rseg is-malt num-font" style="flex:10;font-size:9px;border-radius:4px;" title="余10"></div>
-              <div class="num-font" style="flex:60;border:2px dashed #E46B4D;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;color:#E46B4D;background:rgba(228,107,77,0.08);">超出</div>
+
+            <!-- True-scale 0..420 bar: 5x70 (0..350) + rem10 (350..360) + 360 limit line + 6th 70 overlay starting at 350 -> 420! -->
+            <div class="u1v-pr1-track-wrap">
+              <div class="u1v-pr1-limit">
+                <span class="u1v-pr1-limit-top num-font">360</span>
+              </div>
+              <div class="u1v-pr1-track">
+                <div class="u1v-pr1-five">
+                  ${[1, 2, 3, 4, 5].map(() => `<div class="u1v-pr1-blk num-font ${st >= 4 ? 'is-win' : ''}">70</div>`).join('')}
+                </div>
+                <div class="u1v-pr1-rem10" title="剩10"></div>
+                <div id="pr1-sixth" class="u1v-pr1-6th ${st === 2 || st === 3 ? 'is-show' : ''} ${st === 3 ? 'is-alert' : ''} ${st >= 4 ? 'is-faded' : ''}">
+                  <div class="u1v-pr1-6th-in"></div>
+                  <div class="u1v-pr1-6th-over num-font">+70</div>
+                </div>
+              </div>
+              <div class="u1v-pr1-ticks num-font">
+                <span class="u1v-pr1-t350">350</span>
+                <span class="u1v-pr1-t420">420</span>
+              </div>
             </div>
-            <div style="display:flex;width:100%;margin-top:4px;font-size:10.5px;font-weight:800;color:#91613F;" class="num-font">
-              <div style="flex:360;text-align:right;padding-right:4px;border-right:2px solid #26374E;">360</div>
-              <div style="flex:60;text-align:right;color:#E46B4D;">420</div>
+
+            <div id="pr1-win-line" class="num-font" style="text-align:center;font-size:13.5px;font-weight:900;color:#27966D;margin-top:4px;transition:opacity 0.25s;">
+              70 × 5 = 350 ＜ 360，最大能填 5
             </div>
           </section>
         ` : ''}
       `;
     }
 
-    // STEP 6 — 做练习2：编织中国结（红绳条 + 并排双输入）
+    // STEP 6 — 做练习2：编织中国结（动态拆条560/780 + 逐项状态卡 ✓/再想一想 + 3阶递进宙斯纠错语音）
     if (step === 6) {
       const pulseKey = (!locked && !local.activeBlankKey) ? (!local.pr2Pipa ? 'pr2Pipa' : (!local.pr2Tuan ? 'pr2Tuan' : null)) : null;
       const clsP = local.activeBlankKey === 'pr2Pipa' ? 'is-active' : (pulseKey === 'pr2Pipa' ? 'is-frac-pulse' : '');
       const clsT = local.activeBlankKey === 'pr2Tuan' ? 'is-active' : (pulseKey === 'pr2Tuan' ? 'is-frac-pulse' : '');
+      const showSplit = locked || Boolean(local.pr2SplitShown);
+      const wc = local.pr2WrongCount || 0;
 
       return `
         <h2 class="duo-prompt-stem">红绳共 1340 厘米：560 厘米编琵琶结（每个 80 厘米），剩下的编团锦结（每个 60 厘米），分别能编几个？</h2>
         <section class="u1v-card is-white" style="margin-bottom:10px;">
-          ${!locked ? `
+          ${!locked ? renderVoicePillHtml(6) : ''}
+          ${!showSplit ? `
             <div class="num-font" style="font-size:12px;font-weight:800;color:#91613F;margin-bottom:6px;">红绳总长 1340 厘米</div>
             <div style="width:100%;height:26px;border-radius:999px;background:#E46B4D;display:flex;align-items:center;justify-content:center;color:#FAF1DD;font-size:12.5px;font-weight:900;" class="num-font">1340 cm</div>
           ` : `
             <!-- True-scale 560 : 780 rope split -->
-            <div class="u1v-ratio-bar" style="height:32px;">
-              <div class="u1v-rseg num-font" style="flex:56;background:#E46B4D;color:#FAF1DD;font-size:12px;">560 cm</div>
-              <div class="u1v-rseg is-blue num-font" style="flex:78;font-size:12px;">780 cm</div>
+            <div class="num-font" style="font-size:11.5px;font-weight:800;color:#91613F;margin-bottom:6px;">总长 1340 厘米 = 560 厘米 + 780 厘米</div>
+            <div class="u1v-ratio-bar" style="height:32px;gap:6px;">
+              <div id="pr2-seg-560" class="u1v-rseg is-blue num-font" style="flex:56;font-size:12px;">560 厘米</div>
+              <div id="pr2-seg-780" class="u1v-rseg is-malt num-font" style="flex:78;font-size:12px;">780 厘米</div>
             </div>
-            <div style="display:flex;width:100%;gap:4px;margin-top:6px;text-align:center;font-size:11.5px;font-weight:800;color:#26374E;" class="num-font">
-              <div style="flex:56;">560 ÷ 80 = 7 组</div>
-              <div style="flex:78;">780 ÷ 60 = 13 组</div>
+            <div style="display:flex;width:100%;gap:6px;margin-top:6px;text-align:center;font-size:11.5px;font-weight:800;color:#26374E;" class="num-font">
+              <div style="flex:56;">${locked || local.pr2PipaOk ? '560 ÷ 80 = 7 个' : '每个 80 厘米'}</div>
+              <div style="flex:78;">${locked ? '780 ÷ 60 = 13 个' : '剩下 780 厘米（每个 60 厘米）'}</div>
             </div>
+            ${!locked && wc >= 2 ? `
+              <div class="u1v-pr2-hint-card num-font">
+                ${wc === 2
+                  ? '💡 拆开算 780 ÷ 60：先算 600 ÷ 60 = 10，还剩 180 厘米，还能编几个？'
+                  : '💡 780 ÷ 60：600 ÷ 60 = 10，180 ÷ 60 = 3，合起来 10 + 3 = 13（个）；琵琶结 560 ÷ 80 = 7（个）。'}
+              </div>
+            ` : ''}
           `}
         </section>
 
@@ -947,6 +1159,19 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
             <span>个</span>
           </div>
         </section>
+
+        ${!locked && local.pr2SplitShown ? `
+          <div class="u1v-pr2-stat-row num-font" role="status">
+            <div class="u1v-pr2-stat ${local.pr2PipaOk ? 'is-ok' : 'is-err'}">
+              <span>琵琶结 ${local.pr2Pipa || '?'} 个</span>
+              <span>${local.pr2PipaOk ? '✓' : '再想一想'}</span>
+            </div>
+            <div class="u1v-pr2-stat ${local.pr2TuanOk ? 'is-ok' : 'is-err'}">
+              <span>团锦结 ${local.pr2Tuan || '?'} 个</span>
+              <span>${local.pr2TuanOk ? '✓' : '再想一想'}</span>
+            </div>
+          </div>
+        ` : ''}
       `;
     }
 
@@ -960,7 +1185,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       <section class="u1v-card is-white" style="margin-bottom:10px;">
         ${renderVoicePillHtml(7)}
         <!-- Open flat matte book showing adjacent blank pages summing to 81 -->
-        <svg viewBox="0 0 260 104" width="236" height="94" style="display:block;margin:0 auto;" role="img" aria-label="打开的书，相邻两页页码之和为81">
+        <svg viewBox="0 0 260 118" width="236" height="108" style="display:block;margin:0 auto;" role="img" aria-label="打开的书，相邻两页页码之和为81">
           <!-- Book cover base -->
           <rect x="26" y="14" width="208" height="66" rx="8" fill="#91613F"/>
           <!-- Left & right cream pages -->
@@ -976,9 +1201,9 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
           <text id="pr3-pg-l" x="81" y="56" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="${st >= 1 ? '#FAF1DD' : '#26374E'}">${st >= 1 ? '40' : '?'}</text>
           <rect x="162" y="45" width="34" height="20" rx="5" fill="${st >= 1 ? '#5996C9' : '#E5B477'}"/>
           <text id="pr3-pg-r" x="179" y="56" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="${st >= 1 ? '#FAF1DD' : '#26374E'}">${st >= 1 ? '41' : '?'}</text>
-          <!-- Sum bracket = 81 -->
-          <path d="M 81 84 L 81 90 L 179 90 L 179 84" fill="none" stroke="#91613F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <text x="130" y="101" text-anchor="middle" font-size="11.5" font-weight="900" fill="#26374E">相邻两页之和 = 81</text>
+          <!-- Sum bracket = 81 (clean generous spacing below bracket!) -->
+          <path d="M 81 84 L 81 91 L 179 91 L 179 84" fill="none" stroke="#91613F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="130" y="109" text-anchor="middle" font-size="12" font-weight="900" fill="#26374E">相邻两页之和 = 81</text>
         </svg>
 
         <!-- Post-answer synced 161-page progress bar + 6x20 segments -->
@@ -1082,7 +1307,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
 
     mainEl.innerHTML = `
       ${renderStepBody(step)}
-      ${local.feedback && !local.feedback.ok ? `<div class="f2-wrong-banner" role="alert">${local.feedback.msg}</div>` : ''}
+      ${local.feedback && !local.feedback.ok && local.feedback.msg ? `<div class="f2-wrong-banner" role="alert">${local.feedback.msg}</div>` : ''}
     `;
 
     // STRICT 4-STATE FOOTER BUTTON (ZERO extra green text box, ZERO "回答正确" badge!)
@@ -1094,7 +1319,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       ctaClass = 'is-ready';
       ctaText = '▶ 点击播放讲解';
       ctaDisabled = false;
-    } else if (local.narrationActive) {
+    } else if (local.narrationActive && isOk) {
       ctaClass = 'is-disabled';
       ctaText = '正在讲解，请观察动画…';
       ctaDisabled = true;
@@ -1132,7 +1357,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       }
     });
 
-    // Bind voice pill (when present)
+    // Bind voice pill & subtle Skip button (when present)
     container.querySelector('#btn-u1v-voice')?.addEventListener('click', () => {
       audio.tap();
       if (local.narrationMode === 'blocked') {
@@ -1140,6 +1365,10 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         return;
       }
       playStepVoice(step);
+    });
+    container.querySelector('#btn-u1v-skip')?.addEventListener('click', () => {
+      audio.tap();
+      skipVoice(step);
     });
 
     // Step 0 bindings (EX1)
@@ -1194,10 +1423,15 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
           audio.chime();
           local.ex2PickedIdx = null;
           local.ex2Grouped = Math.min(4, local.ex2Grouped + 1);
-          session.persist();
-          if (local.ex2Grouped === 4 && !local.ex2VoiceDone) {
-            playStepVoice(1);
+          if (local.ex2Grouped === 4) {
+            recordResult(1, true);
+            audio.correct();
+            local.feedback = { ok: true };
+            session.persist();
+            if (!local.ex2VoiceDone) playStepVoice(1);
+            else render();
           } else {
+            session.persist();
             render();
           }
         }
@@ -1281,6 +1515,9 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
 
     refreshVoicePillOnly();
     if (step === 2 && isOk) updateEx3Sync();
+    if (step === 3 && isOk) updateEx4Sync();
+    if (step === 5 && isOk) updatePr1Sync();
+    if (step === 6 && !isOk && local.pr2SplitShown) updatePr2Sync();
     if (step === 7 && isOk) updatePr3Sync();
     session.persist();
   }

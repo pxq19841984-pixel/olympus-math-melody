@@ -54,10 +54,13 @@ export function mountLessonOutro(container, cfg) {
           <div class="outro-top-kicker">${cfg.unitLabel} · 《${cfg.lessonTitle}》</div>
           <div class="outro-top-title">${sceneTitle}</div>
         </div>
-        <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
-          <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
-          <span id="outro-voice-lbl">正在解说</span>
-        </button>
+        <div class="u1v-voice-inline">
+          <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
+            <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
+            <span id="outro-voice-lbl">正在解说</span>
+          </button>
+          <button class="u1v-skip-btn is-dark" id="btn-outro-skip" type="button" style="display:none;">跳过</button>
+        </div>
       </header>
 
       <main class="outro-micro-main" id="outro-main">
@@ -226,6 +229,7 @@ export function mountLessonOutro(container, cfg) {
 
   const stageEl = container.querySelector('#outro-micro-stage');
   const voiceBtn = container.querySelector('#btn-outro-voice');
+  const skipBtn = container.querySelector('#btn-outro-skip');
   const voiceIco = container.querySelector('#outro-voice-ico');
   const voiceLbl = container.querySelector('#outro-voice-lbl');
   const finishBtn = container.querySelector('#btn-outro-finish');
@@ -300,6 +304,7 @@ export function mountLessonOutro(container, cfg) {
       voiceIco.innerHTML = '↺';
       voiceLbl.textContent = '重听';
     }
+    if (skipBtn) skipBtn.style.display = (voiceMode === 'playing' || voiceMode === 'silent' || voiceMode === 'fallback') ? '' : 'none';
     syncFallbackBar();
     syncFinishBtn();
   }
@@ -479,6 +484,31 @@ export function mountLessonOutro(container, cfg) {
     }
   });
 
+  skipBtn?.addEventListener('click', () => {
+    audio.tap();
+    narrationSync.stop();
+    voiceMode = 'ended';
+    voiceNotice = '';
+    unlocked = true;
+    vis.act = 4;
+    vis.onesLit = 3;
+    vis.onesConcl = true;
+    vis.showFracRow = true;
+    vis.quartersCut = true;
+    vis.quartersLit = 3;
+    vis.quartersConcl = true;
+    vis.takeawayOn = true;
+    vis.showFutures = true;
+    vis.future1 = true;
+    vis.future2 = true;
+    vis.future3 = true;
+    vis.keystoneGlow = true;
+    applyVis();
+    syncVoicePill();
+    syncFinishBtn();
+    cfg.onCompletedOnce?.();
+  });
+
   container.querySelector('#btn-outro-back')?.addEventListener('click', () => {
     audio.tap();
     destroyed = true;
@@ -575,10 +605,13 @@ export function mountFraction2Outro(container, cfg) {
           <div class="outro-top-kicker">${cfg.unitLabel} · 《${cfg.lessonTitle}》</div>
           <div class="outro-top-title">${sceneTitle}</div>
         </div>
-        <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
-          <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
-          <span id="outro-voice-lbl">正在解说</span>
-        </button>
+        <div class="u1v-voice-inline">
+          <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
+            <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
+            <span id="outro-voice-lbl">正在解说</span>
+          </button>
+          <button class="u1v-skip-btn is-dark" id="btn-outro-skip" type="button" style="display:none;">跳过</button>
+        </div>
       </header>
 
       <main class="outro-micro-main" id="outro-main">
@@ -747,6 +780,7 @@ export function mountFraction2Outro(container, cfg) {
 
   const stageEl = container.querySelector('#outro-micro-stage');
   const voiceBtn = container.querySelector('#btn-outro-voice');
+  const skipBtn = container.querySelector('#btn-outro-skip');
   const voiceIco = container.querySelector('#outro-voice-ico');
   const voiceLbl = container.querySelector('#outro-voice-lbl');
   const finishBtn = container.querySelector('#btn-outro-finish');
@@ -771,6 +805,7 @@ export function mountFraction2Outro(container, cfg) {
   function syncVoicePill() {
     voiceBtn.classList.toggle('is-playing', voiceMode === 'playing');
     voiceBtn.classList.toggle('is-needs-tap', voiceMode === 'blocked');
+    if (skipBtn) skipBtn.style.display = (voiceMode === 'playing' || voiceMode === 'silent' || voiceMode === 'fallback') ? '' : 'none';
     if (voiceMode === 'playing') {
       voiceIco.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
       voiceLbl.textContent = '正在解说';
@@ -948,6 +983,28 @@ export function mountFraction2Outro(container, cfg) {
     }
   });
 
+  skipBtn?.addEventListener('click', () => {
+    audio.tap();
+    narrationSync.stop();
+    voiceMode = 'ended';
+    unlocked = true;
+    vis.act = 3;
+    vis.showPapers = true;
+    vis.paperOverlap = true;
+    vis.showRibbons = true;
+    vis.hlWholes = true;
+    vis.takeawayOn = true;
+    vis.showFutures = true;
+    vis.future1 = true;
+    vis.future2 = true;
+    vis.future3 = true;
+    vis.keystoneGlow = true;
+    applyVis();
+    syncVoicePill();
+    syncFinishBtn();
+    cfg.onCompletedOnce?.();
+  });
+
   container.querySelector('#btn-outro-back')?.addEventListener('click', () => {
     audio.tap();
     destroyed = true;
@@ -1037,10 +1094,13 @@ export function mountFraction3Outro(container, cfg) {
           <div class="outro-top-kicker">${cfg.unitLabel} · 《${cfg.lessonTitle}》</div>
           <div class="outro-top-title">${sceneTitle}</div>
         </div>
-        <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
-          <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
-          <span id="outro-voice-lbl">正在解说</span>
-        </button>
+        <div class="u1v-voice-inline">
+          <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
+            <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
+            <span id="outro-voice-lbl">正在解说</span>
+          </button>
+          <button class="u1v-skip-btn is-dark" id="btn-outro-skip" type="button" style="display:none;">跳过</button>
+        </div>
       </header>
 
       <main class="outro-micro-main" id="outro-main">
@@ -1179,6 +1239,7 @@ export function mountFraction3Outro(container, cfg) {
 
   const stageEl = container.querySelector('#outro-micro-stage');
   const voiceBtn = container.querySelector('#btn-outro-voice');
+  const skipBtn = container.querySelector('#btn-outro-skip');
   const voiceIco = container.querySelector('#outro-voice-ico');
   const voiceLbl = container.querySelector('#outro-voice-lbl');
   const finishBtn = container.querySelector('#btn-outro-finish');
@@ -1203,6 +1264,7 @@ export function mountFraction3Outro(container, cfg) {
   function syncVoicePill() {
     voiceBtn.classList.toggle('is-playing', voiceMode === 'playing');
     voiceBtn.classList.toggle('is-needs-tap', voiceMode === 'blocked');
+    if (skipBtn) skipBtn.style.display = (voiceMode === 'playing' || voiceMode === 'silent' || voiceMode === 'fallback') ? '' : 'none';
     if (voiceMode === 'playing') {
       voiceIco.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
       voiceLbl.textContent = '正在解说';
@@ -1341,6 +1403,27 @@ export function mountFraction3Outro(container, cfg) {
     }
   });
 
+  skipBtn?.addEventListener('click', () => {
+    audio.tap();
+    narrationSync.stop();
+    voiceMode = 'ended';
+    unlocked = true;
+    vis.act = 4;
+    vis.l1Lit = true;
+    vis.l2Show = true;
+    vis.l3CrateHl = true;
+    vis.takeawayOn = true;
+    vis.showFutures = true;
+    vis.future1 = true;
+    vis.future2 = true;
+    vis.future3 = true;
+    vis.keystoneGlow = true;
+    applyVis();
+    syncVoicePill();
+    syncFinishBtn();
+    cfg.onCompletedOnce?.();
+  });
+
   container.querySelector('#btn-outro-back')?.addEventListener('click', () => {
     audio.tap();
     destroyed = true;
@@ -1419,10 +1502,13 @@ export function mountDivision1Outro(container, cfg) {
           <div class="outro-top-kicker">${cfg.unitLabel} · 《${cfg.lessonTitle}》</div>
           <div class="outro-top-title">${sceneTitle}</div>
         </div>
-        <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
-          <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
-          <span id="outro-voice-lbl">正在解说</span>
-        </button>
+        <div class="u1v-voice-inline">
+          <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
+            <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
+            <span id="outro-voice-lbl">正在解说</span>
+          </button>
+          <button class="u1v-skip-btn is-dark" id="btn-outro-skip" type="button" style="display:none;">跳过</button>
+        </div>
       </header>
 
       <main class="outro-micro-main" id="outro-main">
@@ -1510,6 +1596,7 @@ export function mountDivision1Outro(container, cfg) {
   `;
 
   const voiceBtn = container.querySelector('#btn-outro-voice');
+  const skipBtn = container.querySelector('#btn-outro-skip');
   const voiceIco = container.querySelector('#outro-voice-ico');
   const voiceLbl = container.querySelector('#outro-voice-lbl');
   const finishBtn = container.querySelector('#btn-outro-finish');
@@ -1534,6 +1621,7 @@ export function mountDivision1Outro(container, cfg) {
   function syncVoicePill() {
     voiceBtn.classList.toggle('is-playing', voiceMode === 'playing');
     voiceBtn.classList.toggle('is-needs-tap', voiceMode === 'blocked');
+    if (skipBtn) skipBtn.style.display = (voiceMode === 'playing' || voiceMode === 'silent' || voiceMode === 'fallback') ? '' : 'none';
     if (voiceMode === 'playing') {
       voiceIco.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
       voiceLbl.textContent = '正在解说';
@@ -1628,6 +1716,19 @@ export function mountDivision1Outro(container, cfg) {
     audio.tap();
     if (voiceMode === 'blocked') narrationSync.retryBlockedPlay();
     else startSequence();
+  });
+
+  skipBtn?.addEventListener('click', () => {
+    audio.tap();
+    narrationSync.stop();
+    voiceMode = 'ended';
+    unlocked = true;
+    vis.act = 3;
+    vis.nextPillOn = true;
+    applyVis();
+    syncVoicePill();
+    syncFinishBtn();
+    cfg.onCompletedOnce?.();
   });
 
   container.querySelector('#btn-outro-back')?.addEventListener('click', () => {

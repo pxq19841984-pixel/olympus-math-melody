@@ -67,7 +67,7 @@ import {
 })();
 // Lazy on-demand lesson module loaders — Home boot loads ZERO lesson JS files until a lesson is opened!
 const PLAYABLE_LESSONS = {
-  't01-l1': () => import('./lessons/u1-l1-juanjiu.js?v=235').then((m) => m.mountUnit1Lesson1Juanjiu),
+  't01-l1': () => import('./lessons/u1-l1-juanjiu.js?v=236').then((m) => m.mountUnit1Lesson1Juanjiu),
   't01-l2': () => import('./lessons/u1-l2-tushu.js?v=235').then((m) => m.mountUnit1Lesson2Tushu),
   't01-l3': () => import('./lessons/u1-l3-dushu.js?v=235').then((m) => m.mountUnit1Lesson3Dushu),
   't01-l4': () => import('./lessons/u1-l4-yanxue.js?v=235').then((m) => m.mountUnit1Lesson4Yanxue),
@@ -77,11 +77,11 @@ const PLAYABLE_LESSONS = {
   't02-l2': () => import('./lessons/u2-l2-sanjiao.js?v=235').then((m) => m.mountUnit2Lesson2Sanjiao),
   't02-l3': () => import('./lessons/u2-l3-sibian.js?v=235').then((m) => m.mountUnit2Lesson3Sibian),
   't02-l4': () => import('./lessons/u2-l4-fuxi.js?v=235').then((m) => m.mountUnit2Lesson4Fuxi),
-  't03-l1': () => import('./lessons/u3-l1-tianping.js?v=235').then((m) => m.mountUnit3Lesson1Tianping),
+  't03-l1': () => import('./lessons/u3-l1-tianping.js?v=236').then((m) => m.mountUnit3Lesson1Tianping),
   't03-l2': () => import('./lessons/u3-l2-duihuan.js?v=235').then((m) => m.mountUnit3Lesson2Duihuan),
   't03-l3': () => import('./lessons/u3-l3-anjie.js?v=235').then((m) => m.mountUnit3Lesson3Anjie),
   't03-l4': () => import('./lessons/u3-l4-huanshu.js?v=235').then((m) => m.mountUnit3Lesson4Huanshu),
-  't04-l1': () => import('./lessons/u4-l1-duliangheng.js?v=235').then((m) => m.mountUnit4Lesson1Duliangheng),
+  't04-l1': () => import('./lessons/u4-l1-duliangheng.js?v=236').then((m) => m.mountUnit4Lesson1Duliangheng),
   't05-l1': () => import('./lessons/u5-l1-chigui.js?v=235').then((m) => m.mountUnit5Lesson1Chigui),
   't05-l2': () => import('./lessons/u5-l2-bushi.js?v=235').then((m) => m.mountUnit5Lesson2Bushi),
   't05-l3': () => import('./lessons/u5-l3-dengchang.js?v=235').then((m) => m.mountUnit5Lesson3Dengchang),
@@ -90,7 +90,7 @@ const PLAYABLE_LESSONS = {
   't06-l1': () => import('./lessons/u6-l1-mianji.js?v=235').then((m) => m.mountUnit6Lesson1Mianji),
   't07-l1': () => import('./lessons/u7-l1-fenyifen1.js?v=235').then((m) => m.mountUnit7Lesson1Fenyifen1),
   't07-l2': () => import('./lessons/u7-l2-fenyifen2.js?v=235').then((m) => m.mountUnit7Lesson2Fenyifen2),
-  't07-l3': () => import('./lessons/u7-l3-fenyifen3.js?v=235').then((m) => m.mountUnit7Lesson3Fenyifen3)
+  't07-l3': () => import('./lessons/u7-l3-fenyifen3.js?v=236').then((m) => m.mountUnit7Lesson3Fenyifen3)
 };
 
 if (!document.querySelector('link[href*="olympus-map.css"]')) {

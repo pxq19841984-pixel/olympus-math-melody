@@ -557,8 +557,57 @@ export function renderEditorialAppleSVG({ size = 34, color = '#E46B4D' } = {}) {
   `;
 }
 
-export function renderEditorialTreeSVG({ kind = 'evergreen', size = 64 } = {}) {
+export function renderEditorialWatermelonSVG({ size = 54 } = {}) {
+  const uid = 'edWm_' + Math.floor(Math.random() * 1e6);
+  return `
+    <svg viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="正圆西瓜">
+      <defs>
+        <clipPath id="${uid}"><circle cx="32" cy="35" r="23"/></clipPath>
+      </defs>
+      <!-- Cute curly vine stem on top -->
+      <path d="M 32 13 Q 31 6 37 6 Q 41 6 40 10" fill="none" stroke="#91613F" stroke-width="2.6" stroke-linecap="round"/>
+      <!-- Perfect round matte forest-green watermelon -->
+      <circle cx="32" cy="35" r="23" fill="#27966D"/>
+      <!-- Authentic wavy dark-green watermelon stripes (clipped cleanly inside the perfect circle!) -->
+      <g clip-path="url(#${uid})" fill="none" stroke="#185C43" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.62">
+        <path d="M 16 14 L 19 20 L 14 27 L 19 35 L 14 43 L 19 50 L 16 56"/>
+        <path d="M 26 12 L 29 19 L 25 27 L 29 35 L 25 43 L 29 51 L 26 58"/>
+        <path d="M 38 12 L 35 19 L 39 27 L 35 35 L 39 43 L 35 51 L 38 58"/>
+        <path d="M 48 14 L 45 20 L 50 27 L 45 35 L 50 43 L 45 50 L 48 56"/>
+      </g>
+      <!-- Subtle soft matte highlight -->
+      <ellipse cx="22" cy="24" rx="4.2" ry="2.4" transform="rotate(-32 22 24)" fill="#FAF1DD" opacity="0.28"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialOrangeSVG({ size = 40 } = {}) {
+  return `
+    <svg viewBox="0 0 44 44" width="${size}" height="${size}" role="img" aria-label="橙黄色橘子">
+      <!-- Short cocoa stem + matte forest-green leaf -->
+      <path d="M 22 10 Q 22 6 24.5 5" fill="none" stroke="#91613F" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M 23 9.5 Q 31 5 33 10.5 Q 28 14 23 9.5 Z" fill="#27966D"/>
+      <!-- Warm tangerine-orange round body (橙黄色) -->
+      <circle cx="22" cy="25" r="14.5" fill="#F29538"/>
+      <!-- Subtle matte dimple highlight -->
+      <circle cx="16.5" cy="19.5" r="2.6" fill="#FAF1DD" opacity="0.34"/>
+      <circle cx="27.5" cy="29.5" r="1.1" fill="#91613F" opacity="0.24"/>
+      <circle cx="24" cy="32.5" r="1.1" fill="#91613F" opacity="0.24"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialTreeSVG({ kind = 'evergreen', size = 64, soft = false } = {}) {
   const sizeAttrs = size ? `width="${size}" height="${Math.round(size * 1.25)}"` : '';
+  if (kind === 'ginkgo') {
+    const canopy = soft ? '#7CB08F' : '#27966D';
+    return `
+      <svg viewBox="0 0 64 76" ${sizeAttrs} role="img" aria-label="银杏树">
+        <rect x="27.5" y="47" width="9" height="23" rx="4.5" fill="#91613F"/>
+        <circle cx="32" cy="30" r="24" fill="${canopy}"/>
+      </svg>
+    `;
+  }
   if (kind === 'poplar') {
     return `
       <svg viewBox="0 0 64 80" ${sizeAttrs} role="img" aria-label="白杨树">
