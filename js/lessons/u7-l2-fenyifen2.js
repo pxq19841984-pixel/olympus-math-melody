@@ -11,21 +11,21 @@
 // - Step 6 (PR2): Mini Audio Editor ★★ (50s waveform, NO reserved anim height before check, inline horizontal "占原录音的 [2/5]", on-demand trim merge "共剪去20秒", NO duplicate 2/5 or extra "回答正确" row)
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
-import { audio } from '../audio.js?v=221';
-import { createLessonSession } from '../lesson-session.js?v=221';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=221';
-import { keypad } from '../keypad.js?v=221';
+import { audio } from '../audio.js?v=222';
+import { createLessonSession } from '../lesson-session.js?v=222';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=222';
+import { keypad } from '../keypad.js?v=222';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=221';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=221';
-import { narrationSync } from '../narration-sync.js?v=221';
-import { mountFraction2Outro } from '../lesson-outro.js?v=221';
-import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=221';
+} from '../lesson-kit.js?v=222';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=222';
+import { narrationSync } from '../narration-sync.js?v=222';
+import { mountFraction2Outro } from '../lesson-outro.js?v=222';
+import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=222';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -576,41 +576,37 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         ${renderGuideBar({ locked: false, narrationMode: local.narrationMode })}
 
         <div class="f2-mooncake-stage">
-          <svg class="f2-mooncake-svg" id="ex1-mc-svg" viewBox="0 0 300 256" role="img" aria-label="一家四口平均分成4份的圆形月饼">
+          <svg class="f2-mooncake-svg" id="ex1-mc-svg" viewBox="0 0 320 270" role="img" aria-label="一家四口平均分成4份的圆形月饼">
             <defs>
               <clipPath id="f2McClip">
-                <circle cx="150" cy="116" r="76"/>
+                <circle cx="160" cy="122" r="76"/>
               </clipPath>
-              <!-- Two-layer real-world diffused studio shadow: wide ambient falloff + soft contact shadow -->
+              <!-- Single ultra-wide continuous Gaussian-falloff diffused shadow (ZERO hard inner or outer boundary!) -->
               <radialGradient id="f2McAmbientShadow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#4A2D0C" stop-opacity="0.34"/>
-                <stop offset="46%" stop-color="#5C3B14" stop-opacity="0.22"/>
-                <stop offset="74%" stop-color="#6B461B" stop-opacity="0.09"/>
+                <stop offset="0%"   stop-color="#4A2D0C" stop-opacity="0.30"/>
+                <stop offset="28%"  stop-color="#4A2D0C" stop-opacity="0.24"/>
+                <stop offset="48%"  stop-color="#5C3B14" stop-opacity="0.16"/>
+                <stop offset="65%"  stop-color="#6B461B" stop-opacity="0.09"/>
+                <stop offset="80%"  stop-color="#6B461B" stop-opacity="0.035"/>
+                <stop offset="92%"  stop-color="#6B461B" stop-opacity="0.008"/>
                 <stop offset="100%" stop-color="#6B461B" stop-opacity="0"/>
               </radialGradient>
-              <radialGradient id="f2McContactShadow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#3B2106" stop-opacity="0.36"/>
-                <stop offset="68%" stop-color="#4A2D0C" stop-opacity="0.16"/>
-                <stop offset="100%" stop-color="#4A2D0C" stop-opacity="0"/>
-              </radialGradient>
             </defs>
-            <!-- Wide ambient diffused shadow blooming generously onto the cream table (zero clipping!) -->
-            <ellipse cx="160" cy="134" rx="116" ry="108" fill="url(#f2McAmbientShadow)"/>
-            <!-- Softer inner contact shadow grounding the pastry rim -->
-            <ellipse cx="155" cy="124" rx="86" ry="83" fill="url(#f2McContactShadow)"/>
-            <!-- High-craft realistic top-down mooncake photo -->
-            <image href="./assets/generated/u7_l2_mooncake.webp?ar=2" x="54" y="20" width="192" height="192" preserveAspectRatio="xMidYMid meet"/>
+            <!-- Wide airy diffused studio shadow blooming smoothly far beyond the rim -->
+            <ellipse cx="168" cy="136" rx="134" ry="126" fill="url(#f2McAmbientShadow)"/>
+            <!-- High-craft realistic top-down mooncake photo (100% shadow-free scalloped rim!) -->
+            <image href="./assets/generated/u7_l2_mooncake.webp?ar=3" x="64" y="26" width="192" height="192" preserveAspectRatio="xMidYMid meet"/>
 
             <!-- Top-right quarter highlight (sky-blue overlay clipped tightly inside scalloped mooncake rim) -->
             <g id="ex1-mc-hl" clip-path="url(#f2McClip)" style="opacity:${hlQ ? 1 : 0};transition:opacity 0.35s ease;">
-              <rect x="150" y="36" width="82" height="80" fill="rgba(59,130,246,0.44)"/>
-              <path d="M 150 116 L 150 40 A 76 76 0 0 1 226 116 Z" fill="none" stroke="#60A5FA" stroke-width="2.8"/>
+              <rect x="160" y="42" width="82" height="80" fill="rgba(59,130,246,0.44)"/>
+              <path d="M 160 122 L 160 46 A 76 76 0 0 1 236 122 Z" fill="none" stroke="#60A5FA" stroke-width="2.8"/>
             </g>
 
             <!-- 2 crisp divider lines drawn sequentially across mooncake -->
             <g clip-path="url(#f2McClip)" stroke="#FFFDF8" stroke-width="3" stroke-linecap="round">
-              <line id="ex1-cut-v" class="f2-draw-line ${cutStage >= 1 ? 'is-drawn' : ''}" x1="150" y1="38" x2="150" y2="194"/>
-              <line id="ex1-cut-h" class="f2-draw-line ${cutStage >= 2 ? 'is-drawn' : ''}" x1="72" y1="116" x2="228" y2="116"/>
+              <line id="ex1-cut-v" class="f2-draw-line ${cutStage >= 1 ? 'is-drawn' : ''}" x1="160" y1="44" x2="160" y2="200"/>
+              <line id="ex1-cut-h" class="f2-draw-line ${cutStage >= 2 ? 'is-drawn' : ''}" x1="82" y1="122" x2="238" y2="122"/>
             </g>
           </svg>
 
