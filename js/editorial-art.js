@@ -545,21 +545,27 @@ export function renderEditorialAppleSVG({ size = 34, color = '#E46B4D' } = {}) {
 }
 
 export function renderEditorialTreeSVG({ kind = 'evergreen', size = 64 } = {}) {
+  const sizeAttrs = size ? `width="${size}" height="${Math.round(size * 1.25)}"` : '';
   if (kind === 'poplar') {
     return `
-      <svg viewBox="0 0 64 84" width="${size}" height="${Math.round(size * 1.31)}" role="img" aria-label="白杨树">
-        <rect x="28" y="48" width="8" height="30" rx="3" fill="#91613F"/>
-        <ellipse cx="32" cy="34" rx="18" ry="26" fill="#27966D"/>
-        <line x1="32" y1="22" x2="32" y2="54" stroke="#26374E" stroke-width="1.5" stroke-linecap="round" opacity="0.22"/>
+      <svg viewBox="0 0 64 80" ${sizeAttrs} role="img" aria-label="白杨树">
+        <!-- Relaxed editorial cocoa trunk + delicate inner Y-fork branches -->
+        <rect x="29" y="50" width="6.5" height="24" rx="3" fill="#91613F"/>
+        <!-- Organic tall storybook poplar crown (pure flat matte #27966D, zero gradient!) -->
+        <path d="M 32 7 C 44 9, 51 22, 50 37 C 49 50, 42 57, 32 57 C 22 57, 15 50, 14 37 C 13 22, 20 9, 32 7 Z" fill="#27966D"/>
+        <!-- Minimal local line-art trunk & twigs extending into crown -->
+        <path d="M 32 56 L 32 25 M 32 42 L 24 34 M 32 35 L 40 28" fill="none" stroke="#91613F" stroke-width="2.1" stroke-linecap="round" opacity="0.55"/>
       </svg>
     `;
   }
   return `
-    <svg viewBox="0 0 64 84" width="${size}" height="${Math.round(size * 1.31)}" role="img" aria-label="常青松树">
-      <rect x="28" y="58" width="8" height="20" rx="3" fill="#91613F"/>
-      <path d="M 32 10 L 50 36 L 14 36 Z" fill="#27966D"/>
-      <path d="M 32 24 L 54 52 L 10 52 Z" fill="#27966D"/>
-      <path d="M 32 38 L 56 64 L 8 64 Z" fill="#27966D"/>
+    <svg viewBox="0 0 64 80" ${sizeAttrs} role="img" aria-label="常青松树">
+      <!-- Cocoa trunk -->
+      <rect x="28.5" y="56" width="7" height="18" rx="3" fill="#91613F"/>
+      <!-- Relaxed rounded-scallop storybook evergreen canopy (pure flat matte #27966D, zero gradient!) -->
+      <path d="M 32 7 Q 42 20 48 31 Q 44 33 41 32 Q 49 43 54 50 Q 49 52 46 51 Q 53 59 56 64 Q 32 67 8 64 Q 11 59 18 51 Q 15 52 10 50 Q 15 43 23 32 Q 20 33 16 31 Q 22 20 32 7 Z" fill="#27966D"/>
+      <!-- Minimal local editorial line accents (matches Turn 7 woodgrain/petal style) -->
+      <path d="M 32 21 L 32 56 M 24 38 L 32 43 L 40 38" fill="none" stroke="#FAF1DD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.34"/>
     </svg>
   `;
 }

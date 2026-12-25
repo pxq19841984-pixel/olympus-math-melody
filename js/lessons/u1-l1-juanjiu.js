@@ -2,10 +2,11 @@
 // 三步预习架构：① 学例题（知识点 1 & 知识点 2 · 一题多解）→ ② 理知识 → ③ 做练习（★☆☆～★★★）
 // 视觉准则：白卡片=可交互点击，题干直接大粗字呈现不加白框；关键词仅变色不做按钮框
 
-import { audio } from '../audio.js?v=227';
-import { createLessonSession } from '../lesson-session.js?v=227';
-import { keypad } from '../keypad.js?v=227';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=227';
+import { audio } from '../audio.js?v=228';
+import { createLessonSession } from '../lesson-session.js?v=228';
+import { keypad } from '../keypad.js?v=228';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=228';
+import { renderEditorialTreeSVG } from '../editorial-art.js?v=228';
 
 const TOTAL_STEPS = 10;
 
@@ -13,21 +14,12 @@ const HL_TEN = '<span class="kp-text-gold">整十数</span>';
 const HL_ONE = '<span class="kp-text-gold">一位数</span>';
 const HL_TWO = '<span class="kp-text-gold">两位数</span>';
 
-function renderEvergreenRealisticSVG(uid = 0) {
-  return `<svg viewBox="0 0 48 58" aria-hidden="true">
-    <rect x="20.5" y="45" width="7" height="10" rx="2.5" fill="#91613F"/>
-    <path d="M24 27 L42 47 C36 49 30 48 24 49 C18 48 12 49 6 47 Z" fill="#27966D"/>
-    <path d="M24 19 L39 38 C34 40 29 39 24 40 C19 39 14 40 9 38 Z" fill="#27966D"/>
-    <path d="M24 11 L35.5 29 C31 30.5 27.5 30 24 30.5 C20.5 30 17 30.5 12.5 29 Z" fill="#27966D"/>
-    <path d="M24 3 L32 20 C29 21.5 26.5 21 24 21.5 C21.5 21 19 21.5 16 20 Z" fill="#27966D"/>
-  </svg>`;
+function renderEvergreenRealisticSVG() {
+  return renderEditorialTreeSVG({ kind: 'evergreen', size: 0 });
 }
 
-function renderPoplarTreeSVG(uid = 0) {
-  return `<svg viewBox="0 0 32 38" aria-hidden="true">
-    <rect x="13.8" y="25" width="4.4" height="10.5" rx="2" fill="#91613F"/>
-    <ellipse cx="16" cy="14.5" rx="8.2" ry="12.5" fill="#27966D"/>
-  </svg>`;
+function renderPoplarTreeSVG() {
+  return renderEditorialTreeSVG({ kind: 'poplar', size: 0 });
 }
 
 // Step 5 (index 5): Mixed mental-math matching
@@ -1796,7 +1788,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=227');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=228');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-fireworks-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">
