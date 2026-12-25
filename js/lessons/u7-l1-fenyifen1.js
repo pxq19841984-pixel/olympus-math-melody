@@ -2,22 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=210';
-import { createLessonSession } from '../lesson-session.js?v=210';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=210';
-import { keypad } from '../keypad.js?v=210';
+import { audio } from '../audio.js?v=211';
+import { createLessonSession } from '../lesson-session.js?v=211';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=211';
+import { keypad } from '../keypad.js?v=211';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=210';
-import { renderCanvasTip } from '../u4-ui.js?v=210';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=210';
-import { narrationSync } from '../narration-sync.js?v=210';
-import { mountLessonOutro } from '../lesson-outro.js?v=210';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=210';
+} from '../lesson-kit.js?v=211';
+import { renderCanvasTip } from '../u4-ui.js?v=211';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=211';
+import { narrationSync } from '../narration-sync.js?v=211';
+import { mountLessonOutro } from '../lesson-outro.js?v=211';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=211';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -108,6 +108,16 @@ const CUE_TEXT = {
   pr2_a: '这里把整个发光圆环平均分成8份。',
   pr2_b: '你点亮了其中5份，这就是八分之五。',
   pr2_v1: '整个发光圆环被平均分成了8份，你点亮了其中5份，也就是八分之五。无论点亮的是哪5份，所占的比例都一样。',
+
+  ex1_left_full: '把一整块巧克力平均分成2份，每人得到其中1份。平均分成2份，分母写2；得到其中1份，分子写1。这就是二分之一。',
+  ex3_verify_all: '整个玻璃区域被平均分成了4份，所以分母是4。已经装好了其中3份，所以分子是3。三个四分之一，就是四分之三。这个分数读作四分之三。还剩最后一片玻璃，让我们帮工匠把它装好吧！现在有四个四分之一，正好是一个完整的整体。神殿的窗户终于装好啦！',
+  ex4_ok_full: '机器人的整条路线被平均分成了4段。它已经走过了其中3段，也就是全程的四分之三。还记得刚才装好3片玻璃时的样子吗？一个表示走过的路程，一个表示装好的玻璃面积。虽然是不同的事情，但都是平均分成4份，取其中3份。原来，同一个分数，可以表示不同生活场景中的数量关系。',
+  kn0_full: '甲和乙都分成了4份，但是甲的每一份大小不同，乙的每一份都一样大。只有平均分成4份，每一份才都是原来整体的四分之一。',
+  kn1_full: '整个图形被平均分成了5份，每一份都是整个图形的五分之一。蓝色部分有三个五分之一，三个五分之一，就是五分之三。即使这3份没有挨在一起，蓝色部分仍然占整个图形的五分之三。',
+  kn1_wrong_full: '整个图形被平均分成了5份，蓝色部分有三个五分之一。',
+  pr1_full: '甲平均分成了3份，蓝色部分占其中1份，所以是三分之一。乙虽然也分成了3个部分，但每个部分的大小不同。我们进一步把它分成一样大的小三角形。现在一共有9个一样大的小三角形。蓝色部分占其中1份，所以是九分之一。丙虽然是圆形，但它也被平均分成了3份，蓝色部分占其中1份，所以也是三分之一。图形的形状可以不同，大小也可以不同。关键在于它是否被平均分，以及涂色部分占了其中几份。',
+  pr3_full: '这个长方形虽然分成了4块，但每块大小不同。我们以蓝色小正方形的大小为标准，把整个长方形进一步平均分成8份。蓝色部分占其中1份，所以是八分之一。',
+  outro_full: 'Melody，你还记得我们以前是怎样数数的吗？一个一、两个一、三个一，三个一就是3。今天，我们认识了一种更小的计数单位，四分之一。一个四分之一，两个四分之一，三个四分之一，就是四分之三。你发现了吗？我们数数的方法没有变，只是换了一种计数单位。以前学过的除法，让我们学会了平均分。以前学习长度和面积，让我们懂得使用统一的单位进行测量。将来学习小数、分数运算和比例时，我们还会用到今天的发现。你又为自己的数学知识世界增添了一块重要的基石！',
 
   pr3_a: '这里虽然看起来有4块，但大小不一样，不能直接按4份来数。',
   pr3_b: '我们以蓝色小正方形的大小为一份，看看左边可以分成几份。',
@@ -212,6 +222,7 @@ function makeInitialLocal() {
     pr1AStripAnim: -1, // -1 | 0 | 1 | 2 | 10(blue only)
     pr1ADone: false,
     pr1BBandAnim: -1, // -1 | 0 | 1 | 2
+    pr1BGridStage: 0, // 0=none, 1=middle-row drawn, 2=all 9-triangle lines drawn
     pr1BShowGrid: false,
     pr1BSubTriAnim: -1, // -1 | 0..8
     pr1BTopHlAnim: false,
@@ -228,7 +239,11 @@ function makeInitialLocal() {
     // PR3: 藏起来的分数
     pr3Num: '',
     pr3Den: '',
-    pr3VerifyAnimStage: 0 // 0=none, 1=4 orig, 2=left 4, 3=top-right 2, 4=all 8 + 1/8
+    pr3VerifyAnimStage: 0, // 0=none, 1=orig4, 2=blueUnit, 3=subdiv8, 4=done
+    pr3LineStage: 0, // 0=none, 1=leftV, 2=leftV+leftH, 3=all 3 lines
+    pr3HlCellAnim: -1, // -1 | 0..7
+    pr3BlueGlowAnim: false,
+    pr3ShowAnsAnim: false
   };
 }
 
@@ -318,6 +333,18 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   const animState = { rafId: null, timers: [] };
   let outroCtrl = null;
   let replayFn = null;
+
+  // Proactively preload ALL active consolidated t07-l1 MP3s into RAM + SW cache for instant offline playback!
+  if (state.soundEnabled) {
+    narrationSync.preload([
+      'ex1_st1', 'ex1_left_full', 'ex1_st4', 'ex1_st5', 'ex1_st6', 'ex1_st7',
+      'ex2_wrong_a', 'ex2_right_b',
+      'ex3_enter', 'ex3_p1', 'ex3_p2', 'ex3_p3', 'ex3_err_den', 'ex3_err_num', 'ex3_verify_all',
+      'ex4_enter', 'ex4_paused', 'ex4_err_den', 'ex4_err_num', 'ex4_ok_full',
+      'kn0_full', 'kn1_2', 'kn1_full', 'kn1_wrong_full', 'kn3',
+      'pr1_full', 'pr2_v1', 'pr3_full', 'outro_full'
+    ].map((k) => T07_L1_AUDIO[k]?.url));
+  }
 
   // Support deep-link directly to outro (#t07-l1/8) or any lesson step (#t07-l1/0..7)
   const directJump = window.__OLYMPUS_DIRECT_STEP__;
@@ -583,15 +610,21 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const mustWait = ok && !local.explained[stepKey];
 
     if (ok) {
+      const blockedWait = mustWait && local.narrationMode === 'blocked';
       footerEl.innerHTML = `
         <div class="duo-footer-inner">
-          <button class="duo-cta-btn ${mustWait ? 'is-disabled' : 'is-ok'}" id="btn-duo-next" type="button" ${mustWait ? 'disabled' : ''}>
-            ${mustWait ? '正在讲解，请观察动画…' : '继续'}
+          <button class="duo-cta-btn ${blockedWait ? 'is-ready' : (mustWait ? 'is-disabled' : 'is-ok')}" id="btn-duo-next" type="button" ${mustWait && !blockedWait ? 'disabled' : ''}>
+            ${blockedWait ? '▶ 点击播放讲解' : (mustWait ? '正在讲解，请观察动画…' : '继续')}
           </button>
         </div>
       `;
       const btn = footerEl.querySelector('#btn-duo-next');
-      if (btn && !mustWait) {
+      if (btn && blockedWait) {
+        btn.addEventListener('click', () => {
+          audio.tap();
+          narrationSync.retryBlockedPlay();
+        });
+      } else if (btn && !mustWait) {
         btn.addEventListener('click', () => {
           audio.tap();
           onContinue();
@@ -720,11 +753,14 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       cues,
       soundEnabled: Boolean(state.soundEnabled),
       onStateChange: ({ mode, cue, notice }) => {
+        const prevMode = local.narrationMode;
         local.narrationMode = mode;
         local.narrationNotice = notice || '';
         if (cue) local.narrationSubtitle = cue.text;
         syncNarrationDOM();
-        if (mode === 'blocked') render();
+        if (prevMode !== mode && (mode === 'blocked' || mode === 'fallback' || mode === 'silent')) {
+          render();
+        }
       },
       onComplete: () => {
         local.narrationActive = false;
@@ -994,22 +1030,17 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       render();
       narrationSync.run({
         cues: [
-          cueObj('ex1_st2', {
-            postHoldMs: 120,
+          cueObj('ex1_left_full', {
+            postHoldMs: 180,
             onEnter: () => { local._ex1CutL = 0; local._ex1LeftHl = 'none'; render(); },
             subCues: [
               { atSec: 0.65, fn: () => { local._ex1CutL = 1; render(); } },
-              { atSec: 1.34, fn: () => { local._ex1CutL = 1; local._ex1LeftHl = 'all'; render(); } },
-              { atSec: 2.70, fn: () => { local._ex1CutL = 1; local._ex1LeftHl = 'one'; local._ex1ShowHalfLbl = true; render(); } }
-            ]
-          }),
-          cueObj('ex1_st3', {
-            postHoldMs: 220,
-            onEnter: () => { local._ex1CutL = 1; local._ex1LeftHl = 'one'; local._ex1ShowHalfLbl = true; local._ex1HalfPart = 1; render(); },
-            subCues: [
-              { atSec: 1.52, fn: () => { local._ex1HalfPart = 2; render(); } },
-              { atSec: 3.64, fn: () => { local._ex1HalfPart = 3; render(); } },
-              { atSec: 5.04, fn: () => { local._ex1HalfPart = 4; render(); } }
+              { atSec: 1.42, fn: () => { local._ex1CutL = 1; local._ex1LeftHl = 'all'; render(); } },
+              { atSec: 2.92, fn: () => { local._ex1CutL = 1; local._ex1LeftHl = 'one'; local._ex1ShowHalfLbl = true; render(); } },
+              { atSec: 4.80, fn: () => { local._ex1HalfPart = 1; render(); } },
+              { atSec: 6.28, fn: () => { local._ex1HalfPart = 2; render(); } },
+              { atSec: 8.62, fn: () => { local._ex1HalfPart = 3; render(); } },
+              { atSec: 10.50, fn: () => { local._ex1HalfPart = 4; render(); } }
             ]
           })
         ],
@@ -1304,8 +1335,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       const aS = local.ex2AnimA || 0;
       const bS = local.ex2AnimB || 0;
 
-      const cardA = mainEl.querySelector('#ex2-card-a');
-      const cardB = mainEl.querySelector('#ex2-card-b');
+      const cardA = container.querySelector('#ex2-card-a');
+      const cardB = container.querySelector('#ex2-card-b');
       if (cardA) {
         cardA.classList.toggle('is-wrong-anim', Boolean(local.ex2WrongAnim));
         cardA.classList.toggle('is-locked', Boolean(local.ex2WrongAnim || local.feedback?.ok || local.narrationActive));
@@ -1315,12 +1346,12 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         cardB.classList.toggle('is-locked', Boolean(local.ex2WrongAnim || local.feedback?.ok || local.narrationActive));
       }
 
-      const ap1 = mainEl.querySelector('#ex2-a-p1');
-      const ap2 = mainEl.querySelector('#ex2-a-p2');
-      const ap0r = mainEl.querySelector('#ex2-a-p0 rect');
-      const ap1r = mainEl.querySelector('#ex2-a-p1 rect');
-      const ap2r = mainEl.querySelector('#ex2-a-p2 rect');
-      const aEdges = mainEl.querySelector('#ex2-a-edges');
+      const ap1 = container.querySelector('#ex2-a-p1');
+      const ap2 = container.querySelector('#ex2-a-p2');
+      const ap0r = container.querySelector('#ex2-a-p0 rect');
+      const ap1r = container.querySelector('#ex2-a-p1 rect');
+      const ap2r = container.querySelector('#ex2-a-p2 rect');
+      const aEdges = container.querySelector('#ex2-a-edges');
       if (ap1) ap1.style.transform = `translateX(${aS >= 1 ? -21 : 0}px)`;
       if (ap2) ap2.style.transform = `translateX(${aS >= 2 ? -63 : 0}px)`;
       if (ap0r) ap0r.setAttribute('fill', aS >= 1 ? 'rgba(96,165,250,0.72)' : '#D9E9FA');
@@ -1328,17 +1359,17 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       if (ap2r) ap2r.setAttribute('fill', aS >= 2 ? 'rgba(186,214,247,0.68)' : '#D9E9FA');
       if (aEdges) aEdges.style.opacity = aS >= 2 ? '1' : '0';
 
-      const slotA = mainEl.querySelector('#ex2-slot-a');
+      const slotA = container.querySelector('#ex2-slot-a');
       if (slotA) {
         slotA.innerHTML = aS >= 2
           ? `<span class="f1-ex2-badge is-bad f1-fade-in">三份不一样大</span>`
           : `<div class="f1-ex2-radio-row"><span class="f1-ex2-radio" aria-hidden="true"></span></div>`;
       }
 
-      const bp1 = mainEl.querySelector('#ex2-b-p1');
-      const bp2 = mainEl.querySelector('#ex2-b-p2');
-      const bp0r = mainEl.querySelector('#ex2-b-p0-rect');
-      const bRing = mainEl.querySelector('#ex2-b-match-ring');
+      const bp1 = container.querySelector('#ex2-b-p1');
+      const bp2 = container.querySelector('#ex2-b-p2');
+      const bp0r = container.querySelector('#ex2-b-p0-rect');
+      const bRing = container.querySelector('#ex2-b-match-ring');
       if (bp1) bp1.style.transform = `translateX(${bS === 1 || bS === 2 ? -42 : 0}px)`;
       if (bp2) bp2.style.transform = `translateX(${bS === 2 ? -84 : 0}px)`;
       if (bp0r) {
@@ -1348,7 +1379,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       }
       if (bRing) bRing.style.opacity = bS === 2 ? '1' : '0';
 
-      const slotB = mainEl.querySelector('#ex2-slot-b');
+      const slotB = container.querySelector('#ex2-slot-b');
       if (slotB) {
         if (bS === 2) {
           slotB.innerHTML = `<span class="f1-ex2-badge is-good f1-fade-in">三份一样大</span>`;
@@ -1368,12 +1399,12 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         }
       }
 
-      const topBar = mainEl.querySelector('#ex2-top-bar');
+      const topBar = container.querySelector('#ex2-top-bar');
       if (topBar) topBar.style.display = 'flex';
     };
 
     // Clicking anywhere on card (paper OR radio) selects 甲 or 乙
-    mainEl.querySelectorAll('[data-pick]').forEach((card) => {
+    container.querySelectorAll('[data-pick]').forEach((card) => {
       const selectOpt = () => {
         if (locked || local.ex2WrongAnim || local.narrationActive) return;
         audio.tap();
@@ -1397,7 +1428,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       local.narrationActive = true;
       local.narrationMode = state.soundEnabled ? 'playing' : 'silent';
       // Update top bar & lock cards immediately while keeping SVG nodes alive for smooth CSS glide!
-      const topBar = mainEl.querySelector('#ex2-top-bar');
+      const topBar = container.querySelector('#ex2-top-bar');
       if (topBar) topBar.style.display = 'flex';
       const checkBtn = footerEl.querySelector('#btn-duo-check');
       if (checkBtn) {
@@ -1451,7 +1482,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       local.ex2AnimB = 0;
       local.narrationActive = true;
       local.narrationMode = state.soundEnabled ? 'playing' : 'silent';
-      const topBar = mainEl.querySelector('#ex2-top-bar');
+      const topBar = container.querySelector('#ex2-top-bar');
       if (topBar) {
         topBar.style.display = 'flex';
         const hint = topBar.querySelector('#ex2-bar-hint');
@@ -1713,7 +1744,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       ].map((k) => T07_L1_AUDIO[k]?.url));
     }
 
-    const canTapPane = !locked && !local.ex3TeachingAnim && cnt < 3 && (local.ex3ReadyToTap || cnt > 0 || local.narrationMode === 'blocked');
+    const canTapPane = !locked && !local.ex3TeachingAnim && cnt < 3;
     const activePaneIdx = canTapPane ? cnt : -1;
     const showInputArea = !locked && cnt === 3 && local.ex3ReadyForInput && !local.ex3TeachingAnim;
     const showExprBar = cnt >= 1;
@@ -1834,7 +1865,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const setPaneHl = (panes) => {
       local.ex3HlPanesAnim = panes;
       const set = new Set(panes);
-      mainEl.querySelectorAll('[data-hl-pane]').forEach((el) => {
+      container.querySelectorAll('[data-hl-pane]').forEach((el) => {
         const i = Number(el.getAttribute('data-hl-pane'));
         el.style.opacity = set.has(i) ? '1' : '0';
         if (i >= (local.ex3BonusInstalled ? 4 : (local.ex3Installed || 0))) {
@@ -1908,9 +1939,9 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       local.narrationActive = true;
 
       // For pane 2 & 3 (idx 1 & 2), update the window SVG and ONLY the counting digit in-place so "个 1/4" NEVER disappears!
-      if (idx >= 1 && mainEl.querySelector('#ex3-count-digit')) {
-        const host = mainEl.querySelector('#ex3-window-host');
-        const tip = mainEl.querySelector('#ex3-pane-tip');
+      if (idx >= 1 && container.querySelector('#ex3-count-digit')) {
+        const host = container.querySelector('#ex3-window-host');
+        const tip = container.querySelector('#ex3-pane-tip');
         if (tip) tip.remove();
         if (host) {
           host.innerHTML = renderTempleWindowSvg({
@@ -1923,7 +1954,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             windowGleam: false
           });
         }
-        const digitEl = mainEl.querySelector('#ex3-count-digit');
+        const digitEl = container.querySelector('#ex3-count-digit');
         if (digitEl) {
           digitEl.textContent = String(local.ex3Installed);
           digitEl.classList.remove('is-pop');
@@ -1932,8 +1963,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         }
       } else {
         // Pane 0: keep expression hidden until "四分之一" is spoken, so re-render window now with pane 0 installed
-        const host = mainEl.querySelector('#ex3-window-host');
-        const tip = mainEl.querySelector('#ex3-pane-tip');
+        const host = container.querySelector('#ex3-window-host');
+        const tip = container.querySelector('#ex3-pane-tip');
         if (tip) tip.remove();
         if (host) {
           host.innerHTML = renderTempleWindowSvg({
@@ -1959,9 +1990,9 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               fn: () => {
                 setPaneHl([0]);
                 // Reveal "1个 1/4" right on "四分之一"
-                if (!mainEl.querySelector('#ex3-expr-bar')) {
-                  const stage = mainEl.querySelector('.f1-ex3-stage');
-                  const winWrap = mainEl.querySelector('.f1-ex3-window-wrap');
+                if (!container.querySelector('#ex3-expr-bar')) {
+                  const stage = container.querySelector('.f1-ex3-stage');
+                  const winWrap = container.querySelector('.f1-ex3-window-wrap');
                   if (stage && winWrap) {
                     const bar = document.createElement('div');
                     bar.className = 'f1-ex3-expr-bar f1-fade-in';
@@ -2031,7 +2062,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       el.addEventListener('click', () => handlePaneInstall(Number(el.dataset.pane)));
     });
 
-    // Post-correct full automatic verification (Den -> Num -> Unit + 1.5s hold -> Bonus 4th pane -> Unlock 继续)
+    // Post-correct full automatic verification (ONE single continuous MP3 ex3_verify_all.mp3 — NEVER stops after 读作四分之三!)
     const startVerify = (isReplay = false) => {
       local.ex3BonusInstalled = false;
       local.ex3WindowGleamAnim = false;
@@ -2044,58 +2075,53 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         stepKey,
         isReplay,
         cues: [
-          cueObj('ex3_ok_den', {
-            postHoldMs: 220,
+          cueObj('ex3_verify_all', {
+            postHoldMs: 240,
             onEnter: () => { local.ex3VerifyAnimStage = 1; local.ex3HlPanesAnim = []; render(); },
-            subCues: makeSeqPaneSubCues(4, 0.16, 0.14)
-          }),
-          cueObj('ex3_ok_num', {
-            postHoldMs: 220,
-            onEnter: () => { local.ex3VerifyAnimStage = 2; local.ex3HlPanesAnim = []; render(); },
-            subCues: makeSeqPaneSubCues(3, 0.16, 0.16)
-          }),
-          cueObj('ex3_ok_unit', {
-            postHoldMs: 1500, // Explicit spec: hold final 3/4 result ~1.5s before 4th-pane bonus!
-            onEnter: () => { local.ex3VerifyAnimStage = 3; local.ex3HlPanesAnim = [0, 1, 2]; render(); },
             subCues: [
-              { ratio: 0.55, fn: () => setPaneHl([]) }
-            ]
-          }),
-          cueObj('ex3_bonus_1', {
-            postHoldMs: 200,
-            onEnter: () => {
-              local.ex3VerifyAnimStage = 4;
-              local.ex3HlPanesAnim = [];
-              render();
-            },
-            subCues: [
+              // Den 4: 0.09..4.32s
+              { atSec: 0.65, fn: () => setPaneHl([0]) },
+              { atSec: 1.05, fn: () => setPaneHl([1]) },
+              { atSec: 1.48, fn: () => setPaneHl([2]) },
+              { atSec: 1.92, fn: () => setPaneHl([3]) },
+              { atSec: 2.35, fn: () => setPaneHl([0, 1, 2, 3]) },
+              // Num 3: 4.84..7.62s
+              { atSec: 4.82, fn: () => { local.ex3VerifyAnimStage = 2; local.ex3HlPanesAnim = []; render(); } },
+              { atSec: 5.12, fn: () => setPaneHl([0]) },
+              { atSec: 5.52, fn: () => setPaneHl([1]) },
+              { atSec: 5.92, fn: () => setPaneHl([2]) },
+              { atSec: 6.38, fn: () => setPaneHl([0, 1, 2]) },
+              // 3个 1/4 = 3/4 读作四分之三: 8.12..13.56s + built-in 1.15s hold!
+              { atSec: 8.10, fn: () => { local.ex3VerifyAnimStage = 3; local.ex3HlPanesAnim = [0, 1, 2]; render(); } },
+              { atSec: 11.20, fn: () => setPaneHl([]) },
+              // Bonus 4th pane starts seamlessly inside the SAME MP3 at 14.16s!
+              { atSec: 14.16, fn: () => { local.ex3VerifyAnimStage = 4; local.ex3HlPanesAnim = []; render(); } },
               {
-                ratio: 0.45,
+                atSec: 16.25,
                 fn: () => {
                   local.ex3BonusInstalled = true;
                   local.ex3JustInstalledAnim = 3;
                   local.ex3WindowGleamAnim = true;
                   render();
                 }
-              }
-            ]
-          }),
-          cueObj('ex3_bonus_2', {
-            postHoldMs: 260,
-            onEnter: () => {
-              local.ex3BonusInstalled = true;
-              local.ex3JustInstalledAnim = -1;
-              local.ex3WindowGleamAnim = false;
-              local.ex3HlPanesAnim = [];
-              render();
-            },
-            subCues: [
-              { ratio: 0.12, fn: () => setPaneHl([0]) },
-              { ratio: 0.22, fn: () => setPaneHl([1]) },
-              { ratio: 0.32, fn: () => setPaneHl([2]) },
-              { ratio: 0.42, fn: () => setPaneHl([3]) },
-              { ratio: 0.56, fn: () => setPaneHl([0, 1, 2, 3]) },
-              { ratio: 0.78, fn: () => setPaneHl([]) }
+              },
+              // "现在有四个四分之一，正好是一个完整的整体。神殿的窗户终于装好啦！" (18.13..24.58s)
+              {
+                atSec: 18.10,
+                fn: () => {
+                  local.ex3BonusInstalled = true;
+                  local.ex3JustInstalledAnim = -1;
+                  local.ex3WindowGleamAnim = false;
+                  local.ex3HlPanesAnim = [];
+                  render();
+                }
+              },
+              { atSec: 18.70, fn: () => setPaneHl([0]) },
+              { atSec: 19.25, fn: () => setPaneHl([1]) },
+              { atSec: 19.80, fn: () => setPaneHl([2]) },
+              { atSec: 20.35, fn: () => setPaneHl([3]) },
+              { atSec: 21.05, fn: () => setPaneHl([0, 1, 2, 3]) },
+              { atSec: 22.40, fn: () => setPaneHl([]) }
             ]
           })
         ],
@@ -2391,7 +2417,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const setSegHl = (segs) => {
       local.ex4HlSegsAnim = segs;
       const set = new Set(segs);
-      mainEl.querySelectorAll('[data-hl-seg]').forEach((el) => {
+      container.querySelectorAll('[data-hl-seg]').forEach((el) => {
         const i = Number(el.getAttribute('data-hl-seg'));
         el.style.opacity = set.has(i) ? '0.44' : '0';
       });
@@ -2399,7 +2425,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const setWinHl = (panes) => {
       local.ex4HlWinPanesAnim = panes;
       const set = new Set(panes);
-      mainEl.querySelectorAll('[data-hl-pane]').forEach((el) => {
+      container.querySelectorAll('[data-hl-pane]').forEach((el) => {
         const i = Number(el.getAttribute('data-hl-pane'));
         el.style.opacity = set.has(i) ? '1' : '0';
         if (i >= 3) el.setAttribute('fill', set.has(i) ? 'rgba(251,191,36,0.16)' : 'none');
@@ -2407,8 +2433,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     };
     const setGroupHl = (which) => {
       local.ex4GroupHlAnim = which;
-      mainEl.querySelector('#ex4-route-box')?.classList.toggle('is-group-hl', which === 'route');
-      mainEl.querySelector('#ex4-win-box')?.classList.toggle('is-group-hl', which === 'window');
+      container.querySelector('#ex4-route-box')?.classList.toggle('is-group-hl', which === 'route');
+      container.querySelector('#ex4-win-box')?.classList.toggle('is-group-hl', which === 'window');
     };
 
     const playGuideCue = (cueId) => {
@@ -2497,7 +2523,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       });
     }
 
-    // 6-cue synchronized post-correct verification & transfer comparison
+    // Single continuous synchronized post-correct verification & transfer comparison (ex4_ok_full.mp3)
     const startVerify = (isReplay = false) => {
       local.ex4VerifyAnimStage = 1;
       local.ex4HlSegsAnim = [];
@@ -2509,73 +2535,61 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         stepKey,
         isReplay,
         cues: [
-          // 1. 机器人的整条路线被平均分成了4段。
-          cueObj('ex4_ok_1', {
-            postHoldMs: 180,
+          cueObj('ex4_ok_full', {
+            postHoldMs: 240,
             onEnter: () => { local.ex4VerifyAnimStage = 1; setSegHl([]); },
             subCues: [
-              { ratio: 0.22, fn: () => setSegHl([0]) },
-              { ratio: 0.38, fn: () => setSegHl([1]) },
-              { ratio: 0.54, fn: () => setSegHl([2]) },
-              { ratio: 0.70, fn: () => setSegHl([3]) },
-              { ratio: 0.86, fn: () => setSegHl([0, 1, 2, 3]) }
+              // 1. 4 segments (0.10..3.07s)
+              { atSec: 0.65, fn: () => setSegHl([0]) },
+              { atSec: 1.15, fn: () => setSegHl([1]) },
+              { atSec: 1.65, fn: () => setSegHl([2]) },
+              { atSec: 2.15, fn: () => setSegHl([3]) },
+              { atSec: 2.60, fn: () => setSegHl([0, 1, 2, 3]) },
+              // 2. 3 segments -> 3/4 (3.58..7.29s)
+              { atSec: 3.56, fn: () => { local.ex4VerifyAnimStage = 2; local.ex4HlSegsAnim = []; render(); } },
+              { atSec: 4.05, fn: () => setSegHl([0]) },
+              { atSec: 4.50, fn: () => setSegHl([1]) },
+              { atSec: 4.95, fn: () => setSegHl([2]) },
+              { atSec: 5.58, fn: () => setSegHl([0, 1, 2]) },
+              // 3. Recall 3-pane temple window (7.82..10.50s)
+              {
+                atSec: 7.80,
+                fn: () => {
+                  local.ex4VerifyAnimStage = 3;
+                  local.ex4HlSegsAnim = [];
+                  local.ex4HlWinPanesAnim = [];
+                  render();
+                }
+              },
+              // 4. Route vs Window group highlight (11.01..14.56s)
+              { atSec: 11.00, fn: () => { local.ex4VerifyAnimStage = 4; setGroupHl('route'); } },
+              { atSec: 12.70, fn: () => setGroupHl('window') },
+              { atSec: 14.55, fn: () => setGroupHl('') },
+              // 5. Shared structure: 平均分成4份，取其中3份 (15.09..19.52s)
+              {
+                atSec: 15.08,
+                fn: () => {
+                  local.ex4VerifyAnimStage = 5;
+                  local.ex4GroupHlAnim = '';
+                  local.ex4HlSegsAnim = [];
+                  local.ex4HlWinPanesAnim = [];
+                  render();
+                }
+              },
+              { atSec: 17.16, fn: () => { setSegHl([0, 1, 2, 3]); setWinHl([0, 1, 2, 3]); } },
+              { atSec: 18.54, fn: () => { setSegHl([0, 1, 2]); setWinHl([0, 1, 2]); } },
+              // 6. Final summary hold (20.04..25.34s)
+              {
+                atSec: 20.04,
+                fn: () => {
+                  local.ex4VerifyAnimStage = 6;
+                  local.ex4HlSegsAnim = [];
+                  local.ex4HlWinPanesAnim = [];
+                  local.ex4GroupHlAnim = '';
+                  render();
+                }
+              }
             ]
-          }),
-          // 2. 它已经走过了其中3段，也就是全程的四分之三。
-          cueObj('ex4_ok_2', {
-            postHoldMs: 220,
-            onEnter: () => { local.ex4VerifyAnimStage = 2; local.ex4HlSegsAnim = []; render(); },
-            subCues: [
-              { ratio: 0.14, fn: () => setSegHl([0]) },
-              { ratio: 0.28, fn: () => setSegHl([1]) },
-              { ratio: 0.42, fn: () => setSegHl([2]) },
-              { ratio: 0.58, fn: () => setSegHl([0, 1, 2]) }
-            ]
-          }),
-          // 3. 还记得刚才装好3片玻璃时的样子吗？
-          cueObj('ex4_ok_3', {
-            postHoldMs: 220,
-            onEnter: () => {
-              local.ex4VerifyAnimStage = 3;
-              local.ex4HlSegsAnim = [];
-              local.ex4HlWinPanesAnim = [];
-              render();
-            }
-          }),
-          // 4. 一个表示走过的路程，一个表示装好的玻璃面积。
-          cueObj('ex4_ok_4', {
-            postHoldMs: 200,
-            onEnter: () => { local.ex4VerifyAnimStage = 4; setGroupHl('route'); },
-            subCues: [
-              { ratio: 0.50, fn: () => setGroupHl('window') },
-              { ratio: 0.92, fn: () => setGroupHl('') }
-            ]
-          }),
-          // 5. 虽然是不同的事情，但都是平均分成4份，取其中3份。
-          cueObj('ex4_ok_5', {
-            postHoldMs: 240,
-            onEnter: () => {
-              local.ex4VerifyAnimStage = 5;
-              local.ex4GroupHlAnim = '';
-              local.ex4HlSegsAnim = [];
-              local.ex4HlWinPanesAnim = [];
-              render();
-            },
-            subCues: [
-              { ratio: 0.40, fn: () => { setSegHl([0, 1, 2, 3]); setWinHl([0, 1, 2, 3]); } },
-              { ratio: 0.72, fn: () => { setSegHl([0, 1, 2]); setWinHl([0, 1, 2]); } }
-            ]
-          }),
-          // 6. 原来，同一个分数，可以表示不同生活场景中的数量关系。
-          cueObj('ex4_ok_6', {
-            postHoldMs: 320,
-            onEnter: () => {
-              local.ex4VerifyAnimStage = 6;
-              local.ex4HlSegsAnim = [];
-              local.ex4HlWinPanesAnim = [];
-              local.ex4GroupHlAnim = '';
-              render();
-            }
           })
         ],
         onVisualStep: (st) => {
@@ -2938,7 +2952,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       const aOvFills = ['rgba(59,130,246,0.72)', 'rgba(96,165,250,0.72)', 'rgba(147,197,253,0.68)', 'rgba(186,214,247,0.68)'];
 
       [0, 1, 2, 3].forEach((idx) => {
-        const ga = mainEl.querySelector(`#kn0-a-${idx}`);
+        const ga = container.querySelector(`#kn0-a-${idx}`);
         if (ga) {
           ga.style.transform = `translateX(${aDx[idx]}px)`;
           const r = ga.querySelector('rect');
@@ -2949,7 +2963,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             r.setAttribute('stroke-width', isHl ? '2.4' : '1.5');
           }
         }
-        const gb = mainEl.querySelector(`#kn0-b-${idx}`);
+        const gb = container.querySelector(`#kn0-b-${idx}`);
         if (gb) {
           gb.style.transform = `translateX(${bDx[idx]}px)`;
           const r = gb.querySelector('rect');
@@ -2963,11 +2977,11 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           }
         }
       });
-      const aEdges = mainEl.querySelector('#kn0-a-edges');
+      const aEdges = container.querySelector('#kn0-a-edges');
       if (aEdges) aEdges.style.opacity = ovA >= 2 ? '1' : '0';
-      const bMatch = mainEl.querySelector('#kn0-b-match');
+      const bMatch = container.querySelector('#kn0-b-match');
       if (bMatch) bMatch.style.opacity = (ovB >= 2 && restB === 0) ? '1' : '0';
-      const bFrac = mainEl.querySelector('#kn0-b-frac');
+      const bFrac = container.querySelector('#kn0-b-frac');
       if (bFrac) bFrac.style.opacity = restB >= 2 ? '1' : '0';
     };
 
@@ -2982,7 +2996,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       const glowBlue = local.kn1GlowBlueAnim;
 
       [0, 1, 2, 3, 4].forEach((i) => {
-        const rect = mainEl.querySelector(`#kn1-cell-${i}`);
+        const rect = container.querySelector(`#kn1-cell-${i}`);
         const isBlue = blueIdx.has(i);
         const isSeqHl = hlPart === i;
         const blueOrder = blueSeq.indexOf(i);
@@ -2994,10 +3008,10 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           rect.setAttribute('stroke-width', (isSeqHl || isActiveGlow) ? '2.8' : '1.6');
           rect.style.filter = glowBlue && isBlue ? 'drop-shadow(0 0 5px rgba(59,130,246,0.55))' : '';
         }
-        const unitEl = mainEl.querySelector(`#kn1-unit-${i}`);
+        const unitEl = container.querySelector(`#kn1-unit-${i}`);
         if (unitEl) unitEl.style.opacity = showUnits ? '1' : '0';
       });
-      const formulaSlot = mainEl.querySelector('#kn1-formula-slot');
+      const formulaSlot = container.querySelector('#kn1-formula-slot');
       if (formulaSlot) {
         if (countN > 0 || showEq) {
           formulaSlot.classList.remove('is-empty');
@@ -3032,7 +3046,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         if (guidedOnly) {
           return [
             cueObj('kn1_2', {
-              postHoldMs: 550,
+              postHoldMs: 360,
               onEnter: () => {
                 local.kn0HlPartAnim = -1;
                 local.kn0OverlapAAnim = 1;
@@ -3044,39 +3058,29 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             })
           ];
         }
+        // Single seamless MP3 kn0_full (10.69s)
         return [
-          cueObj('kn1_1', {
-            postHoldMs: 320,
+          cueObj('kn0_full', {
+            postHoldMs: 280,
             onEnter: () => { local.kn0HlPartAnim = 0; syncKn0InPlace(); },
             subCues: [
-              { atSec: 0.35, fn: () => { local.kn0HlPartAnim = 1; syncKn0InPlace(); } },
-              { atSec: 0.65, fn: () => { local.kn0HlPartAnim = 2; syncKn0InPlace(); } },
-              { atSec: 0.95, fn: () => { local.kn0HlPartAnim = 3; syncKn0InPlace(); } },
-              { atSec: 1.25, fn: () => { local.kn0HlPartAnim = 4; syncKn0InPlace(); } },
-              { atSec: 1.52, fn: () => { local.kn0HlPartAnim = 5; syncKn0InPlace(); } },
-              { atSec: 1.78, fn: () => { local.kn0HlPartAnim = 6; syncKn0InPlace(); } },
-              { atSec: 2.05, fn: () => { local.kn0HlPartAnim = 7; syncKn0InPlace(); } }
-            ]
-          }),
-          cueObj('kn1_2', {
-            postHoldMs: 420,
-            onEnter: () => { local.kn0HlPartAnim = -1; local.kn0OverlapAAnim = 1; syncKn0InPlace(); },
-            subCues: [
-              { atSec: 1.05, fn: () => { local.kn0OverlapAAnim = 2; syncKn0InPlace(); } }
-            ]
-          }),
-          cueObj('kn1_3', {
-            postHoldMs: 420,
-            onEnter: () => { local.kn0OverlapBAnim = 1; syncKn0InPlace(); },
-            subCues: [
-              { atSec: 0.92, fn: () => { local.kn0OverlapBAnim = 2; syncKn0InPlace(); } }
-            ]
-          }),
-          cueObj('kn1_4', {
-            postHoldMs: 550,
-            onEnter: () => { local.kn0RestoreBAnim = 1; syncKn0InPlace(); },
-            subCues: [
-              { atSec: 1.85, fn: () => { local.kn0RestoreBAnim = 2; syncKn0InPlace(); } }
+              // 甲和乙都分成了4份 (0.09..1.69s)
+              { atSec: 0.25, fn: () => { local.kn0HlPartAnim = 1; syncKn0InPlace(); } },
+              { atSec: 0.45, fn: () => { local.kn0HlPartAnim = 2; syncKn0InPlace(); } },
+              { atSec: 0.65, fn: () => { local.kn0HlPartAnim = 3; syncKn0InPlace(); } },
+              { atSec: 0.85, fn: () => { local.kn0HlPartAnim = 4; syncKn0InPlace(); } },
+              { atSec: 1.08, fn: () => { local.kn0HlPartAnim = 5; syncKn0InPlace(); } },
+              { atSec: 1.30, fn: () => { local.kn0HlPartAnim = 6; syncKn0InPlace(); } },
+              { atSec: 1.52, fn: () => { local.kn0HlPartAnim = 7; syncKn0InPlace(); } },
+              // 但是甲的每一份大小不同 (2.02..3.78s)
+              { atSec: 2.00, fn: () => { local.kn0HlPartAnim = -1; local.kn0OverlapAAnim = 1; syncKn0InPlace(); } },
+              { atSec: 2.95, fn: () => { local.kn0OverlapAAnim = 2; syncKn0InPlace(); } },
+              // 乙的每一份都一样大 (3.96..5.33s)
+              { atSec: 3.95, fn: () => { local.kn0OverlapBAnim = 1; syncKn0InPlace(); } },
+              { atSec: 4.65, fn: () => { local.kn0OverlapBAnim = 2; syncKn0InPlace(); } },
+              // 只有平均分成4份，每一份才都是原来整体的四分之一 (5.83..10.15s)
+              { atSec: 5.82, fn: () => { local.kn0RestoreBAnim = 1; syncKn0InPlace(); } },
+              { atSec: 7.62, fn: () => { local.kn0RestoreBAnim = 2; syncKn0InPlace(); } }
             ]
           })
         ];
@@ -3084,59 +3088,42 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       if (sub === 1) {
         if (guidedOnly) {
           return [
-            cueObj('kn2_1', {
-              postHoldMs: 320,
+            cueObj('kn1_wrong_full', {
+              postHoldMs: 360,
               onEnter: () => { local.kn1HlPartAnim = 0; syncKn1InPlace(); },
               subCues: [
-                { atSec: 0.48, fn: () => { local.kn1HlPartAnim = 1; syncKn1InPlace(); } },
-                { atSec: 0.96, fn: () => { local.kn1HlPartAnim = 2; syncKn1InPlace(); } },
-                { atSec: 1.44, fn: () => { local.kn1HlPartAnim = 3; syncKn1InPlace(); } },
-                { atSec: 1.92, fn: () => { local.kn1HlPartAnim = 4; syncKn1InPlace(); } }
-              ]
-            }),
-            cueObj('kn2_3', {
-              postHoldMs: 480,
-              onEnter: () => { local.kn1HlPartAnim = -1; local.kn1CountAnim = 1; syncKn1InPlace(); },
-              subCues: [
-                { atSec: 0.85, fn: () => { local.kn1CountAnim = 2; syncKn1InPlace(); } },
-                { atSec: 1.45, fn: () => { local.kn1CountAnim = 3; syncKn1InPlace(); } }
+                { atSec: 0.42, fn: () => { local.kn1HlPartAnim = 1; syncKn1InPlace(); } },
+                { atSec: 0.82, fn: () => { local.kn1HlPartAnim = 2; syncKn1InPlace(); } },
+                { atSec: 1.24, fn: () => { local.kn1HlPartAnim = 3; syncKn1InPlace(); } },
+                { atSec: 1.66, fn: () => { local.kn1HlPartAnim = 4; syncKn1InPlace(); } },
+                { atSec: 2.62, fn: () => { local.kn1HlPartAnim = -1; local.kn1CountAnim = 1; syncKn1InPlace(); } },
+                { atSec: 3.35, fn: () => { local.kn1CountAnim = 2; syncKn1InPlace(); } },
+                { atSec: 3.95, fn: () => { local.kn1CountAnim = 3; syncKn1InPlace(); } }
               ]
             })
           ];
         }
+        // Single seamless MP3 kn1_full (16.29s)
         return [
-          cueObj('kn2_1', {
-            postHoldMs: 320,
+          cueObj('kn1_full', {
+            postHoldMs: 280,
             onEnter: () => { local.kn1HlPartAnim = 0; syncKn1InPlace(); },
             subCues: [
-              { atSec: 0.45, fn: () => { local.kn1HlPartAnim = 1; syncKn1InPlace(); } },
-              { atSec: 0.90, fn: () => { local.kn1HlPartAnim = 2; syncKn1InPlace(); } },
-              { atSec: 1.35, fn: () => { local.kn1HlPartAnim = 3; syncKn1InPlace(); } },
-              { atSec: 1.80, fn: () => { local.kn1HlPartAnim = 4; syncKn1InPlace(); } }
-            ]
-          }),
-          cueObj('kn2_2', {
-            postHoldMs: 340,
-            onEnter: () => { local.kn1HlPartAnim = -1; local.kn1ShowUnitsAnim = true; syncKn1InPlace(); }
-          }),
-          cueObj('kn2_3', {
-            postHoldMs: 360,
-            onEnter: () => { local.kn1CountAnim = 1; syncKn1InPlace(); },
-            subCues: [
-              { atSec: 0.85, fn: () => { local.kn1CountAnim = 2; syncKn1InPlace(); } },
-              { atSec: 1.48, fn: () => { local.kn1CountAnim = 3; syncKn1InPlace(); } }
-            ]
-          }),
-          cueObj('kn2_4', {
-            postHoldMs: 400,
-            subCues: [
-              { atSec: 1.45, fn: () => { local.kn1ShowEqAnim = true; syncKn1InPlace(); } }
-            ]
-          }),
-          cueObj('kn2_5', {
-            postHoldMs: 550,
-            subCues: [
-              { atSec: 0.55, fn: () => { local.kn1GlowBlueAnim = true; syncKn1InPlace(); } }
+              // 整个图形被平均分成了5份 (0.09..2.33s)
+              { atSec: 0.44, fn: () => { local.kn1HlPartAnim = 1; syncKn1InPlace(); } },
+              { atSec: 0.86, fn: () => { local.kn1HlPartAnim = 2; syncKn1InPlace(); } },
+              { atSec: 1.28, fn: () => { local.kn1HlPartAnim = 3; syncKn1InPlace(); } },
+              { atSec: 1.72, fn: () => { local.kn1HlPartAnim = 4; syncKn1InPlace(); } },
+              // 每一份都是整个图形的五分之一 (2.69..4.99s)
+              { atSec: 2.68, fn: () => { local.kn1HlPartAnim = -1; local.kn1ShowUnitsAnim = true; syncKn1InPlace(); } },
+              // 蓝色部分有三个五分之一 (5.51..7.60s)
+              { atSec: 5.50, fn: () => { local.kn1CountAnim = 1; syncKn1InPlace(); } },
+              { atSec: 6.20, fn: () => { local.kn1CountAnim = 2; syncKn1InPlace(); } },
+              { atSec: 6.85, fn: () => { local.kn1CountAnim = 3; syncKn1InPlace(); } },
+              // 三个五分之一，就是五分之三 (7.89..10.06s)
+              { atSec: 9.02, fn: () => { local.kn1ShowEqAnim = true; syncKn1InPlace(); } },
+              // 即使这3份没有挨在一起，蓝色部分仍然占整个图形的五分之三 (10.56..15.75s)
+              { atSec: 11.00, fn: () => { local.kn1GlowBlueAnim = true; syncKn1InPlace(); } }
             ]
           })
         ];
@@ -3144,7 +3131,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       // KN2 (3/3): fraction reading 5/8
       return [
         cueObj('kn3', {
-          postHoldMs: 550,
+          postHoldMs: 280,
           onEnter: () => { local.knVerifyAnimStage = 1; render(); },
           subCues: [
             { ratio: 0.42, fn: () => { local.knVerifyAnimStage = 2; render(); } },
@@ -3238,15 +3225,18 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const ok = Boolean(local.feedback?.ok);
     const mustWait = ok && !local.explained[stepKey];
     if (ok) {
+      const blockedWait = mustWait && local.narrationMode === 'blocked';
       footerEl.innerHTML = `
         <div class="duo-footer-inner">
-          <button class="duo-cta-btn ${mustWait ? 'is-disabled' : 'is-ok'}" id="btn-duo-next" type="button" ${mustWait ? 'disabled' : ''}>
-            ${mustWait ? '正在讲解，请观察动画…' : '继续'}
+          <button class="duo-cta-btn ${blockedWait ? 'is-ready' : (mustWait ? 'is-disabled' : 'is-ok')}" id="btn-duo-next" type="button" ${mustWait && !blockedWait ? 'disabled' : ''}>
+            ${blockedWait ? '▶ 点击播放讲解' : (mustWait ? '正在讲解，请观察动画…' : '继续')}
           </button>
         </div>
       `;
       const btn = footerEl.querySelector('#btn-duo-next');
-      if (btn && !mustWait) {
+      if (btn && blockedWait) {
+        btn.addEventListener('click', () => { audio.tap(); narrationSync.retryBlockedPlay(); });
+      } else if (btn && !mustWait) {
         btn.addEventListener('click', () => {
           audio.tap();
           cleanupActive();
@@ -3333,7 +3323,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const aDone = local.pr1ADone || doneFinal;
     const bDone = local.pr1BDone || doneFinal;
     const cDone = local.pr1CDone || doneFinal;
-    const bGrid = local.pr1BShowGrid || doneFinal;
+    const bGridStage = doneFinal ? 2 : (local.pr1BGridStage || 0);
     const activeCard = local.pr1ActiveCardAnim;
 
     const showVoicePill = locked || local.narrationActive || local.narrationMode === 'blocked';
@@ -3421,12 +3411,16 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
                   stroke-width="${local.pr1BSubTriAnim === sIdx || (local.pr1BTopHlAnim && sIdx === 0) ? 2.4 : 0}"/>
               `).join('')}
 
-              <!-- Smoothly drawn 4 diagonal subdivision lines (animate ONLY when drawing live, stay crisp static when done!) -->
-              <g id="pr1-b-grid" style="display:${bGrid ? 'inline' : 'none'};" stroke="#1E4E8C" stroke-width="1.35">
-                <line class="${doneFinal ? '' : 'f1-tri-subdiv-line'}" x1="${p10[0].toFixed(2)}" y1="${p10[1].toFixed(2)}" x2="${p12[0].toFixed(2)}" y2="${p12[1].toFixed(2)}"/>
-                <line class="${doneFinal ? '' : 'f1-tri-subdiv-line'}" style="${doneFinal ? '' : 'animation-delay:0.12s'}" x1="${p20[0].toFixed(2)}" y1="${p20[1].toFixed(2)}" x2="${p21[0].toFixed(2)}" y2="${p21[1].toFixed(2)}"/>
-                <line class="${doneFinal ? '' : 'f1-tri-subdiv-line'}" style="${doneFinal ? '' : 'animation-delay:0.24s'}" x1="${p01[0].toFixed(2)}" y1="${p01[1].toFixed(2)}" x2="${p21[0].toFixed(2)}" y2="${p21[1].toFixed(2)}"/>
-                <line class="${doneFinal ? '' : 'f1-tri-subdiv-line'}" style="${doneFinal ? '' : 'animation-delay:0.36s'}" x1="${p02[0].toFixed(2)}" y1="${p02[1].toFixed(2)}" x2="${p12[0].toFixed(2)}" y2="${p12[1].toFixed(2)}"/>
+              <!-- Progressive 2-stage diagonal subdivision lines (ALWAYS in DOM for reliable iOS/WeChat CSS transitions!) -->
+              <!-- Stage 1 (middle row): p10->p11 and p01->p11 -->
+              <!-- Stage 2 (bottom row): p20->p21, p11->p21, p11->p12, p02->p12 -->
+              <g id="pr1-b-grid" stroke="#1E4E8C" stroke-width="1.35">
+                <line class="f1-tri-sub-line ${bGridStage >= 1 ? 'is-drawn' : ''}" data-tri-row="mid" x1="${p10[0].toFixed(2)}" y1="${p10[1].toFixed(2)}" x2="${p11[0].toFixed(2)}" y2="${p11[1].toFixed(2)}"/>
+                <line class="f1-tri-sub-line ${bGridStage >= 1 ? 'is-drawn' : ''}" data-tri-row="mid" style="transition-delay:0.18s" x1="${p01[0].toFixed(2)}" y1="${p01[1].toFixed(2)}" x2="${p11[0].toFixed(2)}" y2="${p11[1].toFixed(2)}"/>
+                <line class="f1-tri-sub-line ${bGridStage >= 2 ? 'is-drawn' : ''}" data-tri-row="bot" x1="${p20[0].toFixed(2)}" y1="${p20[1].toFixed(2)}" x2="${p21[0].toFixed(2)}" y2="${p21[1].toFixed(2)}"/>
+                <line class="f1-tri-sub-line ${bGridStage >= 2 ? 'is-drawn' : ''}" data-tri-row="bot" style="transition-delay:0.12s" x1="${p11[0].toFixed(2)}" y1="${p11[1].toFixed(2)}" x2="${p21[0].toFixed(2)}" y2="${p21[1].toFixed(2)}"/>
+                <line class="f1-tri-sub-line ${bGridStage >= 2 ? 'is-drawn' : ''}" data-tri-row="bot" style="transition-delay:0.24s" x1="${p11[0].toFixed(2)}" y1="${p11[1].toFixed(2)}" x2="${p12[0].toFixed(2)}" y2="${p12[1].toFixed(2)}"/>
+                <line class="f1-tri-sub-line ${bGridStage >= 2 ? 'is-drawn' : ''}" data-tri-row="bot" style="transition-delay:0.36s" x1="${p02[0].toFixed(2)}" y1="${p02[1].toFixed(2)}" x2="${p12[0].toFixed(2)}" y2="${p12[1].toFixed(2)}"/>
               </g>
 
               <!-- Original 2 horizontal lines & outer triangle border ALWAYS preserved -->
@@ -3473,7 +3467,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     // Smooth IN-PLACE DOM updater for PR1 sequential animations (keeps SVG nodes intact for 60fps CSS transitions!)
     const syncPr1InPlace = () => {
       ['甲', '乙', '丙'].forEach((opt) => {
-        const card = mainEl.querySelector(`#pr1-card-${opt}`);
+        const card = container.querySelector(`#pr1-card-${opt}`);
         if (!card) return;
         card.classList.toggle('is-verifying-now', local.pr1ActiveCardAnim === opt);
         if (opt === '甲') card.classList.toggle('is-verified-ok', local.pr1ADone);
@@ -3483,7 +3477,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
 
       // 甲 strips
       [0, 1, 2].forEach((i) => {
-        const r = mainEl.querySelector(`#pr1-a-s${i}`);
+        const r = container.querySelector(`#pr1-a-s${i}`);
         if (!r) return;
         const isBlue = i === 0;
         const isHl = local.pr1AStripAnim === i || (local.pr1AStripAnim === 10 && isBlue);
@@ -3491,7 +3485,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         r.setAttribute('stroke', isHl ? '#F59E0B' : '#1E3557');
         r.setAttribute('stroke-width', isHl ? '2.8' : '1.6');
       });
-      const badgeA = mainEl.querySelector('#pr1-badge-甲');
+      const badgeA = container.querySelector('#pr1-badge-甲');
       if (badgeA && local.pr1ADone && !badgeA.children.length) {
         badgeA.innerHTML = `<span class="f1-pr1-res-badge is-ok f1-fade-in">✓ ${renderFracDisplay(1, 3, { size: 'xs' })}</span>`;
       } else if (badgeA && !local.pr1ADone) {
@@ -3500,37 +3494,33 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
 
       // 乙 bands, grid, 9 sub-triangles, top highlight
       [0, 1, 2].forEach((bIdx) => {
-        const el = mainEl.querySelector(`#pr1-b-band-${bIdx}`);
+        const el = container.querySelector(`#pr1-b-band-${bIdx}`);
         if (!el) return;
         const isHl = local.pr1BBandAnim === bIdx;
         el.setAttribute('fill', bIdx === 0 ? '#3B82F6' : (isHl ? '#FEF3C7' : 'transparent'));
         el.setAttribute('stroke', isHl ? '#F59E0B' : 'none');
         el.setAttribute('stroke-width', isHl ? '2.4' : '0');
       });
-      const gridEl = mainEl.querySelector('#pr1-b-grid');
+      const gridEl = container.querySelector('#pr1-b-grid');
       if (gridEl) {
-        const wasHidden = gridEl.style.display === 'none';
-        gridEl.style.display = local.pr1BShowGrid ? 'inline' : 'none';
-        if (wasHidden && local.pr1BShowGrid) {
-          // Retrigger smooth stroke-dashoffset draw animation
-          gridEl.querySelectorAll('.f1-tri-subdiv-line').forEach((ln) => {
-            ln.style.animation = 'none';
-            void ln.getBoundingClientRect();
-            ln.style.animation = '';
-          });
-        }
+        gridEl.querySelectorAll('[data-tri-row="mid"]').forEach((ln) => {
+          ln.classList.toggle('is-drawn', local.pr1BGridStage >= 1);
+        });
+        gridEl.querySelectorAll('[data-tri-row="bot"]').forEach((ln) => {
+          ln.classList.toggle('is-drawn', local.pr1BGridStage >= 2);
+        });
       }
       for (let sIdx = 0; sIdx < 9; sIdx++) {
-        const el = mainEl.querySelector(`#pr1-b-sub-${sIdx}`);
+        const el = container.querySelector(`#pr1-b-sub-${sIdx}`);
         if (!el) continue;
         const isHl = local.pr1BSubTriAnim === sIdx;
         el.setAttribute('fill', sIdx === 0 ? '#3B82F6' : (isHl ? '#FDE68A' : 'transparent'));
         el.setAttribute('stroke', isHl ? '#F59E0B' : 'none');
         el.setAttribute('stroke-width', isHl ? '2.2' : '0');
       }
-      const topRing = mainEl.querySelector('#pr1-b-top-ring');
+      const topRing = container.querySelector('#pr1-b-top-ring');
       if (topRing) topRing.style.opacity = local.pr1BTopHlAnim ? '1' : '0';
-      const badgeB = mainEl.querySelector('#pr1-badge-乙');
+      const badgeB = container.querySelector('#pr1-badge-乙');
       if (badgeB && local.pr1BDone && !badgeB.children.length) {
         badgeB.innerHTML = `<span class="f1-pr1-res-badge is-no f1-fade-in">✕ ${renderFracDisplay(1, 9, { size: 'xs' })}</span>`;
       } else if (badgeB && !local.pr1BDone) {
@@ -3538,17 +3528,17 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       }
 
       // 丙 rotating translucent overlay & original sector highlight
-      const rotG = mainEl.querySelector('#pr1-c-rot');
+      const rotG = container.querySelector('#pr1-c-rot');
       if (rotG) {
         rotG.style.opacity = local.pr1CRotShowAnim ? '1' : '0';
         rotG.style.transform = `rotate(${local.pr1CRotDegAnim}deg)`;
       }
-      const cs0 = mainEl.querySelector('#pr1-c-s0');
+      const cs0 = container.querySelector('#pr1-c-s0');
       if (cs0) {
         cs0.setAttribute('stroke', local.pr1CHlOrigAnim ? '#F59E0B' : '#1E3557');
         cs0.setAttribute('stroke-width', local.pr1CHlOrigAnim ? '2.8' : '1.6');
       }
-      const badgeC = mainEl.querySelector('#pr1-badge-丙');
+      const badgeC = container.querySelector('#pr1-badge-丙');
       if (badgeC && local.pr1CDone && !badgeC.children.length) {
         badgeC.innerHTML = `<span class="f1-pr1-res-badge is-ok f1-fade-in">✓ ${renderFracDisplay(1, 3, { size: 'xs' })}</span>`;
       } else if (badgeC && !local.pr1CDone) {
@@ -3581,6 +3571,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       local.pr1AStripAnim = -1;
       local.pr1ADone = false;
       local.pr1BBandAnim = -1;
+      local.pr1BGridStage = 0;
       local.pr1BShowGrid = false;
       local.pr1BSubTriAnim = -1;
       local.pr1BTopHlAnim = false;
@@ -3599,84 +3590,90 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         stepKey,
         isReplay,
         cues: [
-          // 1. 甲 strictly first
-          cueObj('pr1_v1', {
-            postHoldMs: 360,
+          // ONE single seamless MP3 pr1_full (35.88s): 甲 -> 乙(原图→中层分割→底层分割→9等分→1/9保留) -> 丙(旋转重合→1/3) -> 总结
+          cueObj('pr1_full', {
+            postHoldMs: 280,
             onEnter: () => {
               local.pr1ActiveCardAnim = '甲';
               local.pr1AStripAnim = 0;
               syncPr1InPlace();
             },
             subCues: [
+              // 1. 甲 (0.10..5.12s)
               { atSec: 0.62, fn: () => { local.pr1AStripAnim = 1; syncPr1InPlace(); } },
               { atSec: 1.12, fn: () => { local.pr1AStripAnim = 2; syncPr1InPlace(); } },
               { atSec: 1.94, fn: () => { local.pr1AStripAnim = 10; syncPr1InPlace(); } },
-              { atSec: 4.35, fn: () => { local.pr1ADone = true; syncPr1InPlace(); } }
+              { atSec: 4.35, fn: () => { local.pr1ADone = true; syncPr1InPlace(); } },
+
+              // 2. 乙 (5.65..19.27s): 原图观察 (5.65..9.35s) -> 中层分割 (9.95s) -> 底层分割 (11.05s) -> 9小三角形依次亮 (13.10..15.35s) -> 1/9保留 (18.55s)
+              {
+                atSec: 5.64,
+                fn: () => {
+                  local.pr1AStripAnim = -1;
+                  local.pr1ActiveCardAnim = '乙';
+                  local.pr1BBandAnim = 0;
+                  syncPr1InPlace();
+                }
+              },
+              { atSec: 6.42, fn: () => { local.pr1BBandAnim = 1; syncPr1InPlace(); } },
+              { atSec: 7.10, fn: () => { local.pr1BBandAnim = 2; syncPr1InPlace(); } },
+              {
+                atSec: 9.88,
+                fn: () => {
+                  local.pr1BBandAnim = -1;
+                  local.pr1BGridStage = 1; // Middle-row subdivision lines draw first!
+                  local.pr1BShowGrid = true;
+                  syncPr1InPlace();
+                }
+              },
+              {
+                atSec: 11.00,
+                fn: () => {
+                  local.pr1BGridStage = 2; // Bottom-row subdivision lines draw smoothly -> 9 equal small triangles!
+                  syncPr1InPlace();
+                }
+              },
+              // Count all 9 congruent small equilateral triangles sequentially during "现在一共有9个一样大的小三角形" (13.08..15.6s)
+              ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((sIdx) => ({
+                atSec: 13.15 + sIdx * 0.24,
+                fn: () => { local.pr1BSubTriAnim = sIdx; syncPr1InPlace(); }
+              })),
+              // "蓝色部分占其中1份，所以是九分之一" (16.12..19.27s)
+              {
+                atSec: 16.12,
+                fn: () => {
+                  local.pr1BSubTriAnim = -1;
+                  local.pr1BTopHlAnim = true;
+                  syncPr1InPlace();
+                }
+              },
+              { atSec: 18.52, fn: () => { local.pr1BDone = true; syncPr1InPlace(); } },
+
+              // 3. 丙 (19.80..26.72s) — 乙's 9-triangle subdivision & ✕ 1/9 stay permanently visible!
+              {
+                atSec: 19.80,
+                fn: () => {
+                  local.pr1BTopHlAnim = false;
+                  local.pr1ActiveCardAnim = '丙';
+                  syncPr1InPlace();
+                }
+              },
+              { atSec: 21.36, fn: () => { local.pr1CRotShowAnim = true; local.pr1CRotDegAnim = 0; syncPr1InPlace(); } },
+              { atSec: 21.62, fn: () => { local.pr1CRotDegAnim = 120; syncPr1InPlace(); } },
+              { atSec: 22.58, fn: () => { local.pr1CRotDegAnim = 240; syncPr1InPlace(); } },
+              { atSec: 23.40, fn: () => { local.pr1CRotShowAnim = false; local.pr1CHlOrigAnim = true; syncPr1InPlace(); } },
+              { atSec: 25.95, fn: () => { local.pr1CDone = true; syncPr1InPlace(); } },
+
+              // 4. Summary across all 3 verified shapes (27.25..35.88s)
+              {
+                atSec: 27.24,
+                fn: () => {
+                  local.pr1CHlOrigAnim = false;
+                  local.pr1ActiveCardAnim = '';
+                  syncPr1InPlace();
+                }
+              }
             ]
-          }),
-          // 2. 乙 strictly second (4 cues: 3 unequal bands -> draw 9 sub-triangles -> count 1..9 -> 1/9)
-          cueObj('pr1_v2a', {
-            postHoldMs: 260,
-            onEnter: () => {
-              local.pr1AStripAnim = -1;
-              local.pr1ActiveCardAnim = '乙';
-              local.pr1BBandAnim = 0;
-              syncPr1InPlace();
-            },
-            subCues: [
-              { atSec: 0.92, fn: () => { local.pr1BBandAnim = 1; syncPr1InPlace(); } },
-              { atSec: 1.55, fn: () => { local.pr1BBandAnim = 2; syncPr1InPlace(); } }
-            ]
-          }),
-          cueObj('pr1_v2b', {
-            postHoldMs: 280,
-            onEnter: () => { local.pr1BBandAnim = -1; syncPr1InPlace(); },
-            subCues: [
-              { atSec: 0.65, fn: () => { local.pr1BShowGrid = true; syncPr1InPlace(); } }
-            ]
-          }),
-          cueObj('pr1_v2c', {
-            postHoldMs: 280,
-            subCues: [0, 1, 2, 3, 4, 5, 6, 7, 8].map((sIdx) => ({
-              atSec: 1.38 + sIdx * 0.23,
-              fn: () => { local.pr1BSubTriAnim = sIdx; syncPr1InPlace(); }
-            }))
-          }),
-          cueObj('pr1_v2d', {
-            postHoldMs: 380,
-            onEnter: () => {
-              local.pr1BSubTriAnim = -1;
-              local.pr1BTopHlAnim = true;
-              syncPr1InPlace();
-            },
-            subCues: [
-              { atSec: 3.29, fn: () => { local.pr1BDone = true; syncPr1InPlace(); } }
-            ]
-          }),
-          // 3. 丙 strictly third (rotating translucent sector +120° -> +240° -> original blue -> 1/3)
-          cueObj('pr1_v3', {
-            postHoldMs: 380,
-            onEnter: () => {
-              local.pr1BTopHlAnim = false;
-              local.pr1ActiveCardAnim = '丙';
-              syncPr1InPlace();
-            },
-            subCues: [
-              { atSec: 1.65, fn: () => { local.pr1CRotShowAnim = true; local.pr1CRotDegAnim = 0; syncPr1InPlace(); } },
-              { atSec: 1.90, fn: () => { local.pr1CRotDegAnim = 120; syncPr1InPlace(); } },
-              { atSec: 2.95, fn: () => { local.pr1CRotDegAnim = 240; syncPr1InPlace(); } },
-              { atSec: 3.85, fn: () => { local.pr1CRotShowAnim = false; local.pr1CHlOrigAnim = true; syncPr1InPlace(); } },
-              { atSec: 6.28, fn: () => { local.pr1CDone = true; syncPr1InPlace(); } }
-            ]
-          }),
-          // 4. Summary across all 3 verified shapes
-          cueObj('pr1_v4', {
-            postHoldMs: 520,
-            onEnter: () => {
-              local.pr1CHlOrigAnim = false;
-              local.pr1ActiveCardAnim = '';
-              syncPr1InPlace();
-            }
           })
         ]
       });
@@ -3692,6 +3689,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         local.feedback = { ok: true, head: '回答正确！', msg: '' };
         if (local.explained[stepKey]) {
           local.pr1ADone = true;
+          local.pr1BGridStage = 2;
           local.pr1BShowGrid = true;
           local.pr1BDone = true;
           local.pr1CDone = true;
@@ -3717,15 +3715,18 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const ok = Boolean(local.feedback?.ok);
     const mustWait = ok && !local.explained[stepKey];
     if (ok) {
+      const blockedWait = mustWait && local.narrationMode === 'blocked';
       footerEl.innerHTML = `
         <div class="duo-footer-inner">
-          <button class="duo-cta-btn ${mustWait ? 'is-disabled' : 'is-ok'}" id="btn-duo-next" type="button" ${mustWait ? 'disabled' : ''}>
-            ${mustWait ? '正在讲解，请观察动画…' : '继续'}
+          <button class="duo-cta-btn ${blockedWait ? 'is-ready' : (mustWait ? 'is-disabled' : 'is-ok')}" id="btn-duo-next" type="button" ${mustWait && !blockedWait ? 'disabled' : ''}>
+            ${blockedWait ? '▶ 点击播放讲解' : (mustWait ? '正在讲解，请观察动画…' : '继续')}
           </button>
         </div>
       `;
       const btn = footerEl.querySelector('#btn-duo-next');
-      if (btn && !mustWait) {
+      if (btn && blockedWait) {
+        btn.addEventListener('click', () => { audio.tap(); narrationSync.retryBlockedPlay(); });
+      } else if (btn && !mustWait) {
         btn.addEventListener('click', () => {
           audio.tap();
           session.advanceNext();
@@ -3964,15 +3965,18 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const ok = Boolean(local.feedback?.ok);
     const mustWait = ok && !local.explained[stepKey];
     if (ok) {
+      const blockedWait = mustWait && local.narrationMode === 'blocked';
       footerEl.innerHTML = `
         <div class="duo-footer-inner">
-          <button class="duo-cta-btn ${mustWait ? 'is-disabled' : 'is-ok'}" id="btn-duo-next" type="button" ${mustWait ? 'disabled' : ''}>
-            ${mustWait ? '正在讲解，请观察动画…' : '继续'}
+          <button class="duo-cta-btn ${blockedWait ? 'is-ready' : (mustWait ? 'is-disabled' : 'is-ok')}" id="btn-duo-next" type="button" ${mustWait && !blockedWait ? 'disabled' : ''}>
+            ${blockedWait ? '▶ 点击播放讲解' : (mustWait ? '正在讲解，请观察动画…' : '继续')}
           </button>
         </div>
       `;
       const btn = footerEl.querySelector('#btn-duo-next');
-      if (btn && !mustWait) {
+      if (btn && blockedWait) {
+        btn.addEventListener('click', () => { audio.tap(); narrationSync.retryBlockedPlay(); });
+      } else if (btn && !mustWait) {
         btn.addEventListener('click', () => {
           audio.tap();
           session.advanceNext();
@@ -3996,89 +4000,152 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   }
 
   /* ==========================================================================
-     STEP 7 — 做练习 3/3｜藏起来的分数 ★★★ (§11)
+     STEP 7 — ③ 做练习 3/3｜藏起来的分数 ★★★
+     统一页面结构：题干（上）→ 图形（中，答对后原图补齐8等分）→ 分数填写框（下）→ 检查（底）
+     删除：神祇头像文字卡片、底部大面积绿色卡片；统一右上角语音/重听入口
      ========================================================================== */
   function renderStep7(mainEl, footerEl) {
     const stepKey = 'pr3';
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
-    const vStage = local.pr3VerifyAnimStage;
+    const doneFinal = locked && !local.narrationActive && Boolean(local.explained[stepKey]);
+    const lineStage = doneFinal ? 3 : (local.pr3LineStage || 0);
+    const hlCell = doneFinal ? -1 : (local.pr3HlCellAnim ?? -1);
+    const blueGlow = doneFinal ? true : Boolean(local.pr3BlueGlowAnim);
+    const showAns = doneFinal ? true : Boolean(local.pr3ShowAnsAnim);
 
-    // Exact 4u x 2u, u=48 -> W=192, H=96 at x0=64, y0=20
-    const x0 = 64, y0 = 20, u = 48;
+    if (state.soundEnabled) {
+      narrationSync.preload([T07_L1_AUDIO.pr3_full?.url]);
+    }
+
+    const showVoicePill = locked || local.narrationActive || local.narrationMode === 'blocked';
+    const voicePillInner = local.narrationMode === 'playing'
+      ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
+      : (local.narrationMode === 'blocked'
+        ? '<span>▶ 点击播放讲解</span>'
+        : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
+          ? '<span>图示讲解中</span>'
+          : '<span>↺ 重听</span>'));
+    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+
+    const statusChipHtml = locked
+      ? `<span class="f1-ok-chip">✓ 回答正确！</span>`
+      : (local.feedback && !local.feedback.ok
+        ? `<span class="f1-wrong-chip">${local.feedback.msg}</span>`
+        : `<span class="f1-stage-hint-chip">观察图形，写出分数</span>`);
+
+    // Exact 4u x 2u, u=52 -> W=208, H=104 centered at x0=56, y0=14 in viewBox 0 0 320 132
+    const x0 = 56, y0 = 14, u = 52;
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">蓝色部分占整个长方形的几分之几？</h1>
 
-      <div class="f1-ans-card">
-        <div class="f1-ans-row-center">
-          ${renderFracInput('pr3Num', 'pr3Den', local.pr3Num, local.pr3Den, {
-            activeKey: local.activeBlankKey,
-            locked,
-            checked,
-            numOk: parsePosInt(local.pr3Num) === 1,
-            denOk: parsePosInt(local.pr3Den) === 8
-          })}
+      <div class="f1-stage-card f1-pr3-stage">
+        <div class="f1-stage-mini-bar">
+          ${statusChipHtml}
+          <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''} ${local.narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制" style="visibility:${showVoicePill ? 'visible' : 'hidden'};">
+            ${voicePillInner}
+          </button>
         </div>
-      </div>
 
-      <div class="f1-stage-card">
         <div class="cr-canvas-plain">
-          <svg class="f1-svg" viewBox="0 0 320 144" role="img" aria-label="藏起来的分数长方形图">
+          <svg class="f1-svg" id="pr3-svg" viewBox="0 0 320 132" role="img" aria-label="藏起来的分数：大长方形中蓝色小正方形占八分之一">
             <!-- Base whole rectangle -->
             <rect x="${x0}" y="${y0}" width="${4 * u}" height="${2 * u}" fill="#F8F3E6" stroke="#1E3557" stroke-width="2"/>
-            <!-- Blue cell: bottom-right-left [2u,3u]x[u,2u] -->
-            <rect x="${x0 + 2 * u}" y="${y0 + u}" width="${u}" height="${u}" fill="#3B82F6"/>
 
-            <!-- Post-check P3B: split left 2u x 2u into 4 equal u x u squares -->
-            ${locked && vStage >= 2 ? `
-              <g stroke="#2563EB" stroke-width="1.5">
-                <line x1="${x0 + u}" y1="${y0}" x2="${x0 + u}" y2="${y0 + 2 * u}"/>
-                <line x1="${x0}" y1="${y0 + u}" x2="${x0 + 2 * u}" y2="${y0 + u}"/>
-              </g>
-            ` : ''}
+            <!-- 8 equal cell highlight overlays (for sequential counting 1..8) -->
+            ${[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => {
+              const r = Math.floor(idx / 4), c = idx % 4;
+              const isBlue = r === 1 && c === 2;
+              const isHl = hlCell === idx;
+              return `
+                <rect id="pr3-cell-${idx}" x="${x0 + c * u}" y="${y0 + r * u}" width="${u}" height="${u}"
+                  fill="${isBlue ? '#3B82F6' : (isHl ? '#FEF3C7' : 'transparent')}"
+                  stroke="${isHl ? '#F59E0B' : 'none'}"
+                  stroke-width="${isHl ? 2.6 : 0}"/>
+              `;
+            }).join('')}
 
-            <!-- Post-check P3C: split top-right 2u x u into 2 equal u x u squares -->
-            ${locked && vStage >= 3 ? `
-              <line x1="${x0 + 3 * u}" y1="${y0}" x2="${x0 + 3 * u}" y2="${y0 + u}" stroke="#2563EB" stroke-width="1.5"/>
-            ` : ''}
+            <!-- Progressive 3 subdivision lines (ALWAYS in DOM for smooth CSS stroke-dashoffset draw!) -->
+            <line id="pr3-ln-1" class="f1-pr3-sub-line ${lineStage >= 1 ? 'is-drawn' : ''}" x1="${x0 + u}" y1="${y0}" x2="${x0 + u}" y2="${y0 + 2 * u}" stroke="#1E4E8C" stroke-width="1.6"/>
+            <line id="pr3-ln-2" class="f1-pr3-sub-line ${lineStage >= 2 ? 'is-drawn' : ''}" x1="${x0}" y1="${y0 + u}" x2="${x0 + 2 * u}" y2="${y0 + u}" stroke="#1E4E8C" stroke-width="1.6"/>
+            <line id="pr3-ln-3" class="f1-pr3-sub-line ${lineStage >= 3 ? 'is-drawn' : ''}" x1="${x0 + 3 * u}" y1="${y0}" x2="${x0 + 3 * u}" y2="${y0 + u}" stroke="#1E4E8C" stroke-width="1.6"/>
 
             <!-- Original 3 solid lines ALWAYS thicker & preserved -->
-            <line x1="${x0 + 2 * u}" y1="${y0}" x2="${x0 + 2 * u}" y2="${y0 + 2 * u}" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="2"/>
-            <line x1="${x0 + 2 * u}" y1="${y0 + u}" x2="${x0 + 4 * u}" y2="${y0 + u}" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="2"/>
-            <line x1="${x0 + 3 * u}" y1="${y0 + u}" x2="${x0 + 3 * u}" y2="${y0 + 2 * u}" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="2"/>
-            <rect x="${x0}" y="${y0}" width="${4 * u}" height="${2 * u}" fill="none" stroke="${vStage === 1 ? '#F59E0B' : '#1E3557'}" stroke-width="2"/>
+            <g id="pr3-orig-lines" stroke="${local.pr3VerifyAnimStage === 1 ? '#D97706' : '#1E3557'}" stroke-width="2.1">
+              <line x1="${x0 + 2 * u}" y1="${y0}" x2="${x0 + 2 * u}" y2="${y0 + 2 * u}"/>
+              <line x1="${x0 + 2 * u}" y1="${y0 + u}" x2="${x0 + 4 * u}" y2="${y0 + u}"/>
+              <line x1="${x0 + 3 * u}" y1="${y0 + u}" x2="${x0 + 3 * u}" y2="${y0 + 2 * u}"/>
+              <rect x="${x0}" y="${y0}" width="${4 * u}" height="${2 * u}" fill="none"/>
+            </g>
 
-            <!-- P3D: 8 equal cells counted (outline only, non-blue stay unfilled!) + 1/8 conclusion -->
-            ${locked && vStage >= 4 ? `
-              <g>
-                ${[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => {
-                  const r = Math.floor(idx / 4), c = idx % 4;
-                  const isBlue = r === 1 && c === 2;
-                  return `<text x="${x0 + c * u + u / 2}" y="${y0 + r * u + u / 2}" text-anchor="middle" dominant-baseline="central" font-size="11.5" font-weight="800" fill="${isBlue ? '#FFFFFF' : '#475569'}">${idx + 1}</text>`;
-                }).join('')}
-                <rect x="${x0 + 2 * u}" y="${y0 + u}" width="${u}" height="${u}" fill="none" stroke="#F59E0B" stroke-width="2.6"/>
-                <text x="160" y="134" text-anchor="middle" font-size="12" font-weight="900" fill="#1E4E8C">共 8 个一样大的小正方形，蓝色占 1 份 → 1/8</text>
-              </g>
-            ` : ''}
+            <!-- Blue unit-square golden highlight ring -->
+            <rect id="pr3-blue-ring" x="${x0 + 2 * u}" y="${y0 + u}" width="${u}" height="${u}" fill="none" stroke="#F59E0B" stroke-width="3"
+              style="opacity:${blueGlow ? 1 : 0};transition:opacity 0.25s ease;"/>
           </svg>
         </div>
 
-        ${renderSubtitleStripHtml('')}
+        <div class="f1-pr3-result-row" id="pr3-res-row" style="display:${showAns ? 'flex' : 'none'};">
+          <span>平均分成 8 份，蓝色占 1 份 →</span>
+          ${renderFracDisplay(1, 8, { size: 'md', hlNum: true, hlDen: true })}
+        </div>
+
+        ${showSilentFallback ? `<div class="f1-silent-caption" id="f1-sub-text">${local.narrationSubtitle}</div>` : ''}
       </div>
 
-      ${!locked ? renderCollapsibleHint(Boolean(local.hintsOpen[7]), '先看蓝色小正方形的大小，想一想左边的正方形和右上角的长方形里，各能装下几个这样的小正方形？') : ''}
+      <!-- Fraction input card STRICTLY BELOW the graphic! -->
+      <div class="f1-pr3-input-card">
+        ${renderFracInput('pr3Num', 'pr3Den', local.pr3Num, local.pr3Den, {
+          activeKey: local.activeBlankKey,
+          locked,
+          checked,
+          numOk: parsePosInt(local.pr3Num) === 1,
+          denOk: parsePosInt(local.pr3Den) === 8
+        })}
+      </div>
 
-      ${renderInFlowFeedbackHtml(stepKey)}
+      ${!locked ? renderCollapsibleHint(Boolean(local.hintsOpen[7]), '以蓝色小正方形的大小为标准，想想左边的正方形和右上角的长方形里，各能装下几个这样的小正方形？') : ''}
     `;
 
-    mainEl.querySelector('#btn-step-hint')?.addEventListener('click', () => {
+    // Smooth IN-PLACE updater for PR3 (keeps SVG lines in DOM so stroke-dashoffset draws smoothly at 60fps!)
+    const syncPr3InPlace = () => {
+      const origG = container.querySelector('#pr3-orig-lines');
+      if (origG) origG.setAttribute('stroke', local.pr3VerifyAnimStage === 1 ? '#D97706' : '#1E3557');
+      container.querySelector('#pr3-ln-1')?.classList.toggle('is-drawn', local.pr3LineStage >= 1);
+      container.querySelector('#pr3-ln-2')?.classList.toggle('is-drawn', local.pr3LineStage >= 2);
+      container.querySelector('#pr3-ln-3')?.classList.toggle('is-drawn', local.pr3LineStage >= 3);
+      for (let idx = 0; idx < 8; idx++) {
+        const el = container.querySelector(`#pr3-cell-${idx}`);
+        if (!el) continue;
+        const r = Math.floor(idx / 4), c = idx % 4;
+        const isBlue = r === 1 && c === 2;
+        const isHl = local.pr3HlCellAnim === idx;
+        el.setAttribute('fill', isBlue ? '#3B82F6' : (isHl ? '#FEF3C7' : 'transparent'));
+        el.setAttribute('stroke', isHl ? '#F59E0B' : 'none');
+        el.setAttribute('stroke-width', isHl ? '2.6' : '0');
+      }
+      const ring = container.querySelector('#pr3-blue-ring');
+      if (ring) ring.style.opacity = local.pr3BlueGlowAnim ? '1' : '0';
+      const resRow = container.querySelector('#pr3-res-row');
+      if (resRow) resRow.style.display = local.pr3ShowAnsAnim ? 'flex' : 'none';
+    };
+
+    container.querySelector('#btn-step-hint')?.addEventListener('click', () => {
       audio.tap();
       local.hintsOpen[7] = true;
       render();
     });
 
+    const resetPr3Anim = () => {
+      local.pr3VerifyAnimStage = 0;
+      local.pr3LineStage = 0;
+      local.pr3HlCellAnim = -1;
+      local.pr3BlueGlowAnim = false;
+      local.pr3ShowAnsAnim = false;
+    };
+
     const startVerify = (isReplay = false) => {
+      resetPr3Anim();
       local.pr3VerifyAnimStage = 1;
       render();
       runMandatoryVerification({
@@ -4086,10 +4153,53 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         stepKey,
         isReplay,
         cues: [
-          cueObj('pr3_a', { postHoldMs: 550, onEnter: () => { local.pr3VerifyAnimStage = 1; render(); } }),
-          cueObj('pr3_b', { postHoldMs: 650, onEnter: () => { local.pr3VerifyAnimStage = 2; render(); } }),
-          cueObj('pr3_c', { postHoldMs: 650, onEnter: () => { local.pr3VerifyAnimStage = 3; render(); } }),
-          cueObj('pr3_d', { postHoldMs: 750, onEnter: () => { local.pr3VerifyAnimStage = 4; render(); } })
+          // ONE single seamless MP3 pr3_full (14.28s):
+          // "这个长方形虽然分成了4块，但每块大小不同。(0.10..3.88) 我们以蓝色小正方形的大小为标准，(4.38..6.90)
+          //  把整个长方形进一步平均分成8份。(7.21..10.10) 蓝色部分占其中1份，所以是八分之一。(10.59..13.75)"
+          cueObj('pr3_full', {
+            postHoldMs: 280,
+            onEnter: () => {
+              local.pr3VerifyAnimStage = 1;
+              syncPr3InPlace();
+            },
+            subCues: [
+              // Highlight blue square as the measuring standard
+              {
+                atSec: 4.38,
+                fn: () => {
+                  local.pr3VerifyAnimStage = 2;
+                  local.pr3BlueGlowAnim = true;
+                  syncPr3InPlace();
+                }
+              },
+              // Progressively draw the 3 new subdivision lines on the SAME rectangle!
+              { atSec: 7.20, fn: () => { local.pr3VerifyAnimStage = 3; local.pr3BlueGlowAnim = false; local.pr3LineStage = 1; syncPr3InPlace(); } },
+              { atSec: 7.95, fn: () => { local.pr3LineStage = 2; syncPr3InPlace(); } },
+              { atSec: 8.65, fn: () => { local.pr3LineStage = 3; syncPr3InPlace(); } },
+              // Sequentially highlight all 8 equal small squares (9.20..10.45s)
+              ...[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => ({
+                atSec: 9.20 + idx * 0.16,
+                fn: () => { local.pr3HlCellAnim = idx; syncPr3InPlace(); }
+              })),
+              // Blue square glows + 1/8 conclusion appears (10.59..13.75s)
+              {
+                atSec: 10.59,
+                fn: () => {
+                  local.pr3HlCellAnim = -1;
+                  local.pr3BlueGlowAnim = true;
+                  syncPr3InPlace();
+                }
+              },
+              {
+                atSec: 12.80,
+                fn: () => {
+                  local.pr3VerifyAnimStage = 4;
+                  local.pr3ShowAnsAnim = true;
+                  syncPr3InPlace();
+                }
+              }
+            ]
+          })
         ]
       });
     };
@@ -4103,9 +4213,12 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       if (n === 1 && d === 8) {
         audio.correct();
         recordFirstAttempt(7, true);
-        local.feedback = { ok: true, head: '回答正确！', msg: '先平均分成相同大小的份，再数整体有几份、涂色占几份。' };
+        local.feedback = { ok: true, head: '回答正确！', msg: '' };
         if (local.explained[stepKey]) {
           local.pr3VerifyAnimStage = 4;
+          local.pr3LineStage = 3;
+          local.pr3BlueGlowAnim = true;
+          local.pr3ShowAnsAnim = true;
           finalizeStepDone(7);
           render();
         } else {
@@ -4115,8 +4228,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         audio.gentleWrong();
         recordFirstAttempt(7, false);
         const msg = (n === 1 && d === 4)
-          ? '虽然看见4块，但它们并不一样大。试着想想，整个图形可以分成几个和蓝色部分一样大的小块？'
-          : '找出与蓝色小正方形一样大的份，再数整个长方形一共有几份。';
+          ? '这4块大小不同哦，想想整个图形能分成几个蓝色小正方形？'
+          : '先找和蓝色一样大的份，再数整个长方形一共有几份';
         local.feedback = { ok: false, head: '再仔细想想', msg };
         render();
       }
@@ -4129,19 +4242,47 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     );
     bindVoiceControls(mainEl);
 
-    const ready = parsePosInt(local.pr3Num) !== null && parsePosInt(local.pr3Den) !== null;
-    renderMinimalFooter(footerEl, {
-      stepKey,
-      ready,
-      missingMsg: '填写分子和分母后点击检查',
-      onCheck: doCheck,
-      onContinue: () => session.advanceNext(), // triggers onVictory -> enterOutro()
-      onRetry: () => { local.feedback = null; render(); }
-    });
+    // Clean footer: on wrong answer allow direct re-edit & 检查 without blocking graphic
+    footerEl.className = 'duo-footer f1-minimal-footer';
+    const ok = Boolean(local.feedback?.ok);
+    const mustWait = ok && !local.explained[stepKey];
+    if (ok) {
+      const blockedWait = mustWait && local.narrationMode === 'blocked';
+      footerEl.innerHTML = `
+        <div class="duo-footer-inner">
+          <button class="duo-cta-btn ${blockedWait ? 'is-ready' : (mustWait ? 'is-disabled' : 'is-ok')}" id="btn-duo-next" type="button" ${mustWait && !blockedWait ? 'disabled' : ''}>
+            ${blockedWait ? '▶ 点击播放讲解' : (mustWait ? '正在讲解，请观察动画…' : '继续')}
+          </button>
+        </div>
+      `;
+      const btn = footerEl.querySelector('#btn-duo-next');
+      if (btn && blockedWait) {
+        btn.addEventListener('click', () => { audio.tap(); narrationSync.retryBlockedPlay(); });
+      } else if (btn && !mustWait) {
+        btn.addEventListener('click', () => {
+          audio.tap();
+          session.advanceNext(); // triggers onVictory -> enterOutro()
+        });
+      }
+    } else {
+      const ready = parsePosInt(local.pr3Num) !== null && parsePosInt(local.pr3Den) !== null;
+      footerEl.innerHTML = `
+        <div class="duo-footer-inner">
+          <button class="duo-cta-btn ${ready ? 'is-ready' : 'is-disabled'}" id="btn-duo-check" type="button" ${ready ? '' : 'disabled'}>检查</button>
+        </div>
+      `;
+      const btn = footerEl.querySelector('#btn-duo-check');
+      if (btn && ready) {
+        btn.addEventListener('click', () => {
+          if (local.narrationActive) return;
+          doCheck();
+        });
+      }
+    }
   }
 
   /* ==========================================================================
-     OUTRO — 最终课后小结｜四幕可视化数学微动画（无头像区、无字幕框、无复杂网状图）
+     OUTRO — 最终课后小结｜四幕可视化数学微动画（单条无缝语音 outro_full.mp3）
      ========================================================================== */
   function renderOutroScene() {
     if (outroCtrl) {
@@ -4159,50 +4300,12 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       alreadyCompletedOnce: Boolean(local.outroCompletedOnce),
       finishLabel: '完成本课',
       futures: ['小数', '分数运算', '比例'],
-      cues: [
-        {
-          id: 'outro_m1',
-          text: `${name}，你还记得我们以前是怎样数数的吗？一个一、两个一、三个一，三个一就是3。`,
-          audioUrl: T07_L1_AUDIO.outro_m1?.url || '',
-          dur: T07_L1_AUDIO.outro_m1?.dur || 7.80
-        },
-        {
-          id: 'outro_m2a',
-          text: '今天，我们认识了一种更小的计数单位，四分之一。',
-          audioUrl: T07_L1_AUDIO.outro_m2a?.url || '',
-          dur: T07_L1_AUDIO.outro_m2a?.dur || 4.54
-        },
-        {
-          id: 'outro_m2b',
-          text: '一个四分之一，两个四分之一，三个四分之一，就是四分之三。',
-          audioUrl: T07_L1_AUDIO.outro_m2b?.url || '',
-          dur: T07_L1_AUDIO.outro_m2b?.dur || 5.42
-        },
-        {
-          id: 'outro_m2c',
-          text: '你发现了吗？我们数数的方法没有变，只是换了一种计数单位。',
-          audioUrl: T07_L1_AUDIO.outro_m2c?.url || '',
-          dur: T07_L1_AUDIO.outro_m2c?.dur || 5.50
-        },
-        {
-          id: 'outro_m3a',
-          text: '以前学过的除法，让我们学会了平均分。',
-          audioUrl: T07_L1_AUDIO.outro_m3a?.url || '',
-          dur: T07_L1_AUDIO.outro_m3a?.dur || 3.46
-        },
-        {
-          id: 'outro_m3b',
-          text: '以前学习长度和面积，让我们懂得使用统一的单位进行测量。',
-          audioUrl: T07_L1_AUDIO.outro_m3b?.url || '',
-          dur: T07_L1_AUDIO.outro_m3b?.dur || 5.50
-        },
-        {
-          id: 'outro_m4',
-          text: '将来学习小数、分数运算和比例时，我们还会用到今天的发现。你又为自己的数学知识世界增添了一块重要的基石！',
-          audioUrl: T07_L1_AUDIO.outro_m4?.url || '',
-          dur: T07_L1_AUDIO.outro_m4?.dur || 9.74
-        }
-      ],
+      fullCue: {
+        id: 'outro_full',
+        text: CUE_TEXT.outro_full,
+        audioUrl: T07_L1_AUDIO.outro_full?.url || '',
+        dur: T07_L1_AUDIO.outro_full?.dur || 41.3
+      },
       onCompletedOnce: () => {
         local.outroCompletedOnce = true;
       },

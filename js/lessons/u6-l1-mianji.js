@@ -1,9 +1,9 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=210';
-import { createLessonSession } from '../lesson-session.js?v=210';
-import { keypad } from '../keypad.js?v=210';
+import { audio } from '../audio.js?v=211';
+import { createLessonSession } from '../lesson-session.js?v=211';
+import { keypad } from '../keypad.js?v=211';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,8 +14,8 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=210';
-import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=210';
+} from '../lesson-kit.js?v=211';
+import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=211';
 
 const TOTAL_STEPS = 10;
 const SCHEMA_VER = 3;
@@ -325,7 +325,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
     const demeterBubbleHtml = locked ? `
       <div class="mj-demeter-bubble" role="status">
-        <img src="./assets/processed/god_06_demeter.webp?v=210" alt="德墨忒尔" class="mj-god-mini"/>
+        <img src="./assets/processed/god_06_demeter.webp?v=211" alt="德墨忒尔" class="mj-god-mini"/>
         <div class="mj-demeter-bubble-text">
           <strong style="color:#8C5B12;">德墨忒尔：</strong>物体表面或封闭平面图形的大小，就是它的<strong>面积</strong>！
         </div>

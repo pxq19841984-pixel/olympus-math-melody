@@ -1,14 +1,14 @@
-// Post-Lesson 4-Act Visual Math Micro-Animation Module
-// Clean full-height stage: NO duplicate god avatar strip, NO bottom subtitle box, NO dense knowledge web.
-// Strictly follows the 4-Act voice-driven progression:
-// - Act 1 (outro_m1): 整数 3 (3 equal 68x68 golden unit squares lighting 1->2->3 -> "3个一，就是 3")
-// - Act 2 (outro_m2a/b/c): 分数 3/4 (1 SAME-SIZE 68x68 square split into 2x2 quarters -> 1->2->3 lit -> "3个四分之一，就是 3/4" -> core takeaway pill)
-// - Act 3 (outro_m3a -> outro_m3b): Brief sequential visual reviews (平均分 4 apples on 2 plates -> 统一的单位 ruler + unit square grid)
-// - Act 4 (outro_m4): Return to core comparison + 3 sequential unlinked soft future pills (小数 / 分数运算 / 比例) -> unlock "完成本课"
+// Post-Lesson 4-Act Visual Math Micro-Animation Module (v2 — Single Continuous Track + Zero Deadlock)
+// Clean full-height stage: NO duplicate god avatar strip, NO bottom subtitle box (only shows subtle fallback bar if network/audio fails), NO dense knowledge web.
+// Strictly follows the 4-Act voice-driven progression driven by ONE seamless MP3 (outro_full.mp3):
+// - Act 1: 整数 3 (3 equal 68x68 golden unit squares lighting 1->2->3 -> "3个一，就是 3")
+// - Act 2: 分数 3/4 (1 SAME-SIZE 68x68 square split into 2x2 quarters -> 1->2->3 lit -> "3个四分之一，就是 3/4" -> core takeaway pill)
+// - Act 3: Brief sequential visual reviews (平均分 4 apples on 2 plates -> 统一的单位 ruler + unit square grid)
+// - Act 4: Return to core comparison + 3 sequential unlinked soft future pills (小数 / 分数运算 / 比例) -> unlock "完成本课"
 
-import { audio } from './audio.js?v=210';
-import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=210';
-import { narrationSync } from './narration-sync.js?v=210';
+import { audio } from './audio.js?v=211';
+import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=211';
+import { narrationSync } from './narration-sync.js?v=211';
 
 export function mountLessonOutro(container, cfg) {
   const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.artemis;
@@ -21,8 +21,8 @@ export function mountLessonOutro(container, cfg) {
   let unlocked = Boolean(cfg.alreadyCompletedOnce);
   let destroyed = false;
 
-  if (cfg.soundEnabled && Array.isArray(cfg.cues)) {
-    narrationSync.preload(cfg.cues.map((c) => c.audioUrl).filter(Boolean));
+  if (cfg.soundEnabled && cfg.fullCue?.audioUrl) {
+    narrationSync.preload([cfg.fullCue.audioUrl]);
   }
 
   // Visual micro-animation state
@@ -43,6 +43,8 @@ export function mountLessonOutro(container, cfg) {
   };
 
   let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
+  let voiceNotice = '';
+  let fallbackLine = '';
 
   container.innerHTML = `
     <div class="duo-shell outro-shell" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">
@@ -153,13 +155,10 @@ export function mountLessonOutro(container, cfg) {
                   <stop offset="100%" stop-color="#B91C1C"/>
                 </radialGradient>
               </defs>
-              <!-- Two clean porcelain plates -->
               <ellipse cx="92" cy="126" rx="58" ry="15" fill="rgba(248,250,252,0.16)" stroke="#E2E8F0" stroke-width="1.6"/>
               <ellipse cx="92" cy="124" rx="44" ry="9" fill="none" stroke="rgba(226,232,240,0.35)" stroke-width="1"/>
               <ellipse cx="228" cy="126" rx="58" ry="15" fill="rgba(248,250,252,0.16)" stroke="#E2E8F0" stroke-width="1.6"/>
               <ellipse cx="228" cy="124" rx="44" ry="9" fill="none" stroke="rgba(226,232,240,0.35)" stroke-width="1"/>
-
-              <!-- 2 apples on left plate + 2 apples on right plate -->
               ${[70, 114, 206, 250].map((ax) => `
                 <g transform="translate(${ax}, 96)">
                   <circle cx="0" cy="4" r="17" fill="url(#omAppleGrad)"/>
@@ -168,8 +167,6 @@ export function mountLessonOutro(container, cfg) {
                   <ellipse cx="7" cy="-18" rx="6" ry="3.2" fill="#4ADE80" transform="rotate(-22 7 -18)"/>
                 </g>
               `).join('')}
-
-              <!-- Equal count labels below plates -->
               <text x="92" y="158" text-anchor="middle" font-size="14" font-weight="900" fill="#FFE8A8">2 个</text>
               <text x="228" y="158" text-anchor="middle" font-size="14" font-weight="900" fill="#FFE8A8">2 个</text>
             </svg>
@@ -180,7 +177,6 @@ export function mountLessonOutro(container, cfg) {
           <div class="outro-act-pane ${vis.act === '3b' ? 'is-active' : ''}" id="outro-pane-3b">
             <div class="outro-act-heading is-blue">以前学过的长度与面积</div>
             <svg class="outro-micro-svg" viewBox="0 0 320 190" role="img" aria-label="统一的测量单位：尺子刻度与面积单位格">
-              <!-- Top: Uniform ruler ticks -->
               <g transform="translate(30, 18)">
                 <rect x="0" y="0" width="260" height="40" rx="6" fill="rgba(252,228,156,0.14)" stroke="#E5C06E" stroke-width="1.6"/>
                 <rect x="15" y="1" width="46" height="17" fill="rgba(245,205,112,0.28)" stroke="#F5CD70" stroke-width="1.4"/>
@@ -193,8 +189,6 @@ export function mountLessonOutro(container, cfg) {
                 }).join('')}
                 <text x="260" y="54" text-anchor="end" font-size="11" font-weight="700" fill="#D8C291">统一的长度单位</text>
               </g>
-
-              <!-- Bottom: 2x4 uniform unit squares for area -->
               <g transform="translate(88, 92)">
                 ${[0, 1].map((row) => [0, 1, 2, 3].map((col) => `
                   <rect x="${col * 36}" y="${row * 36}" width="36" height="36"
@@ -218,6 +212,12 @@ export function mountLessonOutro(container, cfg) {
           <span class="outro-act-dot" data-dot="3"></span>
           <span class="outro-act-dot" data-dot="4"></span>
         </div>
+
+        <!-- Compact fallback bar: ONLY shown when audio fails / offline / muted -->
+        <div class="outro-fallback-bar" id="outro-fallback-bar" style="display:none;" aria-live="polite">
+          <div class="outro-fallback-notice" id="outro-fallback-notice"></div>
+          <div id="outro-fallback-text"></div>
+        </div>
       </main>
 
       <footer class="duo-footer outro-footer">
@@ -237,11 +237,22 @@ export function mountLessonOutro(container, cfg) {
   const voiceLbl = container.querySelector('#outro-voice-lbl');
   const finishBtn = container.querySelector('#btn-outro-finish');
   const restartBtn = container.querySelector('#btn-outro-restart');
+  const fbBar = container.querySelector('#outro-fallback-bar');
+  const fbNotice = container.querySelector('#outro-fallback-notice');
+  const fbText = container.querySelector('#outro-fallback-text');
 
   const setCls = (id, cls, on) => {
     const el = container.querySelector(`#${id}`);
     if (el) el.classList.toggle(cls, Boolean(on));
   };
+
+  function syncFallbackBar() {
+    if (!fbBar) return;
+    const show = (voiceMode === 'fallback' || voiceMode === 'silent') && Boolean(fallbackLine);
+    fbBar.style.display = show ? 'block' : 'none';
+    if (fbNotice) fbNotice.textContent = voiceNotice || '';
+    if (fbText) fbText.textContent = fallbackLine || '';
+  }
 
   function applyVis() {
     const isCore = vis.act === 1 || vis.act === 2 || vis.act === 4;
@@ -276,6 +287,7 @@ export function mountLessonOutro(container, cfg) {
       dot.classList.toggle('is-cur', n === actNum);
       dot.classList.toggle('is-done', n < actNum);
     });
+    syncFallbackBar();
   }
 
   function syncVoicePill() {
@@ -290,15 +302,25 @@ export function mountLessonOutro(container, cfg) {
       voiceLbl.textContent = '点击播放讲解';
     } else if (voiceMode === 'silent' || voiceMode === 'fallback') {
       voiceIco.innerHTML = '✦';
-      voiceLbl.textContent = '图示回顾';
+      voiceLbl.textContent = '图文回顾';
     } else {
       voiceIco.innerHTML = '↺';
       voiceLbl.textContent = '重听';
     }
+    syncFallbackBar();
+    syncFinishBtn();
   }
 
   function syncFinishBtn() {
     if (!finishBtn) return;
+    if (!unlocked && voiceMode === 'blocked') {
+      // Never deadlock if browser strictly blocked autoplay before any gesture!
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ready';
+      finishBtn.textContent = '▶ 点击播放回顾';
+      if (restartBtn) restartBtn.style.display = 'none';
+      return;
+    }
     finishBtn.disabled = !unlocked;
     finishBtn.className = `duo-cta-btn ${unlocked ? 'is-ok' : 'is-disabled'}`;
     finishBtn.textContent = unlocked ? finishLabel : '正在回顾，请观察…';
@@ -319,105 +341,111 @@ export function mountLessonOutro(container, cfg) {
     vis.future2 = false;
     vis.future3 = false;
     vis.keystoneGlow = false;
+    fallbackLine = `${cfg.studentName || 'Melody'}，你还记得我们以前是怎样数数的吗？一个一、两个一、三个一，三个一就是3。`;
     applyVis();
   }
 
   function buildCues() {
-    const raw = cfg.cues || [];
-    // 7-cue 4-Act Micro-Animation (outro_m1, m2a, m2b, m2c, m3a, m3b, m4) with exact WordBoundary sync
+    const fc = cfg.fullCue || {};
+    // ONE single continuous MP3 (outro_full.mp3, 41.3s) with exact WordBoundary subCues across all 4 acts!
     return [
-      // Act 1: 整数 3 ("一个一" 3.88s, "两个一" 4.63s, "三个一" 5.39s, "三个一就是3" 6.22s)
       {
-        ...raw[0],
-        postHoldMs: 420,
+        id: fc.id || 'outro_full',
+        text: fc.text || '今天，我们认识了一种更小的计数单位，四分之一。我们数数的方法没有变，只是换了一种计数单位。',
+        audioUrl: fc.audioUrl || '',
+        dur: fc.dur || 41.3,
+        postHoldMs: 320,
         onEnter: () => {
           vis.act = 1;
+          fallbackLine = `${cfg.studentName || 'Melody'}，你还记得我们以前是怎样数数的吗？一个一、两个一、三个一，三个一就是3。`;
           applyVis();
         },
         subCues: [
+          // Act 1: 整数 3 ("一个一" 3.88, "两个一" 4.63, "三个一" 5.39, "三个一就是3" 6.22)
           { atSec: 3.85, fn: () => { vis.onesLit = 1; applyVis(); } },
           { atSec: 4.60, fn: () => { vis.onesLit = 2; applyVis(); } },
           { atSec: 5.36, fn: () => { vis.onesLit = 3; applyVis(); } },
-          { atSec: 6.20, fn: () => { vis.onesConcl = true; applyVis(); } }
-        ]
-      },
-      // Act 2a: 更小的计数单位 1/4 ("四分之一" 3.23s; divide at 2.28s)
-      {
-        ...raw[1],
-        postHoldMs: 360,
-        onEnter: () => {
-          vis.act = 2;
-          vis.onesLit = 3;
-          vis.onesConcl = true;
-          vis.showFracRow = true;
-          applyVis();
-        },
-        subCues: [
-          { atSec: 2.25, fn: () => { vis.quartersCut = true; applyVis(); } }
-        ]
-      },
-      // Act 2b: 1个、2个、3个四分之一 -> 3/4 (0.10s, 1.31s, 2.58s, 3.79s)
-      {
-        ...raw[2],
-        postHoldMs: 420,
-        onEnter: () => {
-          vis.quartersCut = true;
-          vis.quartersLit = 1;
-          applyVis();
-        },
-        subCues: [
-          { atSec: 1.30, fn: () => { vis.quartersLit = 2; applyVis(); } },
-          { atSec: 2.55, fn: () => { vis.quartersLit = 3; applyVis(); } },
-          { atSec: 3.78, fn: () => { vis.quartersConcl = true; applyVis(); } }
-        ]
-      },
-      // Act 2c: 核心金句 ("我们数数的方法没有变，只是换了一种计数单位" 1.45s, hold ~1.1s after)
-      {
-        ...raw[3],
-        postHoldMs: 1100,
-        subCues: [
-          { atSec: 1.45, fn: () => { vis.takeawayOn = true; applyVis(); } }
-        ]
-      },
-      // Act 3a: 除法 -> 平均分 (4 apples on 2 plates)
-      {
-        ...raw[4],
-        postHoldMs: 420,
-        onEnter: () => {
-          vis.act = '3a';
-          applyVis();
-        }
-      },
-      // Act 3b: 长度与面积 -> 统一的单位 (ruler + unit square grid)
-      {
-        ...raw[5],
-        postHoldMs: 480,
-        onEnter: () => {
-          vis.act = '3b';
-          applyVis();
-        }
-      },
-      // Act 4: Return to core comparison + 3 sequential unlinked soft future pills (0.79s, 1.50s, 2.38s) + keystone glow (5.50s)
-      {
-        ...raw[6],
-        postHoldMs: 550,
-        onEnter: () => {
-          vis.act = 4;
-          vis.onesLit = 3;
-          vis.onesConcl = true;
-          vis.showFracRow = true;
-          vis.quartersCut = true;
-          vis.quartersLit = 3;
-          vis.quartersConcl = true;
-          vis.takeawayOn = true;
-          vis.showFutures = true;
-          applyVis();
-        },
-        subCues: [
-          { atSec: 0.78, fn: () => { vis.future1 = true; applyVis(); } },
-          { atSec: 1.48, fn: () => { vis.future2 = true; applyVis(); } },
-          { atSec: 2.35, fn: () => { vis.future3 = true; applyVis(); } },
-          { atSec: 5.48, fn: () => { vis.keystoneGlow = true; applyVis(); } }
+          { atSec: 6.20, fn: () => { vis.onesConcl = true; applyVis(); } },
+
+          // Act 2a: 今天，我们认识了一种更小的计数单位，四分之一 (7.79s; 计数单位 9.99s)
+          {
+            atSec: 7.78,
+            fn: () => {
+              vis.act = 2;
+              vis.onesLit = 3;
+              vis.onesConcl = true;
+              vis.showFracRow = true;
+              fallbackLine = '今天，我们认识了一种更小的计数单位，四分之一。';
+              applyVis();
+            }
+          },
+          { atSec: 9.95, fn: () => { vis.quartersCut = true; applyVis(); } },
+
+          // Act 2b: 一个四分之一(12.22), 两个(13.44), 三个(14.71), 就是四分之三(15.91)
+          {
+            atSec: 12.20,
+            fn: () => {
+              vis.quartersCut = true;
+              vis.quartersLit = 1;
+              fallbackLine = '一个四分之一，两个四分之一，三个四分之一，就是四分之三。';
+              applyVis();
+            }
+          },
+          { atSec: 13.42, fn: () => { vis.quartersLit = 2; applyVis(); } },
+          { atSec: 14.68, fn: () => { vis.quartersLit = 3; applyVis(); } },
+          { atSec: 15.90, fn: () => { vis.quartersConcl = true; applyVis(); } },
+
+          // Act 2c: 你发现了吗？我们数数的方法没有变，只是换了一种计数单位 (17.54s; 金句 18.89s)
+          {
+            atSec: 17.52,
+            fn: () => {
+              fallbackLine = '你发现了吗？我们数数的方法没有变，只是换了一种计数单位。';
+              applyVis();
+            }
+          },
+          { atSec: 18.88, fn: () => { vis.takeawayOn = true; applyVis(); } },
+
+          // Act 3a: 以前学过的除法，让我们学会了平均分 (22.92s)
+          {
+            atSec: 22.90,
+            fn: () => {
+              vis.act = '3a';
+              fallbackLine = '以前学过的除法，让我们学会了平均分。';
+              applyVis();
+            }
+          },
+
+          // Act 3b: 以前学习长度和面积，让我们懂得使用统一的单位进行测量 (26.27s)
+          {
+            atSec: 26.25,
+            fn: () => {
+              vis.act = '3b';
+              fallbackLine = '以前学习长度和面积，让我们懂得使用统一的单位进行测量。';
+              applyVis();
+            }
+          },
+
+          // Act 4: 将来学习小数(32.35)、分数运算(33.06)和比例(33.94)时... 增添基石(37.06)
+          {
+            atSec: 31.62,
+            fn: () => {
+              vis.act = 4;
+              vis.onesLit = 3;
+              vis.onesConcl = true;
+              vis.showFracRow = true;
+              vis.quartersCut = true;
+              vis.quartersLit = 3;
+              vis.quartersConcl = true;
+              vis.takeawayOn = true;
+              vis.showFutures = true;
+              fallbackLine = '将来学习小数、分数运算和比例时，我们还会用到今天的发现。你又为自己的数学知识世界增添了一块重要的基石！';
+              applyVis();
+            }
+          },
+          { atSec: 32.32, fn: () => { vis.future1 = true; applyVis(); } },
+          { atSec: 33.04, fn: () => { vis.future2 = true; applyVis(); } },
+          { atSec: 33.92, fn: () => { vis.future3 = true; applyVis(); } },
+          { atSec: 37.05, fn: () => { vis.keystoneGlow = true; applyVis(); } }
         ]
       }
     ];
@@ -429,14 +457,16 @@ export function mountLessonOutro(container, cfg) {
     narrationSync.run({
       cues: buildCues(),
       soundEnabled: Boolean(cfg.soundEnabled),
-      onStateChange: ({ mode }) => {
+      onStateChange: ({ mode, notice }) => {
         if (destroyed) return;
         voiceMode = mode;
+        voiceNotice = notice || '';
         syncVoicePill();
       },
       onComplete: () => {
         if (destroyed) return;
         voiceMode = 'ended';
+        voiceNotice = '';
         unlocked = true;
         vis.keystoneGlow = true;
         applyVis();
@@ -464,6 +494,11 @@ export function mountLessonOutro(container, cfg) {
   });
 
   finishBtn.addEventListener('click', () => {
+    if (!unlocked && voiceMode === 'blocked') {
+      audio.tap();
+      narrationSync.retryBlockedPlay();
+      return;
+    }
     if (!unlocked) return;
     audio.tap();
     destroyed = true;
@@ -484,7 +519,7 @@ export function mountLessonOutro(container, cfg) {
   syncVoicePill();
   syncFinishBtn();
 
-  // Auto-play on entry
+  // Auto-play on entry (reuses persistent unlocked <audio> so iOS/WeChat plays automatically!)
   startSequence(false);
 
   return {

@@ -11719,16 +11719,80 @@ body.keypad-is-open .duo-main {
   color: #B91C1C;
 }
 
-/* Triangle 9-part subdivision line smooth draw animation */
-@keyframes f1TriSubdivDraw {
-  from { stroke-dashoffset: 90; opacity: 0.35; }
-  to { stroke-dashoffset: 0; opacity: 1; }
+/* Triangle 9-part progressive subdivision lines (reliable CSS transition on iOS/WeChat!) */
+.f1-tri-sub-line {
+  stroke-dasharray: 64;
+  stroke-dashoffset: 64;
+  opacity: 0;
+  transition: stroke-dashoffset 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
 }
 
-.f1-tri-subdiv-line {
-  stroke-dasharray: 90;
+.f1-tri-sub-line.is-drawn {
   stroke-dashoffset: 0;
-  animation: f1TriSubdivDraw 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  opacity: 1;
+}
+
+/* Step 7 (PR3) Hidden Fraction 1/8 — Clean Stage + Progressive Subdivision + Below Input */
+.f1-pr3-stage {
+  padding: 10px 12px 12px;
+  gap: 8px;
+}
+
+.f1-pr3-sub-line {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  opacity: 0;
+  transition: stroke-dashoffset 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+}
+
+.f1-pr3-sub-line.is-drawn {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.f1-pr3-result-row {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #1E4E8C;
+}
+
+.f1-pr3-input-card {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1.5px solid #E5DAC5;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Outro fallback caption (ONLY shown when audio fails / offline / muted) */
+.outro-fallback-bar {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(227, 193, 120, 0.32);
+  color: #FFF4D6;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.outro-fallback-notice {
+  font-size: 11px;
+  font-weight: 800;
+  color: #FDE68A;
+  margin-bottom: 3px;
 }
 
 /* Circle translucent comparison sector smooth rotation */
