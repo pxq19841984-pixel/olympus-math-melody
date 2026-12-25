@@ -3,7 +3,7 @@
 // that auto-dismiss when done, choices above canvas for 1-screen mobile visibility, 60fps alignment proof animations!
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=232';
 import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=230';
 import {
   svgArc,

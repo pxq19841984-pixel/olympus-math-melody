@@ -464,49 +464,61 @@ export function renderEditorial3DPrinterSVG({ printingLayer = 0, nozzleX = 110, 
   // printingLayer: 0=idle(no part inside per spec!), 1..4=animated layer-by-layer printing during verify!
   const partH = printingLayer > 0 ? Math.min(34, printingLayer * 8.5) : 0;
   return `
-    <svg id="${id}" viewBox="0 0 220 154" class="f3-printer-svg" role="img" aria-label="现代绘本风格桌面3D打印机">
-      <!-- Top filament tube arc -->
-      <path d="M 110 18 Q 112 4 142 6 Q 152 8 152 18" fill="none" stroke="#26374E" stroke-width="4" stroke-linecap="round"/>
+    <svg id="${id}" viewBox="0 0 220 162" class="f3-printer-svg" role="img" aria-label="现代绘本风格桌面3D打印机">
+      <!-- Top filament spool & feed guide (clearly reads as 3D printer, NOT a briefcase handle!) -->
+      <rect x="148" y="13" width="6" height="16" rx="2.5" fill="#26374E"/>
+      <circle cx="151" cy="14" r="11" fill="#26374E"/>
+      <circle cx="151" cy="14" r="8" fill="#5996C9"/>
+      <circle cx="151" cy="14" r="3.4" fill="#FAF1DD"/>
+      <!-- Filament guide tube curving smoothly from spool into top extruder feed -->
+      <path d="M 141 11 Q 116 6 110 26" fill="none" stroke="#5996C9" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="103" y="21" width="14" height="6" rx="2.5" fill="#26374E"/>
 
       <!-- Printer feet -->
-      <rect x="44" y="144" width="22" height="7" rx="3.5" fill="#26374E"/>
-      <rect x="154" y="144" width="22" height="7" rx="3.5" fill="#26374E"/>
+      <rect x="44" y="151" width="22" height="7" rx="3.5" fill="#26374E"/>
+      <rect x="154" y="151" width="22" height="7" rx="3.5" fill="#26374E"/>
 
-      <!-- Rounded warm-cream outer chassis -->
-      <rect x="26" y="18" width="168" height="128" rx="18" fill="#FAF1DD"/>
+      <!-- High-contrast matte warm-malt outer chassis (unmistakably visible on cream paper!) -->
+      <rect x="26" y="25" width="168" height="128" rx="16" fill="#E5B477"/>
+      <!-- Subtle top header bevel & lower plinth band in pure flat cocoa/navy accents -->
+      <rect x="34" y="33" width="152" height="90" rx="12" fill="#91613F" opacity="0.22"/>
 
       <!-- Deep ink-navy print chamber cavity -->
-      <rect x="42" y="30" width="136" height="86" rx="10" fill="#26374E"/>
+      <rect x="40" y="36" width="140" height="84" rx="10" fill="#26374E"/>
 
       <!-- Side chamber rails & build plate -->
-      <rect x="52" y="36" width="5" height="74" rx="2" fill="#5996C9" opacity="0.35"/>
-      <rect x="163" y="36" width="5" height="74" rx="2" fill="#5996C9" opacity="0.35"/>
-      <rect x="56" y="106" width="108" height="6" rx="2.5" fill="#DCEBF5"/>
+      <rect x="50" y="42" width="5" height="72" rx="2" fill="#5996C9" opacity="0.42"/>
+      <rect x="165" y="42" width="5" height="72" rx="2" fill="#5996C9" opacity="0.42"/>
+      <rect x="54" y="110" width="112" height="6" rx="2.5" fill="#FAF1DD"/>
 
       <!-- Horizontal gantry rod -->
-      <rect x="48" y="54" width="124" height="5" rx="2" fill="#FAF1DD"/>
+      <rect x="46" y="58" width="128" height="5" rx="2" fill="#FAF1DD"/>
 
       <!-- Coral-orange print head + golden nozzle (moves smoothly during layer printing!) -->
       <g id="pr3-nozzle" style="transform:translateX(${nozzleX - 110}px);transition:transform 0.35s ease;">
-        <rect x="96" y="45" width="28" height="22" rx="4" fill="#E46B4D"/>
-        <polygon points="105,67 115,67 110,75" fill="#F1BD49"/>
+        <rect x="96" y="49" width="28" height="22" rx="4" fill="#E46B4D"/>
+        <rect x="101" y="54" width="18" height="5" rx="2" fill="#FAF1DD" opacity="0.45"/>
+        <polygon points="105,71 115,71 110,79" fill="#F1BD49"/>
       </g>
 
       <!-- Layer-by-layer animated robot part (ONLY visible during verification animation!) -->
       <g id="pr3-print-part" style="opacity:${partH > 0 ? 1 : 0};transition:opacity 0.25s ease;">
-        <rect id="pr3-print-rect" x="88" y="${106 - partH}" width="44" height="${partH}" rx="3" fill="#5996C9"/>
-        ${partH >= 16 ? `<rect x="102" y="${106 - partH + 8}" width="16" height="8" rx="2" fill="#26374E" opacity="0.45"/>` : ''}
+        <rect id="pr3-print-rect" x="88" y="${110 - partH}" width="44" height="${partH}" rx="3" fill="#5996C9"/>
+        ${partH >= 16 ? `<rect x="102" y="${110 - partH + 8}" width="16" height="8" rx="2" fill="#26374E" opacity="0.45"/>` : ''}
       </g>
 
-      <!-- Bottom control panel: 4 vent slots + ink-navy LCD screen + warm gold dial -->
-      <g stroke="#91613F" stroke-width="2" stroke-linecap="round">
-        <line x1="46" y1="126" x2="46" y2="136"/>
-        <line x1="52" y1="126" x2="52" y2="136"/>
-        <line x1="58" y1="126" x2="58" y2="136"/>
-        <line x1="64" y1="126" x2="64" y2="136"/>
+      <!-- Bottom control panel: 4 cooling vents + ink-navy LCD readout + warm gold knob -->
+      <g stroke="#91613F" stroke-width="2.2" stroke-linecap="round">
+        <line x1="46" y1="131" x2="46" y2="142"/>
+        <line x1="52" y1="131" x2="52" y2="142"/>
+        <line x1="58" y1="131" x2="58" y2="142"/>
+        <line x1="64" y1="131" x2="64" y2="142"/>
       </g>
-      <rect x="118" y="124" width="32" height="14" rx="3" fill="#26374E"/>
-      <circle cx="166" cy="131" r="7" fill="#F1BD49"/>
+      <rect x="114" y="129" width="36" height="15" rx="3.5" fill="#26374E"/>
+      <rect x="119" y="134" width="12" height="5" rx="1.5" fill="#27966D"/>
+      <rect x="134" y="135" width="11" height="3" rx="1.2" fill="#FAF1DD" opacity="0.72"/>
+      <circle cx="166" cy="136.5" r="7.5" fill="#F1BD49"/>
+      <circle cx="166" cy="136.5" r="2.2" fill="#91613F"/>
     </svg>
   `;
 }
@@ -708,54 +720,74 @@ export function renderEditorialPlaneToySVG({ size = 48 } = {}) {
 /* ============================================================================
    12. PERMANENT STORYBOOK CHARACTER MASTERS — MELODY & 乐乐 (Matches Turn 7 Explorers!)
    ============================================================================ */
+let _avatarClipSeq = 0;
+
 export function renderEditorialMelodyAvatarSVG({ size = 44 } = {}) {
+  const clipId = `ed-melody-clip-${++_avatarClipSeq}`;
   return `
     <svg viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="Melody" style="flex-shrink:0;">
-      <circle cx="32" cy="32" r="30" fill="#FAF1DD" stroke="#E5B477" stroke-width="2"/>
-      <!-- Warm dark twin buns + coral ribbons (signature Melody look!) -->
-      <circle cx="15" cy="22" r="7" fill="#26374E"/>
-      <circle cx="49" cy="22" r="7" fill="#26374E"/>
-      <circle cx="17.5" cy="24" r="2.8" fill="#E46B4D"/>
-      <circle cx="46.5" cy="24" r="2.8" fill="#E46B4D"/>
-      <!-- Shoulders: coral storybook cardigan + cream inner collar -->
-      <path d="M 13 58 C 16 46, 23 43, 32 43 C 41 43, 48 46, 51 58 A 30 30 0 0 1 13 58 Z" fill="#E46B4D"/>
-      <polygon points="27,43 37,43 35,55 29,55" fill="#FAF1DD"/>
-      <!-- Neck & friendly storybook face -->
-      <rect x="28.5" y="38" width="7" height="7" rx="3" fill="#F6C9A5"/>
-      <circle cx="32" cy="30" r="13.5" fill="#F6C9A5"/>
-      <!-- Soft bangs (ink-navy #26374E, relaxed curve matching explorer hikers) -->
-      <path d="M 18.5 29 C 19 17, 25 14, 32 14 C 39 14, 45 17, 45.5 29 C 41 22, 36 22, 32 23 C 28 22, 23 22, 18.5 29 Z" fill="#26374E"/>
-      <!-- Dot eyes, warm rosy cheeks & gentle smile -->
-      <circle cx="27" cy="30.5" r="1.8" fill="#26374E"/>
-      <circle cx="37" cy="30.5" r="1.8" fill="#26374E"/>
-      <circle cx="23.5" cy="33.5" r="2.3" fill="#E46B4D" opacity="0.32"/>
-      <circle cx="40.5" cy="33.5" r="2.3" fill="#E46B4D" opacity="0.32"/>
-      <path d="M 29 35.2 Q 32 37.8 35 35.2" fill="none" stroke="#91613F" stroke-width="1.5" stroke-linecap="round"/>
+      <defs>
+        <clipPath id="${clipId}">
+          <circle cx="32" cy="32" r="29"/>
+        </clipPath>
+      </defs>
+      <circle cx="32" cy="32" r="29" fill="#FAF1DD"/>
+      <g clip-path="url(#${clipId})">
+        <!-- Warm dark twin buns + coral ribbons (signature Melody look!) -->
+        <circle cx="16" cy="23" r="6.8" fill="#26374E"/>
+        <circle cx="48" cy="23" r="6.8" fill="#26374E"/>
+        <circle cx="18.2" cy="24.8" r="2.6" fill="#E46B4D"/>
+        <circle cx="45.8" cy="24.8" r="2.6" fill="#E46B4D"/>
+        <!-- Shoulders: coral storybook cardigan + cream inner collar (cleanly clipped inside circle!) -->
+        <path d="M 10 64 C 13 47, 22 43, 32 43 C 42 43, 51 47, 54 64 Z" fill="#E46B4D"/>
+        <polygon points="27,43 37,43 35,55 29,55" fill="#FAF1DD"/>
+        <!-- Neck & friendly storybook face -->
+        <rect x="28.5" y="38" width="7" height="7" rx="3" fill="#F6C9A5"/>
+        <circle cx="32" cy="30" r="13.2" fill="#F6C9A5"/>
+        <!-- Soft bangs (ink-navy #26374E, relaxed curve matching explorer hikers) -->
+        <path d="M 18.8 29 C 19.3 17, 25 14, 32 14 C 39 14, 44.7 17, 45.2 29 C 41 22, 36 22, 32 23 C 28 22, 23 22, 18.8 29 Z" fill="#26374E"/>
+        <!-- Dot eyes, warm rosy cheeks & gentle smile -->
+        <circle cx="27" cy="30.5" r="1.8" fill="#26374E"/>
+        <circle cx="37" cy="30.5" r="1.8" fill="#26374E"/>
+        <circle cx="23.5" cy="33.5" r="2.2" fill="#E46B4D" opacity="0.32"/>
+        <circle cx="40.5" cy="33.5" r="2.2" fill="#E46B4D" opacity="0.32"/>
+        <path d="M 29 35.2 Q 32 37.8 35 35.2" fill="none" stroke="#91613F" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+      <circle cx="32" cy="32" r="29.5" fill="none" stroke="#E5B477" stroke-width="2.2"/>
     </svg>
   `;
 }
 
 export function renderEditorialLeleAvatarSVG({ size = 44 } = {}) {
+  const clipId = `ed-lele-clip-${++_avatarClipSeq}`;
   return `
     <svg viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="乐乐" style="flex-shrink:0;">
-      <circle cx="32" cy="32" r="30" fill="#FAF1DD" stroke="#5996C9" stroke-width="2"/>
-      <!-- Shoulders: sky-blue outdoor jacket + warm gold collar accent + cream tee -->
-      <path d="M 13 58 C 16 46, 23 43, 32 43 C 41 43, 48 46, 51 58 A 30 30 0 0 1 13 58 Z" fill="#5996C9"/>
-      <polygon points="27,43 37,43 35,55 29,55" fill="#FAF1DD"/>
-      <line x1="25" y1="45" x2="25" y2="56" stroke="#F1BD49" stroke-width="2.2" stroke-linecap="round"/>
-      <line x1="39" y1="45" x2="39" y2="56" stroke="#F1BD49" stroke-width="2.2" stroke-linecap="round"/>
-      <!-- Neck & friendly storybook face -->
-      <rect x="28.5" y="38" width="7" height="7" rx="3" fill="#F6C9A5"/>
-      <circle cx="32" cy="30" r="13.5" fill="#F6C9A5"/>
-      <!-- Relaxed tousled short hair (exact Turn 7 explorer boy silhouette!) -->
-      <path d="M 18 30 C 18 17, 24 13, 32 13 C 40 13, 46 17, 46 30 C 43 23, 39 21, 35 23 C 33 20, 29 20, 26 23 C 23 21, 20 24, 18 30 Z" fill="#26374E"/>
-      <path d="M 28 14 L 31.5 9.5 L 35 14 Z" fill="#26374E"/>
-      <!-- Dot eyes, warm rosy cheeks & cheerful smile -->
-      <circle cx="27" cy="30.5" r="1.8" fill="#26374E"/>
-      <circle cx="37" cy="30.5" r="1.8" fill="#26374E"/>
-      <circle cx="23.5" cy="33.5" r="2.2" fill="#E46B4D" opacity="0.28"/>
-      <circle cx="40.5" cy="33.5" r="2.2" fill="#E46B4D" opacity="0.28"/>
-      <path d="M 28.5 35 Q 32 38 35.5 35" fill="none" stroke="#91613F" stroke-width="1.5" stroke-linecap="round"/>
+      <defs>
+        <clipPath id="${clipId}">
+          <circle cx="32" cy="32" r="29"/>
+        </clipPath>
+      </defs>
+      <circle cx="32" cy="32" r="29" fill="#FAF1DD"/>
+      <g clip-path="url(#${clipId})">
+        <!-- Shoulders: sky-blue outdoor jacket + warm gold collar accent + cream tee (cleanly clipped!) -->
+        <path d="M 10 64 C 13 47, 22 43, 32 43 C 42 43, 51 47, 54 64 Z" fill="#5996C9"/>
+        <polygon points="27,43 37,43 35,55 29,55" fill="#FAF1DD"/>
+        <line x1="25" y1="45" x2="25" y2="57" stroke="#F1BD49" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="39" y1="45" x2="39" y2="57" stroke="#F1BD49" stroke-width="2.2" stroke-linecap="round"/>
+        <!-- Neck & friendly storybook face -->
+        <rect x="28.5" y="38" width="7" height="7" rx="3" fill="#F6C9A5"/>
+        <circle cx="32" cy="30" r="13.2" fill="#F6C9A5"/>
+        <!-- Relaxed tousled short hair (exact Turn 7 explorer boy silhouette!) -->
+        <path d="M 18.5 30 C 18.5 17, 24 13, 32 13 C 40 13, 45.5 17, 45.5 30 C 43 23, 39 21, 35 23 C 33 20, 29 20, 26 23 C 23 21, 20 24, 18.5 30 Z" fill="#26374E"/>
+        <path d="M 28 14 L 31.5 9.8 L 35 14 Z" fill="#26374E"/>
+        <!-- Dot eyes, warm rosy cheeks & cheerful smile -->
+        <circle cx="27" cy="30.5" r="1.8" fill="#26374E"/>
+        <circle cx="37" cy="30.5" r="1.8" fill="#26374E"/>
+        <circle cx="23.5" cy="33.5" r="2.2" fill="#E46B4D" opacity="0.28"/>
+        <circle cx="40.5" cy="33.5" r="2.2" fill="#E46B4D" opacity="0.28"/>
+        <path d="M 28.5 35 Q 32 38 35.5 35" fill="none" stroke="#91613F" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+      <circle cx="32" cy="32" r="29.5" fill="none" stroke="#5996C9" stroke-width="2.2"/>
     </svg>
   `;
 }

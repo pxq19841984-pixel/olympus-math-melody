@@ -6206,6 +6206,44 @@ body.keypad-is-open .duo-shell {
   align-items: center;
 }
 
+.duo-step-chips.is-labeled-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.duo-step-chip.is-labeled {
+  width: 100%;
+  height: auto;
+  min-height: 34px;
+  padding: 6px 8px;
+  justify-content: flex-start;
+  gap: 6px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.duo-step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(20, 37, 61, 0.1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.duo-step-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .duo-step-chip {
   min-width: 30px;
   height: 30px;

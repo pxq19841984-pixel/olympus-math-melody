@@ -6,15 +6,15 @@
 //     Even (02,04,06,08):   [Temple Info + Inline Highlightable Chapters on LEFT] | [Temple + God on RIGHT edge]
 // - Wise Ancient Greek Dorian Lyre Home BGM (fades out when studying, returns on Home!)
 
-import { audio } from './audio.js?v=230';
-import { narrationSync } from './narration-sync.js?v=230';
+import { audio } from './audio.js?v=232';
+import { narrationSync } from './narration-sync.js?v=232';
 import {
   TEMPLES,
   HIDDEN_ISLAND,
   SUMMIT_TRIAL,
   getWisdomLevel,
   getTempleMaxStars
-} from './olympus-data.js?v=230';
+} from './olympus-data.js?v=232';
 import {
   renderMythSymbolSVG,
   renderSculpturalTempleSVG,
@@ -23,7 +23,7 @@ import {
   renderOrnateVictoryMedalSVG,
   preloadLessonVictoryMedal,
   renderMonumentCloudWorldSVG
-} from './olympus-svgs.js?v=230';
+} from './olympus-svgs.js?v=232';
 import {
   loadState,
   saveState,
@@ -40,13 +40,13 @@ import {
   clearActiveLessonId,
   hasSeenLessonIntro,
   markLessonIntroSeen
-} from './storage.js?v=230';
+} from './storage.js?v=232';
 import {
   hasLessonIntro,
   showLessonIntroOverlay,
   preloadLessonIntroAudio,
   preloadPriorityIntroAudios
-} from './lesson-intro.js?v=230';
+} from './lesson-intro.js?v=232';
 
 // Prevent accidental double-tap / two-finger pinch zoom on iOS Safari, iPadOS & WeChat WebView
 // (Does NOT block single-finger rapid taps on keypad, pixel grid, or buttons.)
@@ -67,36 +67,36 @@ import {
 })();
 // Lazy on-demand lesson module loaders — Home boot loads ZERO lesson JS files until a lesson is opened!
 const PLAYABLE_LESSONS = {
-  't01-l1': () => import('./lessons/u1-l1-juanjiu.js?v=230').then((m) => m.mountUnit1Lesson1Juanjiu),
-  't01-l2': () => import('./lessons/u1-l2-tushu.js?v=230').then((m) => m.mountUnit1Lesson2Tushu),
-  't01-l3': () => import('./lessons/u1-l3-dushu.js?v=230').then((m) => m.mountUnit1Lesson3Dushu),
-  't01-l4': () => import('./lessons/u1-l4-yanxue.js?v=230').then((m) => m.mountUnit1Lesson4Yanxue),
-  't01-l5': () => import('./lessons/u1-l5-guilv.js?v=230').then((m) => m.mountUnit1Lesson5Guilv),
-  't01-l6': () => import('./lessons/u1-l6-fuxi.js?v=230').then((m) => m.mountUnit1Lesson6Fuxi),
-  't02-l1': () => import('./lessons/u2-l1-fenlei.js?v=230').then((m) => m.mountUnit2Lesson1Fenlei),
-  't02-l2': () => import('./lessons/u2-l2-sanjiao.js?v=230').then((m) => m.mountUnit2Lesson2Sanjiao),
-  't02-l3': () => import('./lessons/u2-l3-sibian.js?v=230').then((m) => m.mountUnit2Lesson3Sibian),
-  't02-l4': () => import('./lessons/u2-l4-fuxi.js?v=230').then((m) => m.mountUnit2Lesson4Fuxi),
-  't03-l1': () => import('./lessons/u3-l1-tianping.js?v=230').then((m) => m.mountUnit3Lesson1Tianping),
-  't03-l2': () => import('./lessons/u3-l2-duihuan.js?v=230').then((m) => m.mountUnit3Lesson2Duihuan),
-  't03-l3': () => import('./lessons/u3-l3-anjie.js?v=230').then((m) => m.mountUnit3Lesson3Anjie),
-  't03-l4': () => import('./lessons/u3-l4-huanshu.js?v=230').then((m) => m.mountUnit3Lesson4Huanshu),
-  't04-l1': () => import('./lessons/u4-l1-duliangheng.js?v=230').then((m) => m.mountUnit4Lesson1Duliangheng),
-  't05-l1': () => import('./lessons/u5-l1-chigui.js?v=230').then((m) => m.mountUnit5Lesson1Chigui),
-  't05-l2': () => import('./lessons/u5-l2-bushi.js?v=230').then((m) => m.mountUnit5Lesson2Bushi),
-  't05-l3': () => import('./lessons/u5-l3-dengchang.js?v=230').then((m) => m.mountUnit5Lesson3Dengchang),
-  't05-l4': () => import('./lessons/u5-l4-lucheng.js?v=230').then((m) => m.mountUnit5Lesson4Lucheng),
-  't05-l5': () => import('./lessons/u5-l5-sanjiao.js?v=230').then((m) => m.mountUnit5Lesson5Sanjiao),
-  't06-l1': () => import('./lessons/u6-l1-mianji.js?v=230').then((m) => m.mountUnit6Lesson1Mianji),
-  't07-l1': () => import('./lessons/u7-l1-fenyifen1.js?v=230').then((m) => m.mountUnit7Lesson1Fenyifen1),
-  't07-l2': () => import('./lessons/u7-l2-fenyifen2.js?v=230').then((m) => m.mountUnit7Lesson2Fenyifen2),
-  't07-l3': () => import('./lessons/u7-l3-fenyifen3.js?v=230').then((m) => m.mountUnit7Lesson3Fenyifen3)
+  't01-l1': () => import('./lessons/u1-l1-juanjiu.js?v=232').then((m) => m.mountUnit1Lesson1Juanjiu),
+  't01-l2': () => import('./lessons/u1-l2-tushu.js?v=232').then((m) => m.mountUnit1Lesson2Tushu),
+  't01-l3': () => import('./lessons/u1-l3-dushu.js?v=232').then((m) => m.mountUnit1Lesson3Dushu),
+  't01-l4': () => import('./lessons/u1-l4-yanxue.js?v=232').then((m) => m.mountUnit1Lesson4Yanxue),
+  't01-l5': () => import('./lessons/u1-l5-guilv.js?v=232').then((m) => m.mountUnit1Lesson5Guilv),
+  't01-l6': () => import('./lessons/u1-l6-fuxi.js?v=232').then((m) => m.mountUnit1Lesson6Fuxi),
+  't02-l1': () => import('./lessons/u2-l1-fenlei.js?v=232').then((m) => m.mountUnit2Lesson1Fenlei),
+  't02-l2': () => import('./lessons/u2-l2-sanjiao.js?v=232').then((m) => m.mountUnit2Lesson2Sanjiao),
+  't02-l3': () => import('./lessons/u2-l3-sibian.js?v=232').then((m) => m.mountUnit2Lesson3Sibian),
+  't02-l4': () => import('./lessons/u2-l4-fuxi.js?v=232').then((m) => m.mountUnit2Lesson4Fuxi),
+  't03-l1': () => import('./lessons/u3-l1-tianping.js?v=232').then((m) => m.mountUnit3Lesson1Tianping),
+  't03-l2': () => import('./lessons/u3-l2-duihuan.js?v=232').then((m) => m.mountUnit3Lesson2Duihuan),
+  't03-l3': () => import('./lessons/u3-l3-anjie.js?v=232').then((m) => m.mountUnit3Lesson3Anjie),
+  't03-l4': () => import('./lessons/u3-l4-huanshu.js?v=232').then((m) => m.mountUnit3Lesson4Huanshu),
+  't04-l1': () => import('./lessons/u4-l1-duliangheng.js?v=232').then((m) => m.mountUnit4Lesson1Duliangheng),
+  't05-l1': () => import('./lessons/u5-l1-chigui.js?v=232').then((m) => m.mountUnit5Lesson1Chigui),
+  't05-l2': () => import('./lessons/u5-l2-bushi.js?v=232').then((m) => m.mountUnit5Lesson2Bushi),
+  't05-l3': () => import('./lessons/u5-l3-dengchang.js?v=232').then((m) => m.mountUnit5Lesson3Dengchang),
+  't05-l4': () => import('./lessons/u5-l4-lucheng.js?v=232').then((m) => m.mountUnit5Lesson4Lucheng),
+  't05-l5': () => import('./lessons/u5-l5-sanjiao.js?v=232').then((m) => m.mountUnit5Lesson5Sanjiao),
+  't06-l1': () => import('./lessons/u6-l1-mianji.js?v=232').then((m) => m.mountUnit6Lesson1Mianji),
+  't07-l1': () => import('./lessons/u7-l1-fenyifen1.js?v=232').then((m) => m.mountUnit7Lesson1Fenyifen1),
+  't07-l2': () => import('./lessons/u7-l2-fenyifen2.js?v=232').then((m) => m.mountUnit7Lesson2Fenyifen2),
+  't07-l3': () => import('./lessons/u7-l3-fenyifen3.js?v=232').then((m) => m.mountUnit7Lesson3Fenyifen3)
 };
 
 if (!document.querySelector('link[href*="olympus-map.css"]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/olympus-map.css?v=231';
+  link.href = './css/olympus-map.css?v=232';
   document.head.appendChild(link);
 }
 document.body.classList.add('olympus-dark-body');
@@ -1125,7 +1125,7 @@ function openMedalShowcaseGallery() {
       </div>
     `;
     appEl.querySelector('#btn-gal-home')?.addEventListener('click', () => {
-      window.history.replaceState({}, '', window.location.pathname + '?v=231');
+      window.history.replaceState({}, '', window.location.pathname + '?v=232');
       renderHome(true);
     });
     appEl.querySelectorAll('[data-gal-idx]').forEach((b) => {

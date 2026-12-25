@@ -3,7 +3,7 @@
 // 视觉准则：白卡片=可交互点击，题干直接大粗字呈现不加白框；关键词仅变色不做按钮框
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=232';
 import { keypad } from '../keypad.js?v=230';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
 import {
@@ -11,7 +11,7 @@ import {
   renderEditorialBearToySVG,
   renderEditorialDinoToySVG,
   renderEditorialPlaneToySVG
-} from '../editorial-art.js?v=230';
+} from '../editorial-art.js?v=232';
 
 const TOTAL_STEPS = 10;
 

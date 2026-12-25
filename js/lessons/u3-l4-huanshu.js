@@ -13,13 +13,13 @@
 // 10: ③ 做练习 3/3 — ★★★ 神秘算式挑战（179、32、3、99）
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=232';
 import { keypad } from '../keypad.js?v=230';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
 import {
   renderEditorialMelodyAvatarSVG,
   renderEditorialLeleAvatarSVG
-} from '../editorial-art.js?v=230';
+} from '../editorial-art.js?v=232';
 
 const TOTAL_STEPS = 11;
 const SCHEMA_VER = 2;

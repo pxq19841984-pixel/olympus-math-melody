@@ -4,7 +4,7 @@
 // Visual Standard: Olympus Editorial Illustration (js/editorial-art.js)
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=232';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
 import { keypad } from '../keypad.js?v=230';
 import {
@@ -26,7 +26,7 @@ import {
   renderEditorialExplorerSVG,
   renderEditorial3DPrinterSVG,
   renderEditorialRobotPartSVG
-} from '../editorial-art.js?v=230';
+} from '../editorial-art.js?v=232';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;

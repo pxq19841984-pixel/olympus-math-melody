@@ -3,7 +3,7 @@
 // strong coral-red / cobalt-blue breathing cues, choices above canvas for 1-screen mobile visibility, 60fps glides!
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=232';
 import { keypad } from '../keypad.js?v=230';
 import {
   createEmptyCRState,

@@ -17,6 +17,9 @@ import {
 } from './storage.js?v=230';
 
 const TRANSIENT_KEY_RE = /^(feedback|activeBlankKey|.*Active$|.*JustAdded$|.*Unfold.*|.*JustMerged$|.*RestoredId$|.*Wobble$|.*Anim.*|.*Timer.*)$/;
+// Testing-phase switch: allow clicking ANY question in the 「进度」 modal to jump directly for QA.
+// Flip to false before production release so unreached questions stay locked.
+const TEST_ALLOW_FREE_STEP_JUMP = true;
 
 function deepCloneJSON(obj) {
   try {
@@ -41,6 +44,7 @@ export function createLessonSession({
   lessonId,
   templeId,
   totalSteps,
+  stepLabels = null,
   local,
   onRender,
   onVictory,
@@ -320,23 +324,32 @@ export function createLessonSession({
     const { doneRequired, totalRequired } = getProgressCounts();
     const frontier = getFrontierStep();
     const isReviewingEarlier = local.step < frontier;
+    const hasStepLabels = Array.isArray(stepLabels) && stepLabels.length === totalSteps;
 
     const chipsHtml = [];
     for (let i = 0; i < totalSteps; i += 1) {
       const st = local.stepStates?.[i] || 'todo';
       const isCur = i === local.step;
-      const unlocked = st === 'done' || i <= frontier;
+      const unlocked = TEST_ALLOW_FREE_STEP_JUMP || st === 'done' || i <= frontier;
       let stateCls = 'is-locked';
       if (st === 'done') stateCls = 'is-done';
       else if (st === 'wrong') stateCls = 'is-wrong';
       else if (unlocked) stateCls = 'is-todo';
-      const label = String(i + 1);
       const aria = unlocked
-        ? (st === 'done' ? `第 ${i + 1} 题（已完成，点击回看）` : `第 ${i + 1} 题（当前进度）`)
+        ? (st === 'done' ? `第 ${i + 1} 题（已完成，点击跳转）` : `第 ${i + 1} 题（点击跳转）`)
         : `第 ${i + 1} 题（尚未解锁）`;
-      chipsHtml.push(
-        `<button class="duo-step-chip ${stateCls} ${isCur ? 'is-cur' : ''}" data-modal-step="${i}" type="button" ${unlocked ? '' : 'disabled'} aria-label="${aria}">${label}</button>`
-      );
+      if (TEST_ALLOW_FREE_STEP_JUMP && hasStepLabels) {
+        chipsHtml.push(
+          `<button class="duo-step-chip is-labeled ${stateCls} ${isCur ? 'is-cur' : ''}" data-modal-step="${i}" type="button" aria-label="${aria}">
+            <span class="duo-step-num">${i + 1}</span>
+            <span class="duo-step-name">${stepLabels[i]}</span>
+          </button>`
+        );
+      } else {
+        chipsHtml.push(
+          `<button class="duo-step-chip ${stateCls} ${isCur ? 'is-cur' : ''}" data-modal-step="${i}" type="button" ${unlocked ? '' : 'disabled'} aria-label="${aria}">${i + 1}</button>`
+        );
+      }
     }
 
     mr.classList.remove('hidden');
@@ -345,23 +358,30 @@ export function createLessonSession({
         <div class="modal-head" style="margin-bottom:8px;">
           <div>
             <h3 style="margin:0;font-size:17.5px;color:#14253D;">学习进度</h3>
-            <div style="font-size:12.5px;font-weight:700;color:#6B7585;margin-top:2px;">已完成 ${doneRequired}/${totalRequired} 题（可点击已完成题号回看）</div>
+            <div style="font-size:12.5px;font-weight:700;color:#6B7585;margin-top:2px;">
+              ${
+                TEST_ALLOW_FREE_STEP_JUMP
+                  ? `已完成 ${doneRequired}/${totalRequired} 题 · 点击任意题号直接跳转`
+                  : `已完成 ${doneRequired}/${totalRequired} 题（可点击已完成题号回看）`
+              }
+            </div>
           </div>
           <button class="modal-close" id="btn-prog-close" type="button" aria-label="关闭">✕</button>
         </div>
 
-        <div class="duo-step-chips" style="margin:12px 0 10px;">${chipsHtml.join('')}</div>
+        <div class="duo-step-chips ${TEST_ALLOW_FREE_STEP_JUMP && hasStepLabels ? 'is-labeled-grid' : ''}" style="margin:12px 0 10px;">${chipsHtml.join('')}</div>
 
         <div class="duo-step-legend" style="margin-bottom:14px;">
           <span><i class="duo-dot is-done"></i>已完成</span>
-          <span><i class="duo-dot is-todo"></i>当前进度</span>
-          <span><i class="duo-dot is-locked"></i>未解锁</span>
+          ${TEST_ALLOW_FREE_STEP_JUMP
+            ? '<span><i class="duo-dot is-todo"></i>可直跳测试</span>'
+            : '<span><i class="duo-dot is-todo"></i>当前进度</span><span><i class="duo-dot is-locked"></i>未解锁</span>'}
         </div>
 
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <button class="duo-nav-restart" id="btn-prog-restart" type="button" style="padding:7px 12px;font-size:12.5px;">↺ 重新从头做本课</button>
           ${
-            isReviewingEarlier
+            !TEST_ALLOW_FREE_STEP_JUMP && isReviewingEarlier
               ? `<button class="btn-primary" id="btn-prog-frontier" type="button" style="padding:7px 16px;font-size:13px;">回到第 ${frontier + 1} 题</button>`
               : `<button class="btn-outline" id="btn-prog-done" type="button" style="padding:7px 16px;font-size:13px;">返回答题</button>`
           }

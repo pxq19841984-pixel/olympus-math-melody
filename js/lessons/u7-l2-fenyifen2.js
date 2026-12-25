@@ -12,7 +12,7 @@
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=232';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
 import { keypad } from '../keypad.js?v=230';
 import {
@@ -26,7 +26,7 @@ import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
 import { narrationSync } from '../narration-sync.js?v=230';
 import { mountFraction2Outro } from '../lesson-outro.js?v=230';
 import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=230';
-import { renderEditorialMooncakeSVG, renderEditorialEarthSVG } from '../editorial-art.js?v=230';
+import { renderEditorialMooncakeSVG, renderEditorialEarthSVG } from '../editorial-art.js?v=232';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
