@@ -35,24 +35,23 @@ const SUMMARY_CHIPS = [
 ];
 const SUMMARY_ANS = ['solid', 'plane', 'curve', 'vertex'];
 
-// Crisp vector geometry renderer (consistent Aegean navy + warm bronze-gold)
+// Pure flat editorial vector geometry renderer (Design System V1.1: stroke-free flat 2D shapes + crisp 3D wireframes)
 function shapeSVG(kind, size = 64, highlightCurve = false) {
-  const S = '#1A3A63';
-  const C = highlightCurve ? '#C5841F' : S;
-  const F2 = 'rgba(26, 58, 99, 0.06)';
-  const F3Top = 'rgba(229, 206, 157, 0.34)';
-  const F3Side = 'rgba(26, 58, 99, 0.10)';
+  const S = '#26374E';
+  const C = highlightCurve ? '#E46B4D' : S;
+  const F3Top = 'rgba(229, 180, 119, 0.36)';
+  const F3Side = 'rgba(89, 150, 201, 0.18)';
   const D = 'stroke-dasharray="3 2.5" opacity="0.48"';
 
   const svgs = {
-    tri: `<polygon points="14,50 32,14 54,50" fill="${F2}" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>`,
-    para: `<polygon points="18,18 56,18 46,48 8,48" fill="${F2}" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>`,
-    rect: `<rect x="10" y="20" width="44" height="26" fill="${F2}" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>`,
-    sq: `<rect x="16" y="16" width="32" height="32" fill="${F2}" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>`,
-    diamond: `<polygon points="32,12 52,32 32,52 12,32" fill="${F2}" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>`,
-    trap: `<polygon points="20,16 44,16 54,48 10,48" fill="${F2}" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>`,
-    irreg4: `<polygon points="14,22 46,14 54,44 18,52" fill="${F2}" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>`,
-    circle: `<circle cx="32" cy="32" r="19" fill="${F2}" stroke="${C}" stroke-width="${highlightCurve ? 2.8 : 2.2}"/>`,
+    tri: `<polygon points="14,50 32,14 54,50" fill="#5996C9"/>`,
+    para: `<polygon points="18,18 56,18 46,48 8,48" fill="#27966D"/>`,
+    rect: `<rect x="10" y="20" width="44" height="26" rx="1.5" fill="#5996C9"/>`,
+    sq: `<rect x="16" y="16" width="32" height="32" rx="1.5" fill="#F1BD49"/>`,
+    diamond: `<polygon points="32,12 52,32 32,52 12,32" fill="#E46B4D"/>`,
+    trap: `<polygon points="20,16 44,16 54,48 10,48" fill="#F1BD49"/>`,
+    irreg4: `<polygon points="14,22 46,14 54,44 18,52" fill="#E5B477"/>`,
+    circle: `<circle cx="32" cy="32" r="19" fill="#5996C9"${highlightCurve ? ' stroke="#E46B4D" stroke-width="3"' : ''}/>`,
 
     // 3D Solids with subtle face shading & dashed hidden back-edges
     cube: `
@@ -91,7 +90,7 @@ function shapeSVG(kind, size = 64, highlightCurve = false) {
       <circle cx="48" cy="43" r="2.6" fill="#C75645"/><circle cx="36" cy="48" r="2.6" fill="#C75645"/>
     `,
     badCurve: `
-      <path d="M14,48 L32,14 Q52,30 50,48 Z" fill="${F2}" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M14,48 L32,14 Q52,30 50,48 Z" fill="#5996C9" opacity="0.22" stroke="${S}" stroke-width="2.2" stroke-linejoin="round"/>
       <path d="M32,14 Q52,30 50,48" fill="none" stroke="#C5841F" stroke-width="2.8" stroke-linecap="round"/>
     `,
     badOverhang: `

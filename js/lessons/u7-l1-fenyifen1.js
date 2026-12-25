@@ -16,7 +16,7 @@ import {
 import { renderCanvasTip } from '../u4-ui.js?v=230';
 import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
 import { narrationSync } from '../narration-sync.js?v=230';
-import { mountLessonOutro } from '../lesson-outro.js?v=233';
+import { mountLessonOutro } from '../lesson-outro.js?v=239';
 import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=230';
 import { renderEditorialRoverGroup } from '../editorial-art.js?v=233';
 
@@ -344,6 +344,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   const animState = { rafId: null, timers: [] };
   let outroCtrl = null;
   let replayFn = null;
+  let activeSkipFn = null;
 
   // Staggered background preload (strict concurrency=2) so active step's MP3 is NEVER clogged by 20 future files!
   if (state.soundEnabled) {
@@ -375,6 +376,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       outroCtrl = null;
     }
     local.narrationActive = false;
+    activeSkipFn = null;
   }
 
   const session = createLessonSession({
@@ -552,6 +554,21 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       } else {
         pill.innerHTML = '<span>↺ 重听</span>';
       }
+      const showSkip = Boolean(local.narrationActive && activeSkipFn);
+      let skipBtn = pill.parentElement?.querySelector('#btn-f1-skip');
+      if (showSkip && !skipBtn && pill.parentElement) {
+        skipBtn = document.createElement('button');
+        skipBtn.type = 'button';
+        skipBtn.id = 'btn-f1-skip';
+        skipBtn.className = 'u1v-skip-btn';
+        skipBtn.textContent = '跳过';
+        skipBtn.addEventListener('click', () => {
+          audio.tap();
+          if (activeSkipFn) activeSkipFn();
+        });
+        pill.insertAdjacentElement('afterend', skipBtn);
+      }
+      if (skipBtn) skipBtn.style.display = showSkip ? '' : 'none';
     }
     const noticeEl = container.querySelector('#f1-voice-notice');
     if (noticeEl) {
@@ -593,24 +610,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         </div>
       `;
     }
-    const pillInner = local.narrationMode === 'playing'
-      ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
-      : (local.narrationMode === 'blocked'
-        ? '<span>▶ 点击播放讲解</span>'
-        : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
-          ? '<span>字幕讲解中</span>'
-          : '<span>↺ 重听</span>'));
-    return `
-      <div class="f1-fb-card is-correct" role="status">
-        <div class="f1-fb-top">
-          <span class="f1-fb-head">✦ ${local.feedback.head || '回答正确！'}</span>
-          <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制">
-            ${pillInner}
-          </button>
-        </div>
-        <div class="f1-fb-msg">${local.feedback.msg}</div>
-      </div>
-    `;
+    // Design System V1.1: no redundant green "回答正确" feedback box — bottom green "继续" button is the single ok signal
+    return '';
   }
 
   // Sticky footer holds ONLY the single primary CTA button (§1.2)
@@ -685,6 +686,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       audio.tap();
       narrationSync.retryBlockedPlay();
     });
+    syncNarrationDOM();
   }
 
   function bindFractionInputs(mainEl, numKey, denKey, getNum, setNum, getDen, setDen, { locked, onCheck, emptyPlaceholder = '?' } = {}) {
@@ -753,12 +755,28 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     bindClick(numKey);
   }
 
-  // Run mandatory post-answer verification cue sequence
+  // Run post-answer verification cue sequence (Design System V1.1: supports smart Skip!)
   function runMandatoryVerification({ stepIdx, stepKey, cues, onVisualStep, isReplay = false }) {
     local.narrationActive = true;
     local.narrationMode = state.soundEnabled ? 'playing' : 'silent';
     local.narrationNotice = '';
     if (!isReplay) scrollCanvasIntoFocus();
+
+    activeSkipFn = () => {
+      narrationSync.stop();
+      stopAnimState(animState);
+      local.narrationActive = false;
+      local.narrationMode = 'ended';
+      local.explained[stepKey] = true;
+      if (typeof stepIdx === 'number') {
+        finalizeStepDone(stepIdx);
+      }
+      session.persist();
+      onVisualStep?.('done');
+      activeSkipFn = null;
+      render();
+    };
+    syncNarrationDOM();
 
     narrationSync.run({
       cues,
@@ -776,6 +794,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         }
       },
       onComplete: () => {
+        activeSkipFn = null;
         local.narrationActive = false;
         local.narrationMode = 'ended';
         local.explained[stepKey] = true;
@@ -907,7 +926,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
 
       <div class="f1-stage-card f1-ex1-stage">
         <div class="f1-stage-mini-bar">
-          ${locked ? `<span class="f1-ok-chip">✓ 回答正确</span>` : `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`}
+          ${locked ? `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>` : `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`}
           <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''} ${local.narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制">
             ${voicePillInner}
           </button>
@@ -1247,7 +1266,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       <div class="f1-ex2-wrap">
         <div class="f1-stage-mini-bar" id="ex2-top-bar" style="display:${showVoiceBar ? 'flex' : 'none'};">
           ${locked
-            ? `<span class="f1-ok-chip">✓ 回答正确</span>`
+            ? `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`
             : `<span class="f1-stage-hint-chip" id="ex2-bar-hint">${local.ex2WrongAnim ? '观察重叠后的边缘' : '阿尔忒弥斯验证'}</span>`}
           <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''} ${local.narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制">
             ${voicePillInner}
@@ -1490,8 +1509,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         topBar.style.display = 'flex';
         const hint = topBar.querySelector('#ex2-bar-hint');
         if (hint) {
-          hint.className = 'f1-ok-chip';
-          hint.textContent = '✓ 回答正确';
+          hint.className = 'f1-stage-hint-chip';
+          hint.textContent = '阿尔忒弥斯引导';
         }
       }
       if (!isReplay && !local.explained[stepKey]) {
@@ -1744,7 +1763,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       <div class="f1-stage-card f1-ex3-stage">
         <div class="f1-stage-mini-bar">
           ${locked
-            ? `<span class="f1-ok-chip">✓ 回答正确</span>`
+            ? `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`
             : `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`}
           <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''} ${local.narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制">
             ${voicePillInner}
@@ -2285,7 +2304,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       <div class="f1-stage-card f1-ex4-stage">
         <div class="f1-stage-mini-bar">
           ${locked
-            ? `<span class="f1-ok-chip">✓ 回答正确</span>`
+            ? `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`
             : `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`}
           <button class="mj-demeter-bubble-btn f1-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''} ${local.narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制">
             ${voicePillInner}
@@ -2683,7 +2702,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     // Compact fixed-height top-left status chip (hide duplicate subTitle pill before check!)
     const showMiniBar = locked || Boolean(local.feedback) || showVoicePill;
     const statusChipHtml = locked
-      ? `<span class="f1-ok-chip">✓ 回答正确！</span>`
+      ? `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`
       : (local.feedback && !local.feedback.ok
         ? `<span class="f1-wrong-chip">再观察一下图形，重新判断</span>`
         : `<span></span>`);
@@ -3303,7 +3322,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
     const statusChipHtml = locked
-      ? `<span class="f1-ok-chip">✓ 回答正确！</span>`
+      ? `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`
       : (local.feedback && !local.feedback.ok
         ? `<span class="f1-wrong-chip">${local.feedback.msg}</span>`
         : `<span class="f1-stage-hint-chip">点击图形或复选框选择（可多选）</span>`);
@@ -3747,7 +3766,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
     const statusChipHtml = locked
-      ? `<span class="f1-ok-chip">✓ 回答正确！</span>`
+      ? `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`
       : (local.feedback && !local.feedback.ok
         ? `<span class="f1-wrong-chip">现在熄灭了 ${unlitCount} 个区域，需要熄灭 3 个、其余点亮</span>`
         : `<span class="f1-stage-hint-chip">直接点击灯环调整亮灭</span>`);
@@ -4058,7 +4077,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
     const statusChipHtml = locked
-      ? `<span class="f1-ok-chip">✓ 回答正确！</span>`
+      ? `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`
       : (local.feedback && !local.feedback.ok
         ? `<span class="f1-wrong-chip">${local.feedback.msg}</span>`
         : `<span class="f1-stage-hint-chip">观察图形，写出分数</span>`);

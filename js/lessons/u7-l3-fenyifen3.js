@@ -16,7 +16,7 @@ import {
 } from '../lesson-kit.js?v=233';
 import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
 import { narrationSync } from '../narration-sync.js?v=230';
-import { mountFraction3Outro } from '../lesson-outro.js?v=236';
+import { mountFraction3Outro } from '../lesson-outro.js?v=239';
 import { T07_L3_AUDIO } from '../t07-l3-audio-manifest.js?v=235';
 import {
   renderEditorialGemSVG,
@@ -995,7 +995,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
     const canSkip = local.narrationActive && (Boolean(local.feedback) || local.step === 0);
     return `
       <div class="f1-stage-mini-bar f2-guide-bar">
-        ${showOkBadge ? `<span class="f1-ok-chip">✓ 回答正确</span>` : `<span class="f1-stage-hint-chip">${ARTEMIS.name}引导</span>`}
+        <span class="f1-stage-hint-chip">${ARTEMIS.name}引导</span>
         <div class="u1v-voice-inline">
           <button type="button" class="mj-demeter-bubble-btn f1-voice-pill ${isPlaying ? 'is-playing' : ''} ${isBlocked ? 'is-needs-tap' : ''}" id="btn-f3-voice">
             <span id="f3-voice-ico">${isPlaying ? '<span class="intro-eq-bars"><i></i><i></i><i></i></span>' : (isBlocked ? '▶' : '↺')}</span>

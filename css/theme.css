@@ -74,13 +74,9 @@ input, textarea, select {
   font-size: 16px;
 }
 
-/* Subtle classical marble background texture */
+/* Pure flat warm cream page background (Design System V1.1) */
 body {
-  background-image:
-    radial-gradient(circle at 12% 18%, rgba(212, 175, 106, 0.08), transparent 42%),
-    radial-gradient(circle at 88% 72%, rgba(26, 48, 78, 0.05), transparent 46%),
-    linear-gradient(180deg, #F7F2E8 0%, #F2EADB 100%);
-  background-attachment: fixed;
+  background: #FAF6EE;
 }
 
 button {
@@ -371,7 +367,7 @@ button {
   gap: 6px;
   padding: 11px 18px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #172E4E 0%, #24436C 100%);
+  background: #26374E;
   color: #FBF4E4;
   border: 1px solid rgba(223, 190, 120, 0.52);
   font-size: 14px;
@@ -393,7 +389,7 @@ button {
   gap: 6px;
   padding: 11px 18px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #C6984A 0%, #A97A31 100%);
+  background: #C89433;
   color: #FFFDF8;
   font-size: 14px;
   font-weight: 600;
@@ -699,7 +695,7 @@ button {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: linear-gradient(180deg, #101F35 0%, #152946 100%);
+  background: #12233B;
   color: #F9F2E4;
   padding: calc(10px + var(--safe-top)) 0 12px;
   border-bottom: 1.5px solid var(--gold-hairline-strong);
@@ -860,19 +856,19 @@ button {
 }
 
 .pouch-chip.grp-even {
-  background: linear-gradient(135deg, #2B5B8A, #1B3D61);
+  background: #5996C9;
   border-color: #82B3E0;
   color: #F4FAFF;
 }
 
 .pouch-chip.grp-odd {
-  background: linear-gradient(135deg, #CFA04E, #A37426);
+  background: #F1BD49;
   border-color: #FAE3A2;
   color: #FFFDF6;
 }
 
 .pouch-chip.is-remainder {
-  background: linear-gradient(135deg, #C75B4B, #9A3B2D);
+  background: #E46B4D;
   border-color: #F8B6AC;
   color: #FFF;
   box-shadow: 0 0 12px rgba(199, 91, 75, 0.55);
@@ -1168,7 +1164,7 @@ button {
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #FBF4E3 0%, #F6EAD0 100%);
+  background: #FAF1DD;
   border: 1px solid var(--gold-hairline-strong);
   border-left: 4px solid var(--gold-main);
 }
@@ -1283,7 +1279,7 @@ button {
   gap: 9px;
   padding: 12px 13px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #FFF5DC 0%, #FCEAC0 100%);
+  background: #FAF1DD;
   border: 2px solid #CA973B;
   border-left: 5px solid #B37C1D;
   box-shadow: 0 4px 12px rgba(184, 137, 64, 0.16);
@@ -1311,7 +1307,7 @@ button {
 }
 
 .mission-banner.solved {
-  background: linear-gradient(135deg, #E4F5EC 0%, #D2ECDF 100%);
+  background: #E6F5EE;
   border-color: #2B7A56;
   border-left-color: #1F6243;
   box-shadow: 0 4px 12px rgba(43, 122, 86, 0.14);
@@ -1397,7 +1393,7 @@ button {
 }
 
 .lab-btn-auto {
-  background: linear-gradient(135deg, #CFA04B 0%, #B1802C 100%);
+  background: #F1BD49;
   border: none;
   color: #FFFFFF;
 }
@@ -1672,7 +1668,7 @@ button {
 .money-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #52CCF5, #F6D27A);
+  background: #5996C9;
   transition: width 0.25s ease;
 }
 
@@ -1760,7 +1756,7 @@ button {
   min-width: 56px;
   height: 36px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #F5E5BF 0%, #DFBE78 100%);
+  background: #F1BD49;
   border: 1.5px solid #FFF4D4;
   color: #442C07;
   font-weight: 800;
@@ -1907,12 +1903,12 @@ button {
 }
 
 .mosaic-cell.filled {
-  background: linear-gradient(135deg, #DFBE78 0%, #B88940 100%);
+  background: #F1BD49;
   box-shadow: inset 0 0 0 1px rgba(255, 250, 235, 0.45);
 }
 
 .mosaic-cell.filled-col {
-  background: linear-gradient(135deg, #326896 0%, #1F4568 100%);
+  background: #5996C9;
 }
 
 .mosaic-readout {
@@ -2523,7 +2519,7 @@ body.keypad-is-open .duo-shell {
 }
 
 .key-btn.key-gold {
-  background: linear-gradient(135deg, #CFA151 0%, #A9792E 100%);
+  background: #C89433;
   border-color: #F0D28C;
   color: #FFFDF8;
   font-family: var(--font-serif);
@@ -2549,7 +2545,7 @@ body.keypad-is-open .duo-shell {
   font-size: 16.5px;
   font-weight: 900;
   letter-spacing: 0.02em;
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  background: #2563EB;
   border-color: #93C5FD;
   color: #FFFFFF;
 }
@@ -2735,7 +2731,7 @@ body.keypad-is-open .duo-shell {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: linear-gradient(180deg, #101F35 0%, #162B49 100%);
+  background: #12233B;
   border-bottom: 1.5px solid var(--gold-hairline-strong);
   box-shadow: 0 4px 14px rgba(15, 29, 50, 0.16);
   padding: calc(11px + var(--safe-top)) 16px 11px;
@@ -2777,7 +2773,7 @@ body.keypad-is-open .duo-shell {
 .duo-progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #C8963D 0%, #F2D28B 100%);
+  background: #F1BD49;
   transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -3356,13 +3352,13 @@ body.keypad-is-open .duo-shell {
 }
 
 .duo-vault-block.is-ten {
-  background: linear-gradient(135deg, #1A3A63 0%, #275388 100%);
+  background: #5996C9;
   color: #FFE49E;
   font-size: 14px;
 }
 
 .duo-vault-block.is-one {
-  background: linear-gradient(135deg, #D3A34E 0%, #B4812B 100%);
+  background: #F1BD49;
   color: #FFFFFF;
   font-size: 12px;
 }
@@ -3645,7 +3641,7 @@ body.keypad-is-open .duo-shell {
 }
 
 .duo-cta-btn.is-ready {
-  background: linear-gradient(135deg, #C99843 0%, #AD7D2A 100%);
+  background: #C89433;
   color: #FFFFFF;
   box-shadow: 0 4px 0 #845D1A;
 }
@@ -3656,18 +3652,18 @@ body.keypad-is-open .duo-shell {
 }
 
 .duo-cta-btn.is-ok {
-  background: #237A52;
+  background: #27966D;
   color: #FFFFFF;
-  box-shadow: 0 4px 0 #165638;
+  box-shadow: 0 4px 0 #1B6D4E;
 }
 
 .duo-cta-btn.is-ok:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 #165638;
+  box-shadow: 0 1px 0 #1B6D4E;
 }
 
 .duo-cta-btn.is-retry {
-  background: #C44D3C;
+  background: #E46B4D;
   color: #FFFFFF;
   box-shadow: 0 4px 0 #8E3225;
 }
@@ -3678,7 +3674,7 @@ body.keypad-is-open .duo-shell {
 
 .duo-topbar.has-kp-banner {
   padding: calc(10px + var(--safe-top)) 14px 12px;
-  background: linear-gradient(180deg, #0D1B30 0%, #142642 100%);
+  background: #12233B;
   border-bottom: 1px solid rgba(223, 190, 120, 0.28);
 }
 
@@ -4396,8 +4392,16 @@ body.keypad-is-open .duo-shell {
 }
 
 @keyframes slotFocusPulse {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(30, 93, 155, 0.24); }
-  50% { box-shadow: 0 0 0 6px rgba(30, 93, 155, 0.10); }
+  0%, 100% {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.14);
+    background: #F5F9FF;
+  }
+  50% {
+    border-color: #1D4ED8;
+    box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.26);
+    background: #E6F0FF;
+  }
 }
 
 .duo-word-slot {
@@ -4669,7 +4673,7 @@ body.keypad-is-open .duo-shell {
   width: 18px;
   height: 26px;
   border-radius: 4px;
-  background: linear-gradient(180deg, #326398 0%, #1B3B63 100%);
+  background: #5996C9;
   border: 1px solid #122844;
   color: #FFE6A3;
   font-size: 9px;
@@ -5312,7 +5316,7 @@ body.keypad-is-open .duo-shell {
   width: 20px;
   height: 9px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #F6CF71 0%, #C68B28 100%);
+  background: #F1BD49;
   border: 1px solid #966414;
 }
 
@@ -6871,7 +6875,7 @@ body.keypad-is-open .duo-main {
 
 .ex-bank-banner {
   width: 100%;
-  background: linear-gradient(135deg, #163256 0%, #234978 100%);
+  background: #26374E;
   border: 1.5px solid #D2AE6D;
   border-radius: 16px;
   padding: 12px;
@@ -7131,11 +7135,11 @@ body.keypad-is-open .duo-main {
 }
 
 .diff-fill.is-top {
-  background: linear-gradient(90deg, #27588E 0%, #3772B0 100%);
+  background: #5996C9;
 }
 
 .diff-fill.is-bot {
-  background: linear-gradient(90deg, #B98834 0%, #D4A44D 100%);
+  background: #E5B477;
 }
 
 /* Red dashed box for 差 = 11 so kids notice immediately */
@@ -8126,7 +8130,7 @@ body.keypad-is-open .duo-main {
 
 /* Unit 5 Lesson 1 《什么是面积》 scoped interactive styles */
 .mj-concept-card {
-  background: linear-gradient(145deg, #FFFBF0 0%, #FFF6DF 100%);
+  background: #FAF1DD;
   border: 1.5px solid #D9B568;
   border-radius: 14px;
   padding: 10px 12px;
@@ -8182,7 +8186,7 @@ body.keypad-is-open .duo-main {
   margin: 0 auto 2px;
   padding: 7px 10px;
   border-radius: 13px;
-  background: linear-gradient(145deg, rgba(255, 252, 242, 0.98) 0%, rgba(255, 245, 219, 0.96) 100%);
+  background: #FAF1DD;
   border: 1.4px solid #D9B568;
   box-shadow: 0 5px 14px rgba(138, 96, 26, 0.14);
   display: flex;
@@ -8925,7 +8929,7 @@ body.keypad-is-open .duo-main {
   cursor: not-allowed;
 }
 .cr-exp-btn.is-ready {
-  background: linear-gradient(180deg, #FFF7E0 0%, #F7DFA0 100%);
+  background: #F1BD49;
   border-color: #C88D2A;
   color: #172A45;
   box-shadow: 0 2px 8px rgba(200, 141, 42, 0.22);
@@ -9166,18 +9170,23 @@ body.keypad-is-open .duo-main {
   background: #FAF1DD;
   border-right: 1.5px solid #E5B477;
   border-bottom: 1.5px solid #E5B477;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  z-index: 0;
+  pointer-events: none;
 }
 .b2-float-tip.no-arrow::after {
   display: none;
 }
 .b2-float-tag {
+  position: relative;
+  z-index: 1;
   flex: none;
   display: inline-flex;
   align-items: center;
   padding: 1.5px 7px;
   border-radius: 999px;
-  background: #173257;
-  color: #FFE7A6;
+  background: #26374E;
+  color: #F1BD49;
   font-size: 10.5px;
   font-weight: 900;
   line-height: 1.25;
@@ -9185,9 +9194,11 @@ body.keypad-is-open .duo-main {
   animation: b2StepTagPulse 1.5s ease-in-out infinite;
 }
 .b2-float-txt {
+  position: relative;
+  z-index: 1;
   font-size: 11.8px;
   font-weight: 800;
-  color: #172B46;
+  color: #26374E;
   line-height: 1.25;
 }
 .b2-inline-step-head {
@@ -9231,7 +9242,7 @@ body.keypad-is-open .duo-main {
   gap: 8px;
   padding: 8px 11px;
   border-radius: 12px;
-  background: linear-gradient(90deg, #FFF5DB 0%, #FFFBF0 100%);
+  background: #FAF1DD;
   border: 1.5px solid #E2BE74;
   box-shadow: 0 2px 6px rgba(200, 141, 42, 0.12);
 }
@@ -9702,7 +9713,7 @@ body.keypad-is-open .duo-main {
 
 /* Smart Recycling Leaderboard (u4-l1 Step 7) with Smooth Re-Sort Animation */
 .b1-rank-board {
-  background: linear-gradient(155deg, #12233B 0%, #193152 100%);
+  background: #26374E;
   border: 1.5px solid rgba(235, 202, 134, 0.34);
   border-radius: 15px;
   padding: 12px 14px 11px;
@@ -9889,7 +9900,7 @@ body.keypad-is-open .duo-main {
 }
 
 .b1-poster-card {
-  background: linear-gradient(160deg, #FFFDF7 0%, #F7EFE0 100%);
+  background: #FFFDF8;
   border: 1.5px solid #C89B42;
   border-radius: 15px;
   padding: 13px 14px;
@@ -11131,7 +11142,7 @@ body.keypad-is-open .duo-main {
 }
 
 .f1-kn-dot.is-cur { background: #C89B42; }
-.f1-kn-dot.is-done { background: #237A52; }
+.f1-kn-dot.is-done { background: #27966D; }
 
 .f1-kn-stmt {
   font-size: 15.5px;
@@ -11160,7 +11171,7 @@ body.keypad-is-open .duo-main {
   min-height: 48px;
   padding: 7px 10px;
   border-radius: 12px;
-  background: linear-gradient(145deg, #FBF8EF 0%, #F4ECDA 100%);
+  background: #FAF6EE;
   border: 1.2px solid #DECAA3;
   display: flex;
   align-items: center;
@@ -11564,7 +11575,7 @@ body.keypad-is-open .duo-main {
 }
 
 .outro-footer .duo-cta-btn.is-ok {
-  background: linear-gradient(135deg, #2B8C5E 0%, #1E6D47 100%);
+  background: #27966D;
   color: #FFFFFF;
   box-shadow: 0 4px 0 #134A30;
 }

@@ -24,7 +24,7 @@ import {
 } from '../lesson-kit.js?v=233';
 import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
 import { narrationSync } from '../narration-sync.js?v=230';
-import { mountFraction2Outro } from '../lesson-outro.js?v=233';
+import { mountFraction2Outro } from '../lesson-outro.js?v=239';
 import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=230';
 import { renderEditorialMooncakeSVG, renderEditorialEarthSVG } from '../editorial-art.js?v=233';
 
@@ -203,8 +203,8 @@ function renderFracInput({ numKey, denKey, numVal, denVal, activeKey, locked, ch
   `;
 }
 
-// Unified Artemis Top Guide Bar inside drawing card (never jumps height!)
-function renderGuideBar({ locked = false, hideOkChip = false, narrationMode = 'idle' } = {}) {
+// Unified Artemis Top Guide Bar inside drawing card (Design System V1.1: zero "回答正确" chip + smart Skip button!)
+function renderGuideBar({ locked = false, hideOkChip = false, narrationMode = 'idle', canSkip = false } = {}) {
   const voicePillInner = narrationMode === 'playing'
     ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
     : (narrationMode === 'blocked'
@@ -212,15 +212,16 @@ function renderGuideBar({ locked = false, hideOkChip = false, narrationMode = 'i
       : ((narrationMode === 'silent' || narrationMode === 'fallback')
         ? '<span>图示讲解中</span>'
         : '<span>↺ 重听</span>'));
-  const leftHtml = (locked && !hideOkChip)
-    ? `<span class="f1-ok-chip">✓ 回答正确</span>`
-    : `<span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>`;
+  const showSkip = canSkip || narrationMode === 'playing' || narrationMode === 'silent' || narrationMode === 'fallback';
   return `
     <div class="f1-stage-mini-bar f2-guide-bar">
-      ${leftHtml}
-      <button class="mj-demeter-bubble-btn f1-voice-pill ${narrationMode === 'playing' ? 'is-playing' : ''} ${narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制">
-        ${voicePillInner}
-      </button>
+      <span class="f1-stage-hint-chip">阿尔忒弥斯引导</span>
+      <div class="u1v-voice-inline">
+        <button class="mj-demeter-bubble-btn f1-voice-pill ${narrationMode === 'playing' ? 'is-playing' : ''} ${narrationMode === 'blocked' ? 'is-needs-tap' : ''}" id="f1-voice-pill" type="button" aria-label="语音讲解控制">
+          ${voicePillInner}
+        </button>
+        <button class="u1v-skip-btn" id="btn-f2-skip" type="button" style="display:${showSkip ? '' : 'none'};">跳过</button>
+      </div>
     </div>
   `;
 }
@@ -272,6 +273,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
   const animState = { rafId: null, timers: [] };
   let outroCtrl = null;
   let replayFn = null;
+  let activeSkipFn = null;
 
   // Staggered background preload (strict concurrency=2)
   if (state.soundEnabled) {
@@ -303,6 +305,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
       outroCtrl.destroy();
       outroCtrl = null;
     }
+    activeSkipFn = null;
     local.narrationActive = false;
   }
 
@@ -419,6 +422,10 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         pill.innerHTML = '<span>↺ 重听</span>';
       }
     }
+    const skipBtn = container.querySelector('#btn-f2-skip');
+    if (skipBtn) {
+      skipBtn.style.display = (local.narrationActive && activeSkipFn) ? '' : 'none';
+    }
   }
 
   function bindVoiceControls(mainEl) {
@@ -431,6 +438,14 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         } else if (replayFn) {
           replayFn(true);
         }
+      });
+    }
+    const skipBtn = mainEl.querySelector('#btn-f2-skip');
+    if (skipBtn) {
+      skipBtn.style.display = (local.narrationActive && activeSkipFn) ? '' : 'none';
+      skipBtn.addEventListener('click', () => {
+        audio.tap();
+        if (activeSkipFn) activeSkipFn();
       });
     }
   }
@@ -462,6 +477,20 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     local.narrationNotice = '';
     if (cues && cues[0]) local.narrationSubtitle = cues[0].text;
     let prevMode = local.narrationMode;
+    activeSkipFn = () => {
+      narrationSync.stop();
+      stopAnimState(animState);
+      local.narrationActive = false;
+      local.narrationMode = 'ended';
+      if (!isReplay) {
+        local.explained[stepKey] = true;
+        if (typeof stepIdx === 'number') finalizeStepDone(stepIdx);
+        session.persist();
+      }
+      if (onVisualStep) onVisualStep('done', null);
+      activeSkipFn = null;
+      render();
+    };
     syncNarrationDOM();
 
     narrationSync.run({
@@ -485,6 +514,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         }
       },
       onComplete: () => {
+        activeSkipFn = null;
         local.narrationActive = false;
         local.narrationMode = 'ended';
         if (!isReplay) {

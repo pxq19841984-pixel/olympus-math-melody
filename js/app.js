@@ -73,11 +73,11 @@ const PLAYABLE_LESSONS = {
   't01-l4': () => import('./lessons/u1-l4-yanxue.js?v=235').then((m) => m.mountUnit1Lesson4Yanxue),
   't01-l5': () => import('./lessons/u1-l5-guilv.js?v=235').then((m) => m.mountUnit1Lesson5Guilv),
   't01-l6': () => import('./lessons/u1-l6-fuxi.js?v=235').then((m) => m.mountUnit1Lesson6Fuxi),
-  't02-l1': () => import('./lessons/u2-l1-fenlei.js?v=235').then((m) => m.mountUnit2Lesson1Fenlei),
+  't02-l1': () => import('./lessons/u2-l1-fenlei.js?v=239').then((m) => m.mountUnit2Lesson1Fenlei),
   't02-l2': () => import('./lessons/u2-l2-sanjiao.js?v=235').then((m) => m.mountUnit2Lesson2Sanjiao),
   't02-l3': () => import('./lessons/u2-l3-sibian.js?v=235').then((m) => m.mountUnit2Lesson3Sibian),
   't02-l4': () => import('./lessons/u2-l4-fuxi.js?v=235').then((m) => m.mountUnit2Lesson4Fuxi),
-  't03-l1': () => import('./lessons/u3-l1-tianping.js?v=236').then((m) => m.mountUnit3Lesson1Tianping),
+  't03-l1': () => import('./lessons/u3-l1-tianping.js?v=239').then((m) => m.mountUnit3Lesson1Tianping),
   't03-l2': () => import('./lessons/u3-l2-duihuan.js?v=235').then((m) => m.mountUnit3Lesson2Duihuan),
   't03-l3': () => import('./lessons/u3-l3-anjie.js?v=235').then((m) => m.mountUnit3Lesson3Anjie),
   't03-l4': () => import('./lessons/u3-l4-huanshu.js?v=235').then((m) => m.mountUnit3Lesson4Huanshu),
@@ -88,9 +88,9 @@ const PLAYABLE_LESSONS = {
   't05-l4': () => import('./lessons/u5-l4-lucheng.js?v=235').then((m) => m.mountUnit5Lesson4Lucheng),
   't05-l5': () => import('./lessons/u5-l5-sanjiao.js?v=235').then((m) => m.mountUnit5Lesson5Sanjiao),
   't06-l1': () => import('./lessons/u6-l1-mianji.js?v=235').then((m) => m.mountUnit6Lesson1Mianji),
-  't07-l1': () => import('./lessons/u7-l1-fenyifen1.js?v=235').then((m) => m.mountUnit7Lesson1Fenyifen1),
-  't07-l2': () => import('./lessons/u7-l2-fenyifen2.js?v=235').then((m) => m.mountUnit7Lesson2Fenyifen2),
-  't07-l3': () => import('./lessons/u7-l3-fenyifen3.js?v=236').then((m) => m.mountUnit7Lesson3Fenyifen3)
+  't07-l1': () => import('./lessons/u7-l1-fenyifen1.js?v=239').then((m) => m.mountUnit7Lesson1Fenyifen1),
+  't07-l2': () => import('./lessons/u7-l2-fenyifen2.js?v=239').then((m) => m.mountUnit7Lesson2Fenyifen2),
+  't07-l3': () => import('./lessons/u7-l3-fenyifen3.js?v=239').then((m) => m.mountUnit7Lesson3Fenyifen3)
 };
 
 if (!document.querySelector('link[href*="olympus-map.css"]')) {

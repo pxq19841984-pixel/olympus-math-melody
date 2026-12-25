@@ -1272,7 +1272,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         audio.correct();
         local.feedback = {
           ok: true,
-          head: '✦ 回答正确！1 袋大米和 3 盒牛奶一样重！',
+          head: '1 袋大米和 3 盒牛奶一样重！',
           msg: '平衡的天平，两边同时拿走同样重的物品，天平仍然保持平衡。'
         };
       } else {
@@ -1508,7 +1508,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
 
       <div class="duo-stage" style="gap:10px;">
         <!-- Dumbbell Balance Experiment Card (scale shifted upward cleanly; red prompt sits below scale!) -->
-        <div class="duo-board-card" style="padding:8px 10px 10px;gap:6px;background:linear-gradient(180deg,#F5FAFF 0%,#FFFFFF 100%);">
+        <div class="duo-board-card" style="padding:8px 10px 10px;gap:6px;background:#FFFFFF;">
           <svg class="duo-svg-board" id="s4-scale-svg" viewBox="0 36 340 126" style="max-width:360px;" aria-label="哑铃天平平衡小实验">
             <!-- Fixed Base & Fulcrum -->
             <polygon points="145,152 195,152 170,110" fill="#7D8C9E"/>
