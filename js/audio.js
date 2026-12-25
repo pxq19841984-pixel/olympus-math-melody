@@ -385,6 +385,7 @@ class OlympusAudio {
   chime() { this._chime(880, 0, 0.65, 0.08); this._pluck(659.25, 0.06, 0.55, 0.075); }
   correct() { this._pluck(523.25, 0, 0.7, 0.11); this._pluck(659.25, 0.09, 0.85, 0.12); this._chime(1046.5, 0.14, 0.8, 0.075); }
   gentleWrong() { this._pluck(261.63, 0, 0.35, 0.075); this._pluck(233.08, 0.1, 0.45, 0.065); }
+  wrong() { this.gentleWrong(); }
   victory() {
     [392.0, 493.88, 587.33, 783.99, 987.77].forEach((n, idx) => this._pluck(n, idx * 0.095, 1.35, 0.11));
     this._chime(1174.66, 0.45, 1.4, 0.085);

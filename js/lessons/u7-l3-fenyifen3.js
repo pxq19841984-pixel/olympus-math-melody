@@ -3,10 +3,10 @@
 // Structure: 4 学例题 + 1 理知识 + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白（串联三节课） -> Victory
 // Visual Standard: Olympus Editorial Illustration (js/editorial-art.js)
 
-import { audio } from '../audio.js?v=230';
+import { audio } from '../audio.js?v=235';
 import { createLessonSession } from '../lesson-session.js?v=233';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
-import { keypad } from '../keypad.js?v=233';
+import { keypad } from '../keypad.js?v=235';
 import {
   renderLessonShell,
   renderCollapsibleHint,
@@ -17,7 +17,7 @@ import {
 import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
 import { narrationSync } from '../narration-sync.js?v=230';
 import { mountFraction3Outro } from '../lesson-outro.js?v=233';
-import { T07_L3_AUDIO } from '../t07-l3-audio-manifest.js?v=233';
+import { T07_L3_AUDIO } from '../t07-l3-audio-manifest.js?v=235';
 import {
   renderEditorialGemSVG,
   renderEditorialButterflySVG,
@@ -45,6 +45,7 @@ const STEP_KP_BANNERS = [
 ];
 
 const CUE_TEXT = {
+  ex1_bridge: '以前，我们把一张纸看作一个整体。现在，即使把它剪成了8片，我们也可以把这8片拼片看作一个整体。分数不仅可以表示一个物体的几分之几，还可以表示一组物品中，某一部分占全部物品的几分之几。',
   ex1_enter: '这张彩纸由10个同样大小的小方格组成，其中有3格是蓝色的。请点一下彩纸，把它剪成10张小方片。',
   ex1_cut: '现在，彩纸被剪成了10张分开的小方片。蓝色方片还占全部方片的几分之几呢？',
   ex1_wrong: '虽然10张小方片分开了，但总共有10张，蓝色有3张。把它们合起来看作一个整体，应该选哪个分数？',
@@ -74,17 +75,16 @@ const CUE_TEXT = {
   outro_full: 'Melody，这三节课，我们一步步走进了分数的世界。第一节课，我们把一个物体平均分，认识了分数这种新的计数单位。第二节课，我们发现，每个分数都有它对应的整体，整体不同，同样的分数也可能代表不同的大小。今天，我们又把“整体”扩大了。原来，一个整体不仅可以是一块月饼、一张彩纸，也可以是许多个物体合在一起。只要能被平均分，分数就能帮我们清楚地描述部分与整体的关系。未来，我们还会用分数来计算、比较，甚至用它去理解百分数、比和统计图里的信息。你已经为分数世界打下了非常扎实的基础！'
 };
 
+// 8 equal pieces (4x2 grid: 3 sky-blue + 5 warm-gold -> exact match to bridging animation spec!)
 const EX1_SQUARES = [
   { r: 0, c: 0, blue: true  },
   { r: 0, c: 1, blue: false },
-  { r: 0, c: 2, blue: true  },
-  { r: 0, c: 3, blue: false },
-  { r: 0, c: 4, blue: false },
+  { r: 0, c: 2, blue: false },
+  { r: 0, c: 3, blue: true  },
   { r: 1, c: 0, blue: false },
-  { r: 1, c: 1, blue: true  },
-  { r: 1, c: 2, blue: false },
-  { r: 1, c: 3, blue: false },
-  { r: 1, c: 4, blue: false }
+  { r: 1, c: 1, blue: false },
+  { r: 1, c: 2, blue: true  },
+  { r: 1, c: 3, blue: false }
 ];
 
 // 8 varying-size gems: 3 blue (includes large & small!), 5 gold
@@ -549,8 +549,49 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
     }
 
     if (stepIdx === 0) {
+      // Short bridging animation: 1 connected sheet of 8 squares -> cut & scatter into 8 independent pieces -> dashed whole ring (NO repetitive quiz!)
       if (!isReplay && local.feedback?.ok) return;
-      runVoiceSequence([cueObj(local.ex1Cut ? 'ex1_cut' : 'ex1_enter')], { preDelayMs: 0 });
+      local.ex1Cut = false;
+      local.ex1WholeRing = false;
+      local.ex1HlBlue = false;
+      render();
+      runVoiceSequence([cueObj('ex1_bridge', {
+        subCues: [
+          {
+            atSec: 4.60,
+            fn: () => {
+              local.ex1Cut = true;
+              container.querySelector('#ex1-paper-wrap')?.classList.add('is-cut');
+              container.querySelector('#ex1-paper-wrap')?.classList.remove('is-whole');
+            }
+          },
+          {
+            atSec: 7.60,
+            fn: () => {
+              local.ex1WholeRing = true;
+              local.ex1HlBlue = true;
+              container.querySelector('#ex1-paper-wrap')?.classList.add('is-whole-ring', 'is-hl-blue');
+              const note = container.querySelector('#ex1-bridge-note');
+              if (note) note.classList.add('is-on');
+            }
+          }
+        ]
+      })], {
+        preDelayMs: 40,
+        onComplete: () => {
+          local.ex1Cut = true;
+          local.ex1WholeRing = true;
+          local.ex1HlBlue = true;
+          local.explained[0] = true;
+          if (local.scoredSteps[0] === undefined) {
+            local.scoredSteps[0] = true;
+            local.correctCount += 1;
+          }
+          session.markStepResult(0, true);
+          local.feedback = { ok: true };
+          session.persist();
+        }
+      });
       return;
     }
 
@@ -882,7 +923,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
       session.persist();
       playVerifyAnimation(local.step);
     } else {
-      audio.wrong();
+      audio.gentleWrong();
       if (local.scoredSteps[local.step] === undefined) {
         local.scoredSteps[local.step] = false;
       }
@@ -945,40 +986,24 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
     const pulseKey = getPulseBlankKey(step);
 
     if (step === 0) {
-      const choices = [
-        { id: '3/10', html: renderInlineFrac(3, 10) },
-        { id: '3/7',  html: renderInlineFrac(3, 7)  },
-        { id: 'none', html: '<span class="f3-choice-txt">不能用分数表示</span>' }
-      ];
       return `
-        <h2 class="duo-prompt-stem">
-          ${local.ex1Cut ? '现在，蓝色方片占全部方片的几分之几？' : '点击彩纸，把它剪成 10 张同样大小的小方片。'}
-        </h2>
+        <h2 class="duo-prompt-stem">一张纸剪成 8 片独立拼片，还能把它们看作一个整体吗？</h2>
         <section class="f1-stage-card f2-stage-pad">
-          ${renderVoiceHeader(locked)}
+          ${renderVoiceHeader(false)}
           <div class="f3-paper-stage">
-            <div class="f3-paper-wrap ${local.ex1Cut ? 'is-cut' : 'is-whole'} ${local.ex1HlBlue ? 'is-hl-blue' : ''} ${local.ex1WholeRing ? 'is-whole-ring' : ''}"
-                 id="ex1-paper-wrap" ${!local.ex1Cut ? 'role="button" tabindex="0" aria-label="轻点彩纸剪开"' : ''}>
+            <div class="f3-paper-wrap ${local.ex1Cut ? 'is-cut' : 'is-whole'} ${local.ex1HlBlue ? 'is-hl-blue' : ''} ${local.ex1WholeRing ? 'is-whole-ring' : ''}" id="ex1-paper-wrap">
               <div class="f3-paper-grid">
                 ${EX1_SQUARES.map((sq, idx) => `
-                  <div class="f3-paper-sq ${sq.blue ? 'is-blue' : 'is-tan'} ${idx < local.ex1CountLit ? 'is-counted' : ''}" data-idx="${idx}"></div>
+                  <div class="f3-paper-sq ${sq.blue ? 'is-blue' : 'is-tan'}" data-idx="${idx}"></div>
                 `).join('')}
               </div>
-              ${!local.ex1Cut ? `<div class="f3-tap-paper-hint">轻点彩纸剪开</div>` : ''}
             </div>
-            ${local.ex1WholeRing ? `<div class="f3-stage-note is-on">10张独立小方片合起来 = 1个整体，蓝色占 ${renderInlineFrac(3, 10)}</div>` : ''}
+            <div class="f3-stage-note ${local.ex1WholeRing ? 'is-on' : ''}" id="ex1-bridge-note">
+              <div style="font-size:14.5px;font-weight:900;color:#26374E;margin-bottom:3px;">把全部 8 片拼片看作一个整体</div>
+              <div>${renderInlineFrac(3, 8)} 按物品的个数来计算</div>
+            </div>
           </div>
         </section>
-        ${local.ex1Cut ? `
-          <div class="f3-choice-row" role="radiogroup" aria-label="选择蓝色方片占全部的几分之几">
-            ${choices.map((c) => `
-              <button type="button" class="f3-choice-btn ${local.ex1Pick === c.id ? 'is-selected' : ''} ${locked && c.id === '3/10' ? 'is-correct' : ''}"
-                data-ex1-pick="${c.id}" ${locked ? 'disabled' : ''}>
-                ${c.html}
-              </button>
-            `).join('')}
-          </div>
-        ` : ''}
       `;
     }
 
@@ -1310,14 +1335,14 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
     mainEl.innerHTML = `
       ${renderStepBody(step)}
       ${local.feedback && !local.feedback.ok ? `<div class="f2-wrong-banner" role="alert">${local.feedback.msg}</div>` : ''}
-      ${!isOk ? renderCollapsibleHint(local.hintOpen, HINT_MAP[step]) : ''}
+      ${!isOk && step !== 0 ? renderCollapsibleHint(local.hintOpen, HINT_MAP[step]) : ''}
     `;
 
     let ctaClass = 'is-disabled';
     let ctaText = '检查';
     let ctaDisabled = true;
 
-    if (isOk) {
+    if (isOk || (step === 0 && local.narrationActive)) {
       if (local.narrationActive && local.narrationMode === 'blocked') {
         ctaClass = 'is-ready';
         ctaText = '▶ 点击播放讲解';
@@ -1328,7 +1353,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
         ctaDisabled = true;
       } else {
         ctaClass = 'is-ok';
-        ctaText = step === TOTAL_STEPS - 1 ? '进入本课小结 →' : '下一题 →';
+        ctaText = step === TOTAL_STEPS - 1 ? '进入本课小结 →' : '继续';
         ctaDisabled = false;
       }
     } else if (canCheck) {
@@ -1356,7 +1381,8 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
         narrationSync.retryBlockedPlay();
         return;
       }
-      if (local.feedback?.ok) playVerifyAnimation(step);
+      if (step === 0) startStepEnter(0, true);
+      else if (local.feedback?.ok) playVerifyAnimation(step);
       else startStepEnter(step, true);
     });
 

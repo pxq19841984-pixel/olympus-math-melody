@@ -46,7 +46,7 @@ class ClassicalKeypad {
     document.addEventListener('click', (e) => {
       if (!this.isOpen) return;
       if (this.el.contains(e.target)) return;
-      if (e.target.closest(`${BLANK_SELECTOR}, #btn-duo-check, #btn-duo-next, #btn-f1-cta, #btn-f2-cta, #btn-f3-cta`)) return;
+      if (e.target.closest(`${BLANK_SELECTOR}, #btn-duo-check, #btn-duo-next, #btn-f1-cta, #btn-f2-cta, #btn-f3-cta, #btn-u1v-cta`)) return;
       this.close();
     });
   }

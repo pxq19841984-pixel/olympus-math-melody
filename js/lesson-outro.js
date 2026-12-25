@@ -1385,10 +1385,10 @@ export function mountFraction3Outro(container, cfg) {
 
 
 /* ============================================================================
-   UNIT 1 LESSON 1 OUTRO (t01-l1 · 《捐旧还绿》 — 3-Act Zeus 「今天的数学发现」)
-   Act 1 (0.0s):   以前学过的除法 — 8个一分成4份 (8 ÷ 2 = 4)
-   Act 2 (4.05s):  今天的新发现 ① — 换成“十”来数，8个十÷2个十，仍然是4份
-   Act 3 (11.68s): 今天的新发现 ② — 360 拆成 300(10份) + 60(2份) -> 下一课：图书包装 · 除法竖式
+   UNIT 1 LESSON 1 OUTRO (t01-l1 · 《捐旧还绿》 — 1:1 图6 Deep-Navy Progressive 3-Act Outro)
+   Act 1 (0.0s):  以前学过的除法 — 4 gold-bordered boxes, 2 gold dots each -> 8 ÷ 2 = 4
+   Act 2 (2.07s): 今天发现的新方法 — aligned 4 gold-bordered boxes, 2 blue 10-tiles each -> 80 ÷ 20 = 4 + 换计数单位，份数不变
+   Act 3 (6.80s): 数字更大，还可以拆开算 — 5:1 bar (300/10份 + 60/2份) -> 10 + 2 = 12 + 下一课：图书包装 · 除法竖式
    ============================================================================ */
 export function mountDivision1Outro(container, cfg) {
   const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.zeus;
@@ -1428,59 +1428,55 @@ export function mountDivision1Outro(container, cfg) {
       <main class="outro-micro-main" id="outro-main">
         <div class="outro-micro-stage" id="outro-micro-stage">
 
-          <!-- ACT 1: 以前学过的除法 (8个一 -> 4份) -->
-          <div class="outro-act-pane ${vis.act === 1 ? 'is-active' : ''}" id="d1o-pane-1">
-            <div class="outro-act-heading">以前学过的除法</div>
-            <svg class="outro-micro-svg" viewBox="0 0 320 184" role="img" aria-label="8个一分成4份">
+          <!-- ACT 1 & ACT 2: Vertically aligned 图6 Core Comparison (8÷2=4 -> 80÷20=4) -->
+          <div class="outro-act-pane ${vis.act === 1 || vis.act === 2 ? 'is-active' : ''}" id="d1o-pane-12">
+            <svg class="outro-micro-svg" viewBox="0 0 320 264" role="img" aria-label="从8除以2到80除以20：换计数单位，份数不变">
+              <!-- Upper block: 以前学过的除法 -->
+              <text x="16" y="14" text-anchor="start" font-size="11.5" font-weight="700" fill="rgba(250,241,221,0.78)">以前学过的除法</text>
               ${[0, 1, 2, 3].map((g) => {
-                const gx = 20 + g * 72;
+                const gx = 16 + g * 74;
                 return `
-                  <rect x="${gx}" y="28" width="62" height="82" rx="12" fill="rgba(241,189,73,0.12)" stroke="#F1BD49" stroke-width="1.8" stroke-dasharray="4 3"/>
-                  <circle cx="${gx + 31}" cy="52" r="13" fill="#F1BD49"/>
-                  <text x="${gx + 31}" y="53" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#26374E">1</text>
-                  <circle cx="${gx + 31}" cy="86" r="13" fill="#F1BD49"/>
-                  <text x="${gx + 31}" y="87" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#26374E">1</text>
+                  <rect x="${gx}" y="24" width="66" height="44" rx="10" fill="rgba(241,189,73,0.08)" stroke="#F1BD49" stroke-width="1.5"/>
+                  <circle cx="${gx + 21}" cy="46" r="8.5" fill="#F1BD49"/>
+                  <circle cx="${gx + 45}" cy="46" r="8.5" fill="#F1BD49"/>
                 `;
               }).join('')}
-              <text x="160" y="148" text-anchor="middle" font-size="18" font-weight="900" fill="#FAF1DD">8 ÷ 2 = 4（份）</text>
-              <text x="160" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#E5B477">8 个一，每 2 个一分一份</text>
+              <text x="160" y="90" text-anchor="middle" font-size="18" font-weight="900" fill="#FAF1DD">8 ÷ 2 = 4</text>
+
+              <!-- Lower block (Act 2): 今天发现的新方法 — strictly aligned vertically! -->
+              <g id="d1o-act2-grp" class="outro-fade-el ${vis.act >= 2 ? 'is-on' : ''}">
+                <text x="160" y="114" text-anchor="middle" font-size="14" font-weight="900" fill="#F1BD49">↓</text>
+                <text x="16" y="132" text-anchor="start" font-size="11.5" font-weight="700" fill="rgba(250,241,221,0.78)">今天发现的新方法</text>
+                ${[0, 1, 2, 3].map((g) => {
+                  const gx = 16 + g * 74;
+                  return `
+                    <rect x="${gx}" y="142" width="66" height="48" rx="10" fill="rgba(241,189,73,0.08)" stroke="#F1BD49" stroke-width="1.5"/>
+                    <rect x="${gx + 7}" y="152" width="23" height="28" rx="5" fill="#5996C9"/>
+                    <text x="${gx + 18.5}" y="167" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#FAF1DD">10</text>
+                    <rect x="${gx + 36}" y="152" width="23" height="28" rx="5" fill="#5996C9"/>
+                    <text x="${gx + 47.5}" y="167" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#FAF1DD">10</text>
+                  `;
+                }).join('')}
+                <text x="160" y="214" text-anchor="middle" font-size="18" font-weight="900" fill="#FAF1DD">80 ÷ 20 = 4</text>
+                <text x="160" y="242" text-anchor="middle" font-size="13.5" font-weight="800" fill="#F1BD49">换计数单位，份数不变</text>
+              </g>
             </svg>
           </div>
 
-          <!-- ACT 2: 今天的新发现 ① 换计数单位，份数不变 -->
-          <div class="outro-act-pane ${vis.act === 2 ? 'is-active' : ''}" id="d1o-pane-2">
-            <div class="outro-act-heading">今天的新发现 · 换计数单位</div>
-            <svg class="outro-micro-svg" viewBox="0 0 320 190" role="img" aria-label="8个十分成4份，份数不变">
-              ${[0, 1, 2, 3].map((g) => {
-                const gx = 20 + g * 72;
-                return `
-                  <rect x="${gx}" y="22" width="62" height="84" rx="12" fill="rgba(89,150,201,0.16)" stroke="#5996C9" stroke-width="1.8"/>
-                  <rect x="${gx + 13}" y="34" width="36" height="24" rx="8" fill="#5996C9"/>
-                  <text x="${gx + 31}" y="47" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#FAF1DD">10</text>
-                  <rect x="${gx + 13}" y="68" width="36" height="24" rx="8" fill="#5996C9"/>
-                  <text x="${gx + 31}" y="81" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#FAF1DD">10</text>
-                `;
-              }).join('')}
-              <text x="160" y="140" text-anchor="middle" font-size="18" font-weight="900" fill="#FAF1DD">80 ÷ 20 = 4（份）</text>
-              <text x="160" y="164" text-anchor="middle" font-size="12.5" font-weight="800" fill="#F1BD49">都换成“十”来数：8个十 ÷ 2个十，份数不变</text>
-            </svg>
-          </div>
-
-          <!-- ACT 3: 今天的新发现 ② 数字变大拆开算 -> 下一课：图书包装 · 除法竖式 -->
+          <!-- ACT 3: 数字更大，还可以拆开算 (5:1 300/60 bar + 下一课衔接框) -->
           <div class="outro-act-pane ${vis.act === 3 ? 'is-active' : ''}" id="d1o-pane-3">
-            <div class="outro-act-heading">数字变大 · 拆开算</div>
-            <svg class="outro-micro-svg" viewBox="0 0 320 164" role="img" aria-label="360拆成300和60，对应10份和2份">
-              <rect x="108" y="8" width="104" height="32" rx="10" fill="#F1BD49"/>
-              <text x="160" y="25" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="900" fill="#26374E">360 ÷ 30</text>
-              <line x1="138" y1="40" x2="88" y2="66" stroke="#E5B477" stroke-width="2" stroke-linecap="round"/>
-              <line x1="182" y1="40" x2="232" y2="66" stroke="#E5B477" stroke-width="2" stroke-linecap="round"/>
-              <rect x="20" y="66" width="132" height="62" rx="12" fill="rgba(39,150,109,0.2)" stroke="#27966D" stroke-width="1.8"/>
-              <text x="86" y="89" text-anchor="middle" font-size="14" font-weight="900" fill="#FAF1DD">先算 300 ÷ 30</text>
-              <text x="86" y="113" text-anchor="middle" font-size="13" font-weight="800" fill="#F1BD49">= 10 份</text>
-              <rect x="168" y="66" width="132" height="62" rx="12" fill="rgba(89,150,201,0.2)" stroke="#5996C9" stroke-width="1.8"/>
-              <text x="234" y="89" text-anchor="middle" font-size="14" font-weight="900" fill="#FAF1DD">再算 60 ÷ 30</text>
-              <text x="234" y="113" text-anchor="middle" font-size="13" font-weight="800" fill="#F1BD49">= 2 份</text>
-              <text x="160" y="152" text-anchor="middle" font-size="15" font-weight="900" fill="#FAF1DD">合起来：10 + 2 = 12</text>
+            <div class="outro-act-heading">数字更大，还可以拆开算</div>
+            <svg class="outro-micro-svg" viewBox="0 0 320 156" role="img" aria-label="300和60按5比1拆分，10份加2份等于12">
+              <!-- Exact 5:1 proportional split bar (240px : 48px) -->
+              <rect x="14" y="26" width="240" height="38" rx="9" fill="#5996C9"/>
+              <text x="134" y="46" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="900" fill="#FAF1DD">300</text>
+              <rect x="258" y="26" width="48" height="38" rx="9" fill="#E5B477"/>
+              <text x="282" y="46" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="900" fill="#26374E">60</text>
+              <!-- Group counts aligned below each segment -->
+              <text x="134" y="84" text-anchor="middle" font-size="14" font-weight="800" fill="#FAF1DD">10 份</text>
+              <text x="282" y="84" text-anchor="middle" font-size="14" font-weight="800" fill="#FAF1DD">2 份</text>
+              <!-- Sum -->
+              <text x="160" y="128" text-anchor="middle" font-size="20" font-weight="900" fill="#F1BD49">10 + 2 = 12</text>
             </svg>
 
             <div class="outro-takeaway-pill ${vis.nextPillOn ? 'is-on' : ''}" id="d1o-next-pill">
@@ -1506,7 +1502,7 @@ export function mountDivision1Outro(container, cfg) {
         <div class="duo-footer-inner outro-footer-row">
           ${typeof cfg.onRestart === 'function' ? `<button class="outro-restart-btn" id="btn-outro-restart" type="button" ${unlocked ? '' : 'style="display:none;"'}>↺ 重做本节</button>` : ''}
           <button class="duo-cta-btn ${unlocked ? 'is-ok' : 'is-disabled'}" id="btn-outro-finish" type="button" ${unlocked ? '' : 'disabled'}>
-            ${unlocked ? finishLabel : '正在回顾，请观察…'}
+            ${unlocked ? finishLabel : '正在讲解，请观察动画…'}
           </button>
         </div>
       </footer>
@@ -1567,14 +1563,14 @@ export function mountDivision1Outro(container, cfg) {
     } else {
       finishBtn.disabled = true;
       finishBtn.className = 'duo-cta-btn is-disabled';
-      finishBtn.textContent = '正在回顾，请观察…';
+      finishBtn.textContent = '正在讲解，请观察动画…';
     }
   }
 
   function applyVis() {
     if (destroyed) return;
-    setCls('d1o-pane-1', 'is-active', vis.act === 1);
-    setCls('d1o-pane-2', 'is-active', vis.act === 2);
+    setCls('d1o-pane-12', 'is-active', vis.act === 1 || vis.act === 2);
+    setCls('d1o-act2-grp', 'is-on', vis.act >= 2);
     setCls('d1o-pane-3', 'is-active', vis.act === 3);
     setCls('d1o-next-pill', 'is-on', vis.nextPillOn);
     container.querySelectorAll('.outro-act-dot').forEach((d) => {
@@ -1588,19 +1584,19 @@ export function mountDivision1Outro(container, cfg) {
     if (destroyed) return;
     vis.act = 1;
     vis.nextPillOn = false;
-    fallbackLine = '我们以前会算8除以2，因为8里面有4个2。';
+    fallbackLine = '八里面有四个二。';
     applyVis();
 
     const fullCue = {
       id: cfg.fullCue?.id || 'outro_full',
       audioUrl: cfg.fullCue?.audioUrl || '',
-      dur: cfg.fullCue?.dur || 20.09,
+      dur: cfg.fullCue?.dur || 14.16,
       text: cfg.fullCue?.text || '',
-      postHoldMs: 320,
+      postHoldMs: 300,
       subCues: [
-        { atSec: 4.05, fn: () => { vis.act = 2; fallbackLine = '今天我们发现，换成十来数，80里面有8个十，20是2个十，仍然可以分成4份。'; applyVis(); syncFallbackBar(); } },
-        { atSec: 11.68, fn: () => { vis.act = 3; fallbackLine = '数字变大时，还可以先算十份，再算剩下的几份。'; applyVis(); syncFallbackBar(); } },
-        { atSec: 15.80, fn: () => { vis.nextPillOn = true; fallbackLine = '下一课，我们就把这两步计算写进竖式。'; applyVis(); syncFallbackBar(); } }
+        { atSec: 2.00, fn: () => { vis.act = 2; fallbackLine = '换成十来数，八个十每两个十分成一组，还是四组。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 6.80, fn: () => { vis.act = 3; fallbackLine = '还可以先算十份，再算剩下的几份。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 10.60, fn: () => { vis.nextPillOn = true; fallbackLine = '下一课，我们把这个过程写成竖式。'; applyVis(); syncFallbackBar(); } }
       ]
     };
 

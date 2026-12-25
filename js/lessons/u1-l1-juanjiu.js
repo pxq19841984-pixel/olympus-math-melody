@@ -1,58 +1,44 @@
 // 第一单元《整数除法（二）》· 第 1 课《捐旧还绿》（雷霆圣殿 · 宙斯守护，t01-l1）
-// 核心数学发现：换一种计数单位，或者把数量拆开，就可以把复杂的除法变成熟悉的除法。
-// Structure: 4 学例题 + 1 理知识（概念辨析） + 3 做练习 = 8 顶层任务 -> 3幕 宙斯「今天的数学发现」 -> Victory
-// 解说边界：按需解说，不念题；静态观察/基础计算题进入时不解说且隐藏解说栏，仅在需要教学演示或答后验证时同步语音与动画。
+// 严格遵循《第一单元_视觉化教学与交互重制执行稿 V1.0》与 6 张参考验收图（1:1 结构）：
+// - 4态统一底栏按钮：检查(灰) -> 检查(金) -> 正在讲解，请观察动画…(灰，仅必要语音题) -> 继续(绿)
+// - 零「✓ 回答正确」角标、零底部重复解释文、零空语音占位
+// - 8 步结构：4学例题(图1-4) + 1理知识(图5) + 3做练习(最大填几/中国结/161页故事书) -> 课后3幕总结(图6) -> Victory
 
-import { audio } from '../audio.js?v=233';
-import { createLessonSession } from '../lesson-session.js?v=233';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=233';
-import { keypad } from '../keypad.js?v=233';
+import { audio } from '../audio.js?v=235';
+import { createLessonSession } from '../lesson-session.js?v=235';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=235';
+import { keypad } from '../keypad.js?v=235';
 import {
   renderLessonShell,
-  renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=233';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=233';
-import { narrationSync } from '../narration-sync.js?v=233';
-import { mountDivision1Outro } from '../lesson-outro.js?v=233';
-import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=233';
-import { renderEditorialTreeSVG } from '../editorial-art.js?v=233';
+} from '../lesson-kit.js?v=235';
+import { narrationSync } from '../narration-sync.js?v=235';
+import { mountDivision1Outro } from '../lesson-outro.js?v=235';
+import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=235';
+import { renderEditorialTreeSVG } from '../editorial-art.js?v=235';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 2;
-const ZEUS = GOD_VOICE_PROFILES.zeus;
-
-const HL_TEN = '<span class="kp-text-gold">整十数</span>';
-const HL_ONE = '<span class="kp-text-gold">一位数</span>';
-const HL_TWO = '<span class="kp-text-gold">两位数</span>';
+const SCHEMA_VER = 3;
 
 const STEP_KP_BANNERS = [
-  `★ 知识点 1：除数是${HL_TEN}，商是${HL_ONE}的口算`,
-  `★ 知识点 1：换计数单位（8个十 ÷ 2个十）`,
-  `★ 知识点 2：除数是${HL_TEN}，商是${HL_TWO}的拆分口算`,
-  `★ 知识点 2：780 ÷ 60（一题多解）`,
-  `★ 理知识：<span class="kp-text-gold">理解口算的原理</span>`,
-  `★ 做练习 1/3：<span class="kp-text-gold">试商准备与快速口算 ★</span>`,
-  `★ 做练习 2/3：<span class="kp-text-gold">编织中国结（两步应用）★★</span>`,
-  `★ 做练习 3/3：<span class="kp-text-gold">神话故事书（思维挑战）★★★</span>`
+  '★ 知识点 1：<span class="kp-text-gold">80 元买万年青（实物分组）</span>',
+  '★ 知识点 1：<span class="kp-text-gold">为什么 80 ÷ 20 = 8 ÷ 2（计数单位）</span>',
+  '★ 知识点 2：<span class="kp-text-gold">360 元买杨树（先 10 棵再 2 棵）</span>',
+  '★ 知识点 2：<span class="kp-text-gold">780 ÷ 60（三种口算方法）</span>',
+  '★ 理知识：<span class="kp-text-gold">理解口算的原理</span>',
+  '★ 做练习 1/3：<span class="kp-text-gold">括号里最大能填几 ★</span>',
+  '★ 做练习 2/3：<span class="kp-text-gold">编织中国结 ★★</span>',
+  '★ 做练习 3/3：<span class="kp-text-gold">161 页故事书挑战 ★★★</span>'
 ];
 
 const CUE_TEXT = {
-  ex1_ok: '80元里面有4个20元，所以可以买4棵。也可以想，20乘4刚好等于80。',
-  ex2_enter: '80是8个十，20是2个十。我们都用十来数，看看8里面有几个2，仍然是4份。现在请你试一试140除以20吧。',
-  ex2_ok: '140是14个十，20是2个十。都用十来数，14里面有7个2，所以140除以20等于7。',
-  ex3_ok: '我们可以先买10棵，用掉300元。还剩60元，正好再买2棵。10棵加2棵，一共12棵。',
-  ex4_ok: '算对了，780除以60等于13。可以用拆分法，先算600除以60等于10，再算剩下的180除以60等于3，合起来是13。也可以都看成几个十，算78除以6等于13。还可以想乘法，60乘13正好等于780。你可以根据数字特点，选择最方便的方法。',
-  kn_ok: '没错！不是随便去掉末尾的0，而是把80和20都用十来数，8个十除以2个十，份数完全没有变。',
-  pr3_ok: '太厉害了！相邻两页之和是81，说明刚读完第40页和第41页。剩下的120页，每天读20页，正好还需要6天！',
-  outro_full: '我们以前会算8除以2，因为8里面有4个2。今天我们发现，换成十来数，80里面有8个十，20是2个十，仍然可以分成4份。数字变大时，还可以先算十份，再算剩下的几份。下一课，我们就把这两步计算写进竖式。'
+  ex2_group: '八十是八个十，二十是两个十。每两个十分成一组，还是四组。',
+  ex3_split: '先算十棵，花三百元。还剩六十元，可以再买两棵。十加二，就是十二棵。',
+  pr3_reason: '相邻两页是四十和四十一，已经读到四十一页。还剩一百二十页，每天二十页，正好六天。',
+  outro_full: '八里面有四个二。换成十来数，八个十每两个十分成一组，还是四组。还可以先算十份，再算剩下的几份。下一课，我们把这个过程写成竖式。'
 };
-
-// Only Step 1 (EX2: 换计数单位核心教学演示) plays enter narration automatically.
-// All other steps stay silent on entry and hide the voice bar until explanation plays!
-const SILENT_ENTER_STEPS = new Set([0, 2, 3, 4, 5, 6, 7]);
 
 function cueObj(id, extra = {}) {
   const meta = T01_L1_AUDIO[id] || {};
@@ -60,17 +46,9 @@ function cueObj(id, extra = {}) {
     id,
     text: extra.text || CUE_TEXT[id] || '',
     audioUrl: meta.url || '',
-    dur: meta.dur || 5.0,
+    dur: meta.dur || 6.0,
     ...extra
   };
-}
-
-function renderEvergreenSVG() {
-  return renderEditorialTreeSVG({ kind: 'evergreen', size: 0 });
-}
-
-function renderPoplarSVG() {
-  return renderEditorialTreeSVG({ kind: 'poplar', size: 0 });
 }
 
 function makeInitialLocal() {
@@ -81,45 +59,49 @@ function makeInitialLocal() {
     correctCount: 0,
     scoredSteps: {},
     challengeSolved: false,
-    feedback: null,
+    feedback: null, // null | { ok: true } | { ok: false, msg: string }
     activeBlankKey: null,
-    hintOpen: false,
 
     narrationActive: false,
-    narrationSubtitle: '',
     narrationMode: 'idle',
+    narrationSubtitle: '',
     narrationNotice: '',
     explained: {},
     outroCompletedOnce: false,
 
-    // Step 0 (EX1: 80元买万年青)
-    s0FormulaOk: false,
-    s0WrongFormula: null,
-    beadGroups: 0,
+    // Step 0 (EX1 图1: 80元买万年青)
+    ex1Count: 0,
+    ex1BudgetWarn: false,
 
-    // Step 1 (EX2: 为什么 80÷20 = 8÷2 + 140÷20 迁移)
-    s1UnitSwitched: false,
-    s1ExtVal: '',
+    // Step 1 (EX2 图2: 8个一 -> 8个十动态分组 + 140÷20迁移)
+    ex2Grouped: 0, // 0..4 completed pairs of 10-tiles
+    ex2PickedIdx: null, // first picked loose tile index
+    ex2VoiceDone: false,
+    ex2Ans: '',
 
-    // Step 2 (EX3: 360元买杨树)
-    poplarCount: 0,
-    s2SyncStage: 0, // 0=none, 1=ten-group(300), 2=singles(60), 3=sum(12)
+    // Step 2 (EX3 图3: 360元买杨树)
+    ex3Count: 0,
+    ex3TenBought: false,
+    ex3BudgetWarn: false,
+    ex3SyncStage: 0, // 0=all, 1=300+10棵, 2=60+2棵, 3=10+2=12
 
-    // Step 3 (EX4: 780÷60 先算，再展示3种方法)
-    s3Ans: '',
-    s3MethodHl: 0, // 0=none, 1=split, 2=unit, 3=mul
+    // Step 3 (EX4 图4: 780÷60)
+    ex4Ans: '',
+    ex4Tab: 'split', // 'split' | 'unit' | 'mul'
 
-    // Step 4 (KN: 概念辨析 80÷20 -> 8÷2)
+    // Step 4 (KN 图5: 概念单选)
     knPick: '',
 
-    // Step 5 (PR1: 括号最大填几 + 1道快速口算)
-    s5Vals: { a: '', b: '', c: '' },
+    // Step 5 (PR1: 70 × □ < 360)
+    pr1Ans: '',
 
     // Step 6 (PR2: 编织中国结)
-    s6Vals: { pipa: '', tuanjin: '' },
+    pr2Pipa: '',
+    pr2Tuan: '',
 
-    // Step 7 (PR3: 161页故事书挑战)
-    s7Val: ''
+    // Step 7 (PR3: 161页故事书)
+    pr3Ans: '',
+    pr3Stage: 0 // 0=init, 1=40&41, 2=120bar, 3=6x20
   };
 }
 
@@ -132,7 +114,6 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
   const local = makeInitialLocal();
   const animState = { timers: [], rafId: null };
   let outroCtrl = null;
-  let lastRenderedStep = -1;
 
   const directStepObj = window.__OLYMPUS_DIRECT_STEP__;
   const directLessonStep = (directStepObj && directStepObj.lessonId === 't01-l1' && Number.isInteger(directStepObj.step))
@@ -184,7 +165,6 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     Object.keys(local).forEach((k) => { delete local[k]; });
     Object.assign(local, fresh);
     local.stepStates = {};
-    lastRenderedStep = -1;
     session.persist();
     window.scrollTo({ top: 0, behavior: 'instant' });
     render();
@@ -195,16 +175,15 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     templeId: 't01',
     totalSteps: TOTAL_STEPS,
     stepLabels: [
-      '80元买万年青', '80÷20为什么=8÷2', '360元买杨树', '780÷60多解',
-      '口算原理辨析', '最大能填几与口算', '编织中国结', '161页神话故事书'
+      '80元买万年青', '计数单位转换', '360元买杨树', '780÷60多解',
+      '理解口算原理', '70×□＜360', '编织中国结', '161页故事书'
     ],
     local,
     onRender: () => {
       cleanupActive();
       local.phase = 'lesson';
-      local.hintOpen = false;
-      local.narrationSubtitle = '';
       local.narrationMode = 'idle';
+      local.narrationSubtitle = '';
       local.narrationNotice = '';
       render();
     },
@@ -247,13 +226,11 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     openNotesDialog('捐旧还绿', `
       <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:11px 12px;">
         <div style="font-weight:800;color:#142845;margin-bottom:4px;">换计数单位口算（80 ÷ 20 = 4）</div>
-        <div>• 80 是 <strong>8 个十</strong>，20 是 <strong>2 个十</strong>；都用“十”来数，8 里面有 4 个 2，所以 <strong>80 ÷ 20 = 4</strong>。</div>
-        <div>• 也可以想乘法：<strong>20 × 4 = 80</strong>。</div>
+        <div>• 80 是 8 个十，20 是 2 个十；每 2 个十分成一组，仍是 4 组。</div>
       </div>
       <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:11px 12px;">
         <div style="font-weight:800;color:#142845;margin-bottom:4px;">拆分口算（360 ÷ 30 = 12，780 ÷ 60 = 13）</div>
-        <div>• 数字变大时，可以先算 <strong>10 份</strong>（如 30×10=300），再算剩下的部分（60÷30=2），最后相加（10+2=12）。</div>
-        <div>• 也可以看成 78 个十 ÷ 6 个十 = 13，或想 60 × 13 = 780。</div>
+        <div>• 先算 10 份，再算剩下的几份，两次结果相加。</div>
       </div>
     `);
     const obs = new MutationObserver(() => {
@@ -265,7 +242,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     obs.observe(document.body, { childList: true, subtree: true, attributes: true });
   }
 
-  function recordStepResult(stepIdx, ok) {
+  function recordResult(stepIdx, ok) {
     if (local.scoredSteps[stepIdx] === undefined) {
       local.scoredSteps[stepIdx] = ok;
       if (ok) local.correctCount += 1;
@@ -273,12 +250,12 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     session.markStepResult(stepIdx, ok);
   }
 
-  function refreshVoiceHeaderOnly() {
-    const pill = container.querySelector('#btn-u1-voice');
-    const lbl = container.querySelector('#u1-voice-lbl');
-    const ico = container.querySelector('#u1-voice-ico');
-    const fbBar = container.querySelector('#u1-fallback-bar');
-    if (pill && lbl && ico) {
+  function refreshVoicePillOnly() {
+    const pill = container.querySelector('#btn-u1v-voice');
+    const ico = container.querySelector('#u1v-voice-ico');
+    const lbl = container.querySelector('#u1v-voice-lbl');
+    const fbBar = container.querySelector('#u1v-fallback-bar');
+    if (pill && ico && lbl) {
       pill.classList.toggle('is-playing', local.narrationMode === 'playing');
       pill.classList.toggle('is-needs-tap', local.narrationMode === 'blocked');
       if (local.narrationMode === 'playing') {
@@ -287,1135 +264,743 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       } else if (local.narrationMode === 'blocked') {
         ico.textContent = '▶';
         lbl.textContent = '点击播讲解';
-      } else if (local.narrationMode === 'fallback' || local.narrationMode === 'silent') {
-        ico.textContent = '✦';
-        lbl.textContent = '图示讲解';
       } else {
         ico.textContent = '↺';
         lbl.textContent = '重听';
       }
     }
     if (fbBar) {
-      const showFb = (local.narrationMode === 'fallback' || local.narrationMode === 'silent') && (local.narrationSubtitle || local.narrationNotice);
-      fbBar.style.display = showFb ? 'block' : 'none';
+      const show = (local.narrationMode === 'fallback' || local.narrationMode === 'silent') && (local.narrationSubtitle || local.narrationNotice);
+      fbBar.style.display = show ? 'block' : 'none';
       const nEl = fbBar.querySelector('.f2-fb-notice');
       const tEl = fbBar.querySelector('.f2-fb-text');
       if (nEl) nEl.textContent = local.narrationNotice || '';
       if (tEl) tEl.textContent = local.narrationSubtitle || '';
     }
+    const cta = container.querySelector('#btn-u1v-cta');
+    if (cta && local.narrationActive && local.narrationMode === 'blocked') {
+      cta.disabled = false;
+      cta.className = 'duo-cta-btn is-ready';
+      cta.textContent = '▶ 点击播放讲解';
+    }
   }
 
-  function runVoiceSequence(cues, { onComplete: onDone, preDelayMs = 60 } = {}) {
-    narrationSync.stop();
-    stopAnimState(animState);
-    local.narrationActive = true;
-    local.narrationMode = state.soundEnabled ? 'playing' : 'silent';
-    refreshVoiceHeaderOnly();
-    narrationSync.run({
-      cues,
-      soundEnabled: Boolean(state.soundEnabled),
-      preDelayMs,
-      onCueStart: (cue) => {
-        local.narrationSubtitle = cue.text || '';
-        refreshVoiceHeaderOnly();
-      },
-      onStateChange: ({ mode, notice }) => {
-        local.narrationMode = mode;
-        local.narrationNotice = notice || '';
-        refreshVoiceHeaderOnly();
-      },
-      onComplete: () => {
-        local.narrationActive = false;
-        local.narrationMode = 'ended';
-        onDone?.();
-        refreshVoiceHeaderOnly();
-      }
-    });
-  }
-
-  function renderVoiceHeader(step, showOkBadge = false) {
-    const hasVoice = showOkBadge || local.narrationActive || Boolean(local.explained[step]);
-    if (SILENT_ENTER_STEPS.has(step) && !hasVoice) return '';
+  function renderVoicePillHtml(stepIdx) {
+    // STRICT RULE: Only show compact voice pill when narration is actively playing or has already played for this step!
+    const show = local.narrationActive || Boolean(local.explained[stepIdx]);
+    if (!show) return '';
     const isPlaying = local.narrationMode === 'playing';
     const isBlocked = local.narrationMode === 'blocked';
     return `
-      <div class="f1-stage-mini-bar f2-guide-bar" style="margin-bottom:6px;">
-        ${showOkBadge ? `<span class="f1-ok-chip">✓ 回答正确</span>` : `<span class="f1-stage-hint-chip">${ZEUS.name}讲解</span>`}
-        <button type="button" class="mj-demeter-bubble-btn f1-voice-pill ${isPlaying ? 'is-playing' : ''} ${isBlocked ? 'is-needs-tap' : ''}" id="btn-u1-voice">
-          <span id="u1-voice-ico">${isPlaying ? '<span class="intro-eq-bars"><i></i><i></i><i></i></span>' : (isBlocked ? '▶' : '↺')}</span>
-          <span id="u1-voice-lbl">${isPlaying ? '正在解说' : (isBlocked ? '点击播讲解' : '重听')}</span>
+      <div class="u1v-voice-row">
+        <button type="button" class="mj-demeter-bubble-btn f1-voice-pill ${isPlaying ? 'is-playing' : ''} ${isBlocked ? 'is-needs-tap' : ''}" id="btn-u1v-voice">
+          <span id="u1v-voice-ico">${isPlaying ? '<span class="intro-eq-bars"><i></i><i></i><i></i></span>' : (isBlocked ? '▶' : '↺')}</span>
+          <span id="u1v-voice-lbl">${isPlaying ? '正在解说' : (isBlocked ? '点击播讲解' : '重听')}</span>
         </button>
       </div>
-      <div class="f2-fallback-bar" id="u1-fallback-bar" style="display:none;">
+      <div class="f2-fallback-bar" id="u1v-fallback-bar" style="display:none;margin-bottom:6px;">
         <div class="f2-fb-notice"></div>
         <div class="f2-fb-text"></div>
       </div>
     `;
   }
 
-  function playStepVerifyVoice(stepIdx) {
-    if (stepIdx === 0) {
-      runVoiceSequence([cueObj('ex1_ok')], {
-        onComplete: () => { local.explained[0] = true; session.persist(); }
-      });
-    } else if (stepIdx === 1) {
-      runVoiceSequence([cueObj('ex2_ok')], {
-        onComplete: () => { local.explained[1] = true; session.persist(); }
-      });
-    } else if (stepIdx === 2) {
-      local.s2SyncStage = 1;
-      updateStep2SyncDom();
-      runVoiceSequence([cueObj('ex3_ok', {
-        subCues: [
-          { atSec: 0.20, fn: () => { local.s2SyncStage = 1; updateStep2SyncDom(); } },
-          { atSec: 3.40, fn: () => { local.s2SyncStage = 2; updateStep2SyncDom(); } },
-          { atSec: 7.20, fn: () => { local.s2SyncStage = 3; updateStep2SyncDom(); } }
-        ]
-      })], {
-        onComplete: () => { local.s2SyncStage = 3; local.explained[2] = true; updateStep2SyncDom(); session.persist(); }
-      });
-    } else if (stepIdx === 3) {
-      local.s3MethodHl = 0;
-      updateStep3SyncDom();
-      runVoiceSequence([cueObj('ex4_ok', {
-        subCues: [
-          { atSec: 4.20, fn: () => { local.s3MethodHl = 1; updateStep3SyncDom(); } },
-          { atSec: 12.60, fn: () => { local.s3MethodHl = 2; updateStep3SyncDom(); } },
-          { atSec: 17.50, fn: () => { local.s3MethodHl = 3; updateStep3SyncDom(); } }
-        ]
-      })], {
-        onComplete: () => { local.s3MethodHl = 0; local.explained[3] = true; updateStep3SyncDom(); session.persist(); }
-      });
-    } else if (stepIdx === 4) {
-      runVoiceSequence([cueObj('kn_ok')], {
-        onComplete: () => { local.explained[4] = true; session.persist(); }
-      });
-    } else if (stepIdx === 7) {
-      runVoiceSequence([cueObj('pr3_ok')], {
-        onComplete: () => { local.explained[7] = true; session.persist(); }
-      });
-    }
-  }
-
-  function updateStep2SyncDom() {
-    container.querySelector('.duo-poplar-group')?.classList.toggle('is-sync-hl', local.s2SyncStage === 1);
-    container.querySelector('.duo-poplar-singles')?.classList.toggle('is-sync-hl', local.s2SyncStage === 2);
-    container.querySelector('#s2-line-1')?.classList.toggle('is-sync-hl', local.s2SyncStage === 1);
-    container.querySelector('#s2-line-2')?.classList.toggle('is-sync-hl', local.s2SyncStage === 2);
-    container.querySelector('#s2-line-3')?.classList.toggle('is-sync-hl', local.s2SyncStage === 3);
-  }
-
-  function updateStep3SyncDom() {
-    [1, 2, 3].forEach((n) => {
-      container.querySelector(`#s3-m-${n}`)?.classList.toggle('is-hl', local.s3MethodHl === n);
+  function runVoice(cues, { onDone } = {}) {
+    narrationSync.stop();
+    stopAnimState(animState);
+    local.narrationActive = true;
+    local.narrationMode = state.soundEnabled ? 'playing' : 'silent';
+    render();
+    narrationSync.run({
+      cues,
+      soundEnabled: Boolean(state.soundEnabled),
+      preDelayMs: 60,
+      onCueStart: (cue) => {
+        local.narrationSubtitle = cue.text || '';
+        refreshVoicePillOnly();
+      },
+      onStateChange: ({ mode, notice }) => {
+        local.narrationMode = mode;
+        local.narrationNotice = notice || '';
+        refreshVoicePillOnly();
+      },
+      onComplete: () => {
+        local.narrationActive = false;
+        local.narrationMode = 'ended';
+        onDone?.();
+        render();
+      }
     });
   }
 
-  function startStepEnter(stepIdx, isReplay = false) {
-    if (SILENT_ENTER_STEPS.has(stepIdx) && !isReplay) {
-      local.narrationActive = false;
-      local.narrationMode = 'idle';
-      refreshVoiceHeaderOnly();
-      return;
-    }
+  function playStepVoice(stepIdx) {
     if (stepIdx === 1) {
-      if (!isReplay && local.feedback?.ok) return;
-      local.s1UnitSwitched = false;
-      runVoiceSequence([cueObj('ex2_enter', {
+      runVoice([cueObj('ex2_group')], {
+        onDone: () => {
+          local.ex2VoiceDone = true;
+          local.explained[1] = true;
+          session.persist();
+        }
+      });
+    } else if (stepIdx === 2) {
+      local.ex3SyncStage = 1;
+      runVoice([cueObj('ex3_split', {
         subCues: [
-          {
-            atSec: 3.20,
-            fn: () => {
-              local.s1UnitSwitched = true;
-              container.querySelector('#btn-s1-zero')?.classList.add('is-on');
-              container.querySelectorAll('.duo-zero-char').forEach((z) => z.classList.add('is-cut'));
-            }
-          }
+          { atSec: 0.10, fn: () => { local.ex3SyncStage = 1; updateEx3Sync(); } },
+          { atSec: 2.90, fn: () => { local.ex3SyncStage = 2; updateEx3Sync(); } },
+          { atSec: 5.40, fn: () => { local.ex3SyncStage = 3; updateEx3Sync(); } }
         ]
       })], {
-        preDelayMs: 40,
-        onComplete: () => {
-          local.s1UnitSwitched = true;
-          local.explained[1] = true;
+        onDone: () => {
+          local.ex3SyncStage = 0;
+          local.explained[2] = true;
+          session.persist();
+        }
+      });
+    } else if (stepIdx === 7) {
+      local.pr3Stage = 1;
+      runVoice([cueObj('pr3_reason', {
+        subCues: [
+          { atSec: 0.90, fn: () => { local.pr3Stage = 1; updatePr3Sync(); } },
+          { atSec: 4.30, fn: () => { local.pr3Stage = 2; updatePr3Sync(); } },
+          { atSec: 6.10, fn: () => { local.pr3Stage = 3; updatePr3Sync(); } }
+        ]
+      })], {
+        onDone: () => {
+          local.pr3Stage = 3;
+          local.explained[7] = true;
           session.persist();
         }
       });
     }
   }
 
-  function bindVoiceButton(stepIdx) {
-    container.querySelector('#btn-u1-voice')?.addEventListener('click', () => {
-      audio.tap();
-      if (local.narrationMode === 'blocked') {
-        narrationSync.retryBlockedPlay();
-        return;
+  function updateEx3Sync() {
+    const st = local.ex3SyncStage;
+    container.querySelector('#ex3-bar-300')?.classList.toggle('is-hl', st === 1);
+    container.querySelector('#ex3-bar-60')?.classList.toggle('is-hl', st === 2);
+    container.querySelector('#ex3-col-10')?.classList.toggle('is-dim', st === 2);
+    container.querySelector('#ex3-col-2')?.classList.toggle('is-dim', st === 1);
+    const eq = container.querySelector('#ex3-sum-eq');
+    if (eq) eq.style.color = st === 3 ? '#27966D' : '#26374E';
+  }
+
+  function updatePr3Sync() {
+    const st = local.pr3Stage;
+    const pL = container.querySelector('#pr3-pg-l');
+    const pR = container.querySelector('#pr3-pg-r');
+    if (pL) pL.textContent = st >= 1 ? '40' : '?';
+    if (pR) pR.textContent = st >= 1 ? '41' : '?';
+    const barWrap = container.querySelector('#pr3-bar-wrap');
+    if (barWrap) barWrap.style.display = st >= 2 ? 'block' : 'none';
+    const segs = container.querySelector('#pr3-six-segs');
+    if (segs) segs.style.display = st >= 3 ? 'grid' : 'none';
+  }
+
+  function openSinglePad(key, { maxLen = 3, order = null } = {}) {
+    if (local.feedback?.ok) return;
+    local.activeBlankKey = key;
+    if (local.feedback && !local.feedback.ok) local.feedback = null;
+    render();
+    const anchorEl = container.querySelector(`[data-blank="${key}"]`);
+    keypad.open({
+      value: String(local[key] || ''),
+      maxLen,
+      allowX: false,
+      anchorEl,
+      onChange: (val) => {
+        local[key] = val;
+        if (local.feedback && !local.feedback.ok) local.feedback = null;
+        session.persist();
+        render();
+      },
+      onSubmit: () => {
+        if (Array.isArray(order)) {
+          const idx = order.indexOf(key);
+          const next = order.slice(idx + 1).find((k) => !local[k]) || order.find((k) => k !== key && !local[k]);
+          if (next) {
+            openSinglePad(next, { maxLen, order });
+            return;
+          }
+        }
+        local.activeBlankKey = null;
+        keypad.close();
+        render();
+      },
+      onClose: () => {
+        local.activeBlankKey = null;
+        render();
       }
-      if (local.feedback?.ok) playStepVerifyVoice(stepIdx);
-      else startStepEnter(stepIdx, true);
     });
   }
 
-  function renderFooter(footerEl, { ready, onCheck }) {
-    if (local.feedback) {
-      const fb = local.feedback;
-      footerEl.innerHTML = `
-        <div class="duo-footer-inner">
-          <div class="duo-fb-head">${fb.head}</div>
-          <div class="duo-fb-msg">${fb.msg}</div>
-          <button class="duo-cta-btn ${fb.ok ? 'is-ok' : 'is-retry'}" id="btn-duo-continue" type="button">
-            ${fb.ok ? (local.step === TOTAL_STEPS - 1 ? '进入今天的数学发现 →' : '下一题 →') : (fb.canRetry ? '再试一次' : '下一题 →')}
-          </button>
-        </div>
-      `;
-      footerEl.querySelector('#btn-duo-continue').addEventListener('click', () => {
-        cleanupActive();
-        if (!fb.ok && fb.canRetry) {
-          audio.tap();
-          local.feedback = null;
-          render();
-        } else {
-          session.advanceNext();
-        }
-      });
-    } else {
-      footerEl.innerHTML = `
-        <div class="duo-footer-inner">
-          <button class="duo-cta-btn ${ready ? 'is-ready' : 'is-disabled'}" id="btn-duo-check" type="button" ${ready ? '' : 'disabled'}>检查</button>
-        </div>
-      `;
-      if (ready && onCheck) {
-        footerEl.querySelector('#btn-duo-check').addEventListener('click', onCheck);
+  function isStepReady(step) {
+    if (local.feedback?.ok) return false;
+    switch (step) {
+      case 0: return local.ex1Count > 0;
+      case 1: return local.ex2Grouped >= 4 && Boolean(local.ex2Ans.trim());
+      case 2: return local.ex3Count > 0;
+      case 3: return Boolean(local.ex4Ans.trim());
+      case 4: return Boolean(local.knPick);
+      case 5: return Boolean(local.pr1Ans.trim());
+      case 6: return Boolean(local.pr2Pipa.trim() && local.pr2Tuan.trim());
+      case 7: return Boolean(local.pr3Ans.trim());
+      default: return false;
+    }
+  }
+
+  function handleCheck(step) {
+    if (!isStepReady(step)) return;
+    keypad.close();
+    local.activeBlankKey = null;
+
+    if (step === 0) {
+      if (local.ex1Count === 4) {
+        recordResult(0, true);
+        audio.correct();
+        local.feedback = { ok: true };
+        local.ex1BudgetWarn = false;
+      } else {
+        audio.gentleWrong();
+        const rem = 80 - local.ex1Count * 20;
+        local.feedback = { ok: false, msg: `还剩 ${rem} 元没花完，可以继续买树！` };
+      }
+      session.persist();
+      render();
+      return;
+    }
+
+    if (step === 1) {
+      if (local.ex2Ans.trim() === '7') {
+        recordResult(1, true);
+        audio.correct();
+        local.feedback = { ok: true };
+      } else {
+        audio.gentleWrong();
+        local.feedback = { ok: false, msg: '140 是 14 个十，20 是 2 个十，14 里有几个 2？' };
+      }
+      session.persist();
+      render();
+      return;
+    }
+
+    if (step === 2) {
+      if (local.ex3Count === 12) {
+        recordResult(2, true);
+        audio.correct();
+        local.ex3TenBought = true;
+        local.ex3BudgetWarn = false;
+        local.feedback = { ok: true };
+        session.persist();
+        playStepVoice(2);
+      } else {
+        audio.gentleWrong();
+        const rem = 360 - local.ex3Count * 30;
+        local.feedback = { ok: false, msg: `还剩 ${rem} 元没花完，可以继续买杨树！` };
+        session.persist();
+        render();
+      }
+      return;
+    }
+
+    if (step === 3) {
+      if (local.ex4Ans.trim() === '13') {
+        recordResult(3, true);
+        audio.correct();
+        local.feedback = { ok: true };
+        local.ex4Tab = 'split';
+      } else {
+        audio.gentleWrong();
+        local.feedback = { ok: false, msg: '先想 10 棵花 600 元，剩下 180 元还能买几棵？' };
+      }
+      session.persist();
+      render();
+      return;
+    }
+
+    if (step === 4) {
+      if (local.knPick === 'unit') {
+        recordResult(4, true);
+        audio.correct();
+        local.feedback = { ok: true };
+      } else {
+        audio.gentleWrong();
+        local.feedback = { ok: false, msg: '80 有 8 个十，20 有 2 个十' };
+      }
+      session.persist();
+      render();
+      return;
+    }
+
+    if (step === 5) {
+      if (local.pr1Ans.trim() === '5') {
+        recordResult(5, true);
+        audio.correct();
+        local.feedback = { ok: true };
+      } else {
+        audio.gentleWrong();
+        local.feedback = { ok: false, msg: '再试一试 6 × 70 会不会超过 360' };
+      }
+      session.persist();
+      render();
+      return;
+    }
+
+    if (step === 6) {
+      if (local.pr2Pipa.trim() === '7' && local.pr2Tuan.trim() === '13') {
+        recordResult(6, true);
+        audio.correct();
+        local.feedback = { ok: true };
+      } else {
+        audio.gentleWrong();
+        local.feedback = { ok: false, msg: '先算 560 ÷ 80，再算剩下 1340 − 560 = 780 厘米能编几个团锦结。' };
+      }
+      session.persist();
+      render();
+      return;
+    }
+
+    if (step === 7) {
+      if (local.pr3Ans.trim() === '6') {
+        recordResult(7, true);
+        local.challengeSolved = true;
+        audio.correct();
+        local.feedback = { ok: true };
+        session.persist();
+        playStepVoice(7);
+      } else {
+        audio.gentleWrong();
+        local.feedback = { ok: false, msg: '两个相邻的页码，一个比另一个多 1' };
+        session.persist();
+        render();
       }
     }
   }
 
   /* ========================================================================
-     STEP 0 (EX1): 80元买万年青（保留理一理 + 点树 + 计数器，进入不解说，答对后宙斯简短解说）
+     RENDER EACH STEP (Strict 1:1 Reference Diagrams 1–5 + PR1–PR3)
      ======================================================================== */
-  function renderStep0(mainEl, footerEl) {
-    const formulaOk = local.s0FormulaOk;
-    const g = local.beadGroups;
-    const totalMoney = g * 20;
-    const hundreds = Math.floor(totalMoney / 100);
-    const tens = Math.floor((totalMoney % 100) / 10);
-    const tenPairs = Math.floor(tens / 2);
+  function renderStepBody(step) {
     const locked = Boolean(local.feedback?.ok);
 
-    const hundredsHtml = Array.from({ length: hundreds }, () => `<div class="duo-bead is-hundred">100</div>`).join('');
-    const tenPairsHtml = Array.from({ length: tenPairs }, () => `
-      <div class="duo-bead-pair is-group">
-        <div class="duo-bead">10</div>
-        <div class="duo-bead">10</div>
-      </div>
-    `).join('');
-
-    const orchardHtml = Array.from({ length: 15 }, (_, idx) => {
-      const n = idx + 1;
-      const lit = n <= g;
+    // STEP 0 — 图1：80元买万年青
+    if (step === 0) {
+      const cnt = local.ex1Count;
+      const spent = cnt * 20;
+      const rem = 80 - spent;
       return `
-        <button class="duo-orchard-tree ${lit ? 'is-lit' : 'is-unlit'}" data-bp="${n}" type="button" ${!formulaOk || locked ? 'disabled' : ''} aria-label="第${n}棵万年青">
-          ${renderEvergreenSVG()}
-        </button>
-      `;
-    }).join('');
+        <h2 class="duo-prompt-stem">万年青每棵 20 元，80 元可以买多少棵？</h2>
+        <section class="u1v-card">
+          ${!locked ? `
+            <div class="u1v-budget-head num-font">
+              <span>预算 80 元</span>
+              <span>剩余 ${rem} 元</span>
+            </div>
+            <div class="u1v-budget-track">
+              ${spent > 0 ? `<div class="u1v-budget-spent num-font" style="width:${(spent / 80) * 100}%;">${spent}元</div>` : ''}
+              ${rem > 0 ? `<div class="u1v-budget-rem num-font" style="width:${(rem / 80) * 100}%;">${rem}元</div>` : ''}
+            </div>
+          ` : ''}
 
-    const formulaSection = formulaOk
-      ? `
-        <div class="duo-formula-confirmed">
-          <span>✓ 理一理 · 求 80 里有几个 20</span>
-          <strong class="num-font">80 ÷ 20 = ${g > 0 ? g : '?'}</strong>
-        </div>
-      `
-      : `
-        <div class="duo-formula-wrap is-next-row">
-          <div class="duo-formula-q">理一理：求 80 元里面有多少个 20 元，应该怎样列式？</div>
-          <div class="duo-formula-opts">
-            ${[
-              { id: 'div', text: '80 ÷ 20' },
-              { id: 'sub', text: '80 − 20' },
-              { id: 'mul', text: '80 × 20' }
-            ].map((o) => `
-              <button class="duo-formula-btn num-font ${local.s0WrongFormula === o.id ? 'wrong-flash' : ''}" data-s0f="${o.id}" type="button">${o.text}</button>
+          <div class="u1v-tree-shelf">
+            ${cnt === 0
+              ? `<div class="u1v-tree-empty">点击下方万年青开始购买</div>`
+              : Array.from({ length: cnt }, (_, i) => `
+                <button type="button" class="u1v-bought-item" data-ex1-rm="${i}" ${locked ? 'disabled' : ''} aria-label="已买第${i + 1}棵，点击撤销">
+                  ${renderEditorialTreeSVG({ kind: 'evergreen', size: 52 })}
+                  <span class="u1v-price-pill num-font">20元</span>
+                </button>
+              `).join('')}
+          </div>
+
+          ${locked ? `
+            <div class="u1v-bracket-wrap">
+              <div class="u1v-bracket-bar"></div>
+              <div class="num-font" style="font-size:16px;font-weight:900;color:#26374E;margin-top:4px;">80元</div>
+              <div class="num-font" style="font-size:15px;font-weight:900;color:#26374E;margin-top:2px;">80 ÷ 20 = 4</div>
+            </div>
+          ` : ''}
+        </section>
+
+        ${!locked ? `
+          <div class="u1v-shop-bar">
+            <button type="button" class="u1v-shop-btn" id="btn-ex1-buy">
+              ${renderEditorialTreeSVG({ kind: 'evergreen', size: 28 })}
+              <span>买 1 棵（20元）</span>
+            </button>
+            ${cnt > 0 ? `<button type="button" class="u1v-shop-btn is-undo" id="btn-ex1-undo">退 1 棵</button>` : ''}
+          </div>
+          ${local.ex1BudgetWarn ? `<div class="f2-wrong-banner" style="margin-top:8px;">剩下的钱不够买一棵</div>` : ''}
+        ` : ''}
+      `;
+    }
+
+    // STEP 1 — 图2：为什么 80÷20 可以变成 8÷2？（互动两两配对 + 简短语音 + 140÷20迁移）
+    if (step === 1) {
+      const grouped = local.ex2Grouped;
+      const looseCount = 8 - grouped * 2;
+      const allGrouped = grouped >= 4;
+      const pulse = allGrouped && !locked && !local.activeBlankKey && !local.ex2Ans ? 'is-frac-pulse' : '';
+      const activeCls = local.activeBlankKey === 'ex2Ans' ? 'is-active' : pulse;
+
+      return `
+        <h2 class="duo-prompt-stem">为什么 80 ÷ 20 可以变成 8 ÷ 2 ？</h2>
+        <section class="u1v-card is-white">
+          ${renderVoicePillHtml(1)}
+
+          <div class="u1v-unit-lbl">8 个一，每 2 个为一组</div>
+          <div class="u1v-group-row">
+            ${[0, 1, 2, 3].map((g) => `
+              <div class="u1v-gbox ${g < grouped ? 'is-sync' : ''}">
+                <span class="u1v-dot"></span><span class="u1v-dot"></span>
+              </div>
             `).join('')}
           </div>
-          ${local.s0WrongFormula ? `<div class="duo-formula-err">想想看：求“80 里面包含几个 20”，要用除法哦！</div>` : ''}
-        </div>
+          <div class="u1v-eq-line num-font" style="margin-bottom:10px;">8 ÷ 2 = 4</div>
+
+          <div class="u1v-unit-lbl" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>8 个十，每 2 个十为一组</span>
+            ${!allGrouped ? `<span style="font-size:11.5px;color:#27966D;">点两个 10 分成一组（${grouped}/4）</span>` : ''}
+          </div>
+
+          ${grouped > 0 ? `
+            <div class="u1v-group-row" style="margin-bottom:${looseCount > 0 ? '8px' : '0'};">
+              ${[0, 1, 2, 3].map((g) => g < grouped
+                ? `<div class="u1v-gbox"><span class="u1v-ten-tile num-font">10</span><span class="u1v-ten-tile num-font">10</span></div>`
+                : `<div class="u1v-gbox is-empty-slot"></div>`
+              ).join('')}
+            </div>
+          ` : ''}
+
+          ${looseCount > 0 ? `
+            <div class="u1v-loose-tens">
+              ${Array.from({ length: looseCount }, (_, idx) => `
+                <button type="button" class="u1v-ten-tile num-font ${local.ex2PickedIdx === idx ? 'is-picked' : ''}" data-ex2-tile="${idx}">10</button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${allGrouped ? `
+            <div class="u1v-eq-line num-font">80 ÷ 20 = 4</div>
+            <div style="text-align:center;font-size:12.5px;font-weight:800;color:#27966D;margin-top:3px;">换了计数单位，分出的组数不变。</div>
+          ` : ''}
+        </section>
+
+        ${allGrouped ? `
+          <section class="f2-answer-card" style="margin-top:10px;padding:12px;">
+            <div class="f2-int-row num-font" style="font-size:20px;font-weight:900;color:#26374E;">
+              <span>140 ÷ 20 =</span>
+              <button type="button" class="f2-int-box ${activeCls}" data-blank="ex2Ans" ${locked ? 'disabled' : ''}>${local.ex2Ans || '?'}</button>
+            </div>
+          </section>
+        ` : ''}
       `;
+    }
 
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">槐树 8元/棵，杨树 30元/棵，万年青 20元/棵，银杏树 60元/棵。80 元能买多少棵万年青？</h1>
-      <div class="duo-stage" style="gap:10px;">
-        ${renderVoiceHeader(0, locked)}
-        ${formulaSection}
+    // STEP 2 — 图3：360元买杨树（精确 5:1 比例条 + 10棵与2棵对应）
+    if (step === 2) {
+      const cnt = local.ex3Count;
+      const spent = cnt * 30;
+      const rem = 360 - spent;
+      const tenCount = Math.min(10, cnt);
+      const extraCount = Math.max(0, cnt - 10);
 
-        <div class="duo-bead-tree-card ${formulaOk ? '' : 'is-locked-wait'}" style="padding:13px 10px 11px;">
-          <div style="display:flex;flex-direction:column;align-items:center;">
-            <div class="duo-rods compact" style="height:184px;">
-              <div class="duo-rod-col">${hundredsHtml}</div>
-              <div class="duo-rod-col">${tenPairsHtml}</div>
-              <div class="duo-rod-col"></div>
+      return `
+        <h2 class="duo-prompt-stem">杨树每棵 30 元，360 元可以买多少棵？</h2>
+        <section class="u1v-card is-white">
+          ${renderVoicePillHtml(2)}
+
+          ${locked ? `
+            <!-- EXACT 1:1 图3 Final State: 5:1 proportional bar + 10 & 2 aligned poplars -->
+            <div class="u1v-ratio-bar">
+              <div class="u1v-rseg is-blue num-font" id="ex3-bar-300" style="flex:5;">300 元</div>
+              <div class="u1v-rseg is-malt num-font" id="ex3-bar-60" style="flex:1;">60元</div>
             </div>
-            <div class="duo-counter-base compact">
-              <span>百</span><span>十</span><span>个</span>
-            </div>
-          </div>
-
-          <div class="duo-orchard-grid">${orchardHtml}</div>
-        </div>
-
-        <div class="duo-pill-pair">
-          <button class="duo-action-pill is-soft" id="btn-b-minus" type="button" ${!formulaOk || g === 0 || locked ? 'disabled' : ''}>− 退 1 棵</button>
-          <button class="duo-action-pill" id="btn-b-plus" type="button" ${!formulaOk || g === 15 || locked ? 'disabled' : ''}>+ 买 1 棵</button>
-        </div>
-      </div>
-    `;
-
-    bindVoiceButton(0);
-    mainEl.querySelectorAll('[data-s0f]').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (b.dataset.s0f === 'div') {
-          audio.chime();
-          local.s0FormulaOk = true;
-          local.s0WrongFormula = null;
-          render();
-        } else {
-          audio.gentleWrong();
-          local.s0WrongFormula = b.dataset.s0f;
-          render();
-        }
-      });
-    });
-
-    const setG = (val) => {
-      if (!local.s0FormulaOk) return;
-      const clamped = Math.max(0, Math.min(15, val));
-      if (clamped !== local.beadGroups) {
-        local.beadGroups = clamped;
-        local.feedback = null;
-        audio.tap();
-        render();
-      }
-    };
-    mainEl.querySelectorAll('[data-bp]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const n = Number(b.dataset.bp);
-        setG(n === local.beadGroups ? n - 1 : n);
-      });
-    });
-    mainEl.querySelector('#btn-b-minus')?.addEventListener('click', () => setG(g - 1));
-    mainEl.querySelector('#btn-b-plus')?.addEventListener('click', () => setG(g + 1));
-
-    renderFooter(footerEl, {
-      ready: formulaOk && g > 0,
-      onCheck: () => {
-        if (g === 4) {
-          recordStepResult(0, true);
-          audio.correct();
-          local.feedback = {
-            ok: true,
-            head: '✦ 80 ÷ 20 = 4（棵）',
-            msg: '80 元里面有 4 个 20 元，所以可以买 4 棵；也可以想 20 × 4 = 80。'
-          };
-          render();
-          playStepVerifyVoice(0);
-        } else if (g < 4) {
-          audio.gentleWrong();
-          local.feedback = {
-            ok: false,
-            canRetry: true,
-            head: '还没花完 80 元哦',
-            msg: `现在买了 ${g} 棵共 ${totalMoney} 元，还剩 ${80 - totalMoney} 元，再多点亮几棵吧！`
-          };
-          render();
-        } else {
-          audio.gentleWrong();
-          local.feedback = {
-            ok: false,
-            canRetry: true,
-            head: '超出 80 元啦',
-            msg: `现在买了 ${g} 棵共 ${totalMoney} 元，多了 ${totalMoney - 80} 元，退掉几棵试试！`
-          };
-          render();
-        }
-      }
-    });
-  }
-
-  /* ========================================================================
-     STEP 1 (EX2): 为什么 80÷20 可以变成 8÷2？（突出计数单位，减少重复填4，直接完成 140÷20）
-     ======================================================================== */
-  function renderStep1(mainEl, footerEl) {
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-    const cut = local.s1UnitSwitched;
-    const val = local.s1ExtVal;
-
-    const blankCls = checked
-      ? (val.trim() === '7' ? 'is-correct' : 'is-wrong')
-      : (local.activeBlankKey === 's1Ext' ? 'is-active' : (!val ? 'is-frac-pulse' : ''));
-
-    const miniPairsHtml = Array.from({ length: 4 }, () => `
-      <div class="duo-mini-pair">
-        <div class="duo-mini-bead">10</div>
-        <div class="duo-mini-bead">10</div>
-      </div>
-    `).join('');
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">为什么 80 ÷ 20 可以变成 8 ÷ 2 ？</h1>
-      <div class="duo-stage" style="gap:11px;">
-        <div class="duo-method-card" style="padding:12px;">
-          ${renderVoiceHeader(1, locked)}
-          <div class="duo-method-head" style="margin-bottom:8px;">
-            <span class="duo-method-title">计数单位变了，份数没有变</span>
-            <button class="duo-zero-toggle ${cut ? 'is-on' : ''}" id="btn-s1-zero" type="button">${cut ? '已用“十”来数' : '换成“十”来数'}</button>
-          </div>
-          <div class="duo-mini-ten-box">
-            <div class="duo-mini-rod-wrap" aria-hidden="true">
-              <div class="duo-mini-rod">${miniPairsHtml}</div>
-              <div class="duo-mini-base">十</div>
-            </div>
-            <div class="duo-method-body num-font" style="flex:1;font-size:14.5px;line-height:1.6;">
-              <div>80 是 <strong>8 个十</strong>，20 是 <strong>2 个十</strong></div>
-              <div>都用“十”来数，8 里有 <strong>4</strong> 个 2</div>
-              <div style="margin-top:5px;font-size:16.5px;color:#26374E;">
-                8<span class="duo-zero-char ${cut ? 'is-cut' : ''}">0</span> ÷ 2<span class="duo-zero-char ${cut ? 'is-cut' : ''}">0</span>
-                → <strong>8 ÷ 2 = 4</strong>
+            <div class="u1v-poplar-split-cols">
+              <div class="u1v-poplar-col" id="ex3-col-10" style="flex:5;">
+                <div class="u1v-poplar-row10">
+                  ${Array.from({ length: 10 }, () => renderEditorialTreeSVG({ kind: 'poplar', size: 0 })).join('')}
+                </div>
+                <div class="u1v-bracket-bar" style="width:96%;margin-top:4px;"></div>
+                <div style="font-size:12px;font-weight:800;color:#26374E;margin-top:3px;">先买 10 棵</div>
+              </div>
+              <div class="u1v-poplar-col" id="ex3-col-2" style="flex:1;">
+                <div class="u1v-poplar-row2">
+                  ${Array.from({ length: 2 }, () => renderEditorialTreeSVG({ kind: 'poplar', size: 0 })).join('')}
+                </div>
+                <div class="u1v-bracket-bar" style="width:92%;margin-top:4px;"></div>
+                <div style="font-size:11px;font-weight:800;color:#26374E;margin-top:3px;white-space:nowrap;">再买2棵</div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <section class="f2-answer-card" style="flex-direction:column;gap:8px;padding:12px;">
-          <div style="font-size:13px;font-weight:800;color:#6B5B3E;">试一试 · 用同样的方法算一算</div>
-          <div class="f2-int-row num-font" style="font-size:20px;font-weight:900;color:#26374E;">
-            <span>140 ÷ 20 =</span>
-            <button type="button" class="f2-int-box ${blankCls}" data-blank="s1Ext" ${locked ? 'disabled' : ''}>${val || '?'}</button>
-          </div>
-        </section>
-      </div>
-    `;
-
-    bindVoiceButton(1);
-    mainEl.querySelector('#btn-s1-zero')?.addEventListener('click', () => {
-      audio.chime();
-      local.s1UnitSwitched = !local.s1UnitSwitched;
-      render();
-    });
-
-    const doCheck = () => {
-      if (!local.s1ExtVal.trim()) return;
-      keypad.close();
-      local.activeBlankKey = null;
-      const ok = local.s1ExtVal.trim() === '7';
-      recordStepResult(1, ok);
-      if (ok) {
-        audio.correct();
-        local.feedback = {
-          ok: true,
-          head: '✦ 140 ÷ 20 = 7',
-          msg: '140 是 14 个十，20 是 2 个十；都用“十”来数，14 ÷ 2 = 7！'
-        };
-        render();
-        playStepVerifyVoice(1);
-      } else {
-        audio.gentleWrong();
-        local.feedback = {
-          ok: false,
-          canRetry: true,
-          head: '再想想“几个十”哦',
-          msg: '140 是 14 个十，20 是 2 个十，14 里有几个 2？（填 70 的话 20×70=1400 太大啦）'
-        };
-        render();
-      }
-    };
-
-    mainEl.querySelector('[data-blank="s1Ext"]')?.addEventListener('click', () => {
-      if (locked) return;
-      audio.tap();
-      local.activeBlankKey = 's1Ext';
-      local.feedback = null;
-      render();
-      keypad.open({
-        value: local.s1ExtVal,
-        maxLen: 3,
-        allowX: false,
-        anchorEl: container.querySelector('[data-blank="s1Ext"]'),
-        onChange: (v) => {
-          local.s1ExtVal = v;
-          render();
-        },
-        onSubmit: () => {
-          local.activeBlankKey = null;
-          keypad.close();
-          render();
-        },
-        onClose: () => {
-          local.activeBlankKey = null;
-          render();
-        }
-      });
-    });
-
-    renderFooter(footerEl, {
-      ready: Boolean(val.trim()),
-      onCheck: doCheck
-    });
-  }
-
-  /* ========================================================================
-     STEP 2 (EX3): 360元买杨树（保留买树操作 + 答对后300元/10棵 & 60元/2棵同步高亮与宙斯解说）
-     ======================================================================== */
-  function renderStep2(mainEl, footerEl) {
-    const count = local.poplarCount;
-    const totalMoney = count * 30;
-    const isExact = totalMoney === 360;
-    const isOver = totalMoney > 360;
-    const locked = Boolean(local.feedback?.ok);
-
-    const tenGroups = Math.floor(count / 10);
-    const singles = count % 10;
-
-    let treeCounter = 0;
-    const groupsHtml = Array.from({ length: tenGroups }, () => {
-      const trees = Array.from({ length: 10 }, () => {
-        treeCounter += 1;
-        return `
-          <div class="duo-poplar-item">
-            ${renderPoplarSVG()}
-            <span class="duo-poplar-num num-font">${treeCounter}</span>
-          </div>
-        `;
-      }).join('');
-      return `<div class="duo-poplar-group ${local.s2SyncStage === 1 ? 'is-sync-hl' : ''}"><div class="duo-poplar-row-10">${trees}</div></div>`;
-    }).join('');
-
-    const singlesHtml = singles > 0
-      ? `<div class="duo-poplar-singles ${local.s2SyncStage === 2 ? 'is-sync-hl' : ''}">${Array.from({ length: singles }, () => {
-          treeCounter += 1;
-          return `
-            <div class="duo-poplar-item is-single">
-              ${renderPoplarSVG()}
-              <span class="duo-poplar-num num-font">${treeCounter}</span>
+            <div class="u1v-eq-line num-font" id="ex3-sum-eq" style="margin-top:8px;">10 + 2 = 12（棵）</div>
+          ` : `
+            <div class="u1v-budget-head num-font">
+              <span>预算 360 元（已买 ${cnt} 棵）</span>
+              <span>剩余 ${rem} 元</span>
             </div>
-          `;
-        }).join('')}</div>`
-      : '';
-
-    const fieldContent = count === 0
-      ? `<div class="duo-poplar-empty">点下方按钮添加杨树，凑满 360 元</div>`
-      : `${groupsHtml}${singlesHtml}`;
-
-    const hasTen = tenGroups >= 1;
-    const hasExtra = count > 10;
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">槐树 8元/棵，杨树 30元/棵，万年青 20元/棵，银杏树 60元/棵。360 元能买多少棵杨树？</h1>
-      <div class="duo-stage" style="gap:10px;">
-        ${renderVoiceHeader(2, locked)}
-        <div class="duo-poplar-card">
-          <div class="duo-poplar-head">
-            <span class="duo-poplar-count num-font">${count} 棵</span>
-            <div class="duo-poplar-ratio num-font">
-              <span class="duo-poplar-spent ${isExact ? 'is-exact' : (isOver ? 'is-over' : '')}">${totalMoney}元</span> / 360元
+            <div class="u1v-budget-track">
+              ${tenCount > 0 ? `<div class="u1v-budget-spent num-font" style="width:${(tenCount * 30 / 360) * 100}%;">${tenCount * 30}元</div>` : ''}
+              ${extraCount > 0 ? `<div class="u1v-budget-rem num-font" style="width:${(extraCount * 30 / 360) * 100}%;background:#F1BD49;">${extraCount * 30}元</div>` : ''}
+              ${rem > 0 ? `<div class="u1v-budget-rem num-font" style="width:${(rem / 360) * 100}%;opacity:0.45;">${rem}元</div>` : ''}
             </div>
-          </div>
-          <div class="duo-poplar-field ${isExact ? 'is-exact' : (isOver ? 'is-over' : '')}">
-            ${fieldContent}
-          </div>
-        </div>
 
-        <div class="duo-quad-pills">
-          <button class="duo-action-pill is-soft" id="btn-p-sub10" type="button" ${locked || count < 10 ? 'disabled' : ''}>− 10 棵</button>
-          <button class="duo-action-pill is-soft" id="btn-p-sub1" type="button" ${locked || count === 0 ? 'disabled' : ''}>− 1 棵</button>
-          <button class="duo-action-pill is-gold" id="btn-p-add1" type="button" ${locked || count >= 20 ? 'disabled' : ''}>+ 1 棵</button>
-          <button class="duo-action-pill" id="btn-p-add10" type="button" ${locked || count + 10 > 20 ? 'disabled' : ''}>+ 10 棵</button>
-        </div>
-
-        <div class="duo-split-live num-font">
-          <div class="duo-split-line ${hasTen ? 'is-lit' : ''} ${local.s2SyncStage === 1 ? 'is-sync-hl' : ''}" id="s2-line-1">
-            <span>30 × 10 = 300 元</span>
-            <span class="duo-split-tag">① 先买 10 棵</span>
-          </div>
-          <div class="duo-split-line ${hasExtra ? 'is-lit' : ''} ${local.s2SyncStage === 2 ? 'is-sync-hl' : ''}" id="s2-line-2">
-            <span>360 − 300 = 60 元 → 60 ÷ 30 = ${isExact ? 2 : '?'} 棵</span>
-            <span class="duo-split-tag">② 再买剩下的</span>
-          </div>
-          <div class="duo-split-line ${isExact ? 'is-lit' : ''} ${local.s2SyncStage === 3 ? 'is-sync-hl' : ''}" id="s2-line-3">
-            <span>10 + ${isExact ? '2 = 12' : '? = ?'} 棵</span>
-            <span class="duo-split-tag">③ 合起来</span>
-          </div>
-        </div>
-      </div>
-    `;
-
-    bindVoiceButton(2);
-    const setCount = (next) => {
-      const clamped = Math.max(0, Math.min(20, next));
-      if (clamped !== local.poplarCount) {
-        local.poplarCount = clamped;
-        local.feedback = null;
-        audio.tap();
-        render();
-      }
-    };
-    mainEl.querySelector('#btn-p-sub10')?.addEventListener('click', () => setCount(count - 10));
-    mainEl.querySelector('#btn-p-sub1')?.addEventListener('click', () => setCount(count - 1));
-    mainEl.querySelector('#btn-p-add1')?.addEventListener('click', () => setCount(count + 1));
-    mainEl.querySelector('#btn-p-add10')?.addEventListener('click', () => setCount(count + 10));
-
-    renderFooter(footerEl, {
-      ready: count > 0,
-      onCheck: () => {
-        if (isExact) {
-          recordStepResult(2, true);
-          audio.correct();
-          local.feedback = {
-            ok: true,
-            head: '✦ 360 ÷ 30 = 12（棵）',
-            msg: '先买 10 棵用掉 300 元，还剩 60 元正好再买 2 棵，一共 12 棵！'
-          };
-          render();
-          playStepVerifyVoice(2);
-        } else {
-          audio.gentleWrong();
-          local.feedback = {
-            ok: false,
-            canRetry: true,
-            head: isOver ? '买多啦' : '还没凑满 360 元',
-            msg: isOver
-              ? `现在 ${count} 棵共 ${totalMoney} 元，超出 ${totalMoney - 360} 元，点「− 1 棵」调一下！`
-              : `现在 ${count} 棵共 ${totalMoney} 元，还差 ${360 - totalMoney} 元，继续添加杨树吧！`
-          };
-          render();
-        }
-      }
-    });
-  }
-
-  /* ========================================================================
-     STEP 3 (EX4): 780 ÷ 60（先独立算一遍，不重复填答案；答对后再对比展示三种口算方法 + 宙斯同步解说）
-     ======================================================================== */
-  function renderStep3(mainEl, footerEl) {
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-    const val = local.s3Ans;
-
-    const blankCls = checked
-      ? (val.trim() === '13' ? 'is-correct' : 'is-wrong')
-      : (local.activeBlankKey === 's3Ans' ? 'is-active' : (!val ? 'is-frac-pulse' : ''));
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">银杏树 60元/棵，780 元能买多少棵？先自己算一算，再看看有几种思路。</h1>
-      <div class="duo-stage" style="gap:11px;">
-        ${renderVoiceHeader(3, locked)}
-
-        <section class="f2-answer-card" style="padding:14px 12px;">
-          <div class="f2-int-row num-font" style="font-size:21px;font-weight:900;color:#26374E;">
-            <span>780 ÷ 60 =</span>
-            <button type="button" class="f2-int-box ${blankCls}" data-blank="s3Ans" ${locked ? 'disabled' : ''}>${val || '?'}</button>
-            <span style="font-size:16px;">棵</span>
-          </div>
+            <div style="min-height:76px;display:flex;align-items:flex-end;gap:6px;padding:4px 0;">
+              ${cnt === 0
+                ? `<div class="u1v-tree-empty" style="width:100%;text-align:center;">点下方选择买 10 棵一组或单棵杨树</div>`
+                : `
+                  <div style="flex:5;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1px;align-items:end;">
+                    ${Array.from({ length: tenCount }, () => renderEditorialTreeSVG({ kind: 'poplar', size: 0 })).join('')}
+                  </div>
+                  ${extraCount > 0 ? `
+                    <div style="flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;align-items:end;opacity:0.72;">
+                      ${Array.from({ length: extraCount }, () => renderEditorialTreeSVG({ kind: 'poplar', size: 0 })).join('')}
+                    </div>
+                  ` : ''}
+                `}
+            </div>
+          `}
         </section>
 
-        ${!locked ? renderCollapsibleHint(local.hintOpen, '可以先想 10 棵用去 60 × 10 = 600 元，剩下的 180 元还能买几棵？也可以都看成“几个十”，算 78 ÷ 6。') : `
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div class="u1l1-method-card ${local.s3MethodHl === 1 ? 'is-hl' : ''}" id="s3-m-1">
-              <div style="font-size:12.5px;font-weight:900;color:#27966D;margin-bottom:3px;">方法一 · 拆分法</div>
-              <div class="num-font" style="font-size:14px;color:#26374E;line-height:1.55;">600 ÷ 60 = 10，180 ÷ 60 = 3 → <strong>10 + 3 = 13</strong></div>
-            </div>
-            <div class="u1l1-method-card ${local.s3MethodHl === 2 ? 'is-hl' : ''}" id="s3-m-2">
-              <div style="font-size:12.5px;font-weight:900;color:#5996C9;margin-bottom:3px;">方法二 · 换计数单位</div>
-              <div class="num-font" style="font-size:14px;color:#26374E;line-height:1.55;">78 个十 ÷ 6 个十 → <strong>78 ÷ 6 = 13</strong></div>
-            </div>
-            <div class="u1l1-method-card ${local.s3MethodHl === 3 ? 'is-hl' : ''}" id="s3-m-3">
-              <div style="font-size:12.5px;font-weight:900;color:#91613F;margin-bottom:3px;">方法三 · 想乘法</div>
-              <div class="num-font" style="font-size:14px;color:#26374E;line-height:1.55;"><strong>60 × 13 = 780</strong></div>
-            </div>
+        ${!locked ? `
+          <div class="u1v-shop-bar">
+            <button type="button" class="u1v-shop-btn" id="btn-ex3-buy10" ${rem < 300 ? 'disabled' : ''}>
+              <span>买 10 棵（300元）</span>
+            </button>
+            <button type="button" class="u1v-shop-btn" id="btn-ex3-buy1" ${rem < 30 ? 'disabled' : ''}>
+              <span>买 1 棵（30元）</span>
+            </button>
+            ${cnt > 0 ? `<button type="button" class="u1v-shop-btn is-undo" id="btn-ex3-undo">撤销</button>` : ''}
           </div>
+          ${local.ex3BudgetWarn ? `<div class="f2-wrong-banner" style="margin-top:8px;">剩下的钱不够买啦</div>` : ''}
+        ` : ''}
+      `;
+    }
+
+    // STEP 3 — 图4：780 ÷ 60（先独立算13，答对后同卡3页签切换，10:3精准比例条）
+    if (step === 3) {
+      const pulse = !locked && !local.activeBlankKey && !local.ex4Ans ? 'is-frac-pulse' : '';
+      const activeCls = local.activeBlankKey === 'ex4Ans' ? 'is-active' : pulse;
+      const tab = local.ex4Tab || 'split';
+
+      return `
+        <h2 class="duo-prompt-stem">银杏树每棵 60 元，780 元可以买多少棵？</h2>
+        ${!locked ? `
+          <section class="f2-answer-card" style="padding:18px 14px;">
+            <div class="f2-int-row num-font" style="font-size:21px;font-weight:900;color:#26374E;">
+              <span>780 ÷ 60 =</span>
+              <button type="button" class="f2-int-box ${activeCls}" data-blank="ex4Ans">${local.ex4Ans || '?'}</button>
+              <span style="font-size:16px;">棵</span>
+            </div>
+          </section>
+        ` : `
+          <section class="u1v-card is-white">
+            <div class="u1v-eq-line num-font" style="font-size:20px;margin-top:0;">780 ÷ 60 = 13</div>
+            <div class="u1v-method-tabs" role="tablist">
+              <button type="button" class="u1v-mtab ${tab === 'split' ? 'is-active' : ''}" data-ex4-tab="split">拆分</button>
+              <button type="button" class="u1v-mtab ${tab === 'unit' ? 'is-active' : ''}" data-ex4-tab="unit">换单位</button>
+              <button type="button" class="u1v-mtab ${tab === 'mul' ? 'is-active' : ''}" data-ex4-tab="mul">想乘法</button>
+            </div>
+
+            ${tab === 'split' ? `
+              <!-- Exact 10:3 proportional bar (600 : 180) with equations cleanly below so 180 never stretches! -->
+              <div class="u1v-ratio-bar">
+                <div class="u1v-rseg is-blue num-font" style="flex:10;">600</div>
+                <div class="u1v-rseg is-malt num-font" style="flex:3;">180</div>
+              </div>
+              <div style="display:flex;width:100%;gap:4px;margin-top:6px;text-align:center;font-size:12px;font-weight:800;color:#26374E;" class="num-font">
+                <div style="flex:10;">600 ÷ 60 = 10</div>
+                <div style="flex:3;white-space:nowrap;">180÷60=3</div>
+              </div>
+              <div class="u1v-eq-line num-font" style="margin-top:10px;color:#27966D;">10 + 3 = 13</div>
+            ` : ''}
+
+            ${tab === 'unit' ? `
+              <div style="text-align:center;padding:12px 6px;">
+                <div style="font-size:14px;font-weight:800;color:#5996C9;margin-bottom:6px;">78 个十 ÷ 6 个十</div>
+                <div class="num-font" style="font-size:22px;font-weight:900;color:#26374E;">78 ÷ 6 = 13</div>
+              </div>
+            ` : ''}
+
+            ${tab === 'mul' ? `
+              <div style="text-align:center;padding:12px 6px;">
+                <div class="num-font" style="font-size:22px;font-weight:900;color:#26374E;margin-bottom:6px;">60 × 13 = 780</div>
+                <div class="num-font" style="font-size:12.5px;font-weight:700;color:#91613F;">60 × 10 = 600，60 × 3 = 180</div>
+              </div>
+            ` : ''}
+          </section>
         `}
-      </div>
-    `;
+      `;
+    }
 
-    bindVoiceButton(3);
-    mainEl.querySelector('#btn-step-hint')?.addEventListener('click', () => {
-      audio.tap();
-      local.hintOpen = true;
-      render();
-    });
-
-    const doCheck = () => {
-      if (!local.s3Ans.trim()) return;
-      keypad.close();
-      local.activeBlankKey = null;
-      const ok = local.s3Ans.trim() === '13';
-      recordStepResult(3, ok);
-      if (ok) {
-        audio.correct();
-        local.feedback = {
-          ok: true,
-          head: '✦ 780 ÷ 60 = 13（棵）',
-          msg: '三种思路都能算出 13，可以根据数字特点选择最顺手的方法！'
-        };
-        render();
-        playStepVerifyVoice(3);
-      } else {
-        audio.gentleWrong();
-        local.feedback = {
-          ok: false,
-          canRetry: true,
-          head: '再拆开算一算哦',
-          msg: '先算 10 棵用掉 600 元，剩下 780 − 600 = 180 元，180 ÷ 60 = 3 棵，合起来是多少？'
-        };
-        render();
-      }
-    };
-
-    mainEl.querySelector('[data-blank="s3Ans"]')?.addEventListener('click', () => {
-      if (locked) return;
-      audio.tap();
-      local.activeBlankKey = 's3Ans';
-      local.feedback = null;
-      render();
-      keypad.open({
-        value: local.s3Ans,
-        maxLen: 3,
-        allowX: false,
-        anchorEl: container.querySelector('[data-blank="s3Ans"]'),
-        onChange: (v) => {
-          local.s3Ans = v;
-          render();
-        },
-        onSubmit: () => {
-          local.activeBlankKey = null;
-          keypad.close();
-          render();
-        },
-        onClose: () => {
-          local.activeBlankKey = null;
-          render();
-        }
-      });
-    });
-
-    renderFooter(footerEl, {
-      ready: Boolean(val.trim()),
-      onCheck: doCheck
-    });
-  }
-
-  /* ========================================================================
-     STEP 4 (KN): 理知识 · 概念辨析（不再背诵词块，检验是否真正理解口算原理）
-     ======================================================================== */
-  function renderStep4(mainEl, footerEl) {
-    const pick = local.knPick;
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-
-    const opts = [
-      { id: 'unit', text: '因为都可以用“十”作为计数单位，份数没有变。', ok: true },
-      { id: 'drop0', text: '因为算除法时，可以随意去掉末尾的 0。', ok: false }
-    ];
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">为什么 80 ÷ 20 可以转化成 8 ÷ 2 ？</h1>
-      <div class="duo-stage" style="gap:12px;">
-        ${renderVoiceHeader(4, locked)}
-        <div class="u1l1-kn-pill num-font">80 ÷ 20 → 8 ÷ 2</div>
+    // STEP 4 — 图5：理知识（4个绿虚线框8块10 + 80÷20→8÷2 + 2个单选圆点项）
+    if (step === 4) {
+      const checked = Boolean(local.feedback);
+      const isWrong = Boolean(local.feedback && !local.feedback.ok);
+      const opts = [
+        { id: 'unit', text: '都用十作计数单位，分出的组数不变。', ok: true },
+        { id: 'drop0', text: '计算除法时，可以随意去掉末尾的 0。', ok: false }
+      ];
+      return `
+        <h2 class="duo-prompt-stem">为什么 80 ÷ 20 可以转化成 8 ÷ 2 ？</h2>
+        <section class="u1v-card" style="margin-bottom:12px;">
+          <div class="u1v-group-row">
+            ${[0, 1, 2, 3].map(() => `
+              <div class="u1v-gbox ${isWrong ? 'is-sync' : ''}">
+                <span class="u1v-ten-tile num-font">10</span>
+                <span class="u1v-ten-tile num-font">10</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="u1v-eq-line num-font" style="margin-top:10px;">80 ÷ 20 → 8 ÷ 2</div>
+        </section>
 
         <div style="display:flex;flex-direction:column;gap:10px;">
           ${opts.map((o) => {
             let cls = '';
             if (checked) {
-              if (o.ok && pick === o.id) cls = 'is-correct';
-              else if (!o.ok && pick === o.id) cls = 'is-wrong';
-            } else if (pick === o.id) {
+              if (o.ok && local.knPick === o.id) cls = 'is-correct';
+              else if (!o.ok && local.knPick === o.id) cls = 'is-wrong';
+            } else if (local.knPick === o.id) {
               cls = 'is-selected';
             }
-            return `<button type="button" class="u1l1-kn-opt ${cls}" data-kn-opt="${o.id}" ${locked ? 'disabled' : ''}>${o.text}</button>`;
+            return `
+              <button type="button" class="u1v-radio-opt ${cls}" data-kn-opt="${o.id}" ${locked ? 'disabled' : ''}>
+                <span class="u1v-radio-dot" aria-hidden="true"></span>
+                <span>${o.text}</span>
+              </button>
+            `;
           }).join('')}
         </div>
-      </div>
-    `;
+      `;
+    }
 
-    bindVoiceButton(4);
-    mainEl.querySelectorAll('[data-kn-opt]').forEach((b) => {
-      b.addEventListener('click', () => {
-        if (locked) return;
-        audio.tap();
-        local.knPick = b.dataset.knOpt;
-        local.feedback = null;
-        render();
-      });
-    });
-
-    renderFooter(footerEl, {
-      ready: Boolean(pick),
-      onCheck: () => {
-        const ok = pick === 'unit';
-        recordStepResult(4, ok);
-        if (ok) {
-          audio.correct();
-          local.feedback = {
-            ok: true,
-            head: '✦ 真正理解原理啦！',
-            msg: '80 是 8 个十，20 是 2 个十，都用“十”来数，份数没有变！'
-          };
-          render();
-          playStepVerifyVoice(4);
-        } else {
-          audio.gentleWrong();
-          local.feedback = {
-            ok: false,
-            canRetry: true,
-            head: '想一个反例试试！',
-            msg: '如果算 80 ÷ 2 时随便去掉 80 末尾的 0，变成 8 ÷ 2 = 4 就错啦！只有两个数都换用“十”作单位，份数才不变。'
-          };
-          render();
-        }
-      }
-    });
-  }
-
-  /* ========================================================================
-     STEP 5 (PR1 ★): 括号里最大能填几 + 1道快速口算（为后续试商打基础）
-     ======================================================================== */
-  function renderStep5(mainEl, footerEl) {
-    const v = local.s5Vals;
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-    const order = ['a', 'b', 'c'];
-    const nextKey = (!checked && !locked && !local.activeBlankKey)
-      ? order.find((k) => !v[k].trim())
-      : null;
-
-    const blankCls = (key, exp) => {
-      if (checked) return v[key].trim() === exp ? 'is-correct' : 'is-wrong';
-      if (local.activeBlankKey === key) return 'is-active';
-      if (nextKey === key) return 'is-frac-pulse';
-      return v[key] ? '' : 'is-empty';
-    };
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">括号里最大能填几？再完成 1 道快速口算。</h1>
-      <div class="duo-stage" style="gap:11px;">
-        <div class="duo-dual-card">
-          <div class="duo-dual-label num-font" style="font-size:21px;">
-            70 × <button class="f2-int-box ${blankCls('a', '5')}" data-blank="a" type="button" style="min-width:50px;height:38px;font-size:19px;" ${locked ? 'disabled' : ''}>${v.a || '?'}</button> ＜ 360
-          </div>
-          <span class="duo-method-note">试商 1</span>
-        </div>
-
-        <div class="duo-dual-card">
-          <div class="duo-dual-label num-font" style="font-size:21px;">
-            90 × <button class="f2-int-box ${blankCls('b', '7')}" data-blank="b" type="button" style="min-width:50px;height:38px;font-size:19px;" ${locked ? 'disabled' : ''}>${v.b || '?'}</button> ＜ 632
-          </div>
-          <span class="duo-method-note">试商 2</span>
-        </div>
-
-        <div class="duo-dual-card" style="background:#FAF6EE;">
-          <div class="duo-dual-label num-font" style="font-size:21px;">
-            400 ÷ 50 = <button class="f2-int-box ${blankCls('c', '8')}" data-blank="c" type="button" style="min-width:50px;height:38px;font-size:19px;" ${locked ? 'disabled' : ''}>${v.c || '?'}</button>
-          </div>
-          <span class="duo-method-note">快速口算</span>
-        </div>
-      </div>
-    `;
-
-    const allFilled = () => Boolean(v.a.trim() && v.b.trim() && v.c.trim());
-    const openKey = (key) => {
-      if (locked) return;
-      local.activeBlankKey = key;
-      local.feedback = null;
-      render();
-      keypad.open({
-        value: local.s5Vals[key],
-        maxLen: 2,
-        allowX: false,
-        anchorEl: container.querySelector(`[data-blank="${key}"]`),
-        onChange: (val) => {
-          local.s5Vals[key] = val;
-          render();
-        },
-        onSubmit: () => {
-          const idx = order.indexOf(key);
-          const nextEmpty = order.slice(idx + 1).find((k) => !local.s5Vals[k].trim()) || order.find((k) => k !== key && !local.s5Vals[k].trim());
-          if (nextEmpty) openKey(nextEmpty);
-          else {
-            local.activeBlankKey = null;
-            keypad.close();
-            render();
-          }
-        },
-        onClose: () => {
-          local.activeBlankKey = null;
-          render();
-        }
-      });
-    };
-
-    mainEl.querySelectorAll('[data-blank]').forEach((b) => {
-      b.addEventListener('click', () => {
-        audio.tap();
-        openKey(b.dataset.blank);
-      });
-    });
-
-    renderFooter(footerEl, {
-      ready: allFilled(),
-      onCheck: () => {
-        keypad.close();
-        local.activeBlankKey = null;
-        const ok = v.a.trim() === '5' && v.b.trim() === '7' && v.c.trim() === '8';
-        recordStepResult(5, ok);
-        if (ok) {
-          audio.correct();
-          local.feedback = {
-            ok: true,
-            head: '✦ 试商与口算全准！',
-            msg: '70×5=350＜360，90×7=630＜632，400÷50=8（40个十÷5个十）！'
-          };
-        } else {
-          audio.gentleWrong();
-          local.feedback = {
-            ok: false,
-            canRetry: true,
-            head: '再核对一下红框里的数哦',
-            msg: '70×5=350、70×6=420；90×7=630、90×8=720；400÷50 看作 40÷5=8。'
-          };
-        }
-        render();
-      }
-    });
-  }
-
-  /* ========================================================================
-     STEP 6 (PR2 ★★): 编织中国结（两步综合应用）
-     ======================================================================== */
-  function renderStep6(mainEl, footerEl) {
-    const v = local.s6Vals;
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-    const showDiagram = Boolean(local.feedback);
-    const order = ['pipa', 'tuanjin'];
-    const nextKey = (!checked && !locked && !local.activeBlankKey)
-      ? order.find((k) => !v[k].trim())
-      : null;
-
-    const blankCls = (key, exp) => {
-      if (checked) return v[key].trim() === exp ? 'is-correct' : 'is-wrong';
-      if (local.activeBlankKey === key) return 'is-active';
-      if (nextKey === key) return 'is-frac-pulse';
-      return v[key] ? '' : 'is-empty';
-    };
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">
-        手工社团要编织中国结，一共有 1340 cm 红线。先用 560 cm 编琵琶结（每个用 80 cm），剩下的全部用来编团锦结（每个用 60 cm）。
-      </h1>
-      <div class="duo-stage" style="gap:11px;">
-        <div class="duo-dual-card">
-          <div class="duo-dual-label">(1) 能编多少个琵琶结？</div>
-          <div class="num-font" style="display:flex;align-items:center;gap:5px;font-weight:800;color:#26374E;">
-            <button class="f2-int-box ${blankCls('pipa', '7')}" data-blank="pipa" type="button" style="min-width:54px;height:38px;font-size:18px;" ${locked ? 'disabled' : ''}>${v.pipa || '?'}</button>
-            <span>个</span>
-          </div>
-        </div>
-
-        <div class="duo-dual-card">
-          <div class="duo-dual-label">(2) 能编多少个团锦结？</div>
-          <div class="num-font" style="display:flex;align-items:center;gap:5px;font-weight:800;color:#26374E;">
-            <button class="f2-int-box ${blankCls('tuanjin', '13')}" data-blank="tuanjin" type="button" style="min-width:54px;height:38px;font-size:18px;" ${locked ? 'disabled' : ''}>${v.tuanjin || '?'}</button>
-            <span>个</span>
-          </div>
-        </div>
-
-        ${showDiagram ? `
-          <div style="background:#FAF6EE;border:1.4px solid #E5B477;border-radius:14px;padding:10px 12px;font-size:12.5px;color:#26374E;">
-            <div style="font-weight:800;color:#91613F;margin-bottom:6px;">✦ 线段图（红线总长 1340 cm）</div>
-            <div style="display:flex;border-radius:9px;overflow:hidden;border:1.5px solid #E5B477;font-size:11.5px;font-weight:700;text-align:center;">
-              <div style="flex:56;background:#F1BD49;color:#26374E;padding:6px 4px;">琵琶结 560 cm<br><span class="num-font">560÷80 = 7 个</span></div>
-              <div style="flex:78;background:#26374E;color:#FAF1DD;padding:6px 4px;">剩下 1340−560 = 780 cm<br><span class="num-font">780÷60 = 13 个</span></div>
-            </div>
-          </div>
-        ` : ''}
-      </div>
-    `;
-
-    const allFilled = () => Boolean(v.pipa.trim() && v.tuanjin.trim());
-    const openKey = (key) => {
-      if (locked) return;
-      local.activeBlankKey = key;
-      local.feedback = null;
-      render();
-      keypad.open({
-        value: local.s6Vals[key],
-        maxLen: 3,
-        allowX: false,
-        anchorEl: container.querySelector(`[data-blank="${key}"]`),
-        onChange: (val) => {
-          local.s6Vals[key] = val;
-          render();
-        },
-        onSubmit: () => {
-          const nextEmpty = order.find((k) => k !== key && !local.s6Vals[k].trim());
-          if (nextEmpty) openKey(nextEmpty);
-          else {
-            local.activeBlankKey = null;
-            keypad.close();
-            render();
-          }
-        },
-        onClose: () => {
-          local.activeBlankKey = null;
-          render();
-        }
-      });
-    };
-
-    mainEl.querySelectorAll('[data-blank]').forEach((b) => {
-      b.addEventListener('click', () => {
-        audio.tap();
-        openKey(b.dataset.blank);
-      });
-    });
-
-    renderFooter(footerEl, {
-      ready: allFilled(),
-      onCheck: () => {
-        keypad.close();
-        local.activeBlankKey = null;
-        const ok = v.pipa.trim() === '7' && v.tuanjin.trim() === '13';
-        recordStepResult(6, ok);
-        if (ok) {
-          audio.correct();
-          local.feedback = {
-            ok: true,
-            head: '✦ 两步解答全对！',
-            msg: '琵琶结：560÷80=7（个）；剩下 1340−560=780 cm，团锦结：780÷60=13（个）！'
-          };
-        } else {
-          audio.gentleWrong();
-          local.feedback = {
-            ok: false,
-            canRetry: true,
-            head: '看看线段图再算一次',
-            msg: '先算 560÷80=7 个琵琶结；再算剩下 1340−560=780 cm，最后 780÷60=13 个团锦结。'
-          };
-        }
-        render();
-      }
-    });
-  }
-
-  /* ========================================================================
-     STEP 7 (PR3 ★★★): 161页神话故事书（隐藏条件推理 + 压轴挑战）
-     ======================================================================== */
-  function renderStep7(mainEl, footerEl) {
-    const val = local.s7Val;
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-    const showDiagram = Boolean(local.feedback);
-
-    const blankCls = checked
-      ? (val.trim() === '6' ? 'is-correct' : 'is-wrong')
-      : (local.activeBlankKey === 's7Val' ? 'is-active' : (!val ? 'is-frac-pulse' : ''));
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">
-        ${state.studentName} 正在读一本 161 页的《奥林匹斯神话故事》，不小心合上了，她只记得刚读完的相邻两页页码之和是 81。如果以后每天读 20 页，剩下的书还需要几天才能读完？
-      </h1>
-      <div class="duo-stage" style="gap:11px;">
-        ${renderVoiceHeader(7, locked)}
-        <section class="f2-answer-card" style="padding:14px 12px;">
-          <div class="f2-int-row num-font">
-            <span class="f2-int-txt">还需要</span>
-            <button type="button" class="f2-int-box ${blankCls}" data-blank="s7Val" ${locked ? 'disabled' : ''}>${val || '?'}</button>
-            <span class="f2-int-txt">天</span>
+    // STEP 5 — 做练习1：70 × □ < 360（答后真实比例验证条：5×70=350 + 剩10 + 虚线第6段420）
+    if (step === 5) {
+      const pulse = !locked && !local.activeBlankKey && !local.pr1Ans ? 'is-frac-pulse' : '';
+      const activeCls = local.activeBlankKey === 'pr1Ans' ? 'is-active' : pulse;
+      return `
+        <h2 class="duo-prompt-stem">70 × □ ＜ 360，□ 里最大能填几？</h2>
+        <section class="f2-answer-card" style="padding:16px 12px;">
+          <div class="f2-int-row num-font" style="font-size:22px;font-weight:900;color:#26374E;">
+            <span>70 ×</span>
+            <button type="button" class="f2-int-box ${activeCls}" data-blank="pr1Ans" ${locked ? 'disabled' : ''}>${local.pr1Ans || '?'}</button>
+            <span>＜ 360</span>
           </div>
         </section>
 
-        ${showDiagram ? `
-          <div style="background:#FAF6EE;border:1.4px solid #E5B477;border-radius:14px;padding:10px 12px;font-size:12.5px;color:#26374E;">
-            <div style="font-weight:800;color:#91613F;margin-bottom:6px;">✦ 图解推理（全书 161 页）</div>
-            <div style="display:flex;border-radius:9px;overflow:hidden;border:1.5px solid #E5B477;font-size:11.5px;font-weight:700;text-align:center;">
-              <div style="flex:41;background:#F1BD49;color:#26374E;padding:6px 4px;">已读 1～41 页<br><span class="num-font">(40+41=81)</span></div>
-              <div style="flex:120;background:#26374E;color:#FAF1DD;padding:6px 4px;">剩下 161−41 = 120 页<br><span class="num-font">120 ÷ 20 = 6 天</span></div>
+        ${locked ? `
+          <section class="u1v-card is-white" style="margin-top:10px;">
+            <div style="font-size:12px;font-weight:800;color:#26374E;margin-bottom:6px;display:flex;justify-content:space-between;" class="num-font">
+              <span>5 个 70 = 350（余 10）</span>
+              <span style="color:#E46B4D;">6 个 70 = 420 超出</span>
             </div>
-          </div>
+            <!-- True-scale 420 total width: 5x70 (350) + 10 + dashed 60 overshoot -->
+            <div style="display:flex;width:100%;height:30px;gap:2px;">
+              ${[1, 2, 3, 4, 5].map(() => `<div class="u1v-rseg is-blue num-font" style="flex:70;font-size:11px;border-radius:6px;">70</div>`).join('')}
+              <div class="u1v-rseg is-malt num-font" style="flex:10;font-size:9px;border-radius:4px;" title="余10"></div>
+              <div class="num-font" style="flex:60;border:2px dashed #E46B4D;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;color:#E46B4D;background:rgba(228,107,77,0.08);">超出</div>
+            </div>
+            <div style="display:flex;width:100%;margin-top:4px;font-size:10.5px;font-weight:800;color:#91613F;" class="num-font">
+              <div style="flex:360;text-align:right;padding-right:4px;border-right:2px solid #26374E;">360</div>
+              <div style="flex:60;text-align:right;color:#E46B4D;">420</div>
+            </div>
+          </section>
         ` : ''}
+      `;
+    }
 
-        ${!locked ? renderCollapsibleHint(local.hintOpen, '相邻两页页码相差 1，之和是 81 → 第 40 页和第 41 页；先算还剩 161 − 41 页，再除以 20。') : ''}
-      </div>
+    // STEP 6 — 做练习2：编织中国结（红绳条 + 并排双输入）
+    if (step === 6) {
+      const pulseKey = (!locked && !local.activeBlankKey) ? (!local.pr2Pipa ? 'pr2Pipa' : (!local.pr2Tuan ? 'pr2Tuan' : null)) : null;
+      const clsP = local.activeBlankKey === 'pr2Pipa' ? 'is-active' : (pulseKey === 'pr2Pipa' ? 'is-frac-pulse' : '');
+      const clsT = local.activeBlankKey === 'pr2Tuan' ? 'is-active' : (pulseKey === 'pr2Tuan' ? 'is-frac-pulse' : '');
+
+      return `
+        <h2 class="duo-prompt-stem">红绳共 1340 厘米：560 厘米编琵琶结（每个 80 厘米），剩下的编团锦结（每个 60 厘米），分别能编几个？</h2>
+        <section class="u1v-card is-white" style="margin-bottom:10px;">
+          ${!locked ? `
+            <div class="num-font" style="font-size:12px;font-weight:800;color:#91613F;margin-bottom:6px;">红绳总长 1340 厘米</div>
+            <div style="width:100%;height:26px;border-radius:999px;background:#E46B4D;display:flex;align-items:center;justify-content:center;color:#FAF1DD;font-size:12.5px;font-weight:900;" class="num-font">1340 cm</div>
+          ` : `
+            <!-- True-scale 560 : 780 rope split -->
+            <div class="u1v-ratio-bar" style="height:32px;">
+              <div class="u1v-rseg num-font" style="flex:56;background:#E46B4D;color:#FAF1DD;font-size:12px;">560 cm</div>
+              <div class="u1v-rseg is-blue num-font" style="flex:78;font-size:12px;">780 cm</div>
+            </div>
+            <div style="display:flex;width:100%;gap:4px;margin-top:6px;text-align:center;font-size:11.5px;font-weight:800;color:#26374E;" class="num-font">
+              <div style="flex:56;">560 ÷ 80 = 7 组</div>
+              <div style="flex:78;">780 ÷ 60 = 13 组</div>
+            </div>
+          `}
+        </section>
+
+        <section class="f2-dual-frac-card" style="display:flex;align-items:center;justify-content:space-evenly;background:#FAF6EE;border:1.5px solid #E3D6BC;border-radius:14px;padding:10px 8px;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:900;color:#26374E;" class="num-font">
+            <span>琵琶结</span>
+            <button type="button" class="f2-int-box ${clsP}" data-blank="pr2Pipa" style="min-width:48px;height:40px;font-size:18px;" ${locked ? 'disabled' : ''}>${local.pr2Pipa || '?'}</button>
+            <span>个</span>
+          </div>
+          <div class="f2-dual-frac-sep" aria-hidden="true"></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:900;color:#26374E;" class="num-font">
+            <span>团锦结</span>
+            <button type="button" class="f2-int-box ${clsT}" data-blank="pr2Tuan" style="min-width:48px;height:40px;font-size:18px;" ${locked ? 'disabled' : ''}>${local.pr2Tuan || '?'}</button>
+            <span>个</span>
+          </div>
+        </section>
+      `;
+    }
+
+    // STEP 7 — 做练习3：161页故事书（打开的绘本书 + 答后40/41 -> 120页 -> 6段20页动画 + 宙斯语音）
+    const pulse = !locked && !local.activeBlankKey && !local.pr3Ans ? 'is-frac-pulse' : '';
+    const activeCls = local.activeBlankKey === 'pr3Ans' ? 'is-active' : pulse;
+    const st = local.pr3Stage;
+
+    return `
+      <h2 class="duo-prompt-stem">一本故事书有 161 页。刚读完相邻的两页，页码之和是 81。从下一页开始，每天读 20 页，还要几天读完？</h2>
+      <section class="u1v-card is-white" style="margin-bottom:10px;">
+        ${renderVoicePillHtml(7)}
+        <!-- Open flat matte book showing adjacent blank pages summing to 81 -->
+        <svg viewBox="0 0 260 104" width="236" height="94" style="display:block;margin:0 auto;" role="img" aria-label="打开的书，相邻两页页码之和为81">
+          <!-- Book cover base -->
+          <rect x="26" y="14" width="208" height="66" rx="8" fill="#91613F"/>
+          <!-- Left & right cream pages -->
+          <rect x="34" y="10" width="94" height="62" rx="5" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.5"/>
+          <rect x="132" y="10" width="94" height="62" rx="5" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.5"/>
+          <!-- Subtle text lines -->
+          <line x1="46" y1="24" x2="114" y2="24" stroke="#E5B477" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="46" y1="33" x2="104" y2="33" stroke="#E5B477" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="144" y1="24" x2="212" y2="24" stroke="#E5B477" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="144" y1="33" x2="202" y2="33" stroke="#E5B477" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Adjacent page numbers (blank ? before check -> 40 & 41 after check!) -->
+          <rect x="64" y="45" width="34" height="20" rx="5" fill="${st >= 1 ? '#5996C9' : '#E5B477'}"/>
+          <text id="pr3-pg-l" x="81" y="56" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="${st >= 1 ? '#FAF1DD' : '#26374E'}">${st >= 1 ? '40' : '?'}</text>
+          <rect x="162" y="45" width="34" height="20" rx="5" fill="${st >= 1 ? '#5996C9' : '#E5B477'}"/>
+          <text id="pr3-pg-r" x="179" y="56" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="${st >= 1 ? '#FAF1DD' : '#26374E'}">${st >= 1 ? '41' : '?'}</text>
+          <!-- Sum bracket = 81 -->
+          <path d="M 81 84 L 81 90 L 179 90 L 179 84" fill="none" stroke="#91613F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="130" y="101" text-anchor="middle" font-size="11.5" font-weight="900" fill="#26374E">相邻两页之和 = 81</text>
+        </svg>
+
+        <!-- Post-answer synced 161-page progress bar + 6x20 segments -->
+        <div id="pr3-bar-wrap" style="display:${st >= 2 ? 'block' : 'none'};margin-top:10px;">
+          <div class="u1v-ratio-bar" style="height:28px;">
+            <div class="u1v-rseg is-malt num-font" style="flex:41;font-size:11px;">已读 41页</div>
+            <div class="u1v-rseg is-blue num-font" style="flex:120;font-size:11.5px;">还剩 120 页</div>
+          </div>
+          <div id="pr3-six-segs" style="display:${st >= 3 ? 'grid' : 'none'};grid-template-columns:repeat(6,1fr);gap:3px;margin-top:6px;">
+            ${[1, 2, 3, 4, 5, 6].map(() => `<div class="num-font" style="height:24px;border-radius:6px;background:#27966D;color:#FAF1DD;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;">20</div>`).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="f2-answer-card" style="padding:12px;">
+        <div class="f2-int-row num-font">
+          <span class="f2-int-txt">还要</span>
+          <button type="button" class="f2-int-box ${activeCls}" data-blank="pr3Ans" ${locked ? 'disabled' : ''}>${local.pr3Ans || '?'}</button>
+          <span class="f2-int-txt">天</span>
+        </div>
+      </section>
     `;
-
-    bindVoiceButton(7);
-    mainEl.querySelector('#btn-step-hint')?.addEventListener('click', () => {
-      audio.tap();
-      local.hintOpen = true;
-      render();
-    });
-
-    const doCheck = () => {
-      const cleaned = local.s7Val.trim();
-      if (!cleaned) return;
-      keypad.close();
-      local.activeBlankKey = null;
-      const ok = cleaned === '6';
-      recordStepResult(7, ok);
-      local.challengeSolved = ok;
-      if (ok) {
-        audio.correct();
-        local.feedback = {
-          ok: true,
-          head: '⚡ 太厉害了！攻克压轴挑战！',
-          msg: '第 40、41 页之和 = 81，还剩 161 − 41 = 120 页，120 ÷ 20 = 6 天！'
-        };
-        render();
-        playStepVerifyVoice(7);
-      } else {
-        audio.gentleWrong();
-        local.feedback = {
-          ok: false,
-          canRetry: true,
-          head: '再看看上面的页码分析',
-          msg: '刚读完第 40、41 页（40+41=81），还剩 161 − 41 = 120 页，120 ÷ 20 等于几天？'
-        };
-        render();
-      }
-    };
-
-    mainEl.querySelector('[data-blank="s7Val"]')?.addEventListener('click', () => {
-      if (locked) return;
-      audio.tap();
-      local.activeBlankKey = 's7Val';
-      local.feedback = null;
-      render();
-      keypad.open({
-        value: local.s7Val,
-        maxLen: 2,
-        allowX: false,
-        anchorEl: container.querySelector('[data-blank="s7Val"]'),
-        onChange: (v) => {
-          local.s7Val = v;
-          render();
-        },
-        onSubmit: () => {
-          local.activeBlankKey = null;
-          keypad.close();
-          render();
-        },
-        onClose: () => {
-          local.activeBlankKey = null;
-          render();
-        }
-      });
-    });
-
-    renderFooter(footerEl, {
-      ready: Boolean(val.trim()),
-      onCheck: doCheck
-    });
   }
 
   function renderOutro() {
@@ -1462,7 +1047,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         badgeKey: 'tree',
         kickerText: '雷霆圣殿 · 第 01 课勋章已点亮',
         studentName: state.studentName,
-        subText: '太棒了！你掌握了换计数单位和拆分口算两大核心思路，为下节课的竖式除法打好了基础！',
+        subText: '太棒了！你掌握了换计数单位和拆分口算两大核心思路！',
         correctCount: local.correctCount,
         totalSteps: TOTAL_STEPS,
         earnedStars: 3,
@@ -1491,29 +1076,213 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       onNotes: openNotes
     });
 
-    if (local.feedback) {
-      footerEl.classList.toggle('is-correct', Boolean(local.feedback.ok));
-      footerEl.classList.toggle('is-wrong', !local.feedback.ok);
+    mainEl.classList.add('f1-main');
+    const isOk = Boolean(local.feedback?.ok);
+    const ready = isStepReady(step);
+
+    mainEl.innerHTML = `
+      ${renderStepBody(step)}
+      ${local.feedback && !local.feedback.ok ? `<div class="f2-wrong-banner" role="alert">${local.feedback.msg}</div>` : ''}
+    `;
+
+    // STRICT 4-STATE FOOTER BUTTON (ZERO extra green text box, ZERO "回答正确" badge!)
+    let ctaClass = 'is-disabled';
+    let ctaText = '检查';
+    let ctaDisabled = true;
+
+    if (local.narrationActive && local.narrationMode === 'blocked') {
+      ctaClass = 'is-ready';
+      ctaText = '▶ 点击播放讲解';
+      ctaDisabled = false;
+    } else if (local.narrationActive) {
+      ctaClass = 'is-disabled';
+      ctaText = '正在讲解，请观察动画…';
+      ctaDisabled = true;
+    } else if (isOk) {
+      ctaClass = 'is-ok';
+      ctaText = '继续';
+      ctaDisabled = false;
+    } else if (ready) {
+      ctaClass = 'is-ready';
+      ctaText = '检查';
+      ctaDisabled = false;
     }
 
-    switch (step) {
-      case 0: renderStep0(mainEl, footerEl); break;
-      case 1: renderStep1(mainEl, footerEl); break;
-      case 2: renderStep2(mainEl, footerEl); break;
-      case 3: renderStep3(mainEl, footerEl); break;
-      case 4: renderStep4(mainEl, footerEl); break;
-      case 5: renderStep5(mainEl, footerEl); break;
-      case 6: renderStep6(mainEl, footerEl); break;
-      case 7: renderStep7(mainEl, footerEl); break;
-    }
+    footerEl.innerHTML = `
+      <div class="duo-footer-inner">
+        <button type="button" class="duo-cta-btn ${ctaClass}" id="btn-u1v-cta" ${ctaDisabled ? 'disabled' : ''}>${ctaText}</button>
+      </div>
+    `;
 
-    refreshVoiceHeaderOnly();
+    // Bind bottom CTA
+    footerEl.querySelector('#btn-u1v-cta')?.addEventListener('click', () => {
+      audio.tap();
+      if (local.narrationActive && local.narrationMode === 'blocked') {
+        narrationSync.retryBlockedPlay();
+        return;
+      }
+      if (isOk) {
+        cleanupActive();
+        keypad.close();
+        local.activeBlankKey = null;
+        local.feedback = null;
+        session.advanceNext();
+      } else {
+        handleCheck(step);
+      }
+    });
+
+    // Bind voice pill (when present)
+    container.querySelector('#btn-u1v-voice')?.addEventListener('click', () => {
+      audio.tap();
+      if (local.narrationMode === 'blocked') {
+        narrationSync.retryBlockedPlay();
+        return;
+      }
+      playStepVoice(step);
+    });
+
+    // Step 0 bindings (EX1)
+    container.querySelector('#btn-ex1-buy')?.addEventListener('click', () => {
+      if (local.ex1Count >= 4) {
+        audio.gentleWrong();
+        local.ex1BudgetWarn = true;
+        render();
+        return;
+      }
+      audio.tap();
+      local.ex1Count += 1;
+      local.ex1BudgetWarn = false;
+      local.feedback = null;
+      session.persist();
+      render();
+    });
+    container.querySelector('#btn-ex1-undo')?.addEventListener('click', () => {
+      if (local.ex1Count <= 0) return;
+      audio.tap();
+      local.ex1Count -= 1;
+      local.ex1BudgetWarn = false;
+      local.feedback = null;
+      session.persist();
+      render();
+    });
+    container.querySelectorAll('[data-ex1-rm]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (isOk || local.ex1Count <= 0) return;
+        audio.tap();
+        local.ex1Count -= 1;
+        local.ex1BudgetWarn = false;
+        local.feedback = null;
+        session.persist();
+        render();
+      });
+    });
+
+    // Step 1 bindings (EX2 two-tap pairing of loose 10-tiles -> 4 green dashed groups)
+    container.querySelectorAll('[data-ex2-tile]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const idx = Number(b.dataset.ex2Tile);
+        if (local.ex2PickedIdx === null) {
+          audio.tap();
+          local.ex2PickedIdx = idx;
+          render();
+        } else if (local.ex2PickedIdx === idx) {
+          audio.tap();
+          local.ex2PickedIdx = null;
+          render();
+        } else {
+          audio.chime();
+          local.ex2PickedIdx = null;
+          local.ex2Grouped = Math.min(4, local.ex2Grouped + 1);
+          session.persist();
+          if (local.ex2Grouped === 4 && !local.ex2VoiceDone) {
+            playStepVoice(1);
+          } else {
+            render();
+          }
+        }
+      });
+    });
+
+    // Step 2 bindings (EX3)
+    container.querySelector('#btn-ex3-buy10')?.addEventListener('click', () => {
+      if (local.ex3Count + 10 > 12) {
+        audio.gentleWrong();
+        local.ex3BudgetWarn = true;
+        render();
+        return;
+      }
+      audio.chime();
+      local.ex3Count += 10;
+      local.ex3TenBought = true;
+      local.ex3BudgetWarn = false;
+      local.feedback = null;
+      session.persist();
+      render();
+    });
+    container.querySelector('#btn-ex3-buy1')?.addEventListener('click', () => {
+      if (local.ex3Count + 1 > 12) {
+        audio.gentleWrong();
+        local.ex3BudgetWarn = true;
+        render();
+        return;
+      }
+      audio.tap();
+      local.ex3Count += 1;
+      local.ex3BudgetWarn = false;
+      local.feedback = null;
+      session.persist();
+      render();
+    });
+    container.querySelector('#btn-ex3-undo')?.addEventListener('click', () => {
+      if (local.ex3Count <= 0) return;
+      audio.tap();
+      if (local.ex3Count === 10 && local.ex3TenBought) {
+        local.ex3Count = 0;
+        local.ex3TenBought = false;
+      } else {
+        local.ex3Count -= 1;
+      }
+      local.ex3BudgetWarn = false;
+      local.feedback = null;
+      session.persist();
+      render();
+    });
+
+    // Step 3 bindings (EX4 method tabs)
+    container.querySelectorAll('[data-ex4-tab]').forEach((b) => {
+      b.addEventListener('click', () => {
+        audio.tap();
+        local.ex4Tab = b.dataset.ex4Tab;
+        render();
+      });
+    });
+
+    // Step 4 bindings (KN radio)
+    container.querySelectorAll('[data-kn-opt]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (isOk) return;
+        audio.tap();
+        local.knPick = b.dataset.knOpt;
+        local.feedback = null;
+        render();
+      });
+    });
+
+    // Numeric blank bindings
+    container.querySelectorAll('[data-blank]').forEach((b) => {
+      b.addEventListener('click', () => {
+        audio.tap();
+        const k = b.dataset.blank;
+        if (step === 6) openSinglePad(k, { maxLen: 2, order: ['pr2Pipa', 'pr2Tuan'] });
+        else openSinglePad(k, { maxLen: 3 });
+      });
+    });
+
+    refreshVoicePillOnly();
+    if (step === 2 && isOk) updateEx3Sync();
+    if (step === 7 && isOk) updatePr3Sync();
     session.persist();
-
-    if (lastRenderedStep !== step) {
-      lastRenderedStep = step;
-      startStepEnter(step, false);
-    }
   }
 
   render();

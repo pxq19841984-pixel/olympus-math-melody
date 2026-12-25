@@ -335,7 +335,7 @@
         <button class="tab-btn" data-filter="u5" type="button">第五单元</button>
         <button class="tab-btn" data-filter="u6" type="button">第六单元</button>
         <button class="size-btn" id="btn-size-toggle" type="button">切换大图</button>
-        <a class="back-link" href="./index.html?v=233">返回课程首页 →</a>
+        <a class="back-link" href="./index.html?v=235">返回课程首页 →</a>
       </div>
     </div>
   </header>
@@ -381,7 +381,7 @@
       renderEditorialWoodStampGroup,
       renderEditorialPuppyGroup,
       renderEditorialSolarCellGroup
-    } from './js/editorial-art.js?v=233';
+    } from './js/editorial-art.js?v=235';
 
     const PALETTE_LIST = [
       { name: '森林绿', hex: EDITORIAL_PALETTE.forestGreen },
@@ -418,7 +418,7 @@
       'green','can',   'blue'
     ];
 
-    const EX1_SQUARES = [true, false, true, false, false, false, true, false, false, false];
+    const EX1_SQUARES = [true, false, false, true, false, false, true, false];
 
     const PARCELS = [
       { color: 'blue', wt: '2kg' }, { color: 'gold', wt: '1kg' }, { color: 'blue', wt: '2kg' }, { color: 'gold', wt: '1kg' },
@@ -679,13 +679,13 @@
           </article>
 
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">被剪开的彩纸</span><span class="art-tag">U6L3 例1</span></div>
+            <div class="art-meta"><span class="art-title">被剪开的 8 片拼片</span><span class="art-tag">U6L3 例1（3/8）</span></div>
             <div class="art-stage">
-              <div class="paper-demo">
-                ${EX1_SQUARES.map((b) => `<div class="paper-sq" style="background:${b ? '#5996C9' : '#E5B477'};"></div>`).join('')}
+              <div style="display:grid;grid-template-columns:repeat(4,34px);gap:6px;padding:10px;border:2px dashed #91613F;border-radius:12px;">
+                ${EX1_SQUARES.map((b) => `<div style="width:34px;height:28px;border-radius:6px;background:${b ? '#5996C9' : '#F1BD49'};"></div>`).join('')}
               </div>
             </div>
-            <p class="art-note">10 张等大方片（3 蓝 7 麦芽色），点击剪开分散仍合为 1 个整体。</p>
+            <p class="art-note">整张纸剪散为 8 片独立拼片（3 蓝 5 金），可可棕虚线框合为一个整体（3/8 按个数计）。</p>
           </article>
 
           <article class="art-card">

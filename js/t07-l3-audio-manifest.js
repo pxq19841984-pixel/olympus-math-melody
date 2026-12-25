@@ -1,5 +1,6 @@
 // Auto-generated Artemis audio manifest for Unit 6 Lesson 3 (t07-l3)
 export const T07_L3_AUDIO = {
+  'ex1_bridge': { url: './assets/audio/t07-l3/ex1_bridge.mp3?ar=1', dur: 17.69 },
   'ex1_cut': { url: './assets/audio/t07-l3/ex1_cut.mp3?ar=1', dur: 7.37 },
   'ex1_enter': { url: './assets/audio/t07-l3/ex1_enter.mp3?ar=1', dur: 6.5 },
   'ex1_ok_full': { url: './assets/audio/t07-l3/ex1_ok_full.mp3?ar=1', dur: 16.7 },
