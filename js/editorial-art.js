@@ -599,33 +599,26 @@ export function renderEditorialOrangeSVG({ size = 40 } = {}) {
 
 export function renderEditorialTreeSVG({ kind = 'evergreen', size = 64, soft = false } = {}) {
   const sizeAttrs = size ? `width="${size}" height="${Math.round(size * 1.25)}"` : '';
-  if (kind === 'ginkgo') {
-    const canopy = soft ? '#7CB08F' : '#27966D';
-    return `
-      <svg viewBox="0 0 64 76" ${sizeAttrs} role="img" aria-label="银杏树">
-        <rect x="27.5" y="47" width="9" height="23" rx="4.5" fill="#91613F"/>
-        <circle cx="32" cy="30" r="24" fill="${canopy}"/>
-      </svg>
-    `;
-  }
+  const canopy = soft ? '#7CB08F' : '#27966D';
+  const trunkOp = soft ? ' opacity="0.72"' : '';
   if (kind === 'poplar') {
     return `
       <svg viewBox="0 0 64 80" ${sizeAttrs} role="img" aria-label="白杨树">
         <!-- Relaxed editorial cocoa trunk + delicate inner Y-fork branches -->
-        <rect x="29" y="50" width="6.5" height="24" rx="3" fill="#91613F"/>
-        <!-- Organic tall storybook poplar crown (pure flat matte #27966D, zero gradient!) -->
-        <path d="M 32 7 C 44 9, 51 22, 50 37 C 49 50, 42 57, 32 57 C 22 57, 15 50, 14 37 C 13 22, 20 9, 32 7 Z" fill="#27966D"/>
+        <rect x="29" y="50" width="6.5" height="24" rx="3" fill="#91613F"${trunkOp}/>
+        <!-- Organic tall storybook poplar crown (pure flat matte, zero gradient!) -->
+        <path d="M 32 7 C 44 9, 51 22, 50 37 C 49 50, 42 57, 32 57 C 22 57, 15 50, 14 37 C 13 22, 20 9, 32 7 Z" fill="${canopy}"/>
         <!-- Minimal local line-art trunk & twigs extending into crown -->
-        <path d="M 32 56 L 32 25 M 32 42 L 24 34 M 32 35 L 40 28" fill="none" stroke="#91613F" stroke-width="2.1" stroke-linecap="round" opacity="0.55"/>
+        <path d="M 32 56 L 32 25 M 32 42 L 24 34 M 32 35 L 40 28" fill="none" stroke="#91613F" stroke-width="2.1" stroke-linecap="round" opacity="${soft ? '0.35' : '0.55'}"/>
       </svg>
     `;
   }
   return `
     <svg viewBox="0 0 64 80" ${sizeAttrs} role="img" aria-label="常青松树">
       <!-- Cocoa trunk -->
-      <rect x="28.5" y="56" width="7" height="18" rx="3" fill="#91613F"/>
-      <!-- Relaxed rounded-scallop storybook evergreen canopy (pure flat matte #27966D, zero gradient!) -->
-      <path d="M 32 7 Q 42 20 48 31 Q 44 33 41 32 Q 49 43 54 50 Q 49 52 46 51 Q 53 59 56 64 Q 32 67 8 64 Q 11 59 18 51 Q 15 52 10 50 Q 15 43 23 32 Q 20 33 16 31 Q 22 20 32 7 Z" fill="#27966D"/>
+      <rect x="28.5" y="56" width="7" height="18" rx="3" fill="#91613F"${trunkOp}/>
+      <!-- Relaxed rounded-scallop storybook evergreen canopy (pure flat matte, zero gradient!) -->
+      <path d="M 32 7 Q 42 20 48 31 Q 44 33 41 32 Q 49 43 54 50 Q 49 52 46 51 Q 53 59 56 64 Q 32 67 8 64 Q 11 59 18 51 Q 15 52 10 50 Q 15 43 23 32 Q 20 33 16 31 Q 22 20 32 7 Z" fill="${canopy}"/>
       <!-- Minimal local editorial line accents (matches Turn 7 woodgrain/petal style) -->
       <path d="M 32 21 L 32 56 M 24 38 L 32 43 L 40 38" fill="none" stroke="#FAF1DD" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.34"/>
     </svg>

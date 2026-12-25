@@ -17,7 +17,7 @@ import {
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision1Outro } from '../lesson-outro.js?v=236';
 import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=236';
-import { renderEditorialTreeSVG } from '../editorial-art.js?v=236';
+import { renderEditorialTreeSVG } from '../editorial-art.js?v=238';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 4;
@@ -976,7 +976,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
                 <div class="u1v-ex4-col" id="ex4-col-10">
                   <div class="u1v-ex4-box is-blue" id="ex4-box-10">
                     <div class="u1v-ex4-grid10">
-                      ${Array.from({ length: 10 }, () => renderEditorialTreeSVG({ kind: 'ginkgo', size: 0 })).join('')}
+                      ${Array.from({ length: 10 }, () => renderEditorialTreeSVG({ kind: 'poplar', size: 0 })).join('')}
                     </div>
                   </div>
                   <div class="u1v-ex4-cap">先买 10 棵</div>
@@ -984,7 +984,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
                 <div class="u1v-ex4-col" id="ex4-col-3">
                   <div class="u1v-ex4-box is-malt" id="ex4-box-3">
                     <div class="u1v-ex4-grid3">
-                      ${Array.from({ length: 3 }, () => renderEditorialTreeSVG({ kind: 'ginkgo', size: 0, soft: true })).join('')}
+                      ${Array.from({ length: 3 }, () => renderEditorialTreeSVG({ kind: 'poplar', size: 0, soft: true })).join('')}
                     </div>
                   </div>
                   <div class="u1v-ex4-cap">再买 3 棵</div>

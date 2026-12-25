@@ -9158,14 +9158,14 @@ body.keypad-is-open .duo-main {
 .b2-float-tip::after {
   content: '';
   position: absolute;
-  bottom: -6px;
+  bottom: -5.5px;
   left: var(--tip-arrow, 50%);
   transform: translateX(-50%) rotate(45deg);
   width: 9px;
   height: 9px;
-  background: #FFF9E8;
-  border-right: 1.5px solid #DFB763;
-  border-bottom: 1.5px solid #DFB763;
+  background: #FAF1DD;
+  border-right: 1.5px solid #E5B477;
+  border-bottom: 1.5px solid #E5B477;
 }
 .b2-float-tip.no-arrow::after {
   display: none;

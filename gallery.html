@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>奥林匹斯数学冒险 · 样式规范（V1.1）</title>
   <!-- Direct single-source production stylesheet: ZERO duplicated component CSS! -->
-  <link rel="stylesheet" href="./css/theme.css?v=236"/>
+  <link rel="stylesheet" href="./css/theme.css?v=238"/>
   <style>
     :root {
       --ds-bg: #FAF6EE;
@@ -261,6 +261,8 @@
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .ds-pill.is-on {
       background: #26374E;
@@ -483,11 +485,11 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互体验组件库（V1.1 · v237）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.1 · v238）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
-          <a class="back-link" href="./index.html?v=237">返回课程首页 →</a>
+          <a class="back-link" href="./index.html?v=238">返回课程首页 →</a>
         </div>
       </div>
 
@@ -578,7 +580,7 @@
       renderEditorialWoodStampGroup,
       renderEditorialPuppyGroup,
       renderEditorialSolarCellGroup
-    } from './js/editorial-art.js?v=236';
+    } from './js/editorial-art.js?v=238';
 
     const PALETTE_LIST = [
       { name: '森林绿', hex: EDITORIAL_PALETTE.forestGreen, role: '插画树冠 / 正确与继续' },
@@ -875,7 +877,7 @@
                 <div class="u1v-ex4-col">
                   <div class="u1v-ex4-box is-blue">
                     <div class="u1v-ex4-grid10">
-                      ${Array.from({ length: 10 }, () => renderEditorialTreeSVG({ kind: 'ginkgo', size: 0 })).join('')}
+                      ${Array.from({ length: 10 }, () => renderEditorialTreeSVG({ kind: 'poplar', size: 0 })).join('')}
                     </div>
                   </div>
                   <div class="u1v-ex4-cap">先买 10 棵</div>
@@ -883,7 +885,7 @@
                 <div class="u1v-ex4-col">
                   <div class="u1v-ex4-box is-malt">
                     <div class="u1v-ex4-grid3">
-                      ${Array.from({ length: 3 }, () => renderEditorialTreeSVG({ kind: 'ginkgo', size: 0, soft: true })).join('')}
+                      ${Array.from({ length: 3 }, () => renderEditorialTreeSVG({ kind: 'poplar', size: 0, soft: true })).join('')}
                     </div>
                   </div>
                   <div class="u1v-ex4-cap">再买 3 棵</div>
@@ -1282,14 +1284,12 @@
             </div>
             <div class="art-grid">
               <article class="art-card">
-                <div class="art-meta"><span class="art-title">松树、白杨树与银杏树</span><span class="art-tag">U1L1 捐旧还绿</span></div>
-                <div class="art-stage" style="gap:12px;">
-                  ${renderEditorialTreeSVG({ kind: 'evergreen', size: 62 })}
-                  ${renderEditorialTreeSVG({ kind: 'poplar', size: 62 })}
-                  ${renderEditorialTreeSVG({ kind: 'ginkgo', size: 58 })}
-                  ${renderEditorialTreeSVG({ kind: 'ginkgo', size: 58, soft: true })}
+                <div class="art-meta"><span class="art-title">松树与白杨树（全站统一两款小树）</span><span class="art-tag">U1L1 捐旧还绿</span></div>
+                <div class="art-stage" style="gap:18px;">
+                  ${renderEditorialTreeSVG({ kind: 'evergreen', size: 70 })}
+                  ${renderEditorialTreeSVG({ kind: 'poplar', size: 70 })}
                 </div>
-                <p class="art-note">哑光森林绿树冠 + 可可棕树干，纯平零渐变，银杏支持 <code>soft:true</code> 区分余数树。复用：<code>renderEditorialTreeSVG</code></p>
+                <p class="art-note">哑光森林绿树冠 + 可可棕树干，纯平零渐变（支持 <code>soft:true</code> 淡绿区分余数树）。复用：<code>renderEditorialTreeSVG</code></p>
               </article>
 
               <article class="art-card">
@@ -1320,13 +1320,13 @@
               <article class="art-card">
                 <div class="art-meta"><span class="art-title">几何图形标准色板</span><span class="art-tag">U2L1–L4</span></div>
                 <div class="art-stage">
-                  <svg viewBox="0 0 210 92" width="198" height="86" role="img" aria-label="几何图形统一8色板示例">
-                    <polygon points="34,16 62,74 6,74" fill="#5996C9" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
-                    <polygon points="84,22 134,22 122,74 72,74" fill="#27966D" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
-                    <polygon points="154,24 190,24 202,74 142,74" fill="#F1BD49" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
+                  <svg viewBox="0 0 210 92" width="198" height="86" role="img" aria-label="几何图形统一纯平无描边色板示例">
+                    <polygon points="34,16 62,74 6,74" fill="#5996C9"/>
+                    <polygon points="84,22 134,22 122,74 72,74" fill="#27966D"/>
+                    <polygon points="154,24 190,24 202,74 142,74" fill="#F1BD49"/>
                   </svg>
                 </div>
-                <p class="art-note">三角形、平行四边形、梯形统一使用晴空蓝 / 森林绿 / 暖金黄 + 墨青蓝边线。</p>
+                <p class="art-note">三角形、平行四边形、梯形统一使用纯平晴空蓝 / 森林绿 / 暖金黄色块，去掉黑色重描边，与全站插画一致。</p>
               </article>
             </div>
           </section>
