@@ -12262,9 +12262,10 @@ body.keypad-is-open .duo-main {
 
 .f2-mooncake-svg {
   width: 100%;
-  max-width: 224px;
+  max-width: 268px;
   height: auto;
   display: block;
+  margin: -8px 0 -10px;
 }
 
 .f2-draw-line {

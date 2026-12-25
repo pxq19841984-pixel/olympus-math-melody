@@ -11,21 +11,21 @@
 // - Step 6 (PR2): Mini Audio Editor ★★ (50s waveform, NO reserved anim height before check, inline horizontal "占原录音的 [2/5]", on-demand trim merge "共剪去20秒", NO duplicate 2/5 or extra "回答正确" row)
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
-import { audio } from '../audio.js?v=220';
-import { createLessonSession } from '../lesson-session.js?v=220';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=220';
-import { keypad } from '../keypad.js?v=220';
+import { audio } from '../audio.js?v=221';
+import { createLessonSession } from '../lesson-session.js?v=221';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=221';
+import { keypad } from '../keypad.js?v=221';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=220';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=220';
-import { narrationSync } from '../narration-sync.js?v=220';
-import { mountFraction2Outro } from '../lesson-outro.js?v=220';
-import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=220';
+} from '../lesson-kit.js?v=221';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=221';
+import { narrationSync } from '../narration-sync.js?v=221';
+import { mountFraction2Outro } from '../lesson-outro.js?v=221';
+import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=221';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -576,29 +576,41 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         ${renderGuideBar({ locked: false, narrationMode: local.narrationMode })}
 
         <div class="f2-mooncake-stage">
-          <svg class="f2-mooncake-svg" id="ex1-mc-svg" viewBox="0 0 264 226" role="img" aria-label="一家四口平均分成4份的圆形月饼">
+          <svg class="f2-mooncake-svg" id="ex1-mc-svg" viewBox="0 0 300 256" role="img" aria-label="一家四口平均分成4份的圆形月饼">
             <defs>
               <clipPath id="f2McClip">
-                <circle cx="132" cy="108" r="76"/>
+                <circle cx="150" cy="116" r="76"/>
               </clipPath>
-              <!-- Wide, buttery-soft studio drop shadow (no clipped hard edge!) -->
-              <filter id="f2McShadow" x="-30%" y="-30%" width="160%" height="160%">
-                <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#5C3B14" flood-opacity="0.22"/>
-              </filter>
+              <!-- Two-layer real-world diffused studio shadow: wide ambient falloff + soft contact shadow -->
+              <radialGradient id="f2McAmbientShadow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#4A2D0C" stop-opacity="0.34"/>
+                <stop offset="46%" stop-color="#5C3B14" stop-opacity="0.22"/>
+                <stop offset="74%" stop-color="#6B461B" stop-opacity="0.09"/>
+                <stop offset="100%" stop-color="#6B461B" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="f2McContactShadow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#3B2106" stop-opacity="0.36"/>
+                <stop offset="68%" stop-color="#4A2D0C" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#4A2D0C" stop-opacity="0"/>
+              </radialGradient>
             </defs>
-            <!-- High-craft realistic top-down mooncake photo with soft feathered shadow -->
-            <image href="./assets/generated/u7_l2_mooncake.webp?ar=2" x="36" y="12" width="192" height="192" preserveAspectRatio="xMidYMid meet" filter="url(#f2McShadow)"/>
+            <!-- Wide ambient diffused shadow blooming generously onto the cream table (zero clipping!) -->
+            <ellipse cx="160" cy="134" rx="116" ry="108" fill="url(#f2McAmbientShadow)"/>
+            <!-- Softer inner contact shadow grounding the pastry rim -->
+            <ellipse cx="155" cy="124" rx="86" ry="83" fill="url(#f2McContactShadow)"/>
+            <!-- High-craft realistic top-down mooncake photo -->
+            <image href="./assets/generated/u7_l2_mooncake.webp?ar=2" x="54" y="20" width="192" height="192" preserveAspectRatio="xMidYMid meet"/>
 
             <!-- Top-right quarter highlight (sky-blue overlay clipped tightly inside scalloped mooncake rim) -->
             <g id="ex1-mc-hl" clip-path="url(#f2McClip)" style="opacity:${hlQ ? 1 : 0};transition:opacity 0.35s ease;">
-              <rect x="132" y="28" width="82" height="80" fill="rgba(59,130,246,0.44)"/>
-              <path d="M 132 108 L 132 32 A 76 76 0 0 1 208 108 Z" fill="none" stroke="#60A5FA" stroke-width="2.8"/>
+              <rect x="150" y="36" width="82" height="80" fill="rgba(59,130,246,0.44)"/>
+              <path d="M 150 116 L 150 40 A 76 76 0 0 1 226 116 Z" fill="none" stroke="#60A5FA" stroke-width="2.8"/>
             </g>
 
             <!-- 2 crisp divider lines drawn sequentially across mooncake -->
             <g clip-path="url(#f2McClip)" stroke="#FFFDF8" stroke-width="3" stroke-linecap="round">
-              <line id="ex1-cut-v" class="f2-draw-line ${cutStage >= 1 ? 'is-drawn' : ''}" x1="132" y1="30" x2="132" y2="186"/>
-              <line id="ex1-cut-h" class="f2-draw-line ${cutStage >= 2 ? 'is-drawn' : ''}" x1="54" y1="108" x2="210" y2="108"/>
+              <line id="ex1-cut-v" class="f2-draw-line ${cutStage >= 1 ? 'is-drawn' : ''}" x1="150" y1="38" x2="150" y2="194"/>
+              <line id="ex1-cut-h" class="f2-draw-line ${cutStage >= 2 ? 'is-drawn' : ''}" x1="72" y1="116" x2="228" y2="116"/>
             </g>
           </svg>
 
