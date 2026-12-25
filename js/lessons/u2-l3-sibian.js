@@ -3,7 +3,7 @@
 // 100% 对齐 2027 春北师大版四下教材 p.21–22 及预习辅材 p.22–23，融入光伏/水坝/空间站/电动伸缩门/智能泊车/激光精密切割等科技与生活实景
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=232';
+import { createLessonSession } from '../lesson-session.js?v=233';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
 
 const TOTAL_STEPS = 9;

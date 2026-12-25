@@ -3,22 +3,22 @@
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=232';
+import { createLessonSession } from '../lesson-session.js?v=233';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
-import { keypad } from '../keypad.js?v=230';
+import { keypad } from '../keypad.js?v=233';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=230';
+} from '../lesson-kit.js?v=233';
 import { renderCanvasTip } from '../u4-ui.js?v=230';
 import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
 import { narrationSync } from '../narration-sync.js?v=230';
-import { mountLessonOutro } from '../lesson-outro.js?v=230';
+import { mountLessonOutro } from '../lesson-outro.js?v=233';
 import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=230';
-import { renderEditorialRoverGroup } from '../editorial-art.js?v=232';
+import { renderEditorialRoverGroup } from '../editorial-art.js?v=233';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识 + 3 做练习
 const SCHEMA_VER = 2;

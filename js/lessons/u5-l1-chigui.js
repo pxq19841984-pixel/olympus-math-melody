@@ -3,7 +3,7 @@
 // 认识真实的尺规 → 亲手画直线、圆弧和圆 → 改变圆规开口观察变化 → 理解尺规作图规律 → 独立创作几何图案
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=232';
+import { createLessonSession } from '../lesson-session.js?v=233';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -20,7 +20,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=230';
+} from '../lesson-kit.js?v=233';
 
 const TOTAL_STEPS = 8;
 

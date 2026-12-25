@@ -1382,3 +1382,296 @@ export function mountFraction3Outro(container, cfg) {
     }
   };
 }
+
+
+/* ============================================================================
+   UNIT 1 LESSON 1 OUTRO (t01-l1 · 《捐旧还绿》 — 3-Act Zeus 「今天的数学发现」)
+   Act 1 (0.0s):   以前学过的除法 — 8个一分成4份 (8 ÷ 2 = 4)
+   Act 2 (4.05s):  今天的新发现 ① — 换成“十”来数，8个十÷2个十，仍然是4份
+   Act 3 (11.68s): 今天的新发现 ② — 360 拆成 300(10份) + 60(2份) -> 下一课：图书包装 · 除法竖式
+   ============================================================================ */
+export function mountDivision1Outro(container, cfg) {
+  const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.zeus;
+  const sceneTitle = cfg.sceneTitle || '今天的数学发现';
+  const finishLabel = cfg.finishLabel || '完成本课';
+
+  let unlocked = Boolean(cfg.alreadyCompletedOnce);
+  let destroyed = false;
+
+  if (cfg.soundEnabled && cfg.fullCue?.audioUrl) {
+    narrationSync.preload([cfg.fullCue.audioUrl]);
+  }
+
+  const vis = {
+    act: unlocked ? 3 : 1,
+    nextPillOn: unlocked
+  };
+
+  let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
+  let voiceNotice = '';
+  let fallbackLine = '';
+
+  container.innerHTML = `
+    <div class="duo-shell outro-shell" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">
+      <header class="outro-topbar">
+        <button class="intro-close-btn" id="btn-outro-back" type="button" aria-label="返回">✕</button>
+        <div class="outro-top-titles">
+          <div class="outro-top-kicker">${cfg.unitLabel} · 《${cfg.lessonTitle}》</div>
+          <div class="outro-top-title">${sceneTitle}</div>
+        </div>
+        <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
+          <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
+          <span id="outro-voice-lbl">正在解说</span>
+        </button>
+      </header>
+
+      <main class="outro-micro-main" id="outro-main">
+        <div class="outro-micro-stage" id="outro-micro-stage">
+
+          <!-- ACT 1: 以前学过的除法 (8个一 -> 4份) -->
+          <div class="outro-act-pane ${vis.act === 1 ? 'is-active' : ''}" id="d1o-pane-1">
+            <div class="outro-act-heading">以前学过的除法</div>
+            <svg class="outro-micro-svg" viewBox="0 0 320 184" role="img" aria-label="8个一分成4份">
+              ${[0, 1, 2, 3].map((g) => {
+                const gx = 20 + g * 72;
+                return `
+                  <rect x="${gx}" y="28" width="62" height="82" rx="12" fill="rgba(241,189,73,0.12)" stroke="#F1BD49" stroke-width="1.8" stroke-dasharray="4 3"/>
+                  <circle cx="${gx + 31}" cy="52" r="13" fill="#F1BD49"/>
+                  <text x="${gx + 31}" y="53" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#26374E">1</text>
+                  <circle cx="${gx + 31}" cy="86" r="13" fill="#F1BD49"/>
+                  <text x="${gx + 31}" y="87" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#26374E">1</text>
+                `;
+              }).join('')}
+              <text x="160" y="148" text-anchor="middle" font-size="18" font-weight="900" fill="#FAF1DD">8 ÷ 2 = 4（份）</text>
+              <text x="160" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#E5B477">8 个一，每 2 个一分一份</text>
+            </svg>
+          </div>
+
+          <!-- ACT 2: 今天的新发现 ① 换计数单位，份数不变 -->
+          <div class="outro-act-pane ${vis.act === 2 ? 'is-active' : ''}" id="d1o-pane-2">
+            <div class="outro-act-heading">今天的新发现 · 换计数单位</div>
+            <svg class="outro-micro-svg" viewBox="0 0 320 190" role="img" aria-label="8个十分成4份，份数不变">
+              ${[0, 1, 2, 3].map((g) => {
+                const gx = 20 + g * 72;
+                return `
+                  <rect x="${gx}" y="22" width="62" height="84" rx="12" fill="rgba(89,150,201,0.16)" stroke="#5996C9" stroke-width="1.8"/>
+                  <rect x="${gx + 13}" y="34" width="36" height="24" rx="8" fill="#5996C9"/>
+                  <text x="${gx + 31}" y="47" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#FAF1DD">10</text>
+                  <rect x="${gx + 13}" y="68" width="36" height="24" rx="8" fill="#5996C9"/>
+                  <text x="${gx + 31}" y="81" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#FAF1DD">10</text>
+                `;
+              }).join('')}
+              <text x="160" y="140" text-anchor="middle" font-size="18" font-weight="900" fill="#FAF1DD">80 ÷ 20 = 4（份）</text>
+              <text x="160" y="164" text-anchor="middle" font-size="12.5" font-weight="800" fill="#F1BD49">都换成“十”来数：8个十 ÷ 2个十，份数不变</text>
+            </svg>
+          </div>
+
+          <!-- ACT 3: 今天的新发现 ② 数字变大拆开算 -> 下一课：图书包装 · 除法竖式 -->
+          <div class="outro-act-pane ${vis.act === 3 ? 'is-active' : ''}" id="d1o-pane-3">
+            <div class="outro-act-heading">数字变大 · 拆开算</div>
+            <svg class="outro-micro-svg" viewBox="0 0 320 164" role="img" aria-label="360拆成300和60，对应10份和2份">
+              <rect x="108" y="8" width="104" height="32" rx="10" fill="#F1BD49"/>
+              <text x="160" y="25" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="900" fill="#26374E">360 ÷ 30</text>
+              <line x1="138" y1="40" x2="88" y2="66" stroke="#E5B477" stroke-width="2" stroke-linecap="round"/>
+              <line x1="182" y1="40" x2="232" y2="66" stroke="#E5B477" stroke-width="2" stroke-linecap="round"/>
+              <rect x="20" y="66" width="132" height="62" rx="12" fill="rgba(39,150,109,0.2)" stroke="#27966D" stroke-width="1.8"/>
+              <text x="86" y="89" text-anchor="middle" font-size="14" font-weight="900" fill="#FAF1DD">先算 300 ÷ 30</text>
+              <text x="86" y="113" text-anchor="middle" font-size="13" font-weight="800" fill="#F1BD49">= 10 份</text>
+              <rect x="168" y="66" width="132" height="62" rx="12" fill="rgba(89,150,201,0.2)" stroke="#5996C9" stroke-width="1.8"/>
+              <text x="234" y="89" text-anchor="middle" font-size="14" font-weight="900" fill="#FAF1DD">再算 60 ÷ 30</text>
+              <text x="234" y="113" text-anchor="middle" font-size="13" font-weight="800" fill="#F1BD49">= 2 份</text>
+              <text x="160" y="152" text-anchor="middle" font-size="15" font-weight="900" fill="#FAF1DD">合起来：10 + 2 = 12</text>
+            </svg>
+
+            <div class="outro-takeaway-pill ${vis.nextPillOn ? 'is-on' : ''}" id="d1o-next-pill">
+              下一课：图书包装 · 除法竖式
+            </div>
+          </div>
+
+        </div>
+
+        <div class="outro-act-dots" id="outro-act-dots" aria-hidden="true">
+          <span class="outro-act-dot" data-dot="1"></span>
+          <span class="outro-act-dot" data-dot="2"></span>
+          <span class="outro-act-dot" data-dot="3"></span>
+        </div>
+
+        <div class="outro-fallback-bar" id="outro-fallback-bar" style="display:none;" aria-live="polite">
+          <div class="outro-fallback-notice" id="outro-fallback-notice"></div>
+          <div id="outro-fallback-text"></div>
+        </div>
+      </main>
+
+      <footer class="duo-footer outro-footer">
+        <div class="duo-footer-inner outro-footer-row">
+          ${typeof cfg.onRestart === 'function' ? `<button class="outro-restart-btn" id="btn-outro-restart" type="button" ${unlocked ? '' : 'style="display:none;"'}>↺ 重做本节</button>` : ''}
+          <button class="duo-cta-btn ${unlocked ? 'is-ok' : 'is-disabled'}" id="btn-outro-finish" type="button" ${unlocked ? '' : 'disabled'}>
+            ${unlocked ? finishLabel : '正在回顾，请观察…'}
+          </button>
+        </div>
+      </footer>
+    </div>
+  `;
+
+  const voiceBtn = container.querySelector('#btn-outro-voice');
+  const voiceIco = container.querySelector('#outro-voice-ico');
+  const voiceLbl = container.querySelector('#outro-voice-lbl');
+  const finishBtn = container.querySelector('#btn-outro-finish');
+  const restartBtn = container.querySelector('#btn-outro-restart');
+  const fbBar = container.querySelector('#outro-fallback-bar');
+  const fbNotice = container.querySelector('#outro-fallback-notice');
+  const fbText = container.querySelector('#outro-fallback-text');
+
+  const setCls = (id, cls, on) => {
+    const el = container.querySelector(`#${id}`);
+    if (el) el.classList.toggle(cls, Boolean(on));
+  };
+
+  function syncFallbackBar() {
+    if (!fbBar) return;
+    const needBar = voiceMode === 'fallback' || voiceMode === 'silent';
+    fbBar.style.display = needBar && (fallbackLine || voiceNotice) ? 'block' : 'none';
+    if (fbNotice) fbNotice.textContent = voiceNotice || '';
+    if (fbText) fbText.textContent = fallbackLine || '';
+  }
+
+  function syncVoicePill() {
+    voiceBtn.classList.toggle('is-playing', voiceMode === 'playing');
+    voiceBtn.classList.toggle('is-needs-tap', voiceMode === 'blocked');
+    if (voiceMode === 'playing') {
+      voiceIco.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
+      voiceLbl.textContent = '正在解说';
+    } else if (voiceMode === 'blocked') {
+      voiceIco.textContent = '▶';
+      voiceLbl.textContent = '点击播放讲解';
+    } else if (voiceMode === 'fallback' || voiceMode === 'silent') {
+      voiceIco.textContent = '✦';
+      voiceLbl.textContent = '图示回顾中';
+    } else {
+      voiceIco.textContent = '↺';
+      voiceLbl.textContent = '重听';
+    }
+    syncFallbackBar();
+  }
+
+  function syncFinishBtn() {
+    if (restartBtn) restartBtn.style.display = unlocked ? '' : 'none';
+    if (unlocked) {
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ok';
+      finishBtn.textContent = finishLabel;
+    } else if (voiceMode === 'blocked') {
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ready';
+      finishBtn.textContent = '▶ 点击播放讲解';
+    } else {
+      finishBtn.disabled = true;
+      finishBtn.className = 'duo-cta-btn is-disabled';
+      finishBtn.textContent = '正在回顾，请观察…';
+    }
+  }
+
+  function applyVis() {
+    if (destroyed) return;
+    setCls('d1o-pane-1', 'is-active', vis.act === 1);
+    setCls('d1o-pane-2', 'is-active', vis.act === 2);
+    setCls('d1o-pane-3', 'is-active', vis.act === 3);
+    setCls('d1o-next-pill', 'is-on', vis.nextPillOn);
+    container.querySelectorAll('.outro-act-dot').forEach((d) => {
+      const idx = Number(d.dataset.dot);
+      d.classList.toggle('is-cur', idx === vis.act);
+      d.classList.toggle('is-done', idx < vis.act);
+    });
+  }
+
+  function startSequence() {
+    if (destroyed) return;
+    vis.act = 1;
+    vis.nextPillOn = false;
+    fallbackLine = '我们以前会算8除以2，因为8里面有4个2。';
+    applyVis();
+
+    const fullCue = {
+      id: cfg.fullCue?.id || 'outro_full',
+      audioUrl: cfg.fullCue?.audioUrl || '',
+      dur: cfg.fullCue?.dur || 20.09,
+      text: cfg.fullCue?.text || '',
+      postHoldMs: 320,
+      subCues: [
+        { atSec: 4.05, fn: () => { vis.act = 2; fallbackLine = '今天我们发现，换成十来数，80里面有8个十，20是2个十，仍然可以分成4份。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 11.68, fn: () => { vis.act = 3; fallbackLine = '数字变大时，还可以先算十份，再算剩下的几份。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 15.80, fn: () => { vis.nextPillOn = true; fallbackLine = '下一课，我们就把这两步计算写进竖式。'; applyVis(); syncFallbackBar(); } }
+      ]
+    };
+
+    narrationSync.run({
+      cues: [fullCue],
+      soundEnabled: Boolean(cfg.soundEnabled),
+      onStateChange: ({ mode, notice }) => {
+        if (destroyed) return;
+        voiceMode = mode;
+        voiceNotice = notice || '';
+        syncVoicePill();
+        syncFinishBtn();
+      },
+      onComplete: () => {
+        if (destroyed) return;
+        voiceMode = 'ended';
+        unlocked = true;
+        vis.act = 3;
+        vis.nextPillOn = true;
+        applyVis();
+        syncVoicePill();
+        syncFinishBtn();
+        cfg.onCompletedOnce?.();
+      }
+    });
+  }
+
+  voiceBtn.addEventListener('click', () => {
+    audio.tap();
+    if (voiceMode === 'blocked') narrationSync.retryBlockedPlay();
+    else startSequence();
+  });
+
+  container.querySelector('#btn-outro-back')?.addEventListener('click', () => {
+    audio.tap();
+    destroyed = true;
+    narrationSync.stop();
+    cfg.onBack?.();
+  });
+
+  finishBtn.addEventListener('click', () => {
+    if (!unlocked && voiceMode === 'blocked') {
+      audio.tap();
+      narrationSync.retryBlockedPlay();
+      return;
+    }
+    if (!unlocked) return;
+    audio.tap();
+    destroyed = true;
+    narrationSync.stop();
+    cfg.onFinish?.();
+  });
+
+  if (restartBtn && typeof cfg.onRestart === 'function') {
+    restartBtn.addEventListener('click', () => {
+      audio.tap();
+      destroyed = true;
+      narrationSync.stop();
+      cfg.onRestart();
+    });
+  }
+
+  applyVis();
+  syncVoicePill();
+  syncFinishBtn();
+  startSequence();
+
+  return {
+    destroy() {
+      destroyed = true;
+      narrationSync.stop();
+    }
+  };
+}

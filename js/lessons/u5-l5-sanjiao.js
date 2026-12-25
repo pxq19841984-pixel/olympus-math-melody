@@ -6,7 +6,7 @@
 // - 5-stage 60fps rigid-body post-check proof animation (edge light-trails -> unfolded true-length horizontal comparison!)
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=232';
+import { createLessonSession } from '../lesson-session.js?v=233';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=230';
+} from '../lesson-kit.js?v=233';
 import {
   svgArc,
   renderFloatTip,

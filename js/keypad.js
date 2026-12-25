@@ -7,7 +7,7 @@
 import { audio } from './audio.js?v=230';
 
 const BLANK_SELECTOR =
-  'button.duo-inline-blank:not(:disabled), button.duo-vdiv-blank:not(:disabled), button.f1-ex1-inline-box:not(:disabled), button.f1-frac-box:not(:disabled)';
+  'button.duo-inline-blank:not(:disabled), button.duo-vdiv-blank:not(:disabled), button.f1-ex1-inline-box:not(:disabled), button.f1-frac-box:not(:disabled), button.f2-int-box:not(:disabled), button[data-blank]:not(:disabled)';
 
 class ClassicalKeypad {
   constructor() {
@@ -46,7 +46,7 @@ class ClassicalKeypad {
     document.addEventListener('click', (e) => {
       if (!this.isOpen) return;
       if (this.el.contains(e.target)) return;
-      if (e.target.closest(`${BLANK_SELECTOR}, #btn-duo-check, #btn-duo-next`)) return;
+      if (e.target.closest(`${BLANK_SELECTOR}, #btn-duo-check, #btn-duo-next, #btn-f1-cta, #btn-f2-cta, #btn-f3-cta`)) return;
       this.close();
     });
   }
@@ -95,7 +95,7 @@ class ClassicalKeypad {
     const preferDenInGroup = (candidate) => {
       const grp = candidate?.closest?.(FRAC_GROUP_SEL);
       if (!grp) return candidate;
-      const grpDen = allBlanks.find((el) => el.closest(FRAC_GROUP_SEL) === grp && (el.getAttribute('aria-label') || '').trim() === '分母' && isEmpty(el));
+      const grpDen = allBlanks.find((el) => el.closest(FRAC_GROUP_SEL) === grp && (el.getAttribute('aria-label') || '').trim().endsWith('分母') && isEmpty(el));
       return grpDen || candidate;
     };
 
@@ -126,12 +126,8 @@ class ClassicalKeypad {
     }
     const nextBlank = this._findNextBlank();
     if (nextBlank) {
-      const lbl = (nextBlank.getAttribute('aria-label') || '').trim();
-      const nextText = lbl === '分子'
-        ? '填分子 →'
-        : (lbl === '分母' ? '填分母 →' : '下一空 →');
       this.submitBtn.classList.add('is-next-mode');
-      this.submitBtn.textContent = nextText;
+      this.submitBtn.textContent = '下一空 →';
       if (nudge) {
         this.submitBtn.classList.remove('is-next-nudge');
         void this.submitBtn.offsetWidth;

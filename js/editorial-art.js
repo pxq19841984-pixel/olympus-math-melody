@@ -243,14 +243,15 @@ export function renderEditorialFenceSVG({ width = 220, height = 110 } = {}) {
       matte editorial blocks, NO brand logos!)
    ---------------------------------------------------------------------------- */
 export function renderEditorialBottleSVG({ variant = 'blue', size = 58, cls = '', id = '' } = {}) {
-  // variant: 'blue' (蓝色塑料瓶) | 'clear' (透明塑料瓶)
-  const capFill = variant === 'blue' ? '#5996C9' : '#7E9DB8';
-  const bodyTop = variant === 'blue' ? '#D6EAF8' : '#EEF3F7';
-  const liquid  = variant === 'blue' ? '#5996C9' : '#D5E2EB';
-  const ribCol  = variant === 'blue' ? '#5996C9' : '#A9BCCC';
+  // variant: 'blue' (蓝色塑料瓶) | 'green' (绿色塑料瓶) | 'clear' (透明塑料瓶)
+  const capFill = variant === 'blue' ? '#5996C9' : (variant === 'green' ? '#27966D' : '#7E9DB8');
+  const bodyTop = variant === 'blue' ? '#D6EAF8' : (variant === 'green' ? '#D3EFE4' : '#EEF3F7');
+  const liquid  = variant === 'blue' ? '#5996C9' : (variant === 'green' ? '#27966D' : '#D5E2EB');
+  const ribCol  = variant === 'blue' ? '#5996C9' : (variant === 'green' ? '#1E7A58' : '#A9BCCC');
+  const labelZh = variant === 'blue' ? '蓝色塑料瓶' : (variant === 'green' ? '绿色塑料瓶' : '透明塑料瓶');
   const h = Math.round(size * 1.38);
   return `
-    <svg ${id ? `id="${id}"` : ''} class="${cls}" viewBox="0 0 64 88" width="${size}" height="${h}" role="img" aria-label="${variant === 'blue' ? '蓝色塑料瓶' : '透明塑料瓶'}">
+    <svg ${id ? `id="${id}"` : ''} class="${cls}" viewBox="0 0 64 88" width="${size}" height="${h}" role="img" aria-label="${labelZh}">
       <!-- Ridged cap -->
       <rect x="21" y="4" width="22" height="10" rx="3" fill="${capFill}"/>
       <g stroke="#FAF1DD" stroke-width="1.1" opacity="0.48">
@@ -886,6 +887,25 @@ export function renderEditorialGiftBoxSVG({ width = 112 } = {}) {
       <!-- Warm gold vertical & horizontal ribbons -->
       <rect x="51" y="20" width="10" height="46" fill="#F1BD49"/>
       <rect x="24" y="42" width="64" height="7" fill="#F1BD49" opacity="0.9"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialWeightParcelSVG({ color = 'blue', weightText = '2kg', size = 56 } = {}) {
+  const isBlue = color === 'blue';
+  const bodyCol = isBlue ? '#5996C9' : '#F1BD49';
+  const tapeCol = isBlue ? '#26374E' : '#91613F';
+  const h = Math.round(size * 0.94);
+  return `
+    <svg viewBox="0 0 64 60" width="${size}" height="${h}" role="img" aria-label="${isBlue ? '蓝色' : '黄色'}包裹 ${weightText}">
+      <!-- Pure flat matte shipping box (same outer size for both colors!) -->
+      <rect x="7" y="10" width="50" height="44" rx="7" fill="${bodyCol}"/>
+      <!-- Top flap seam & packing tape -->
+      <rect x="7" y="10" width="50" height="10" rx="5" fill="${tapeCol}" opacity="0.22"/>
+      <rect x="27" y="10" width="10" height="14" rx="2" fill="#FAF1DD" opacity="0.88"/>
+      <!-- Clean cream shipping label showing exact weight -->
+      <rect x="14" y="29" width="36" height="17" rx="4" fill="#FAF1DD"/>
+      <text x="32" y="41" text-anchor="middle" font-size="11.5" font-weight="900" fill="#26374E" font-family="ui-rounded, sans-serif">${weightText}</text>
     </svg>
   `;
 }

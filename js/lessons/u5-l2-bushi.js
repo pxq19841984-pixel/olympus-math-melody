@@ -6,7 +6,7 @@
 // - Real character art (chameleon, mosquitoes, garden sprinkler, flowers) strictly sharing math coordinates
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=232';
+import { createLessonSession } from '../lesson-session.js?v=233';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -21,13 +21,13 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=230';
+} from '../lesson-kit.js?v=233';
 import {
   renderEditorialChameleonGroup,
   renderEditorialMosquitoGroup,
   renderEditorialSprinklerGroup,
   renderEditorialFlowerGroup
-} from '../editorial-art.js?v=232';
+} from '../editorial-art.js?v=233';
 
 const TOTAL_STEPS = 8;
 

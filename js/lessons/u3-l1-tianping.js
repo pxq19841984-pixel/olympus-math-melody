@@ -3,8 +3,8 @@
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=232';
-import { keypad } from '../keypad.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=233';
+import { keypad } from '../keypad.js?v=233';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
 import {
   renderEditorialNotebookSVG,
@@ -13,7 +13,7 @@ import {
   renderEditorialMilkTinSVG,
   renderEditorialBiscuitPackSVG,
   renderEditorialGiftBoxSVG
-} from '../editorial-art.js?v=232';
+} from '../editorial-art.js?v=233';
 
 const TOTAL_STEPS = 8;
 

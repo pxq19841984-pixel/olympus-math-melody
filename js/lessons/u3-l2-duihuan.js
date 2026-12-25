@@ -10,14 +10,14 @@
 // 7: ③ 做练习 3/3 — 赫尔墨斯宝物兑换机（95 碎片多级兑换 + 余数思考 + 可选模拟器与答对后多级展示）
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=232';
-import { keypad } from '../keypad.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=233';
+import { keypad } from '../keypad.js?v=233';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
 import {
   renderEditorialBottleSVG,
   renderEditorialGemSVG,
   renderEditorialBanknoteSVG
-} from '../editorial-art.js?v=232';
+} from '../editorial-art.js?v=233';
 
 const TOTAL_STEPS = 8;
 

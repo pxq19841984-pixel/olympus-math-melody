@@ -4,20 +4,20 @@
 // Visual Standard: Olympus Editorial Illustration (js/editorial-art.js)
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=232';
+import { createLessonSession } from '../lesson-session.js?v=233';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
-import { keypad } from '../keypad.js?v=230';
+import { keypad } from '../keypad.js?v=233';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=230';
+} from '../lesson-kit.js?v=233';
 import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
 import { narrationSync } from '../narration-sync.js?v=230';
-import { mountFraction3Outro } from '../lesson-outro.js?v=230';
-import { T07_L3_AUDIO } from '../t07-l3-audio-manifest.js?v=230';
+import { mountFraction3Outro } from '../lesson-outro.js?v=233';
+import { T07_L3_AUDIO } from '../t07-l3-audio-manifest.js?v=233';
 import {
   renderEditorialGemSVG,
   renderEditorialButterflySVG,
@@ -25,8 +25,9 @@ import {
   renderEditorialCanSVG,
   renderEditorialExplorerSVG,
   renderEditorial3DPrinterSVG,
-  renderEditorialRobotPartSVG
-} from '../editorial-art.js?v=232';
+  renderEditorialRobotPartSVG,
+  renderEditorialWeightParcelSVG
+} from '../editorial-art.js?v=233';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -37,7 +38,7 @@ const STEP_KP_BANNERS = [
   '★ 知识点 2：<span class="kp-text-gold">宝石鉴定师（大小不同也能数颗数）</span>',
   '★ 知识点 3：<span class="kp-text-gold">飞来的蝴蝶（整体变，分数变）</span>',
   '★ 知识点 4：<span class="kp-text-gold">救援物资站（1份可以是多个物体）</span>',
-  '★ 理知识：<span class="kp-text-gold">颗数与重量（分清比较标准）</span>',
+  '★ 理知识：<span class="kp-text-gold">快递分拣站（件数与重量）</span>',
   '★ 做练习 1/3：<span class="kp-text-gold">奥林匹斯探险队 ★</span>',
   '★ 做练习 2/3：<span class="kp-text-gold">智能垃圾分类站 ★★</span>',
   '★ 做练习 3/3：<span class="kp-text-gold">3D打印工坊 ★★★</span>'
@@ -58,15 +59,15 @@ const CUE_TEXT = {
   ex4_enter: '12瓶水平均装进4个箱子。如果带走全部水瓶的四分之一，要带走几瓶？',
   ex4_wrong: '先把12瓶水平均分成4个箱子，看看每个箱子里有几瓶水，1个箱子就是四分之一。',
   ex4_ok_full: '一共有12瓶水，平均装进4个箱子。每个箱子正好装3瓶。我们把这4个箱子看作4个相等的份。其中的1个箱子，就是全部水瓶的四分之一，里面有3瓶水。原来，四分之一不一定是一小块东西，也可以是一组物体。',
-  kn_enter: '8颗宝石中有3颗蓝色。只知道颗数，能确定蓝色宝石占全部宝石总重量的八分之三吗？',
-  kn_wrong: '想一想，题目只告诉我们每颗宝石的颜色和颗数，我们知道每颗宝石有多重吗？',
-  kn_ok_full: '我们知道这8颗宝石里，有3颗是蓝色的。但是，我们并不知道每颗宝石有多重。所以，八分之三只能表示颗数的关系，不能代表总重量的关系。',
+  kn_enter: '快递站有8个同样大小的包裹，其中3个是蓝色，其余是黄色。蓝色包裹每个重2千克，黄色包裹每个重1千克。蓝色包裹的总重量也占全部包裹总重量的八分之三吗？',
+  kn_wrong: '先算一算蓝色包裹一共重多少千克，再算全部包裹一共重多少千克，看看重量占比还是八分之三吗？',
+  kn_ok_full: '按件数数，蓝色包裹有3个，一共8个，所以是八分之三。按重量算，蓝色包裹一共重6千克，所有包裹一共重11千克，所以是十一分之六。比较的量不同，得到的分数也不一定相同。',
   pr1_enter: '仔细观察这支8人探险队，分别写出戴帽子的队员和背背包的队员各占全队人数的几分之几。',
   pr1_wrong: '全队一共有8名队员，分母都是8。再仔细数一数，有几人戴帽子？有几人背背包？注意有的队员两样都有哦。',
   pr1_ok_full: '这支探险队一共有8名队员。仔细数一数，有3名队员戴着帽子，占全队人数的八分之三。有5名队员背着背包，占全队人数的八分之五。同一支探险队，按不同的特征分类，就能写出不同的分数。',
   pr2_enter: '这里有塑料瓶和易拉罐。蓝色塑料瓶占全部塑料瓶的几分之几？又占全部回收物的几分之几？',
   pr2_wrong: '注意两个问题的整体不同！第一个只数全部塑料瓶，不包括易拉罐；第二个要数全部9件回收物。',
-  pr2_ok_full: '这里有4个蓝色塑料瓶、3个透明塑料瓶和2个易拉罐。第一个问题，整体是全部塑料瓶，一共有7个。蓝色塑料瓶占七分之四。第二个问题，整体变成全部回收物，一共有9件。蓝色塑料瓶占九分之四。同样的4个蓝色塑料瓶，整体变了，分数也跟着变了。',
+  pr2_ok_full: '这里有4个蓝色塑料瓶、3个绿色塑料瓶和2个易拉罐。第一个问题，整体是全部塑料瓶，一共有7个。蓝色塑料瓶占七分之四。第二个问题，整体变成全部回收物，一共有9件。蓝色塑料瓶占九分之四。同样的4个蓝色塑料瓶，整体变了，分数也跟着变了。',
   pr3_enter: '3D打印机已经打印好6个机器人零件，正好完成全部的四分之三。一共需要打印多少个零件？',
   pr3_wrong: '已经打印好的6个零件正好是3个四分之一。先想一想，1个四分之一有几个零件，那么4个四分之一一共是多少个？',
   pr3_ok_full: '已经打印好的6个零件，占全部零件的四分之三。也就是3个四分之一。每一个四分之一，都包含2个零件。完整的任务需要4个这样的份。打印机还需要制作2个零件。现在4份都完成了，一共是8个零件。',
@@ -111,19 +112,29 @@ const EXPLORERS_SPEC = [
   { hasHat: false, hasPack: true  }
 ];
 
-// 9 recycling items in 3x3 grid: 4 blue bottles, 3 clear bottles, 2 coral cans (no brand logos)
+// 9 recycling items in 3x3 grid: 4 blue bottles, 3 green bottles, 2 coral cans (no brand logos)
 const RECYCLE_SPEC = [
-  { type: 'blue'  }, { type: 'clear' }, { type: 'blue'  },
-  { type: 'can'   }, { type: 'blue'  }, { type: 'clear' },
-  { type: 'clear' }, { type: 'can'   }, { type: 'blue'  }
+  { type: 'blue'  }, { type: 'green' }, { type: 'blue'  },
+  { type: 'can'   }, { type: 'blue'  }, { type: 'green' },
+  { type: 'green' }, { type: 'can'   }, { type: 'blue'  }
 ];
+
+// 8 identical-size shipping parcels for KN (快递分拣站): 3 blue (2kg each) + 5 gold (1kg each)
+const PARCELS_SPEC = [
+  { color: 'blue', wt: '2kg' }, { color: 'gold', wt: '1kg' }, { color: 'blue', wt: '2kg' }, { color: 'gold', wt: '1kg' },
+  { color: 'gold', wt: '1kg' }, { color: 'blue', wt: '2kg' }, { color: 'gold', wt: '1kg' }, { color: 'gold', wt: '1kg' }
+];
+
+// Self-explanatory steps: NO auto-narration on entry, and hide voice guide bar until explanation/feedback plays!
+// Steps WITH enter voice: 0 (EX1 cut-paper guidance), 2 (EX3 butterflies fly-in animation)
+const SILENT_ENTER_STEPS = new Set([1, 3, 4, 5, 6, 7]);
 
 const HINT_MAP = [
   '把剪开后的 10 张小方片合起来看作一个整体，总数 10 做分母，蓝色 3 张做分子。',
   '数总颗数时不看宝石大小：一共有 8 颗宝石，蓝色有 3 颗。',
   '蓝色蝴蝶一直是 3 只，又飞来 3 只黄色蝴蝶后，总数变成 9 只。',
   '12 瓶水平均放进 4 个箱子，每箱 3 瓶；带走四分之一就是带走 1 个箱子。',
-  '颗数只能说明“有几颗”，每颗宝石的重量没有给出，无法确定重量占比。',
+  '3个蓝色包裹共重 3×2=6 千克，5个黄色包裹共重 5×1=5 千克，全部重 11 千克，所以重量占 6/11，不是 3/8。',
   '全队共 8 人：戴帽子的有 3 人，背背包的有 5 人（第 3 位队员两样都有）。',
   '塑料瓶共 4 + 3 = 7 个（不含易拉罐）；全部回收物共 4 + 3 + 2 = 9 件。',
   '6 个零件正好是 3 个四分之一，所以每份有 6 ÷ 3 = 2 个，4 份一共 2 × 4 = 8 个。'
@@ -216,12 +227,13 @@ function renderInlineFrac(n, d) {
   return `<span class="f1-frac f1-frac-sm" aria-label="${d}分之${n}"><span class="f1-frac-num num-font">${n}</span><span class="f1-frac-bar"></span><span class="f1-frac-den num-font">${d}</span></span>`;
 }
 
-function renderStackedBlank({ numKey, denKey, numVal, denVal, activeKey, locked, label = '', compact = false, pulseKey = null }) {
+function renderStackedBlank({ numKey, denKey, numVal, denVal, activeKey, locked, label = '', labelHtml = '', compact = false, pulseKey = null }) {
   const numCls = activeKey === numKey ? 'is-active' : (pulseKey === numKey ? 'is-frac-pulse' : '');
   const denCls = activeKey === denKey ? 'is-active' : (pulseKey === denKey ? 'is-frac-pulse' : '');
+  const shownLbl = labelHtml || label;
   return `
     <div class="f2-dual-frac-col">
-      ${label ? `<span class="f2-dual-frac-lbl">${label}</span>` : ''}
+      ${shownLbl ? `<span class="f2-dual-frac-lbl">${shownLbl}</span>` : ''}
       <div class="f2-frac-inp ${compact ? 'is-compact' : ''}">
         <button type="button" class="f1-frac-box f2-frac-box num-font ${numCls}" data-blank="${numKey}" ${locked ? 'disabled' : ''} aria-label="${label}分子">${numVal || '?'}</button>
         <div class="f2-frac-inp-bar" aria-hidden="true"></div>
@@ -317,7 +329,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
     totalSteps: TOTAL_STEPS,
     stepLabels: [
       '被剪开的彩纸', '宝石鉴定师', '飞来的蝴蝶', '救援物资站',
-      '颗数与重量', '奥林匹斯探险队', '智能垃圾分类站', '3D打印工坊'
+      '快递分拣站', '奥林匹斯探险队', '智能垃圾分类站', '3D打印工坊'
     ],
     local,
     onRender: () => {
@@ -491,15 +503,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
     if (local.feedback?.ok) return;
     local.activeBlankKey = blankKey;
     const blanks = getStepBlanks(local.step);
-    const pairMap = {
-      ex2Den: '填分子 →', ex2Num: '确认',
-      ex3Den: '填分子 →', ex3Num: '确认',
-      pr1HatDen: '填分子 →', pr1HatNum: '填下一组 →',
-      pr1PackDen: '填分子 →', pr1PackNum: '确认',
-      pr2BotDen: '填分子 →', pr2BotNum: '填下一组 →',
-      pr2AllDen: '填分子 →', pr2AllNum: '确认'
-    };
-    const nextHint = pairMap[blankKey] || '确认';
+    const nextHint = '下一空 →';
     render();
     const anchorEl = container.querySelector(`[data-blank="${blankKey}"]`);
     keypad.open({
@@ -534,27 +538,25 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
 
   function startStepEnter(stepIdx, isReplay = false) {
     preloadStepAudio(stepIdx);
-    if (!isReplay && local.enteredSteps[stepIdx]) return;
-    local.enteredSteps[stepIdx] = true;
 
-    // Step 1 (EX2 宝石鉴定师): question stem is self-explanatory — do NOT auto-play voice on entry (still allow manual replay & post-answer explanation!)
-    if (stepIdx === 1 && !isReplay) {
+    // Self-explanatory steps (EX2, EX4, PR1, PR2, PR3): NO auto-narration on entry!
+    // (Voice guide & replay button only appear once feedback/explanation runs.)
+    if (SILENT_ENTER_STEPS.has(stepIdx) && !isReplay) {
       local.narrationActive = false;
-      local.narrationMode = 'ended';
+      local.narrationMode = 'idle';
       refreshVoiceHeaderOnly();
       return;
     }
 
     if (stepIdx === 0) {
+      if (!isReplay && local.feedback?.ok) return;
       runVoiceSequence([cueObj(local.ex1Cut ? 'ex1_cut' : 'ex1_enter')], { preDelayMs: 0 });
       return;
     }
 
     if (stepIdx === 2) {
-      if (!isReplay && local.ex3FlownIn) {
-        runVoiceSequence([cueObj('ex3_enter_full')], { preDelayMs: 0 });
-        return;
-      }
+      // EX3 (飞来的蝴蝶): ALWAYS play enter voice + fly-in animation when entering fresh (even if previously visited!)
+      if (!isReplay && local.feedback?.ok) return;
       local.ex3FlownIn = false;
       render();
       const cue = cueObj('ex3_enter_full', {
@@ -565,6 +567,10 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
               local.ex3FlownIn = true;
               container.querySelector('#ex3-bf-stage')?.classList.add('is-flown-in');
               container.querySelector('#ex3-init-note')?.classList.add('is-faded');
+              const denBtn = container.querySelector('[data-blank="ex3Den"]');
+              if (denBtn && !local.ex3Den && !local.activeBlankKey) {
+                denBtn.classList.add('is-frac-pulse');
+              }
             }
           }
         ]
@@ -579,6 +585,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
       return;
     }
 
+    if (!isReplay && local.feedback?.ok) return;
     const enterId = ['ex1_enter', 'ex2_enter', 'ex3_enter_full', 'ex4_enter', 'kn_enter', 'pr1_enter', 'pr2_enter', 'pr3_enter'][stepIdx];
     if (enterId) {
       runVoiceSequence([cueObj(enterId)], { preDelayMs: 0 });
@@ -622,10 +629,9 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
   }
 
   function updateStep4Dom() {
-    const grid = container.querySelector('#kn-gem-grid');
-    if (!grid) return;
-    grid.classList.toggle('is-hl-blue', local.knHlBlue);
-    grid.classList.toggle('is-show-wt', local.knShowWeightQ);
+    const grid = container.querySelector('#kn-parcel-grid');
+    if (grid) grid.classList.toggle('is-hl-count', local.knHlBlue);
+    container.querySelector('#kn-wt-proof')?.classList.toggle('is-on', local.knShowWeightQ);
   }
 
   function updateStep5Dom() {
@@ -756,7 +762,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
       runVoiceSequence([cueObj('kn_ok_full', {
         subCues: [
           { atSec: 0.30, fn: () => { local.knHlBlue = true; updateStep4Dom(); } },
-          { atSec: 5.04, fn: () => { local.knShowWeightQ = true; updateStep4Dom(); } }
+          { atSec: 5.20, fn: () => { local.knShowWeightQ = true; updateStep4Dom(); } }
         ]
       })], {
         onComplete: () => {
@@ -905,6 +911,11 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
   }
 
   function renderVoiceHeader(showOkBadge = false) {
+    // On self-explanatory steps without entry narration, hide the voice bar & replay button until explanation actually runs!
+    const hasActiveOrDoneVoice = showOkBadge || Boolean(local.feedback) || local.narrationActive || Boolean(local.explained[local.step]);
+    if (SILENT_ENTER_STEPS.has(local.step) && !hasActiveOrDoneVoice) {
+      return '';
+    }
     const isPlaying = local.narrationMode === 'playing';
     const isBlocked = local.narrationMode === 'blocked';
     return `
@@ -1071,25 +1082,33 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
 
     if (step === 4) {
       return `
-        <h2 class="duo-prompt-stem">8颗宝石中有3颗蓝色。只知道颗数，能确定蓝色宝石占全部宝石总重量的 ${renderInlineFrac(3, 8)} 吗？</h2>
+        <h2 class="duo-prompt-stem">快递站有8个同样大小的包裹，其中3个是蓝色，其余是黄色。蓝色包裹每个重2千克，黄色包裹每个重1千克。蓝色包裹的总重量也占全部包裹总重量的 ${renderInlineFrac(3, 8)} 吗？</h2>
         <section class="f1-stage-card f2-stage-pad">
           ${renderVoiceHeader(locked)}
-          <div class="f3-gem-grid ${local.knHlBlue ? 'is-hl-blue' : ''} ${local.knShowWeightQ ? 'is-show-wt' : ''}" id="kn-gem-grid">
-            ${GEMS_SPEC.map((g) => `
-              <div class="f3-gem-cell ${g.color === 'blue' ? 'is-blue' : 'is-gold'}">
-                ${renderEditorialGemSVG({ color: g.color, scale: g.scale, size: 52 })}
-                <span class="f3-gem-wt-badge">? 克</span>
+          <div class="f3-parcel-grid ${local.knHlBlue ? 'is-hl-count' : ''}" id="kn-parcel-grid">
+            ${PARCELS_SPEC.map((p) => `
+              <div class="f3-parcel-cell is-${p.color}">
+                ${renderEditorialWeightParcelSVG({ color: p.color, weightText: p.wt, size: 54 })}
               </div>
             `).join('')}
           </div>
-          ${local.knShowWeightQ ? `<div class="f3-stage-note is-on">每颗重量未知，${renderInlineFrac(3, 8)} 只表示颗数关系</div>` : ''}
+          <div class="f3-wt-proof ${local.knShowWeightQ ? 'is-on' : ''}" id="kn-wt-proof" style="display:${local.knShowWeightQ || locked ? 'flex' : 'none'};">
+            <div class="f3-wt-row">
+              <span>按件数：3个 / 共8个 = ${renderInlineFrac(3, 8)}</span>
+              <span>按重量：6kg / 共11kg = ${renderInlineFrac(6, 11)}</span>
+            </div>
+            <div class="f3-wt-blocks" aria-label="11个等重1千克色块：蓝色6块、黄色5块">
+              ${Array.from({ length: 6 }, () => `<span class="f3-wt-blk is-blue">1</span>`).join('')}
+              ${Array.from({ length: 5 }, () => `<span class="f3-wt-blk is-gold">1</span>`).join('')}
+            </div>
+          </div>
         </section>
-        <div class="f3-choice-row is-two" role="radiogroup" aria-label="判断能否确定重量占比">
+        <div class="f3-choice-row is-two" role="radiogroup" aria-label="判断蓝色包裹总重量是否占总重量的八分之三">
           <button type="button" class="f3-choice-btn ${local.knPick === 'yes' ? 'is-selected' : ''}" data-kn-pick="yes" ${locked ? 'disabled' : ''}>
-            <span class="f3-choice-txt">能确定</span>
+            <span class="f3-choice-txt">是</span>
           </button>
           <button type="button" class="f3-choice-btn ${local.knPick === 'no' ? 'is-selected' : ''} ${locked ? 'is-correct' : ''}" data-kn-pick="no" ${locked ? 'disabled' : ''}>
-            <span class="f3-choice-txt">不能确定</span>
+            <span class="f3-choice-txt">不是</span>
           </button>
         </div>
       `;
@@ -1151,14 +1170,18 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
             numKey: 'pr2BotNum', denKey: 'pr2BotDen',
             numVal: local.pr2BotNum, denVal: local.pr2BotDen,
             activeKey: local.activeBlankKey, locked, pulseKey,
-            label: '占全部塑料瓶', compact: true
+            label: '蓝色塑料瓶占全部塑料瓶',
+            labelHtml: '蓝色塑料瓶<br>占全部塑料瓶',
+            compact: true
           })}
           <div class="f2-dual-frac-sep" aria-hidden="true"></div>
           ${renderStackedBlank({
             numKey: 'pr2AllNum', denKey: 'pr2AllDen',
             numVal: local.pr2AllNum, denVal: local.pr2AllDen,
             activeKey: local.activeBlankKey, locked, pulseKey,
-            label: '占全部回收物', compact: true
+            label: '蓝色塑料瓶占全部回收物',
+            labelHtml: '蓝色塑料瓶<br>占全部回收物',
+            compact: true
           })}
         </section>
       `;

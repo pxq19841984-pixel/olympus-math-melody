@@ -2,8 +2,8 @@
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=232';
-import { keypad } from '../keypad.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=233';
+import { keypad } from '../keypad.js?v=233';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,13 +14,13 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=230';
+} from '../lesson-kit.js?v=233';
 import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=230';
 import {
   renderEditorialWoodStampGroup,
   renderEditorialPuppyGroup,
   renderEditorialSolarCellGroup
-} from '../editorial-art.js?v=232';
+} from '../editorial-art.js?v=233';
 
 const TOTAL_STEPS = 10;
 const SCHEMA_VER = 3;

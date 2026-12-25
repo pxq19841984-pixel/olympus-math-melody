@@ -3,7 +3,7 @@
 // and unflattened 3D victory medal celebration 100% consistent across all lessons.
 
 import { audio } from './audio.js?v=230';
-import { keypad } from './keypad.js?v=230';
+import { keypad } from './keypad.js?v=233';
 import { renderOrnateVictoryMedalSVG } from './olympus-svgs.js?v=230';
 
 export function startVictoryConfetti(canvas, animState) {

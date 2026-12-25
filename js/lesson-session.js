@@ -7,7 +7,7 @@
 // 5. Two-step confirmation for 「重新从头做」
 
 import { audio } from './audio.js?v=230';
-import { keypad } from './keypad.js?v=230';
+import { keypad } from './keypad.js?v=233';
 import {
   loadLessonDraft,
   saveLessonDraft,

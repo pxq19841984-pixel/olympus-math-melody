@@ -3,7 +3,7 @@
 // 100% 对齐 2027 春北师大版四下教材及预习辅材 p.19–21，融入航天/大桥/新能源/无人机等科技与生活实景
 
 import { audio } from '../audio.js?v=230';
-import { createLessonSession } from '../lesson-session.js?v=232';
+import { createLessonSession } from '../lesson-session.js?v=233';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
 
 const TOTAL_STEPS = 9;
