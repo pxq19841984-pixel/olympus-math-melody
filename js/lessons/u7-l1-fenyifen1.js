@@ -2,25 +2,25 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=215';
-import { createLessonSession } from '../lesson-session.js?v=215';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=215';
-import { keypad } from '../keypad.js?v=215';
+import { audio } from '../audio.js?v=216';
+import { createLessonSession } from '../lesson-session.js?v=216';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=216';
+import { keypad } from '../keypad.js?v=216';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=215';
-import { renderCanvasTip } from '../u4-ui.js?v=215';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=215';
-import { narrationSync } from '../narration-sync.js?v=215';
-import { mountLessonOutro } from '../lesson-outro.js?v=215';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=215';
+} from '../lesson-kit.js?v=216';
+import { renderCanvasTip } from '../u4-ui.js?v=216';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=216';
+import { narrationSync } from '../narration-sync.js?v=216';
+import { mountLessonOutro } from '../lesson-outro.js?v=216';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=216';
 
-const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
-const SCHEMA_VER = 1;
+const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识 + 3 做练习
+const SCHEMA_VER = 2;
 const ARTEMIS = GOD_VOICE_PROFILES.artemis;
 
 const STEP_KP_BANNERS = [
@@ -351,7 +351,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       'ex2_wrong_a', 'ex2_right_b',
       'ex3_enter', 'ex3_p1', 'ex3_p2', 'ex3_p3', 'ex3_err_den', 'ex3_err_num', 'ex3_verify_all',
       'ex4_enter', 'ex4_paused', 'ex4_err_den', 'ex4_err_num', 'ex4_ok_full',
-      'kn0_shape_full', 'kn0_shape_wrong', 'kn1_full', 'kn1_wrong_full', 'kn2_full', 'kn2_wrong',
+      'kn1_full', 'kn1_wrong_full',
       'pr1_full', 'pr2_rev_full', 'pr3_full', 'outro_full'
     ].map((k) => T07_L1_AUDIO[k]?.url));
   }
@@ -383,7 +383,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     totalSteps: TOTAL_STEPS,
     stepLabels: [
       '分享巧克力', '美术课分彩纸', '彩色玻璃窗', '巡检机器人',
-      '理知识（3小题）', '小小分数鉴定师', '舞台灯光设计师', '藏起来的分数'
+      '理知识 · 理解几分之几', '小小分数鉴定师', '舞台灯光设计师', '藏起来的分数'
     ],
     local,
     onRender: () => {
@@ -2711,47 +2711,29 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   }
 
   /* ==========================================================================
-     STEP 4 — ② 理知识｜检验概念理解（3子题依次显示）
+     STEP 4 — ② 理知识｜检验概念理解（精简聚焦单题：不相邻五分之三）
+     另外两道（形状不同平均分、不同大小彩纸四分之一）已正式迁移至《分一分（二）》！
      统一结构：题干（上）→ 图形（中）→ 正确 / 错误（下）→ 检查（底）
-     删除：知识气泡、神祇头像文案区、底部大面积绿色卡片
      ========================================================================== */
   function renderStep4(mainEl, footerEl) {
-    const sub = local.knSub; // 0, 1, 2
-    const stepKey = `kn${sub}`;
+    const sub = 1; // Single focused KN item in Lesson 1: non-contiguous 3/5
+    local.knSub = 1;
+    const stepKey = 'kn1';
     const locked = Boolean(local.feedback?.ok);
     const wrongGuide = Boolean(local.knWrongGuidingAnim);
-    const pick = local.knPicks[sub] || '';
-    const vStage = local.knVerifyAnimStage || 0;
+    const pick = local.knPicks[1] || '';
 
-    // Preload consolidated cues for current sub-question into RAM for 0ms start!
+    // Preload consolidated cues for current KN question into RAM for 0ms start!
     if (state.soundEnabled) {
-      const preloadIds = sub === 0
-        ? ['kn0_shape_full', 'kn0_shape_wrong']
-        : (sub === 1 ? ['kn1_full', 'kn1_wrong_full'] : ['kn2_full', 'kn2_wrong']);
-      narrationSync.preload(preloadIds.map((k) => T07_L1_AUDIO[k]?.url));
+      narrationSync.preload(['kn1_full', 'kn1_wrong_full'].map((k) => T07_L1_AUDIO[k]?.url));
     }
 
-    const KN_SPECS = [
-      {
-        subTitle: '理知识 1/3 · 形状与面积',
-        stem: '下面这张纸被分成了4块，每一块都是整张纸的四分之一吗？',
-        options: ['是', '不是'],
-        ans: '是'
-      },
-      {
-        subTitle: '理知识 2/3 · 理解几分之几',
-        stem: '图中蓝色部分可以用五分之三表示。',
-        options: ['正确', '错误'],
-        ans: '正确'
-      },
-      {
-        subTitle: '理知识 3/3 · 整体与部分',
-        stem: '两张大小不同的彩纸，各涂了其中的四分之一。它们的涂色面积一定相同吗？',
-        options: ['一定相同', '不一定相同'],
-        ans: '不一定相同'
-      }
-    ];
-    const spec = KN_SPECS[sub];
+    const spec = {
+      subTitle: '理知识 · 理解几分之几',
+      stem: '图中蓝色部分可以用五分之三表示。',
+      options: ['正确', '错误'],
+      ans: '正确'
+    };
 
     const showVoicePill = locked || wrongGuide || local.narrationActive || local.narrationMode === 'blocked';
     const voicePillInner = local.narrationMode === 'playing'
@@ -3208,16 +3190,14 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       local.knWrongGuidingAnim = false;
       render();
       runMandatoryVerification({
-        stepIdx: sub === 2 ? 4 : null,
+        stepIdx: 4,
         stepKey,
         isReplay,
         cues: buildKnCues(false),
         onVisualStep: (st) => {
           if (st === 'done') {
-            local.knDone[sub] = true;
-            if (local.knDone[0] && local.knDone[1] && local.knDone[2]) {
-              finalizeStepDone(4);
-            }
+            local.knDone[1] = true;
+            finalizeStepDone(4);
           }
         }
       });
@@ -3264,11 +3244,9 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         audio.correct();
         local.feedback = { ok: true, head: '回答正确！', msg: '' };
         if (local.explained[stepKey]) {
-          local.knDone[sub] = true;
-          if (sub === 0) { local.kn0GridStageAnim = 2; local.kn0ShowQuartersAnim = true; local.kn0ShowConclAnim = true; }
-          if (sub === 1) { local.kn1ShowUnitsAnim = true; local.kn1CountAnim = 3; local.kn1ShowEqAnim = true; local.kn1GlowBlueAnim = true; }
-          if (sub === 2) { local.kn2CopyShowAnim = true; local.kn2CopyMovedAnim = true; local.kn2ShowConclAnim = true; }
-          if (sub === 2) finalizeStepDone(4);
+          local.knDone[1] = true;
+          local.kn1ShowUnitsAnim = true; local.kn1CountAnim = 3; local.kn1ShowEqAnim = true; local.kn1GlowBlueAnim = true;
+          finalizeStepDone(4);
           render();
         } else {
           startVerify(false);
@@ -3306,14 +3284,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           local.narrationSubtitle = '';
           local.narrationMode = 'idle';
           resetKnAnim();
-          if (sub < 2) {
-            local.knSub = sub + 1;
-            session.persist();
-            window.scrollTo({ top: 0, behavior: 'instant' });
-            render();
-          } else {
-            session.advanceNext();
-          }
+          session.advanceNext();
         });
       }
     } else {

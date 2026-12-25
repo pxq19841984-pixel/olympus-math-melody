@@ -6,9 +6,9 @@
 // - Act 3: Brief sequential visual reviews (平均分 4 apples on 2 plates -> 统一的单位 ruler + unit square grid)
 // - Act 4: Return to core comparison + 3 sequential unlinked soft future pills (小数 / 分数运算 / 比例) -> unlock "完成本课"
 
-import { audio } from './audio.js?v=215';
-import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=215';
-import { narrationSync } from './narration-sync.js?v=215';
+import { audio } from './audio.js?v=216';
+import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=216';
+import { narrationSync } from './narration-sync.js?v=216';
 
 export function mountLessonOutro(container, cfg) {
   const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.artemis;
@@ -520,6 +520,473 @@ export function mountLessonOutro(container, cfg) {
   syncFinishBtn();
 
   // Auto-play on entry (reuses persistent unlocked <audio> so iOS/WeChat plays automatically!)
+  startSequence(false);
+
+  return {
+    destroy() {
+      destroyed = true;
+      narrationSync.stop();
+    }
+  };
+}
+
+/* ============================================================================
+   UNIT 6 LESSON 2 OUTRO: 《分一分（二）》 · 每个分数，都有它所对应的整体
+   Clean full-height midnight stage driven by single seamless MP3 (outro_full.mp3):
+   - Act 1 (0.14s): Review 3/4 (1 whole split into 4 parts, 3 lit)
+   - Act 2 (5.48s): Same fraction 1/4, different wholes -> overlap comparison (10.82s)
+                     + Same blue piece, different wholes 1/2 vs 1/4 (13.96s)
+   - Act 3 (17.76s): Keep both comparisons, highlight wholes' outlines + takeaway pill + future pills (百分数 / 比 / 数据分析)
+   - Act 4 (25.26s): Gentle preview of Lesson 3 (paper of small squares separating apart) -> final glow (31.62s) & unlock
+   ============================================================================ */
+export function mountFraction2Outro(container, cfg) {
+  const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.artemis;
+  const sceneTitle = cfg.sceneTitle || '每个分数，都有它所对应的整体';
+  const finishLabel = cfg.finishLabel || '完成本课';
+  const futures = Array.isArray(cfg.futures) && cfg.futures.length >= 3
+    ? cfg.futures
+    : ['百分数', '比', '数据分析'];
+
+  let unlocked = Boolean(cfg.alreadyCompletedOnce);
+  let destroyed = false;
+
+  if (cfg.soundEnabled && cfg.fullCue?.audioUrl) {
+    narrationSync.preload([cfg.fullCue.audioUrl]);
+  }
+
+  const vis = {
+    act: unlocked ? 3 : 1, // 1 (review 3/4) | 2 (papers + ribbons) | 3 (both + wholes + futures) | 4 (L3 preview)
+    revLit: unlocked ? 3 : 0,
+    showPapers: unlocked,
+    paperOverlap: unlocked,
+    showRibbons: unlocked,
+    hlWholes: unlocked,
+    takeawayOn: unlocked,
+    showFutures: unlocked,
+    future1: unlocked,
+    future2: unlocked,
+    future3: unlocked,
+    l3Scattered: false,
+    keystoneGlow: false
+  };
+
+  let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
+  let voiceNotice = '';
+  let fallbackLine = '';
+
+  container.innerHTML = `
+    <div class="duo-shell outro-shell" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">
+      <header class="outro-topbar">
+        <button class="intro-close-btn" id="btn-outro-back" type="button" aria-label="返回">✕</button>
+        <div class="outro-top-titles">
+          <div class="outro-top-kicker">${cfg.unitLabel} · 《${cfg.lessonTitle}》</div>
+          <div class="outro-top-title">${sceneTitle}</div>
+        </div>
+        <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
+          <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
+          <span id="outro-voice-lbl">正在解说</span>
+        </button>
+      </header>
+
+      <main class="outro-micro-main" id="outro-main">
+        <div class="outro-micro-stage" id="outro-micro-stage">
+
+          <!-- ACT 1: Quick Review of Lesson 1 (3/4 counting unit) -->
+          <div class="outro-act-pane ${vis.act === 1 ? 'is-active' : ''}" id="f2o-pane-1">
+            <div class="outro-act-heading">上一节课 · 新的计数单位</div>
+            <svg class="outro-micro-svg" viewBox="0 0 320 176" role="img" aria-label="一个整体平均分成4份，点亮其中3份表示四分之三">
+              <defs>
+                <linearGradient id="f2oBlueQ" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#60A5FA"/>
+                  <stop offset="100%" stop-color="#2563EB"/>
+                </linearGradient>
+              </defs>
+              <rect x="44" y="34" width="112" height="112" rx="8" fill="rgba(147,197,253,0.12)" stroke="#93C5FD" stroke-width="1.8"/>
+              <rect id="f2o-r0" class="outro-q-cell" x="44" y="34" width="56" height="56" rx="2" fill="url(#f2oBlueQ)"/>
+              <rect id="f2o-r1" class="outro-q-cell" x="100" y="34" width="56" height="56" rx="2" fill="url(#f2oBlueQ)"/>
+              <rect id="f2o-r2" class="outro-q-cell" x="44" y="90" width="56" height="56" rx="2" fill="url(#f2oBlueQ)"/>
+              <line x1="100" y1="34" x2="100" y2="146" stroke="#E0F2FE" stroke-width="1.6"/>
+              <line x1="44" y1="90" x2="156" y2="90" stroke="#E0F2FE" stroke-width="1.6"/>
+              <rect x="44" y="34" width="112" height="112" rx="8" fill="none" stroke="#93C5FD" stroke-width="1.8"/>
+              <g transform="translate(226, 90)">
+                <text x="0" y="-16" text-anchor="middle" dominant-baseline="central" font-size="28" font-weight="900" fill="#7CC0FA">3</text>
+                <line x1="-18" y1="0" x2="18" y2="0" stroke="#E2EEFF" stroke-width="3" stroke-linecap="round"/>
+                <text x="0" y="18" text-anchor="middle" dominant-baseline="central" font-size="28" font-weight="900" fill="#E2EEFF">4</text>
+              </g>
+            </svg>
+            <div class="outro-review-caption">3 个四分之一，就是四分之三</div>
+          </div>
+
+          <!-- ACT 2 & 3: Core Lesson 2 Dual Comparison (Papers 1/4 vs 1/4 + Ribbons 1/2 vs 1/4) -->
+          <div class="outro-act-pane ${vis.act === 2 || vis.act === 3 ? 'is-active' : ''}" id="f2o-pane-core">
+            <svg class="outro-micro-svg" viewBox="0 0 320 228" role="img" aria-label="分数与整体的双向关系：同分数不同大小、同大小不同分数">
+              <!-- Top comparison: Two different-size papers, both 1/4 -->
+              <g id="f2o-papers" class="outro-fade-el ${vis.showPapers ? 'is-on' : ''}">
+                <text x="160" y="12" text-anchor="middle" font-size="11.5" font-weight="800" fill="#F4D896">同样的分数，整体不同，大小不同</text>
+                <!-- Small paper: 52x52 at (52, 54) -> bottom y=106 -->
+                <rect x="52" y="54" width="52" height="52" rx="3" fill="rgba(255,244,218,0.14)" stroke="#D6BE88" stroke-width="1.4"/>
+                <rect x="52" y="54" width="26" height="26" fill="#3B82F6"/>
+                <line x1="78" y1="54" x2="78" y2="106" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+                <line x1="52" y1="80" x2="104" y2="80" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+                <rect id="f2o-wh-p1" x="50" y="52" width="56" height="56" rx="4" fill="none" stroke="#FCD34D" stroke-width="2.2" style="opacity:0;transition:opacity 0.35s ease;"/>
+                <!-- 1/4 next to small -->
+                <g transform="translate(30, 80)">
+                  <text x="0" y="-7" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7CC0FA">1</text>
+                  <line x1="-7" y1="0" x2="7" y2="0" stroke="#E2EEFF" stroke-width="1.6"/>
+                  <text x="0" y="11" text-anchor="middle" font-size="11.5" font-weight="900" fill="#E2EEFF">4</text>
+                </g>
+
+                <!-- Large paper: 84x84 at (156, 22) -> bottom y=106 -->
+                <rect x="156" y="22" width="84" height="84" rx="3" fill="rgba(255,244,218,0.14)" stroke="#D6BE88" stroke-width="1.4"/>
+                <rect x="156" y="22" width="42" height="42" fill="#3B82F6"/>
+                <line x1="198" y1="22" x2="198" y2="106" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+                <line x1="156" y1="64" x2="240" y2="64" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+                <rect id="f2o-wh-p2" x="154" y="20" width="88" height="88" rx="4" fill="none" stroke="#FCD34D" stroke-width="2.2" style="opacity:0;transition:opacity 0.35s ease;"/>
+                <!-- 1/4 next to large -->
+                <g transform="translate(262, 64)">
+                  <text x="0" y="-7" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7CC0FA">1</text>
+                  <line x1="-7" y1="0" x2="7" y2="0" stroke="#E2EEFF" stroke-width="1.6"/>
+                  <text x="0" y="11" text-anchor="middle" font-size="11.5" font-weight="900" fill="#E2EEFF">4</text>
+                </g>
+
+                <!-- Gliding copy of small 1/4 (52,54) -> (156,22), dx=+104, dy=-32 -->
+                <rect id="f2o-p-copy" x="52" y="54" width="26" height="26" fill="rgba(252,211,77,0.45)" stroke="#FDE68A" stroke-width="2"
+                  style="opacity:0;transform:translate(0px,0px);transition:transform 0.9s cubic-bezier(0.22,1,0.36,1),opacity 0.3s ease;"/>
+              </g>
+
+              <!-- Divider -->
+              <line x1="24" y1="120" x2="296" y2="120" stroke="rgba(191,214,242,0.2)" stroke-width="1" stroke-dasharray="4 4"/>
+
+              <!-- Bottom comparison: Two ribbons with IDENTICAL 52px blue piece (1/2 vs 1/4) -->
+              <g id="f2o-ribbons" class="outro-fade-el ${vis.showRibbons ? 'is-on' : ''}">
+                <text x="160" y="136" text-anchor="middle" font-size="11.5" font-weight="800" fill="#93C5FD">同样长的一段，整体不同，分数不同</text>
+                <!-- Ribbon A: 2x52 = 104px at (36, 148) -->
+                <rect x="36" y="148" width="52" height="24" rx="2" fill="#3B82F6"/>
+                <rect x="88" y="148" width="52" height="24" rx="2" fill="rgba(255,244,218,0.18)"/>
+                <rect x="36" y="148" width="104" height="24" rx="3" fill="none" stroke="#D6BE88" stroke-width="1.3"/>
+                <line x1="88" y1="148" x2="88" y2="172" stroke="#E2EEFF" stroke-width="1.2"/>
+                <rect id="f2o-wh-r1" x="34" y="146" width="108" height="28" rx="4" fill="none" stroke="#FCD34D" stroke-width="2.2" style="opacity:0;transition:opacity 0.35s ease;"/>
+                <g transform="translate(274, 160)">
+                  <text x="0" y="-7" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7CC0FA">1</text>
+                  <line x1="-7" y1="0" x2="7" y2="0" stroke="#E2EEFF" stroke-width="1.6"/>
+                  <text x="0" y="11" text-anchor="middle" font-size="11.5" font-weight="900" fill="#E2EEFF">2</text>
+                </g>
+
+                <!-- Ribbon B: 4x52 = 208px at (36, 186) -->
+                <rect x="36" y="186" width="52" height="24" rx="2" fill="#3B82F6"/>
+                <rect x="88" y="186" width="156" height="24" rx="2" fill="rgba(255,244,218,0.18)"/>
+                <rect x="36" y="186" width="208" height="24" rx="3" fill="none" stroke="#D6BE88" stroke-width="1.3"/>
+                <line x1="88" y1="186" x2="88" y2="210" stroke="#E2EEFF" stroke-width="1.2"/>
+                <line x1="140" y1="186" x2="140" y2="210" stroke="#E2EEFF" stroke-width="1.2"/>
+                <line x1="192" y1="186" x2="192" y2="210" stroke="#E2EEFF" stroke-width="1.2"/>
+                <rect id="f2o-wh-r2" x="34" y="184" width="212" height="28" rx="4" fill="none" stroke="#FCD34D" stroke-width="2.2" style="opacity:0;transition:opacity 0.35s ease;"/>
+                <g transform="translate(274, 198)">
+                  <text x="0" y="-7" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7CC0FA">1</text>
+                  <line x1="-7" y1="0" x2="7" y2="0" stroke="#E2EEFF" stroke-width="1.6"/>
+                  <text x="0" y="11" text-anchor="middle" font-size="11.5" font-weight="900" fill="#E2EEFF">4</text>
+                </g>
+              </g>
+            </svg>
+
+            <div class="outro-takeaway-pill ${vis.takeawayOn ? 'is-on' : ''}" id="f2o-takeaway">
+              每个分数，都有它所对应的整体
+            </div>
+
+            <div class="outro-future-row" id="f2o-future-row" style="display:${vis.showFutures ? 'flex' : 'none'};">
+              <span class="outro-future-pill ${vis.future1 ? 'is-on' : ''}" id="f2o-fut-1">${futures[0]}</span>
+              <span class="outro-future-pill ${vis.future2 ? 'is-on' : ''}" id="f2o-fut-2">${futures[1]}</span>
+              <span class="outro-future-pill ${vis.future3 ? 'is-on' : ''}" id="f2o-fut-3">${futures[2]}</span>
+            </div>
+          </div>
+
+          <!-- ACT 4: Gentle Preview of Lesson 3 (1 paper of small squares gently separates apart) -->
+          <div class="outro-act-pane ${vis.act === 4 ? 'is-active' : ''}" id="f2o-pane-l3">
+            <div class="outro-act-heading is-blue">下一节课预告 · 扩大整体的认识</div>
+            <svg class="outro-micro-svg" viewBox="0 0 320 176" role="img" aria-label="由小正方形组成的彩纸逐渐分散，预示多个物体也能组成一个整体">
+              ${[
+                { r: 0, c: 0, dx: -22, dy: -16, blue: true },
+                { r: 0, c: 1, dx: -7,  dy: -18, blue: true },
+                { r: 0, c: 2, dx: 9,   dy: -14, blue: false },
+                { r: 0, c: 3, dx: 24,  dy: -16, blue: false },
+                { r: 1, c: 0, dx: -24, dy: 16,  blue: false },
+                { r: 1, c: 1, dx: -8,  dy: 18,  blue: false },
+                { r: 1, c: 2, dx: 8,   dy: 15,  blue: false },
+                { r: 1, c: 3, dx: 22,  dy: 18,  blue: false }
+              ].map((sq, idx) => {
+                const bx = 84 + sq.c * 38;
+                const by = 50 + sq.r * 38;
+                return `
+                  <rect id="f2o-sq-${idx}" data-dx="${sq.dx}" data-dy="${sq.dy}" x="${bx}" y="${by}" width="36" height="36" rx="4"
+                    fill="${sq.blue ? '#3B82F6' : 'rgba(255,244,218,0.22)'}"
+                    stroke="${sq.blue ? '#93C5FD' : '#E3C47C'}" stroke-width="1.6"
+                    style="transform:translate(0px,0px);transition:transform 1.1s cubic-bezier(0.22,1,0.36,1);"/>
+                `;
+              }).join('')}
+            </svg>
+            <div class="outro-review-caption">一个整体，也可以是许多个物体</div>
+          </div>
+
+        </div>
+
+        <div class="outro-act-dots" id="outro-act-dots" aria-hidden="true">
+          <span class="outro-act-dot" data-dot="1"></span>
+          <span class="outro-act-dot" data-dot="2"></span>
+          <span class="outro-act-dot" data-dot="3"></span>
+          <span class="outro-act-dot" data-dot="4"></span>
+        </div>
+
+        <div class="outro-fallback-bar" id="outro-fallback-bar" style="display:none;" aria-live="polite">
+          <div class="outro-fallback-notice" id="outro-fallback-notice"></div>
+          <div id="outro-fallback-text"></div>
+        </div>
+      </main>
+
+      <footer class="duo-footer outro-footer">
+        <div class="duo-footer-inner outro-footer-row">
+          ${typeof cfg.onRestart === 'function' ? `<button class="outro-restart-btn" id="btn-outro-restart" type="button" ${unlocked ? '' : 'style="display:none;"'}>↺ 重做本节</button>` : ''}
+          <button class="duo-cta-btn ${unlocked ? 'is-ok' : 'is-disabled'}" id="btn-outro-finish" type="button" ${unlocked ? '' : 'disabled'}>
+            ${unlocked ? finishLabel : '正在回顾，请观察…'}
+          </button>
+        </div>
+      </footer>
+    </div>
+  `;
+
+  const stageEl = container.querySelector('#outro-micro-stage');
+  const voiceBtn = container.querySelector('#btn-outro-voice');
+  const voiceIco = container.querySelector('#outro-voice-ico');
+  const voiceLbl = container.querySelector('#outro-voice-lbl');
+  const finishBtn = container.querySelector('#btn-outro-finish');
+  const restartBtn = container.querySelector('#btn-outro-restart');
+  const fbBar = container.querySelector('#outro-fallback-bar');
+  const fbNotice = container.querySelector('#outro-fallback-notice');
+  const fbText = container.querySelector('#outro-fallback-text');
+
+  const setCls = (id, cls, on) => {
+    const el = container.querySelector(`#${id}`);
+    if (el) el.classList.toggle(cls, Boolean(on));
+  };
+
+  function syncFallbackBar() {
+    if (!fbBar) return;
+    const needBar = voiceMode === 'fallback' || voiceMode === 'silent';
+    fbBar.style.display = needBar && (fallbackLine || voiceNotice) ? 'block' : 'none';
+    if (fbNotice) fbNotice.textContent = voiceNotice || '';
+    if (fbText) fbText.textContent = fallbackLine || '';
+  }
+
+  function syncVoicePill() {
+    voiceBtn.classList.toggle('is-playing', voiceMode === 'playing');
+    voiceBtn.classList.toggle('is-needs-tap', voiceMode === 'blocked');
+    if (voiceMode === 'playing') {
+      voiceIco.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
+      voiceLbl.textContent = '正在解说';
+    } else if (voiceMode === 'blocked') {
+      voiceIco.textContent = '▶';
+      voiceLbl.textContent = '点击播放讲解';
+    } else if (voiceMode === 'fallback' || voiceMode === 'silent') {
+      voiceIco.textContent = '✦';
+      voiceLbl.textContent = '图示回顾中';
+    } else {
+      voiceIco.textContent = '↺';
+      voiceLbl.textContent = '重听';
+    }
+    syncFallbackBar();
+  }
+
+  function syncFinishBtn() {
+    if (restartBtn) restartBtn.style.display = unlocked ? '' : 'none';
+    if (unlocked) {
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ok';
+      finishBtn.textContent = finishLabel;
+    } else if (voiceMode === 'blocked') {
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ready';
+      finishBtn.textContent = '▶ 点击播放讲解';
+    } else {
+      finishBtn.disabled = true;
+      finishBtn.className = 'duo-cta-btn is-disabled';
+      finishBtn.textContent = '正在回顾，请观察…';
+    }
+  }
+
+  function applyVis() {
+    if (destroyed) return;
+    setCls('f2o-pane-1', 'is-active', vis.act === 1);
+    setCls('f2o-pane-core', 'is-active', vis.act === 2 || vis.act === 3);
+    setCls('f2o-pane-l3', 'is-active', vis.act === 4);
+
+    for (let i = 0; i < 3; i++) setCls(`f2o-r${i}`, 'is-lit', vis.revLit >= i + 1);
+    setCls('f2o-papers', 'is-on', vis.showPapers);
+    setCls('f2o-ribbons', 'is-on', vis.showRibbons);
+    setCls('f2o-takeaway', 'is-on', vis.takeawayOn);
+
+    const pCopy = container.querySelector('#f2o-p-copy');
+    if (pCopy) {
+      pCopy.style.opacity = vis.paperOverlap ? '1' : '0';
+      pCopy.style.transform = vis.paperOverlap ? 'translate(104px, -32px)' : 'translate(0px, 0px)';
+    }
+
+    ['f2o-wh-p1', 'f2o-wh-p2', 'f2o-wh-r1', 'f2o-wh-r2'].forEach((id) => {
+      const el = container.querySelector(`#${id}`);
+      if (el) el.style.opacity = vis.hlWholes ? '1' : '0';
+    });
+
+    const futRow = container.querySelector('#f2o-future-row');
+    if (futRow) futRow.style.display = vis.showFutures ? 'flex' : 'none';
+    setCls('f2o-fut-1', 'is-on', vis.future1);
+    setCls('f2o-fut-2', 'is-on', vis.future2);
+    setCls('f2o-fut-3', 'is-on', vis.future3);
+
+    for (let i = 0; i < 8; i++) {
+      const sq = container.querySelector(`#f2o-sq-${i}`);
+      if (sq) {
+        sq.style.transform = vis.l3Scattered
+          ? `translate(${sq.dataset.dx}px, ${sq.dataset.dy}px)`
+          : 'translate(0px, 0px)';
+      }
+    }
+
+    if (stageEl) stageEl.classList.toggle('is-keystone-glow', Boolean(vis.keystoneGlow));
+    container.querySelectorAll('.outro-act-dot').forEach((d) => {
+      const idx = Number(d.dataset.dot);
+      d.classList.toggle('is-cur', idx === vis.act);
+      d.classList.toggle('is-done', idx < vis.act);
+    });
+  }
+
+  function resetVis() {
+    vis.act = 1;
+    vis.revLit = 0;
+    vis.showPapers = false;
+    vis.paperOverlap = false;
+    vis.showRibbons = false;
+    vis.hlWholes = false;
+    vis.takeawayOn = false;
+    vis.showFutures = false;
+    vis.future1 = false;
+    vis.future2 = false;
+    vis.future3 = false;
+    vis.l3Scattered = false;
+    vis.keystoneGlow = false;
+    applyVis();
+  }
+
+  function buildSubCues() {
+    return [
+      // Act 1: Review 3/4 (0.14..4.86s)
+      { atSec: 0.90, fn: () => { vis.revLit = 1; fallbackLine = '上一节课，我们学会了用新的计数单位来表示数量。'; applyVis(); syncFallbackBar(); } },
+      { atSec: 1.95, fn: () => { vis.revLit = 2; applyVis(); } },
+      { atSec: 3.00, fn: () => { vis.revLit = 3; applyVis(); } },
+      // Act 2: Papers 1/4 vs 1/4 (5.48..10.22s)
+      { atSec: 5.48, fn: () => { vis.act = 2; vis.showPapers = true; fallbackLine = '今天，我们又发现，分数还可以描述部分与整体之间的关系。'; applyVis(); syncFallbackBar(); } },
+      // Overlap comparison (10.82..13.38s)
+      { atSec: 10.82, fn: () => { vis.paperOverlap = true; fallbackLine = '同样的分数，实际大小可能不同。'; applyVis(); syncFallbackBar(); } },
+      // Ribbons 1/2 vs 1/4 (13.96..17.14s)
+      { atSec: 13.96, fn: () => { vis.showRibbons = true; fallbackLine = '同样大小的一部分，也可能对应不同的分数。'; applyVis(); syncFallbackBar(); } },
+      // Act 3: Highlight wholes + takeaway + futures (17.76..24.58s)
+      { atSec: 17.76, fn: () => { vis.act = 3; vis.hlWholes = true; vis.takeawayOn = true; vis.showFutures = true; fallbackLine = '以后学习百分数、比、分析数据时，都要先找到正确的整体。'; applyVis(); syncFallbackBar(); } },
+      { atSec: 19.30, fn: () => { vis.future1 = true; applyVis(); } },
+      { atSec: 20.30, fn: () => { vis.future2 = true; applyVis(); } },
+      { atSec: 21.40, fn: () => { vis.future3 = true; applyVis(); } },
+      // Act 4: L3 Preview — squares separating apart (25.26..31.04s)
+      { atSec: 25.26, fn: () => { vis.act = 4; vis.l3Scattered = false; fallbackLine = '下一次，我们还会发现，一个整体也可以是许多个物体。'; applyVis(); syncFallbackBar(); } },
+      { atSec: 27.20, fn: () => { vis.l3Scattered = true; applyVis(); } },
+      // Return to core golden glow (31.62..35.28s)
+      { atSec: 31.62, fn: () => { vis.act = 3; vis.keystoneGlow = true; fallbackLine = '你又为自己的数学知识世界增添了一块重要的基石！'; applyVis(); syncFallbackBar(); } }
+    ];
+  }
+
+  function startSequence(isReplay = false) {
+    if (destroyed) return;
+    resetVis();
+    if (!isReplay && !unlocked) {
+      fallbackLine = 'Melody，上一节课，我们学会了用新的计数单位来表示数量。';
+    }
+    const fullCue = {
+      id: cfg.fullCue?.id || 'outro_full',
+      audioUrl: cfg.fullCue?.audioUrl || '',
+      dur: cfg.fullCue?.dur || 35.83,
+      text: cfg.fullCue?.text || '',
+      postHoldMs: 360,
+      subCues: buildSubCues()
+    };
+
+    narrationSync.run({
+      cues: [fullCue],
+      soundEnabled: Boolean(cfg.soundEnabled),
+      onStateChange: ({ mode, notice }) => {
+        if (destroyed) return;
+        voiceMode = mode;
+        voiceNotice = notice || '';
+        syncVoicePill();
+        syncFinishBtn();
+      },
+      onComplete: () => {
+        if (destroyed) return;
+        voiceMode = 'ended';
+        unlocked = true;
+        vis.act = 3;
+        vis.showPapers = true;
+        vis.paperOverlap = true;
+        vis.showRibbons = true;
+        vis.hlWholes = true;
+        vis.takeawayOn = true;
+        vis.showFutures = true;
+        vis.future1 = true;
+        vis.future2 = true;
+        vis.future3 = true;
+        vis.keystoneGlow = true;
+        applyVis();
+        syncVoicePill();
+        syncFinishBtn();
+        cfg.onCompletedOnce?.();
+      }
+    });
+  }
+
+  voiceBtn.addEventListener('click', () => {
+    audio.tap();
+    if (voiceMode === 'blocked') {
+      narrationSync.retryBlockedPlay();
+    } else {
+      startSequence(true);
+    }
+  });
+
+  container.querySelector('#btn-outro-back')?.addEventListener('click', () => {
+    audio.tap();
+    destroyed = true;
+    narrationSync.stop();
+    cfg.onBack?.();
+  });
+
+  finishBtn.addEventListener('click', () => {
+    if (!unlocked && voiceMode === 'blocked') {
+      audio.tap();
+      narrationSync.retryBlockedPlay();
+      return;
+    }
+    if (!unlocked) return;
+    audio.tap();
+    destroyed = true;
+    narrationSync.stop();
+    cfg.onFinish?.();
+  });
+
+  if (restartBtn && typeof cfg.onRestart === 'function') {
+    restartBtn.addEventListener('click', () => {
+      audio.tap();
+      destroyed = true;
+      narrationSync.stop();
+      cfg.onRestart();
+    });
+  }
+
+  applyVis();
+  syncVoicePill();
+  syncFinishBtn();
   startSequence(false);
 
   return {

@@ -178,8 +178,8 @@ export const TEMPLES = [
     elevation: '高岭银月 · 环形圣坛',
     lessons: [
       { id: 't07-l1', badge: 'pie', title: '分一分（一）', summary: '理解平均分与几分之一、几分之几的初步意义' },
-      { id: 't07-l2', badge: 'poly', title: '分一分（二）', summary: '把多个物体看作一个整体，用分数表示部分与整体关系' },
-      { id: 't07-l3', badge: 'grid', title: '分一分（三）', summary: '感悟分数单位与不同分割方式下的分数表达' },
+      { id: 't07-l2', badge: 'poly', title: '分一分（二）', summary: '理解分数与整体的关系：整体不同，相同分数对应的实际量也不同' },
+      { id: 't07-l3', badge: 'grid', title: '分一分（三）', summary: '把多个物体看作一个整体，从连续图形拓展到物品集合' },
       { id: 't07-l4', badge: 'bars', title: '比大小', summary: '同分母分数与同分子分数的直观涂色比大小' },
       { id: 't07-l5', badge: 'ring', title: '吃西瓜', summary: '同分母分数加减法与“1 减几分之几”算理' },
       { id: 't07-l6', badge: 'leaf', title: '买竹笋', summary: '发现 0.1 与 1/10 的神奇桥梁，打通分数与一位小数' },

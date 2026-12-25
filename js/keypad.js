@@ -4,7 +4,7 @@
 // 2. Backdrop does NOT swallow taps on other math blanks or "检查": tapping directly on the numerator box
 //    or "检查" works in ONE single tap without closing & re-opening the keypad!
 
-import { audio } from './audio.js?v=215';
+import { audio } from './audio.js?v=216';
 
 const BLANK_SELECTOR =
   'button.duo-inline-blank:not(:disabled), button.duo-vdiv-blank:not(:disabled), button.f1-ex1-inline-box:not(:disabled), button.f1-frac-box:not(:disabled)';
@@ -145,7 +145,7 @@ class ClassicalKeypad {
       requestAnimationFrame(() => {
         const keypadH = this.el.offsetHeight || 295;
         const visibleBottom = window.innerHeight - keypadH - 18;
-        const focusCard = anchorEl.closest('.duo-dual-card, .duo-adjust-item, .duo-method-card, .duo-pattern-card, .duo-vdiv-card, .f1-ex1-compare, .f1-frac-input-card, .f1-pr3-input-card') || anchorEl;
+        const focusCard = anchorEl.closest('.duo-dual-card, .duo-adjust-item, .duo-method-card, .duo-pattern-card, .duo-vdiv-card, .f1-ex1-compare, .f1-frac-input-card, .f1-pr3-input-card, .f2-dual-frac-card, .f2-inline-ans-row') || anchorEl;
         const cardRect = focusCard.getBoundingClientRect();
         const btnRect = anchorEl.getBoundingClientRect();
 

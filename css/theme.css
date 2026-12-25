@@ -12178,7 +12178,441 @@ body.keypad-is-open .duo-main {
   .f1-breathe-target, .f1-pane-breathe, .f1-ring-breathe,
   .af-ap-1, .af-ap-2, .af-ap-3, .af-ap-4,
   .af-ch-1, .af-ch-2, .af-ch-3, .af-ch-4,
-  .f1-tri-subdiv-line {
+  .f1-tri-subdiv-line, .f2-earth-spin {
     animation: none !important;
   }
+}
+
+/* ============================================================================
+   UNIT 6 LESSON 2 (t07-l2): 《分一分（二）》 Intro Prop & Stage Styles
+   ============================================================================ */
+
+/* Intro Prop: artemis_fraction2_intro */
+.intro-prop-wrap[data-stage="0"] .af2-scene-review { opacity: 1; transition: opacity 0.4s ease; }
+.intro-prop-wrap[data-stage="0"] .af2-scene-conflict { opacity: 0; transition: opacity 0.4s ease; }
+.intro-prop-wrap[data-stage="1"] .af2-scene-review,
+.intro-prop-wrap[data-stage="2"] .af2-scene-review { opacity: 0; transition: opacity 0.4s ease; }
+.intro-prop-wrap[data-stage="1"] .af2-scene-conflict,
+.intro-prop-wrap[data-stage="2"] .af2-scene-conflict { opacity: 1; transition: opacity 0.45s ease; }
+
+.intro-prop-wrap[data-stage="0"] .af2-q1 { animation: afShow 0.35s ease-out 0.55s both; }
+.intro-prop-wrap[data-stage="0"] .af2-q2 { animation: afShow 0.35s ease-out 1.05s both; }
+.intro-prop-wrap[data-stage="0"] .af2-q3 { animation: afShow 0.35s ease-out 1.55s both; }
+.intro-prop-wrap[data-stage="0"] .af2-frac-34 { animation: afShow 0.4s ease-out 2.1s both; }
+.intro-prop-wrap[data-stage="1"] .af2-p-sm { animation: afShow 0.4s ease-out 0.35s both; }
+.intro-prop-wrap[data-stage="1"] .af2-p-lg { animation: afShow 0.4s ease-out 0.9s both; }
+.intro-prop-wrap[data-stage="1"] .af2-lbl { animation: afShow 0.4s ease-out 1.5s both; }
+
+/* Safe margins & spacing (≥16-20px between guide bar & graphic, 16px safe padding!) */
+.f2-stage-pad {
+  padding: 12px 16px 16px;
+}
+
+.f2-guide-bar {
+  margin-bottom: 14px;
+}
+
+.f2-safe-canvas {
+  padding: 4px 0 2px;
+}
+
+/* EX1: Mooncake teaching animation */
+.f2-mooncake-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.f2-mooncake-svg {
+  width: 100%;
+  max-width: 224px;
+  height: auto;
+  display: block;
+}
+
+.f2-draw-line {
+  stroke-dasharray: 180;
+  stroke-dashoffset: 180;
+  opacity: 0;
+  transition: stroke-dashoffset 0.55s ease-out, opacity 0.2s ease;
+}
+
+.f2-draw-line.is-drawn {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+.f2-mc-expr-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+}
+
+.f2-mc-expr-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 8px;
+  border-radius: 12px;
+  background: #F6F0E2;
+  border: 1.5px solid #DECFA8;
+  color: #1E3A5F;
+  font-size: 13.5px;
+  font-weight: 800;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s ease, transform 0.35s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.f2-mc-expr-card.is-shown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.f2-mc-expr-card.is-both-hl {
+  background: #EFF6FF;
+  border-color: #3B82F6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+/* Reusable compact vertical stacked fraction input */
+.f2-frac-inp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.f2-frac-box {
+  width: 48px !important;
+  height: 36px !important;
+  font-size: 19px !important;
+  border-radius: 10px !important;
+}
+
+.f2-frac-inp-bar {
+  width: 54px;
+  height: 3px;
+  border-radius: 2px;
+  background: #1E3A5F;
+}
+
+/* EX3: Dual fraction input card below ribbons */
+.f2-dual-frac-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #FAF6EE;
+  border: 1.4px solid #E2D5BA;
+  margin-top: 8px;
+}
+
+.f2-dual-frac-col {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.f2-dual-frac-lbl {
+  font-size: 14px;
+  font-weight: 900;
+  color: #1E3A5F;
+}
+
+.f2-dual-frac-sep {
+  width: 1.5px;
+  height: 62px;
+  background: #E2D5BA;
+}
+
+/* EX4: Same-scene high-speed photography cards + on-demand timeline */
+.f2-photo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.f2-photo-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2px solid #D9CBAF;
+  background: #FAF6EE;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.f2-photo-card.is-hl {
+  border-color: #F59E0B;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+  transform: translateY(-2px);
+}
+
+.f2-photo-frame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #102038;
+}
+
+.f2-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.f2-photo-cap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px 6px;
+  background: #FAF6EE;
+  color: #1E3A5F;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.f2-photo-note {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #7C6E58;
+  text-align: center;
+}
+
+.f2-tl-expand {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-top: 0;
+  transition: max-height 0.45s ease, opacity 0.35s ease, margin-top 0.35s ease;
+}
+
+.f2-tl-expand.is-open {
+  max-height: 148px;
+  opacity: 1;
+  margin-top: 10px;
+}
+
+.f1-kn-choice-btn.is-left-opt {
+  text-align: left;
+  padding: 11px 14px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+/* PR1: Slowly rotating Earth globe + on-demand 10-slot ratio bar */
+.f2-globe-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0;
+}
+
+.f2-globe-svg {
+  width: 100%;
+  max-width: 196px;
+  height: auto;
+  display: block;
+}
+
+@keyframes f2EarthRotate {
+  from { transform: translateX(0px); }
+  to { transform: translateX(-220px); }
+}
+
+.f2-earth-spin {
+  animation: f2EarthRotate 18s linear infinite;
+}
+
+.f2-earth-ratio-wrap {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-top: 0;
+  transition: max-height 0.45s ease, opacity 0.35s ease, margin-top 0.35s ease;
+}
+
+.f2-earth-ratio-wrap.is-open {
+  max-height: 120px;
+  opacity: 1;
+  margin-top: 10px;
+}
+
+.f2-ratio-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1E3A5F;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.f2-ratio-bar {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+
+.f2-ratio-slot {
+  height: 22px;
+  border-radius: 5px;
+  background: #E8D7B6;
+  border: 1px solid #C5AC7C;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.f2-ratio-slot.is-water {
+  background: #3B82F6;
+  border-color: #1D4ED8;
+  transform: scaleY(1.06);
+}
+
+.f2-ratio-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #1E3A5F;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.f2-ratio-legend.is-on { opacity: 1; }
+
+.f2-dot-water, .f2-dot-land {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.f2-dot-water { background: #3B82F6; }
+.f2-dot-land { background: #D9C08F; }
+
+.f2-ratio-note {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #7C6E58;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.f2-ratio-note.is-on { opacity: 1; }
+
+/* PR2: Mini Audio Editor (compact, ZERO reserved anim height before check!) */
+.f2-audio-head {
+  font-size: 13px;
+  font-weight: 900;
+  color: #1E3A5F;
+  margin-bottom: 4px;
+}
+
+.f2-trim-expand {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  margin-top: 0;
+  transition: max-height 0.45s ease, opacity 0.35s ease, margin-top 0.35s ease;
+}
+
+.f2-trim-expand.is-open {
+  max-height: 70px;
+  opacity: 1;
+  margin-top: 8px;
+}
+
+.f2-inline-ans-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #F6F0E2;
+  border: 1.3px solid #E2D5BA;
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.f2-inline-ans-row.is-pulse {
+  border-color: #237A52;
+  box-shadow: 0 0 0 3px rgba(35, 122, 82, 0.2);
+}
+
+.f2-inline-ans-lbl {
+  font-size: 15px;
+  font-weight: 900;
+  color: #1E3A5F;
+}
+
+/* PR3: Restore Temple Mosaic Mural */
+.f2-mural-caption {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1E3A5F;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.f2-frag-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.f2-frag-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 8px 7px;
+  border-radius: 12px;
+  border: 2px solid #DCD0B7;
+  background: #FAF6EE;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.f2-frag-btn:active { transform: scale(0.97); }
+.f2-frag-btn.is-selected {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
+}
+.f2-frag-btn.is-correct {
+  border-color: #237A52;
+  background: #E5F5EC;
+  box-shadow: 0 0 0 2px rgba(35, 122, 82, 0.22);
+}
+.f2-frag-btn.is-wrong-pick {
+  border-color: #C44D3C;
+  background: #FCEEEB;
+}
+
+.f2-frag-svg {
+  display: block;
+}
+
+.f2-frag-lbl {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #1E3A5F;
 }

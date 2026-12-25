@@ -5,15 +5,15 @@
 // - First-entry-only playback (never replays on mid-lesson exit & resume)
 // - Instant "开始探索" button stops audio cleanly at any moment
 
-import { audio } from './audio.js?v=215';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=215';
+import { audio } from './audio.js?v=216';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=216';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
   zeus: {
     name: '宙斯',
     title: '众神之王 · 雷霆裁决',
-    godImg: './assets/processed/god_01_zeus.webp?v=215',
+    godImg: './assets/processed/god_01_zeus.webp?v=216',
     accent: '#F5C96A',
     accentSoft: 'rgba(245, 201, 106, 0.16)',
     voiceDesc: '沉稳 · 自信 · 有力量'
@@ -21,7 +21,7 @@ export const GOD_VOICE_PROFILES = {
   athena: {
     name: '雅典娜',
     title: '智慧与建筑女神',
-    godImg: './assets/processed/god_02_athena.webp?v=215',
+    godImg: './assets/processed/god_02_athena.webp?v=216',
     accent: '#8EC5F5',
     accentSoft: 'rgba(142, 197, 245, 0.16)',
     voiceDesc: '智慧 · 温柔 · 思路清晰'
@@ -29,7 +29,7 @@ export const GOD_VOICE_PROFILES = {
   hermes: {
     name: '赫尔墨斯',
     title: '思辨与交换之神',
-    godImg: './assets/processed/god_03_hermes.webp?v=215',
+    godImg: './assets/processed/god_03_hermes.webp?v=216',
     accent: '#F6BA62',
     accentSoft: 'rgba(246, 186, 98, 0.16)',
     voiceDesc: '轻快 · 机灵 · 充满好奇心'
@@ -37,7 +37,7 @@ export const GOD_VOICE_PROFILES = {
   themis: {
     name: '忒弥斯',
     title: '秩序与度量女神',
-    godImg: './assets/processed/god_04_themis.webp?v=215',
+    godImg: './assets/processed/god_04_themis.webp?v=216',
     accent: '#E4C488',
     accentSoft: 'rgba(228, 196, 136, 0.16)',
     voiceDesc: '沉静 · 清晰 · 有分量'
@@ -45,7 +45,7 @@ export const GOD_VOICE_PROFILES = {
   urania: {
     name: '乌拉尼亚',
     title: '星象与几何缪斯',
-    godImg: './assets/processed/god_05_urania.webp?v=215',
+    godImg: './assets/processed/god_05_urania.webp?v=216',
     accent: '#A9C8F8',
     accentSoft: 'rgba(169, 200, 248, 0.16)',
     voiceDesc: '通透 · 柔和 · 略带空灵感'
@@ -53,7 +53,7 @@ export const GOD_VOICE_PROFILES = {
   demeter: {
     name: '德墨忒尔',
     title: '大地与丰饶女神',
-    godImg: './assets/processed/god_06_demeter.webp?v=215',
+    godImg: './assets/processed/god_06_demeter.webp?v=216',
     accent: '#D9C27B',
     accentSoft: 'rgba(217, 194, 123, 0.16)',
     voiceDesc: '温润 · 饱满 · 成熟亲和'
@@ -61,7 +61,7 @@ export const GOD_VOICE_PROFILES = {
   artemis: {
     name: '阿尔忒弥斯',
     title: '月轮与守护女神',
-    godImg: './assets/processed/god_07_artemis.webp?v=215',
+    godImg: './assets/processed/god_07_artemis.webp?v=216',
     accent: '#BFD6F2',
     accentSoft: 'rgba(191, 214, 242, 0.16)',
     voiceDesc: '明朗 · 干练 · 清晰自然'
@@ -69,7 +69,7 @@ export const GOD_VOICE_PROFILES = {
   poseidon: {
     name: '波塞冬',
     title: '海洋与潮汐之神',
-    godImg: './assets/processed/god_08_poseidon.webp?v=215',
+    godImg: './assets/processed/god_08_poseidon.webp?v=216',
     accent: '#7ACAE8',
     accentSoft: 'rgba(122, 202, 232, 0.16)',
     voiceDesc: '爽朗 · 豪迈'
@@ -77,7 +77,7 @@ export const GOD_VOICE_PROFILES = {
   apollo: {
     name: '阿波罗',
     title: '太阳与星律之神',
-    godImg: './assets/processed/god_09_apollo.webp?v=215',
+    godImg: './assets/processed/god_09_apollo.webp?v=216',
     accent: '#F8CE6E',
     accentSoft: 'rgba(248, 206, 110, 0.16)',
     voiceDesc: '阳光 · 亲切'
@@ -383,6 +383,19 @@ const LESSON_INTROS = {
       '{NAME}，以前我们学过除法，把4个苹果平均分给2个人，每人得到2个。',
       '可是，只有一块巧克力，要平均分给4个人，每个人得到的还不到一整块，该用什么数表示呢？',
       '今天，我们来认识一种新的数，让不足一整块的数量也能被准确地表达出来。'
+    ]
+  },
+  't07-l2': {
+    god: 'artemis',
+    unitLabel: '第六单元 · 第 2 课',
+    lessonTitle: '分一分（二）',
+    propType: 'artemis_fraction2_intro',
+    dur: 12.84,
+    starts: [0.14, 4.46, 9.32],
+    lines: [
+      '{NAME}，上节课，我们认识了一种新的数——分数。',
+      '可是，同样是四分之一，为什么有时候大，有时候小呢？',
+      '今天，让我们一起寻找分数背后的秘密。'
     ]
   }
 };
@@ -965,6 +978,57 @@ function renderScenePropSVG(propType) {
         </div>
       `;
 
+    case 'artemis_fraction2_intro':
+      // 第六单元第2课 分一分（二）: Stage 0 完整彩纸分4份亮3份显3/4 -> Stage 1&2 大小两张彩纸各取1/4并保留对比
+      return `
+        <div class="intro-micro-svg-card" aria-hidden="true">
+          <svg viewBox="0 0 156 122">
+            <!-- Stage 0: 1 paper split into 4 equal squares, 3 lit -> 3/4 -->
+            <g class="af2-scene-review">
+              <rect x="26" y="34" width="52" height="52" rx="4" fill="rgba(255,244,218,0.12)" stroke="#E3C47C" stroke-width="1.4"/>
+              <rect class="af2-q af2-q1" x="26" y="34" width="26" height="26" rx="2" fill="#3B82F6"/>
+              <rect class="af2-q af2-q2" x="52" y="34" width="26" height="26" rx="2" fill="#3B82F6"/>
+              <rect class="af2-q af2-q3" x="26" y="60" width="26" height="26" rx="2" fill="#3B82F6"/>
+              <line x1="52" y1="34" x2="52" y2="86" stroke="#F8FAFC" stroke-width="1.3"/>
+              <line x1="26" y1="60" x2="78" y2="60" stroke="#F8FAFC" stroke-width="1.3"/>
+              <rect x="26" y="34" width="52" height="52" rx="4" fill="none" stroke="#E3C47C" stroke-width="1.4"/>
+              <g class="af2-frac-34" transform="translate(114, 60)">
+                <text x="0" y="-11" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="900" fill="#7CC0FA">3</text>
+                <line x1="-11" y1="0" x2="11" y2="0" stroke="#E2EEFF" stroke-width="2.2" stroke-linecap="round"/>
+                <text x="0" y="12" text-anchor="middle" dominant-baseline="central" font-size="18" font-weight="900" fill="#E2EEFF">4</text>
+              </g>
+            </g>
+
+            <!-- Stage 1 & 2: Small paper (42x42) & Large paper (64x64), bottom-aligned, each taking 1/4 -->
+            <g class="af2-scene-conflict">
+              <!-- Small paper at (16, 46, 42, 42) -->
+              <rect x="16" y="46" width="42" height="42" rx="3" fill="rgba(255,244,218,0.16)" stroke="#D9C28A" stroke-width="1.3"/>
+              <rect class="af2-p-sm" x="16" y="46" width="21" height="21" rx="2" fill="#3B82F6" stroke="#93C5FD" stroke-width="1.2"/>
+              <line x1="37" y1="46" x2="37" y2="88" stroke="rgba(255,244,218,0.55)" stroke-width="1"/>
+              <line x1="16" y1="67" x2="58" y2="67" stroke="rgba(255,244,218,0.55)" stroke-width="1"/>
+              <!-- 1/4 under small paper -->
+              <g class="af2-lbl" transform="translate(37, 105)">
+                <text x="0" y="-6.5" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#7CC0FA">1</text>
+                <line x1="-7" y1="0" x2="7" y2="0" stroke="#E2EEFF" stroke-width="1.5" stroke-linecap="round"/>
+                <text x="0" y="7.5" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#E2EEFF">4</text>
+              </g>
+
+              <!-- Large paper at (76, 24, 64, 64) — bottom y=88 aligned! -->
+              <rect x="76" y="24" width="64" height="64" rx="3" fill="rgba(255,244,218,0.16)" stroke="#D9C28A" stroke-width="1.3"/>
+              <rect class="af2-p-lg" x="76" y="24" width="32" height="32" rx="2" fill="#3B82F6" stroke="#93C5FD" stroke-width="1.2"/>
+              <line x1="108" y1="24" x2="108" y2="88" stroke="rgba(255,244,218,0.55)" stroke-width="1"/>
+              <line x1="76" y1="56" x2="140" y2="56" stroke="rgba(255,244,218,0.55)" stroke-width="1"/>
+              <!-- 1/4 under large paper -->
+              <g class="af2-lbl" transform="translate(108, 105)">
+                <text x="0" y="-6.5" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#7CC0FA">1</text>
+                <line x1="-7" y1="0" x2="7" y2="0" stroke="#E2EEFF" stroke-width="1.5" stroke-linecap="round"/>
+                <text x="0" y="7.5" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#E2EEFF">4</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+      `;
+
     default:
       // Glowing Olympus emblem card tailored cleanly for other lessons
       return `
@@ -993,7 +1057,8 @@ const AUDIO_REV = {
   't05-l4': 4,
   't05-l5': 4,
   't06-l1': 4,
-  't07-l1': 4
+  't07-l1': 4,
+  't07-l2': 1
 };
 
 // 44-byte valid silent PCM WAV to unlock iOS Safari Audio element synchronously inside a user tap
@@ -1179,7 +1244,7 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
 
   // Sync visual micro-demo stages cleanly to narration progress (4 stages for quad_rails, exact line starts for artemis_fraction_intro, 3 stages for others!)
   const isFourStage = cfg.propType === 'quad_rails';
-  const isExactLineStage = cfg.propType === 'artemis_fraction_intro' && Array.isArray(cfg.starts) && cfg.starts.length >= 3;
+  const isExactLineStage = (cfg.propType === 'artemis_fraction_intro' || cfg.propType === 'artemis_fraction2_intro') && Array.isArray(cfg.starts) && cfg.starts.length >= 3;
   const stageT1 = isExactLineStage
     ? cfg.starts[1]
     : (isFourStage ? totalDur * 0.22 : Math.max(1.8, Math.min(totalDur * 0.34, (cfg.starts && cfg.starts[1]) ? cfg.starts[1] * 0.72 : totalDur * 0.25)));
