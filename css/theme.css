@@ -11335,19 +11335,23 @@ body.keypad-is-open .duo-main {
 .outro-top-titles {
   flex: 1;
   min-width: 0;
-  text-align: center;
+  text-align: left;
+  padding-left: 2px;
 }
 
 .outro-top-kicker {
-  font-size: 11px;
-  font-weight: 700;
-  color: #D8C291;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(244, 234, 214, 0.78);
+  line-height: 1.3;
 }
 
 .outro-top-title {
   font-size: 16px;
   font-weight: 900;
-  color: #FFF4D6;
+  color: #F2CB78;
+  line-height: 1.25;
+  margin-top: 1px;
 }
 
 .outro-main {

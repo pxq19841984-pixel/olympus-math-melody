@@ -11,21 +11,21 @@
 // - Step 6 (PR2): Mini Audio Editor ★★ (50s waveform, NO reserved anim height before check, inline horizontal "占原录音的 [2/5]", on-demand trim merge "共剪去20秒", NO duplicate 2/5 or extra "回答正确" row)
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
-import { audio } from '../audio.js?v=217';
-import { createLessonSession } from '../lesson-session.js?v=217';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=217';
-import { keypad } from '../keypad.js?v=217';
+import { audio } from '../audio.js?v=218';
+import { createLessonSession } from '../lesson-session.js?v=218';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=218';
+import { keypad } from '../keypad.js?v=218';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=217';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=217';
-import { narrationSync } from '../narration-sync.js?v=217';
-import { mountFraction2Outro } from '../lesson-outro.js?v=217';
-import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=217';
+} from '../lesson-kit.js?v=218';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=218';
+import { narrationSync } from '../narration-sync.js?v=218';
+import { mountFraction2Outro } from '../lesson-outro.js?v=218';
+import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=218';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -577,25 +577,29 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         ${renderGuideBar({ locked: false, narrationMode: local.narrationMode })}
 
         <div class="f2-mooncake-stage">
-          <svg class="f2-mooncake-svg" id="ex1-mc-svg" viewBox="0 0 240 206" role="img" aria-label="一家四口平均分成4份的圆形月饼">
+          <svg class="f2-mooncake-svg" id="ex1-mc-svg" viewBox="0 0 264 226" role="img" aria-label="一家四口平均分成4份的圆形月饼">
             <defs>
               <clipPath id="f2McClip">
-                <circle cx="120" cy="103" r="74"/>
+                <circle cx="132" cy="108" r="76"/>
               </clipPath>
+              <!-- Wide, buttery-soft studio drop shadow (no clipped hard edge!) -->
+              <filter id="f2McShadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#5C3B14" flood-opacity="0.22"/>
+              </filter>
             </defs>
-            <!-- High-craft realistic top-down mooncake photo -->
-            <image href="./assets/generated/u7_l2_mooncake.webp" x="26" y="9" width="188" height="188" preserveAspectRatio="xMidYMid meet"/>
+            <!-- High-craft realistic top-down mooncake photo with soft feathered shadow -->
+            <image href="./assets/generated/u7_l2_mooncake.webp?ar=2" x="36" y="12" width="192" height="192" preserveAspectRatio="xMidYMid meet" filter="url(#f2McShadow)"/>
 
             <!-- Top-right quarter highlight (sky-blue overlay clipped tightly inside scalloped mooncake rim) -->
             <g id="ex1-mc-hl" clip-path="url(#f2McClip)" style="opacity:${hlQ ? 1 : 0};transition:opacity 0.35s ease;">
-              <rect x="120" y="25" width="80" height="78" fill="rgba(59,130,246,0.44)"/>
-              <path d="M 120 103 L 120 29 A 74 74 0 0 1 194 103 Z" fill="none" stroke="#60A5FA" stroke-width="2.8"/>
+              <rect x="132" y="28" width="82" height="80" fill="rgba(59,130,246,0.44)"/>
+              <path d="M 132 108 L 132 32 A 76 76 0 0 1 208 108 Z" fill="none" stroke="#60A5FA" stroke-width="2.8"/>
             </g>
 
             <!-- 2 crisp divider lines drawn sequentially across mooncake -->
             <g clip-path="url(#f2McClip)" stroke="#FFFDF8" stroke-width="3" stroke-linecap="round">
-              <line id="ex1-cut-v" class="f2-draw-line ${cutStage >= 1 ? 'is-drawn' : ''}" x1="120" y1="28" x2="120" y2="178"/>
-              <line id="ex1-cut-h" class="f2-draw-line ${cutStage >= 2 ? 'is-drawn' : ''}" x1="45" y1="103" x2="195" y2="103"/>
+              <line id="ex1-cut-v" class="f2-draw-line ${cutStage >= 1 ? 'is-drawn' : ''}" x1="132" y1="30" x2="132" y2="186"/>
+              <line id="ex1-cut-h" class="f2-draw-line ${cutStage >= 2 ? 'is-drawn' : ''}" x1="54" y1="108" x2="210" y2="108"/>
             </g>
           </svg>
 
@@ -638,7 +642,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         stepIdx: 0,
         stepKey,
         isReplay,
-        preDelayMs: 120,
+        preDelayMs: 0,
         cues: [
           cueObj('ex1_teach_full', {
             postHoldMs: 360,
@@ -671,11 +675,6 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
     };
     replayFn = startTeach;
 
-    if (!local.explained[stepKey] && !local.enteredSteps[stepKey]) {
-      local.enteredSteps[stepKey] = true;
-      startTeach(false);
-    }
-
     bindVoiceControls(mainEl);
     renderMinimalFooter(footerEl, {
       stepKey,
@@ -683,6 +682,11 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
       teachingOnly: true,
       onContinue: () => session.advanceNext()
     });
+
+    if (!local.explained[stepKey] && !local.enteredSteps[stepKey]) {
+      local.enteredSteps[stepKey] = true;
+      startTeach(false);
+    }
   }
 
   /* ==========================================================================

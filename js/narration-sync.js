@@ -78,25 +78,26 @@ class NarrationSyncController {
         p.then(() => {
           this._unlocked = true;
           this._unlocking = false;
-          if (!this._active) {
+          // Guard: NEVER pause or touch el if real narration has already taken over!
+          if (!this._active && el.src === SILENT_WAV_URI) {
             try { el.pause(); } catch {}
+            el.muted = false;
           }
-          el.muted = false;
         }).catch(() => {
           this._unlocking = false;
-          el.muted = false;
+          if (!this._active) el.muted = false;
         });
       } else {
         this._unlocked = true;
         this._unlocking = false;
-        if (!this._active) {
+        if (!this._active && el.src === SILENT_WAV_URI) {
           try { el.pause(); } catch {}
+          el.muted = false;
         }
-        el.muted = false;
       }
     } catch {
       this._unlocking = false;
-      el.muted = false;
+      if (!this._active) el.muted = false;
     }
   }
 
@@ -266,6 +267,7 @@ class NarrationSyncController {
 
     if (preDelayMs > 0) {
       // Prime & keep audio element unlocked synchronously during user gesture, then start voice cleanly after chime!
+      let cueStarted = false;
       if (soundEnabled && this._audioEl && !this._unlocked) {
         this._audioEl.muted = true;
         this._audioEl.src = SILENT_WAV_URI;
@@ -273,15 +275,19 @@ class NarrationSyncController {
         if (p && typeof p.then === 'function') {
           p.then(() => {
             this._unlocked = true;
-            if (this._runId === myRunId) {
+            // CRITICAL GUARD: NEVER pause real narration if _playCue already took over!
+            if (this._runId === myRunId && !cueStarted && this._audioEl.src === SILENT_WAV_URI) {
               try { this._audioEl.pause(); } catch {}
               this._audioEl.muted = false;
             }
-          }).catch(() => { this._audioEl.muted = false; });
+          }).catch(() => {
+            if (!cueStarted) this._audioEl.muted = false;
+          });
         }
       }
       this._timers.push(setTimeout(() => {
         if (this._runId !== myRunId || this._paused) return;
+        cueStarted = true;
         this._playCue(myRunId, 0);
       }, preDelayMs));
     } else {

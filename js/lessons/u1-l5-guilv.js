@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（同时乘 · 同时除 · 计数器算理与划 0 · 变形推导）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.11–12 及预习辅材 p.15–16
 
-import { audio } from '../audio.js?v=217';
-import { createLessonSession } from '../lesson-session.js?v=217';
-import { keypad } from '../keypad.js?v=217';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=217';
+import { audio } from '../audio.js?v=218';
+import { createLessonSession } from '../lesson-session.js?v=218';
+import { keypad } from '../keypad.js?v=218';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=218';
 
 const TOTAL_STEPS = 9;
 
@@ -1276,7 +1276,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=217');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=218');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">
