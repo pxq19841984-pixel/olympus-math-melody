@@ -1,23 +1,26 @@
-// Reusable Single-Channel God Narration + Cue-Synced Animation Engine (v2 — iOS/WeChat Bulletproof)
+// Reusable Single-Channel God Narration + Cue-Synced Animation Engine (v3 — Zero Clipping + Priority Preload)
 //
 // Guarantees:
 // 1. Single persistent unlocked HTMLAudioElement: unlocked once on the user's first gesture
 //    and reused across ALL cues and screens (including Outro!) so iOS Safari & WeChat WKWebView
 //    NEVER drop autoplay permission mid-explanation or when transitioning to Outro.
-// 2. Zero deadlocks on poor/offline networks:
-//    - 3.0s initial load watchdog: if audio cannot start in 3s, smoothly switches to synced caption + animation mode.
-//    - 3.5s mid-playback stall watchdog: if audio freezes mid-sentence due to network drop, seamlessly hands off
-//      from currentTime to the synced animation clock so animations finish and CTA unlocks automatically.
-//    - Absolute hard ceiling per cue so no OS/browser quirk can ever freeze interaction.
-// 3. True visibility/modal pause: tab backgrounding or opening Notes pauses audio & timers cleanly.
-// 4. Zero-wait RAM Blob preloader + permanent Service Worker caching for instant offline playback.
+// 2. Zero start-of-sentence syllable clipping:
+//    - Calls el.load() after updating el.src + clamps currentTime = 0 on loadedmetadata so iOS WebKit
+//      flushes any previous track buffer and begins at exact sample 0.
+//    - Supports preDelayMs (e.g. 260ms after answer chime) so celebration SFX never clashes with or
+//      ducks the first 2 characters of Artemis's voice.
+//    - Priority preload queue (max 2 concurrent background fetches) so current step's MP3 is NEVER
+//      clogged behind 20 future files on mobile networks!
+// 3. Zero deadlocks on poor/offline networks:
+//    - 4.5s initial load watchdog + 3.8s mid-playback stall watchdog gracefully hand off from curSec
+//      to synced caption + animation mode so animations finish and CTA unlocks automatically.
+// 4. True visibility/modal pause: tab backgrounding or opening Notes pauses audio & timers cleanly.
 
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Tiny 44-byte valid silent PCM WAV (1 sample) used once to unlock iOS/WeChat <audio> on first gesture
 const SILENT_WAV_URI =
   'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
@@ -41,6 +44,8 @@ class NarrationSyncController {
     this._blockedTriedOnce = false;
     this._blobCache = new Map();
     this._blobInflight = new Map();
+    this._bgQueue = [];
+    this._bgRunning = 0;
     this._onVisibilityChange = this._handleVisibility.bind(this);
     this._onFirstGesture = this.unlockOnGesture.bind(this);
 
@@ -55,7 +60,6 @@ class NarrationSyncController {
 
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', this._onVisibilityChange);
-      // Capture-phase gesture listeners unlock the persistent <audio> element on the very first touch!
       document.addEventListener('touchstart', this._onFirstGesture, { capture: true, passive: true });
       document.addEventListener('pointerdown', this._onFirstGesture, { capture: true, passive: true });
       document.addEventListener('click', this._onFirstGesture, { capture: true, passive: true });
@@ -108,28 +112,59 @@ class NarrationSyncController {
     return this._runId;
   }
 
-  // Zero-wait RAM Blob preloader: fetches upcoming MP3s ahead of time so playback has ZERO network gap!
+  _fetchBlob(url) {
+    if (!url || typeof fetch !== 'function' || typeof URL === 'undefined') return Promise.resolve(null);
+    if (this._blobCache.has(url)) return Promise.resolve(this._blobCache.get(url));
+    if (this._blobInflight.has(url)) return this._blobInflight.get(url);
+    const p = fetch(url, { credentials: 'same-origin' })
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        this._blobInflight.delete(url);
+        if (blob) {
+          const objUrl = URL.createObjectURL(blob);
+          this._blobCache.set(url, objUrl);
+          return objUrl;
+        }
+        return null;
+      })
+      .catch(() => {
+        this._blobInflight.delete(url);
+        return null;
+      });
+    this._blobInflight.set(url, p);
+    return p;
+  }
+
+  // High-priority immediate preload for the CURRENT step's cues (max 2-3 files — never clogs network!)
   preload(urls = []) {
-    if (typeof fetch !== 'function' || typeof URL === 'undefined' || !Array.isArray(urls)) return;
+    if (!Array.isArray(urls)) return;
     urls.forEach((url) => {
-      if (!url || this._blobCache.has(url) || this._blobInflight.has(url)) return;
-      const p = fetch(url, { credentials: 'same-origin' })
-        .then((res) => (res.ok ? res.blob() : null))
-        .then((blob) => {
-          this._blobInflight.delete(url);
-          if (blob) {
-            const objUrl = URL.createObjectURL(blob);
-            this._blobCache.set(url, objUrl);
-            return objUrl;
-          }
-          return null;
-        })
-        .catch(() => {
-          this._blobInflight.delete(url);
-          return null;
-        });
-      this._blobInflight.set(url, p);
+      if (url && !this._blobCache.has(url)) {
+        this._fetchBlob(url);
+      }
     });
+  }
+
+  // Low-priority staggered background preload for future steps (strict concurrency = 2 so active audio is never slowed!)
+  preloadBackground(urls = []) {
+    if (!Array.isArray(urls)) return;
+    urls.forEach((url) => {
+      if (!url || this._blobCache.has(url) || this._blobInflight.has(url) || this._bgQueue.includes(url)) return;
+      this._bgQueue.push(url);
+    });
+    this._drainBgQueue();
+  }
+
+  _drainBgQueue() {
+    while (this._bgRunning < 2 && this._bgQueue.length > 0) {
+      const url = this._bgQueue.shift();
+      if (!url || this._blobCache.has(url) || this._blobInflight.has(url)) continue;
+      this._bgRunning += 1;
+      this._fetchBlob(url).finally(() => {
+        this._bgRunning -= 1;
+        this._drainBgQueue();
+      });
+    }
   }
 
   _clearTimers() {
@@ -141,7 +176,6 @@ class NarrationSyncController {
     }
   }
 
-  // IMPORTANT: Pause & detach event handlers WITHOUT destroying this._audioEl so iOS/WeChat unlock stays alive!
   _pauseAudioCleanly() {
     const el = this._audioEl;
     if (!el) return;
@@ -150,6 +184,7 @@ class NarrationSyncController {
       el.onerror = null;
       el.onplaying = null;
       el.onstalled = null;
+      el.onloadedmetadata = null;
       el.pause();
     } catch {}
   }
@@ -211,7 +246,7 @@ class NarrationSyncController {
     }
   }
 
-  run({ cues, soundEnabled = true, onStateChange, onComplete }) {
+  run({ cues, soundEnabled = true, preDelayMs = 0, onStateChange, onComplete }) {
     this.stop();
     if (!Array.isArray(cues) || cues.length === 0) {
       onComplete?.();
@@ -229,11 +264,32 @@ class NarrationSyncController {
       this.preload(cues.map((c) => c?.audioUrl).filter(Boolean));
     }
 
-    this._playCue(myRunId, 0);
+    if (preDelayMs > 0) {
+      // Prime & keep audio element unlocked synchronously during user gesture, then start voice cleanly after chime!
+      if (soundEnabled && this._audioEl && !this._unlocked) {
+        this._audioEl.muted = true;
+        this._audioEl.src = SILENT_WAV_URI;
+        const p = this._audioEl.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            this._unlocked = true;
+            if (this._runId === myRunId) {
+              try { this._audioEl.pause(); } catch {}
+              this._audioEl.muted = false;
+            }
+          }).catch(() => { this._audioEl.muted = false; });
+        }
+      }
+      this._timers.push(setTimeout(() => {
+        if (this._runId !== myRunId || this._paused) return;
+        this._playCue(myRunId, 0);
+      }, preDelayMs));
+    } else {
+      this._playCue(myRunId, 0);
+    }
     return myRunId;
   }
 
-  // Called when user taps "点击播放讲解" if browser blocked autoplay before any gesture
   retryBlockedPlay() {
     if (!this._active || !this._seq || this._mode !== 'blocked') return;
     const myRunId = this._runId;
@@ -242,7 +298,6 @@ class NarrationSyncController {
     this._playCueAudio(myRunId, idx, true);
   }
 
-  // Immediate graceful switch to synced visual+caption mode if user wants to continue without waiting for slow network
   skipToVisualFallback() {
     if (!this._active || !this._seq) return;
     const myRunId = this._runId;
@@ -278,7 +333,6 @@ class NarrationSyncController {
     this._emitState(idx, this._mode === 'fallback' ? '网络较慢，已自动切换为图文同步讲解' : '');
     cue.onEnter?.({ cueIdx: idx, reducedMotion: prefersReducedMotion() });
 
-    // If offline according to browser, immediately use smooth visual+caption mode without wasting 3s!
     const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
     const hasBlob = Boolean(cue.audioUrl && this._blobCache.has(cue.audioUrl));
     const useAudio = Boolean(
@@ -313,18 +367,29 @@ class NarrationSyncController {
     el.muted = false;
     const cachedBlob = this._blobCache.get(cue.audioUrl);
     el.src = cachedBlob || cue.audioUrl;
-    try { el.currentTime = 0; } catch {}
+    // Flush previous track buffer cleanly on iOS Safari / WeChat WKWebView so playback ALWAYS starts at exact sample 0!
+    try {
+      el.load();
+      el.currentTime = 0;
+    } catch {}
+
+    el.onloadedmetadata = () => {
+      if (this._runId !== myRunId) return;
+      if (el.currentTime > 0.06) {
+        try { el.currentTime = 0; } catch {}
+      }
+    };
 
     let settled = false;
 
-    // Fast 3.0s initial load watchdog: poor network will NEVER freeze the lesson!
+    // 4.5s initial load watchdog (balanced for mobile Wi-Fi/4G to avoid false fallbacks while preventing freezes)
     const loadWatchdog = setTimeout(() => {
       if (this._runId !== myRunId || settled || this._paused) return;
       if (el.paused || el.currentTime === 0) {
         settled = true;
         this._handoffFromAudioToFallback(myRunId, idx, 0);
       }
-    }, 3000);
+    }, 4500);
     this._timers.push(loadWatchdog);
 
     el.onplaying = () => {
@@ -407,8 +472,7 @@ class NarrationSyncController {
       if (curSec > lastTimeSec + 0.01) {
         lastTimeSec = curSec;
         lastProgressMs = now;
-      } else if (!el.ended && now - lastProgressMs > 3500) {
-        // Mid-playback network stall (>3.5s frozen): seamlessly hand off from curSec to visual animation mode!
+      } else if (!el.ended && now - lastProgressMs > 3800) {
         this._rafId = null;
         this._handoffFromAudioToFallback(myRunId, this._cueIdx, curSec);
         return;

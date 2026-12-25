@@ -1,8 +1,8 @@
 // Shared Unit 4 (《尺规作图》) V2.2 UI, Guidance Bubbles, Breathing Targets & 60fps Rigid-Body Animations
 // Used across u5-l3-dengchang.js, u5-l4-lucheng.js, u5-l5-sanjiao.js to guarantee uniform UX with u5-l1 & u5-l2.
 
-import { buildRealisticCompassInnerSVG } from './compass-ruler.js?v=211';
-import { stopAnimState } from './lesson-kit.js?v=211';
+import { buildRealisticCompassInnerSVG } from './compass-ruler.js?v=212';
+import { stopAnimState } from './lesson-kit.js?v=212';
 
 // SVG arc path helper (angles in degrees, standard SVG y-down clockwise)
 export function svgArc(cx, cy, r, sDeg, eDeg) {

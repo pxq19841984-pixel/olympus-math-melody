@@ -2,22 +2,22 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=211';
-import { createLessonSession } from '../lesson-session.js?v=211';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=211';
-import { keypad } from '../keypad.js?v=211';
+import { audio } from '../audio.js?v=212';
+import { createLessonSession } from '../lesson-session.js?v=212';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=212';
+import { keypad } from '../keypad.js?v=212';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=211';
-import { renderCanvasTip } from '../u4-ui.js?v=211';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=211';
-import { narrationSync } from '../narration-sync.js?v=211';
-import { mountLessonOutro } from '../lesson-outro.js?v=211';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=211';
+} from '../lesson-kit.js?v=212';
+import { renderCanvasTip } from '../u4-ui.js?v=212';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=212';
+import { narrationSync } from '../narration-sync.js?v=212';
+import { mountLessonOutro } from '../lesson-outro.js?v=212';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=212';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识组(3子题) + 3 做练习
 const SCHEMA_VER = 1;
@@ -334,9 +334,9 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
   let outroCtrl = null;
   let replayFn = null;
 
-  // Proactively preload ALL active consolidated t07-l1 MP3s into RAM + SW cache for instant offline playback!
+  // Staggered background preload (strict concurrency=2) so active step's MP3 is NEVER clogged by 20 future files!
   if (state.soundEnabled) {
-    narrationSync.preload([
+    narrationSync.preloadBackground([
       'ex1_st1', 'ex1_left_full', 'ex1_st4', 'ex1_st5', 'ex1_st6', 'ex1_st7',
       'ex2_wrong_a', 'ex2_right_b',
       'ex3_enter', 'ex3_p1', 'ex3_p2', 'ex3_p3', 'ex3_err_den', 'ex3_err_num', 'ex3_verify_all',
@@ -752,6 +752,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     narrationSync.run({
       cues,
       soundEnabled: Boolean(state.soundEnabled),
+      // Give 260ms breathing room after audio.correct() chime on first check so iOS CoreAudio never ducks/clips the first 2 characters!
+      preDelayMs: isReplay ? 0 : 260,
       onStateChange: ({ mode, cue, notice }) => {
         const prevMode = local.narrationMode;
         local.narrationMode = mode;
@@ -856,8 +858,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     if (state.soundEnabled) {
       narrationSync.preload([
         T07_L1_AUDIO.ex1_st1?.url,
-        T07_L1_AUDIO.ex1_st2?.url,
-        T07_L1_AUDIO.ex1_st3?.url,
+        T07_L1_AUDIO.ex1_left_full?.url,
         T07_L1_AUDIO.ex1_st4?.url,
         T07_L1_AUDIO.ex1_st5?.url,
         T07_L1_AUDIO.ex1_st6?.url,
@@ -890,7 +891,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       ? (parsePosInt(local.ex1Den) === 4 ? 'is-correct' : 'is-wrong')
       : (local.activeBlankKey === 'ex1Den' ? 'is-active' : (denPulse ? 'is-den-pulse' : ''));
 
-    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+    const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
     const voicePillInner = local.narrationMode === 'playing'
       ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
       : (local.narrationMode === 'blocked'
@@ -1209,7 +1210,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     }
 
     const showVoiceBar = locked || local.ex2WrongAnim || local.narrationMode === 'playing' || local.narrationMode === 'blocked';
-    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+    const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
     const voicePillInner = local.narrationMode === 'playing'
       ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
       : (local.narrationMode === 'blocked'
@@ -1735,12 +1736,13 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const vStage = local.ex3VerifyAnimStage || 0;
     const busy = Boolean(local.ex3TeachingAnim || (local.narrationActive && local.narrationMode !== 'blocked'));
 
-    // Preload Step 2 MP3s into RAM for zero-gap playback
+    // Preload Step 2 active consolidated MP3s into RAM for 0ms start!
     if (state.soundEnabled) {
       narrationSync.preload([
-        'ex3_enter', 'ex3_p1', 'ex3_p2', 'ex3_p3',
-        'ex3_err_den', 'ex3_err_num',
-        'ex3_ok_den', 'ex3_ok_num', 'ex3_ok_unit', 'ex3_bonus_1', 'ex3_bonus_2'
+        'ex3_enter', 'ex3_p1', 'ex3_p2', 'ex3_p3', 'ex3_verify_all'
+      ].map((k) => T07_L1_AUDIO[k]?.url));
+      narrationSync.preloadBackground([
+        'ex3_err_den', 'ex3_err_num'
       ].map((k) => T07_L1_AUDIO[k]?.url));
     }
 
@@ -1753,7 +1755,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const tipXPcts = ['24%', '41.5%', '58.5%'];
     const showTip = activePaneIdx >= 0 && activePaneIdx <= 2 && !busy;
 
-    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+    const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
     const voicePillInner = local.narrationMode === 'playing'
       ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
       : (local.narrationMode === 'blocked'
@@ -2239,8 +2241,10 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
 
     if (state.soundEnabled) {
       narrationSync.preload([
-        'ex4_enter', 'ex4_paused', 'ex4_err_den', 'ex4_err_num',
-        'ex4_ok_1', 'ex4_ok_2', 'ex4_ok_3', 'ex4_ok_4', 'ex4_ok_5', 'ex4_ok_6'
+        'ex4_enter', 'ex4_paused', 'ex4_ok_full'
+      ].map((k) => T07_L1_AUDIO[k]?.url));
+      narrationSync.preloadBackground([
+        'ex4_err_den', 'ex4_err_num'
       ].map((k) => T07_L1_AUDIO[k]?.url));
     }
 
@@ -2250,7 +2254,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const showCompareWin = locked && vStage >= 3;
     const showRelationPill = locked && vStage >= 5;
 
-    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+    const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
     const voicePillInner = local.narrationMode === 'playing'
       ? '<span class="intro-eq-bars" aria-hidden="true"><i></i><i></i><i></i></span><span>正在解说</span>'
       : (local.narrationMode === 'blocked'
@@ -2709,11 +2713,11 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const pick = local.knPicks[sub] || '';
     const vStage = local.knVerifyAnimStage || 0;
 
-    // Preload cues for current sub-question
+    // Preload consolidated cues for current sub-question into RAM for 0ms start!
     if (state.soundEnabled) {
       const preloadIds = sub === 0
-        ? ['kn1_1', 'kn1_2', 'kn1_3', 'kn1_4']
-        : (sub === 1 ? ['kn2_1', 'kn2_2', 'kn2_3', 'kn2_4', 'kn2_5'] : ['kn3']);
+        ? ['kn0_full', 'kn1_2']
+        : (sub === 1 ? ['kn1_full', 'kn1_wrong_full'] : ['kn3']);
       narrationSync.preload(preloadIds.map((k) => T07_L1_AUDIO[k]?.url));
     }
 
@@ -2744,7 +2748,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
           ? '<span>图示讲解中</span>'
           : '<span>↺ 重听</span>'));
-    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+    const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
     // Compact fixed-height top-left status chip (hide duplicate subTitle pill before check!)
     const showMiniBar = locked || Boolean(local.feedback) || showVoicePill;
@@ -2907,9 +2911,6 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     mainEl.innerHTML = `
       <div class="f1-kn-badge-row">
         <span class="f1-kn-pill">${spec.subTitle}</span>
-        <div class="f1-kn-dots" aria-label="理知识进度 ${sub + 1}/3">
-          ${[0, 1, 2].map((d) => `<span class="f1-kn-dot ${d < sub || local.knDone[d] ? 'is-done' : (d === sub ? 'is-cur' : '')}"></span>`).join('')}
-        </div>
       </div>
 
       <h1 class="duo-prompt-stem">${spec.stem}</h1>
@@ -3285,9 +3286,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     const doneFinal = locked && !local.narrationActive && Boolean(local.explained[stepKey]);
 
     if (state.soundEnabled) {
-      narrationSync.preload([
-        'pr1_v1', 'pr1_v2a', 'pr1_v2b', 'pr1_v2c', 'pr1_v2d', 'pr1_v3', 'pr1_v4'
-      ].map((k) => T07_L1_AUDIO[k]?.url));
+      narrationSync.preload([T07_L1_AUDIO.pr1_full?.url]);
     }
 
     // Equilateral triangle geometry in viewBox 0 0 96 96: side=84, h=72.75
@@ -3334,7 +3333,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
           ? '<span>图示讲解中</span>'
           : '<span>↺ 重听</span>'));
-    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+    const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
     const statusChipHtml = locked
       ? `<span class="f1-ok-chip">✓ 回答正确！</span>`
@@ -3775,7 +3774,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
           ? '<span>图示讲解中</span>'
           : '<span>↺ 重听</span>'));
-    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+    const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
     const statusChipHtml = locked
       ? `<span class="f1-ok-chip">✓ 回答正确！</span>`
@@ -4026,7 +4025,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         : ((local.narrationMode === 'silent' || local.narrationMode === 'fallback')
           ? '<span>图示讲解中</span>'
           : '<span>↺ 重听</span>'));
-    const showSilentFallback = (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
+    const showSilentFallback = locked && (local.narrationMode === 'silent' || local.narrationMode === 'fallback') && Boolean(local.narrationSubtitle);
 
     const statusChipHtml = locked
       ? `<span class="f1-ok-chip">✓ 回答正确！</span>`

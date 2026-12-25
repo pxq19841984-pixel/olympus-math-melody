@@ -10704,11 +10704,22 @@ body.keypad-is-open .duo-main {
   padding-top: 2px;
 }
 
-.f1-ex3-tip {
+@keyframes f1TipFloatCentered {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, -5px); }
+}
+
+@keyframes f1TipFloatLeft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.f1-ex3-tip,
+.f1-ex3-tip.f1-fade-in {
   position: absolute;
-  top: 0;
+  top: 2px;
   left: var(--tip-x, 26%);
-  transform: translateX(-50%);
+  transform: translate(-50%, 0);
   z-index: 4;
   background: #FFF9E6;
   border: 1.5px solid #D4A13B;
@@ -10722,6 +10733,7 @@ body.keypad-is-open .duo-main {
   box-shadow: 0 3px 10px rgba(140, 95, 20, 0.14);
   pointer-events: none;
   transition: left 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  animation: f1FadeIn 0.3s ease-out both, f1TipFloatCentered 1.35s ease-in-out 0.3s infinite;
 }
 
 .f1-ex3-tip::after {
@@ -10929,9 +10941,10 @@ body.keypad-is-open .duo-main {
   padding-top: 26px;
 }
 
-.f1-ex4-tip {
+.f1-ex4-tip,
+.f1-ex4-tip.f1-fade-in {
   position: absolute;
-  top: 0;
+  top: 2px;
   left: 16px;
   z-index: 4;
   background: #FFF9E6;
@@ -10945,6 +10958,7 @@ body.keypad-is-open .duo-main {
   white-space: nowrap;
   box-shadow: 0 3px 10px rgba(140, 95, 20, 0.14);
   pointer-events: none;
+  animation: f1FadeIn 0.3s ease-out both, f1TipFloatLeft 1.35s ease-in-out 0.3s infinite;
 }
 
 .f1-ex4-tip::after {
@@ -11012,8 +11026,9 @@ body.keypad-is-open .duo-main {
 .f1-kn-badge-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  margin-top: 8px;
+  margin-bottom: 2px;
 }
 
 .f1-kn-pill {
@@ -11828,11 +11843,12 @@ body.keypad-is-open .duo-main {
   box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
 }
 
-.f1-pr2-tip {
+.f1-pr2-tip,
+.f1-pr2-tip.f1-fade-in {
   position: absolute;
   top: 10px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, 0);
   z-index: 4;
   background: rgba(255, 249, 230, 0.96);
   border: 1.4px solid #D4A13B;
@@ -11844,6 +11860,7 @@ body.keypad-is-open .duo-main {
   white-space: nowrap;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
   pointer-events: none;
+  animation: f1FadeIn 0.3s ease-out both, f1TipFloatCentered 1.35s ease-in-out 0.3s infinite;
 }
 
 .f1-pr2-sector {
