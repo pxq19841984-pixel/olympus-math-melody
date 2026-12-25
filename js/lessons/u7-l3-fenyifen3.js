@@ -3,21 +3,21 @@
 // Structure: 4 学例题 + 1 理知识 + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白（串联三节课） -> Victory
 // Visual Standard: Olympus Editorial Illustration (js/editorial-art.js)
 
-import { audio } from '../audio.js?v=229';
-import { createLessonSession } from '../lesson-session.js?v=229';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=229';
-import { keypad } from '../keypad.js?v=229';
+import { audio } from '../audio.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=230';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
+import { keypad } from '../keypad.js?v=230';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=229';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=229';
-import { narrationSync } from '../narration-sync.js?v=229';
-import { mountFraction3Outro } from '../lesson-outro.js?v=229';
-import { T07_L3_AUDIO } from '../t07-l3-audio-manifest.js?v=229';
+} from '../lesson-kit.js?v=230';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
+import { narrationSync } from '../narration-sync.js?v=230';
+import { mountFraction3Outro } from '../lesson-outro.js?v=230';
+import { T07_L3_AUDIO } from '../t07-l3-audio-manifest.js?v=230';
 import {
   renderEditorialGemSVG,
   renderEditorialButterflySVG,
@@ -26,7 +26,7 @@ import {
   renderEditorialExplorerSVG,
   renderEditorial3DPrinterSVG,
   renderEditorialRobotPartSVG
-} from '../editorial-art.js?v=229';
+} from '../editorial-art.js?v=230';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -216,9 +216,9 @@ function renderInlineFrac(n, d) {
   return `<span class="f1-frac f1-frac-sm" aria-label="${d}分之${n}"><span class="f1-frac-num num-font">${n}</span><span class="f1-frac-bar"></span><span class="f1-frac-den num-font">${d}</span></span>`;
 }
 
-function renderStackedBlank({ numKey, denKey, numVal, denVal, activeKey, locked, label = '', compact = false }) {
-  const numCls = activeKey === numKey ? 'is-active' : '';
-  const denCls = activeKey === denKey ? 'is-active' : '';
+function renderStackedBlank({ numKey, denKey, numVal, denVal, activeKey, locked, label = '', compact = false, pulseKey = null }) {
+  const numCls = activeKey === numKey ? 'is-active' : (pulseKey === numKey ? 'is-frac-pulse' : '');
+  const denCls = activeKey === denKey ? 'is-active' : (pulseKey === denKey ? 'is-frac-pulse' : '');
   return `
     <div class="f2-dual-frac-col">
       ${label ? `<span class="f2-dual-frac-lbl">${label}</span>` : ''}
@@ -231,8 +231,8 @@ function renderStackedBlank({ numKey, denKey, numVal, denVal, activeKey, locked,
   `;
 }
 
-function renderSingleIntBlank({ key, val, activeKey, locked, prefix = '', suffix = '' }) {
-  const cls = `f2-int-box ${activeKey === key ? 'is-active' : ''} ${val ? 'is-filled' : ''}`;
+function renderSingleIntBlank({ key, val, activeKey, locked, prefix = '', suffix = '', pulseKey = null }) {
+  const cls = `f2-int-box ${activeKey === key ? 'is-active' : (pulseKey === key ? 'is-frac-pulse' : '')} ${val ? 'is-filled' : ''}`;
   return `
     <div class="f2-int-row">
       ${prefix ? `<span class="f2-int-txt">${prefix}</span>` : ''}
@@ -487,7 +487,8 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
   }
 
   function openKeypadForBlank(blankKey) {
-    if (local.feedback?.ok || local.narrationActive) return;
+    // NEVER block opening the keypad during enter narration — only block after answering correctly!
+    if (local.feedback?.ok) return;
     local.activeBlankKey = blankKey;
     const blanks = getStepBlanks(local.step);
     const pairMap = {
@@ -535,6 +536,14 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
     preloadStepAudio(stepIdx);
     if (!isReplay && local.enteredSteps[stepIdx]) return;
     local.enteredSteps[stepIdx] = true;
+
+    // Step 1 (EX2 宝石鉴定师): question stem is self-explanatory — do NOT auto-play voice on entry (still allow manual replay & post-answer explanation!)
+    if (stepIdx === 1 && !isReplay) {
+      local.narrationActive = false;
+      local.narrationMode = 'ended';
+      refreshVoiceHeaderOnly();
+      return;
+    }
 
     if (stepIdx === 0) {
       runVoiceSequence([cueObj(local.ex1Cut ? 'ex1_cut' : 'ex1_enter')], { preDelayMs: 0 });
@@ -913,8 +922,16 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
     `;
   }
 
+  function getPulseBlankKey(step) {
+    if (local.feedback?.ok || local.activeBlankKey) return null;
+    if (step === 2 && !local.ex3FlownIn) return null;
+    const blanks = getStepBlanks(step);
+    return blanks.find((k) => !local[k]) || null;
+  }
+
   function renderStepBody(step) {
     const locked = Boolean(local.feedback?.ok);
+    const pulseKey = getPulseBlankKey(step);
 
     if (step === 0) {
       const choices = [
@@ -963,7 +980,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
             ${GEMS_SPEC.map((g, idx) => `
               <div class="f3-gem-cell ${g.color === 'blue' ? 'is-blue' : 'is-gold'} ${idx < local.ex2CountLit ? 'is-counted' : ''}">
                 ${renderEditorialGemSVG({ color: g.color, scale: g.scale, size: 52 })}
-                ${(idx === 0 || idx === 3) ? `<span class="f3-gem-unit-badge">1颗</span>` : ''}
+                ${g.color === 'blue' ? `<span class="f3-gem-unit-badge">1颗</span>` : ''}
               </div>
             `).join('')}
           </div>
@@ -973,7 +990,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
           ${renderStackedBlank({
             numKey: 'ex2Num', denKey: 'ex2Den',
             numVal: local.ex2Num, denVal: local.ex2Den,
-            activeKey: local.activeBlankKey, locked,
+            activeKey: local.activeBlankKey, locked, pulseKey,
             label: '蓝色宝石占总颗数的'
           })}
         </section>
@@ -1015,7 +1032,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
           ${renderStackedBlank({
             numKey: 'ex3Num', denKey: 'ex3Den',
             numVal: local.ex3Num, denVal: local.ex3Den,
-            activeKey: local.activeBlankKey, locked,
+            activeKey: local.activeBlankKey, locked, pulseKey,
             label: '现在蓝色蝴蝶占'
           })}
         </section>
@@ -1045,7 +1062,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
         <section class="f2-answer-card">
           ${renderSingleIntBlank({
             key: 'ex4Ans', val: local.ex4Ans,
-            activeKey: local.activeBlankKey, locked,
+            activeKey: local.activeBlankKey, locked, pulseKey,
             prefix: '要带走', suffix: '瓶'
           })}
         </section>
@@ -1100,14 +1117,14 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
           ${renderStackedBlank({
             numKey: 'pr1HatNum', denKey: 'pr1HatDen',
             numVal: local.pr1HatNum, denVal: local.pr1HatDen,
-            activeKey: local.activeBlankKey, locked,
+            activeKey: local.activeBlankKey, locked, pulseKey,
             label: '戴帽子', compact: true
           })}
           <div class="f2-dual-frac-sep" aria-hidden="true"></div>
           ${renderStackedBlank({
             numKey: 'pr1PackNum', denKey: 'pr1PackDen',
             numVal: local.pr1PackNum, denVal: local.pr1PackDen,
-            activeKey: local.activeBlankKey, locked,
+            activeKey: local.activeBlankKey, locked, pulseKey,
             label: '背背包', compact: true
           })}
         </section>
@@ -1133,14 +1150,14 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
           ${renderStackedBlank({
             numKey: 'pr2BotNum', denKey: 'pr2BotDen',
             numVal: local.pr2BotNum, denVal: local.pr2BotDen,
-            activeKey: local.activeBlankKey, locked,
+            activeKey: local.activeBlankKey, locked, pulseKey,
             label: '占全部塑料瓶', compact: true
           })}
           <div class="f2-dual-frac-sep" aria-hidden="true"></div>
           ${renderStackedBlank({
             numKey: 'pr2AllNum', denKey: 'pr2AllDen',
             numVal: local.pr2AllNum, denVal: local.pr2AllDen,
-            activeKey: local.activeBlankKey, locked,
+            activeKey: local.activeBlankKey, locked, pulseKey,
             label: '占全部回收物', compact: true
           })}
         </section>
@@ -1182,7 +1199,7 @@ export function mountUnit7Lesson3Fenyifen3(container, { state, onBack, onComplet
       <section class="f2-answer-card">
         ${renderSingleIntBlank({
           key: 'pr3Ans', val: local.pr3Ans,
-          activeKey: local.activeBlankKey, locked,
+          activeKey: local.activeBlankKey, locked, pulseKey,
           prefix: '一共需要打印', suffix: '个零件'
         })}
       </section>

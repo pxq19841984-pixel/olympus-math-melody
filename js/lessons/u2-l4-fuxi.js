@@ -2,9 +2,9 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=229';
-import { createLessonSession } from '../lesson-session.js?v=229';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=229';
+import { audio } from '../audio.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=230';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
 
 const TOTAL_STEPS = 9;
 
@@ -573,19 +573,14 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
   /* ========================================================================
      STEP 2 (index 1): 巩固应用 1 · 雅典娜三色彩铅叠圈（100% 还原课本 p.24 第 1 题）
      ======================================================================== */
-  function renderMiniPencilSVG(bodyColor, darkColor) {
+  function renderMiniPencilSVG(bodyColor) {
     return `
       <svg viewBox="0 0 18 18" width="14" height="14" aria-hidden="true" style="display:block;">
         <g transform="rotate(42 9 9)">
-          <!-- Eraser cap -->
-          <rect x="6.5" y="1.4" width="5" height="2.4" rx="1" fill="#F2D7A8" stroke="${darkColor}" stroke-width="0.7"/>
-          <!-- Colored pencil barrel -->
-          <rect x="6.5" y="3.8" width="5" height="8.6" fill="${bodyColor}" stroke="${darkColor}" stroke-width="0.7"/>
-          <line x1="8.3" y1="4.2" x2="8.3" y2="12" stroke="rgba(255,255,255,0.45)" stroke-width="0.9"/>
-          <!-- Wood cone tip -->
-          <polygon points="6.5,12.4 11.5,12.4 9,16.8" fill="#F6DFB7" stroke="${darkColor}" stroke-width="0.7" stroke-linejoin="round"/>
-          <!-- Colored lead point -->
-          <polygon points="8.1,15.1 9.9,15.1 9,16.8" fill="${bodyColor}"/>
+          <rect x="6.5" y="1.4" width="5" height="2.4" rx="1" fill="#E46B4D"/>
+          <rect x="6.5" y="3.8" width="5" height="8.6" fill="${bodyColor}"/>
+          <polygon points="6.5,12.4 11.5,12.4 9,16.8" fill="#E5B477"/>
+          <polygon points="8.1,15.1 9.9,15.1 9,16.8" fill="#26374E"/>
         </g>
       </svg>
     `;
@@ -654,9 +649,9 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
                   <span class="duo-geo-num">${s.num}</span>
                   ${ringCount > 0 ? `
                     <span class="duo-pen-badges" aria-label="已用${ringCount}支彩笔圈出">
-                      ${hasB ? renderMiniPencilSVG('#2466AD', '#143D6B') : ''}
-                      ${hasY ? renderMiniPencilSVG('#D69324', '#86580E') : ''}
-                      ${hasG ? renderMiniPencilSVG('#2B875A', '#175235') : ''}
+                      ${hasB ? renderMiniPencilSVG('#5996C9') : ''}
+                      ${hasY ? renderMiniPencilSVG('#F1BD49') : ''}
+                      ${hasG ? renderMiniPencilSVG('#27966D') : ''}
                     </span>
                   ` : ''}
                   <svg viewBox="0 0 120 82" width="94" height="64" aria-hidden="true">
@@ -1134,29 +1129,28 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
               <g class="duo-rider-bob">
                 <g transform="scale(${riderDir}, 1)">
                   <!-- Soft ground shadow -->
-                  <ellipse cx="0" cy="11" rx="17" ry="3.2" fill="rgba(26,43,69,0.16)"/>
+                  <ellipse cx="0" cy="11" rx="17" ry="3" fill="#E5B477" opacity="0.32"/>
                   <!-- Speed wind trails behind scooter -->
-                  <line x1="-25" y1="-2" x2="-19" y2="-2" stroke="#89B4DE" stroke-width="1.5" stroke-linecap="round"/>
-                  <line x1="-28" y1="3" x2="-20" y2="3" stroke="#C8A25A" stroke-width="1.4" stroke-linecap="round"/>
+                  <line x1="-25" y1="-2" x2="-19" y2="-2" stroke="#5996C9" stroke-width="1.5" stroke-linecap="round"/>
+                  <line x1="-28" y1="3" x2="-20" y2="3" stroke="#F1BD49" stroke-width="1.4" stroke-linecap="round"/>
                   <!-- Rear & Front Wheels -->
                   <circle cx="-10" cy="7.5" r="4.5" fill="#26374E"/>
-                  <circle cx="-10" cy="7.5" r="1.8" fill="#E8DFCE"/>
+                  <circle cx="-10" cy="7.5" r="1.8" fill="#FAF1DD"/>
                   <circle cx="11" cy="7.5" r="4.5" fill="#26374E"/>
-                  <circle cx="11" cy="7.5" r="1.8" fill="#E8DFCE"/>
-                  <!-- Scooter Body Frame (Aegean Blue) -->
+                  <circle cx="11" cy="7.5" r="1.8" fill="#FAF1DD"/>
+                  <!-- Scooter Body Frame (Sky Blue #5996C9) -->
                   <path d="M-12,6 L-4,6 L4,6 L9,-4 L13,-4 L11,7" fill="none" stroke="#5996C9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M-13,4 Q-6,1 2,5 L10,5" fill="#2A6FB0"/>
-                  <!-- Front Headlight glow -->
-                  <circle cx="13.5" cy="-3" r="2.2" fill="#FFE082"/>
-                  <!-- Golden Insulated Delivery Box on rear rack! -->
-                  <rect x="-17" y="-9.5" width="12" height="11" rx="2.4" fill="#DFA236" stroke="#8C5E14" stroke-width="1.1"/>
-                  <line x1="-17" y1="-5" x2="-5" y2="-5" stroke="#FFF4CE" stroke-width="1.2"/>
-                  <!-- Rider Torso (Aegean Blue Jacket) & Arms holding handlebars -->
-                  <path d="M-2,2 L1,-7 L6,-6 L4,3 Z" fill="#1A4575"/>
-                  <line x1="3" y1="-5" x2="10" y2="-5" stroke="#1A4575" stroke-width="2.2" stroke-linecap="round"/>
-                  <!-- Rider Head + Warm Golden Helmet + Visor -->
-                  <circle cx="3" cy="-12.5" r="4.6" fill="#FFE0C2"/>
-                  <path d="M-1.8,-13 A5,5 0 0 1 8,-13 Z" fill="#E0A132" stroke="#8C5E14" stroke-width="0.9"/>
+                  <path d="M-13,4 Q-6,1 2,5 L10,5" fill="#5996C9"/>
+                  <circle cx="13.5" cy="-3" r="2.2" fill="#F1BD49"/>
+                  <!-- Warm Gold Delivery Box on rear rack -->
+                  <rect x="-17" y="-9.5" width="12" height="11" rx="2.6" fill="#F1BD49"/>
+                  <line x1="-17" y1="-5" x2="-5" y2="-5" stroke="#FAF1DD" stroke-width="1.3"/>
+                  <!-- Rider Torso (Ink Navy Jacket) -->
+                  <path d="M-2,2 L1,-7 L6,-6 L4,3 Z" fill="#26374E"/>
+                  <line x1="3" y1="-5" x2="10" y2="-5" stroke="#26374E" stroke-width="2.2" stroke-linecap="round"/>
+                  <!-- Rider Head + Warm Gold Helmet -->
+                  <circle cx="3" cy="-12.5" r="4.6" fill="#F6C9A5"/>
+                  <path d="M-1.8,-13 A5,5 0 0 1 8,-13 Z" fill="#F1BD49"/>
                   <line x1="5.5" y1="-13" x2="9.2" y2="-13" stroke="#26374E" stroke-width="1.4" stroke-linecap="round"/>
                 </g>
               </g>
@@ -1731,7 +1725,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 40 : 30;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=229');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=230');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

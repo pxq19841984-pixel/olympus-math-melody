@@ -332,7 +332,7 @@
         <button class="tab-btn" data-filter="u6l12" type="button">分一分（一/二）</button>
         <button class="tab-btn" data-filter="prior" type="button">前序 U1–U5</button>
         <button class="size-btn" id="btn-size-toggle" type="button">切换大图</button>
-        <a class="back-link" href="./index.html?v=229">返回课程首页 →</a>
+        <a class="back-link" href="./index.html?v=230">返回课程首页 →</a>
       </div>
     </div>
   </header>
@@ -357,8 +357,27 @@
       renderEditorialTreeSVG,
       renderEditorialWindowSVG,
       renderEditorialChocolateSVG,
-      renderEditorialRulerAndCompassSVG
-    } from './js/editorial-art.js?v=229';
+      renderEditorialRulerAndCompassSVG,
+      renderEditorialBearToySVG,
+      renderEditorialDinoToySVG,
+      renderEditorialPlaneToySVG,
+      renderEditorialMelodyAvatarSVG,
+      renderEditorialLeleAvatarSVG,
+      renderEditorialNotebookSVG,
+      renderEditorialDictionarySVG,
+      renderEditorialEncyclopediaSVG,
+      renderEditorialMilkTinSVG,
+      renderEditorialBiscuitPackSVG,
+      renderEditorialGiftBoxSVG,
+      renderEditorialBanknoteSVG,
+      renderEditorialChameleonGroup,
+      renderEditorialMosquitoGroup,
+      renderEditorialSprinklerGroup,
+      renderEditorialFlowerGroup,
+      renderEditorialWoodStampGroup,
+      renderEditorialPuppyGroup,
+      renderEditorialSolarCellGroup
+    } from './js/editorial-art.js?v=230';
 
     const PALETTE_LIST = [
       { name: '森林绿', hex: EDITORIAL_PALETTE.forestGreen },
@@ -617,6 +636,78 @@
               </svg>
             </div>
             <p class="art-note">全单元三角形、平行四边形与梯形已统一收口至晴空蓝 / 森林绿 / 暖金黄 + 墨青蓝边线。</p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">第一单元 · 玩具商店（去 Emoji）</span><span class="art-tag">U1L1 玩具</span></div>
+            <div class="art-stage">
+              ${renderEditorialBearToySVG({ size: 54 })}
+              ${renderEditorialDinoToySVG({ size: 54 })}
+              ${renderEditorialPlaneToySVG({ size: 54 })}
+            </div>
+            <p class="art-note">小熊、恐龙、玩具飞机全部替换为纯平 8 色绘本 SVG，彻底告别系统 Emoji。</p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">常驻角色母版 · Melody 与 乐乐</span><span class="art-tag">U3L4 固定形象</span></div>
+            <div class="art-stage" style="gap:18px;">
+              ${renderEditorialMelodyAvatarSVG({ size: 74 })}
+              ${renderEditorialLeleAvatarSVG({ size: 74 })}
+            </div>
+            <p class="art-note">沿用登山探险队自然绘本比例与豆豆眼风格，建立全站固定主角形象。</p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">第三单元 · 书店三件套</span><span class="art-tag">U3L1 书籍</span></div>
+            <div class="art-stage" style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
+              ${renderEditorialNotebookSVG({ width: 88 })}
+              ${renderEditorialDictionarySVG({ width: 88 })}
+              ${renderEditorialEncyclopediaSVG({ width: 88 })}
+            </div>
+            <p class="art-note">练习本、字典、百科全书去除旧式 3D 透视重描边与投影，统一为纯平绘本装帧。</p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">第三单元 · 超市礼盒与货币</span><span class="art-tag">U3L1 & U3L2</span></div>
+            <div class="art-stage" style="flex-direction:column;gap:6px;">
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%;">
+                ${renderEditorialMilkTinSVG({ width: 82 })}
+                ${renderEditorialBiscuitPackSVG({ width: 82 })}
+                ${renderEditorialGiftBoxSVG({ width: 82 })}
+              </div>
+              <div style="display:flex;gap:8px;justify-content:center;">
+                ${renderEditorialBanknoteSVG({ currency: 'rmb' })}
+                ${renderEditorialBanknoteSVG({ currency: 'usd' })}
+              </div>
+            </div>
+            <p class="art-note">奶粉罐、饼干袋、礼盒、人民币与美元纸币全部统一为纯平 8 色板。</p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">第四单元 · 变色龙、蚊子、喷头与花朵</span><span class="art-tag">U5L2 捕食范围</span></div>
+            <div class="art-stage">
+              <svg viewBox="0 0 240 116" width="224" height="108" role="img" aria-label="变色龙、蚊子、喷头与花朵母版展示">
+                ${renderEditorialChameleonGroup({ mouthX: 72, mouthY: 42, scale: 1.0, label: '变色龙' })}
+                ${renderEditorialMosquitoGroup({ x: 118, y: 36, label: '蚊子', dx: 24, dy: 4 })}
+                ${renderEditorialSprinklerGroup({ x: 168, y: 74 })}
+                ${renderEditorialFlowerGroup({ x: 214, y: 84, label: '花', dx: 14, dy: 3 })}
+              </svg>
+            </div>
+            <p class="art-note">变色龙纯平森林绿 + 暖金背点；蚊子具备清晰身体、双翅与 4 条细腿，保留精确几何锚点。</p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">第五单元 · 木质印章、小狗与太阳能板</span><span class="art-tag">U6L1 面积</span></div>
+            <div class="art-stage">
+              <svg viewBox="0 0 246 112" width="230" height="104" role="img" aria-label="甲乙木质印章、宠物小狗与太阳能板">
+                ${renderEditorialWoodStampGroup({ cx: 46, cy: 62, type: 'circle', label: '甲' })}
+                ${renderEditorialWoodStampGroup({ cx: 126, cy: 62, type: 'square', label: '乙' })}
+                ${renderEditorialPuppyGroup({ cx: 196, cy: 42, scale: 1.55 })}
+                ${renderEditorialSolarCellGroup({ x: 184, y: 66, u: 30, glint: false })}
+                ${renderEditorialSolarCellGroup({ x: 214, y: 66, u: 30, glint: false })}
+              </svg>
+            </div>
+            <p class="art-note">甲/乙印章改为麦芽木色 + 珊瑚橙/晴空蓝橡胶垫，小狗与太阳能板同步纯平统一。</p>
           </article>
 
           <article class="art-card">

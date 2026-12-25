@@ -2,10 +2,18 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=229';
-import { createLessonSession } from '../lesson-session.js?v=229';
-import { keypad } from '../keypad.js?v=229';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=229';
+import { audio } from '../audio.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=230';
+import { keypad } from '../keypad.js?v=230';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
+import {
+  renderEditorialNotebookSVG,
+  renderEditorialDictionarySVG,
+  renderEditorialEncyclopediaSVG,
+  renderEditorialMilkTinSVG,
+  renderEditorialBiscuitPackSVG,
+  renderEditorialGiftBoxSVG
+} from '../editorial-art.js?v=230';
 
 const TOTAL_STEPS = 8;
 
@@ -39,69 +47,30 @@ const SUMMARY_ANS_TEXT = ['相等', '替换', '相等', '平衡'];
 // Realistic 3/4-perspective 3D Hexagonal Dumbbell SVG (2 kg blue vs 1 kg pink; inner <g> pop-safe)
 // Proper painter's order: 1) back bell w/ 3D depth -> 2) shaded cylindrical handle -> 3) front bell w/ 3D prism & weight text
 function svgDumbbell(x, y, kg, attrs = '', pop = false) {
-  if (kg === 2) {
-    return `
-      <g transform="translate(${x},${y})" ${attrs}>
-        <g${pop ? ' class="duo-pan-pop"' : ''}>
-          <rect x="-2" y="-2" width="52" height="30" fill="transparent"/>
-          <!-- Contact shadow on pan -->
-          <ellipse cx="24" cy="25.5" rx="22" ry="2.6" fill="rgba(22,38,60,0.13)"/>
-          <!-- 1) Back Bell (right side, slightly higher by 3px for natural 3/4 elevation) -->
-          <polygon points="34,3 43,3 47.5,11.5 43,20.5 34,20.5 30,11.5" fill="#2E6396" stroke="#224C75" stroke-width="1.15" stroke-linejoin="round"/>
-          <polygon points="31,4 39.5,4 43.5,12 39.5,20.5 31,20.5 27,12" fill="#4E8EC8" stroke="#275684" stroke-width="1.15" stroke-linejoin="round"/>
-          <polygon points="31,4 39.5,4 43,3 34,3" fill="#82BCEB"/>
-          <!-- 2) Cylindrical Handle (gentle 10° perspective into center of back bell, occluded by front bell!) -->
-          <line x1="17" y1="15.5" x2="35" y2="12.5" stroke="#25527C" stroke-width="7.8" stroke-linecap="round"/>
-          <line x1="17" y1="15" x2="35" y2="12" stroke="#4F8EC7" stroke-width="5.6" stroke-linecap="round"/>
-          <line x1="18" y1="13.7" x2="34.5" y2="10.8" stroke="#99CCF4" stroke-width="1.8" stroke-linecap="round" opacity="0.88"/>
-          <!-- 3) Front Bell (left side, 3D side extrusion prism + flat hex front face) -->
-          <polygon points="8,6 19,6 24.5,3.8 13.5,3.8" fill="#86C0EE" stroke="#2A5B8A" stroke-width="0.9" stroke-linejoin="round"/>
-          <polygon points="19,6 24.5,3.8 29,13.5 24,16" fill="#5292CC" stroke="#265480" stroke-width="0.9" stroke-linejoin="round"/>
-          <polygon points="24,16 29,13.5 24.5,23.2 19,26" fill="#2B5E8E" stroke="#224B72" stroke-width="0.9" stroke-linejoin="round"/>
-          <polygon points="8,6 19,6 24,16 19,26 8,26 3,16" fill="#4687C2" stroke="#224E78" stroke-width="1.25" stroke-linejoin="round"/>
-          <polygon points="8.8,7.4 18.2,7.4 22.3,15.8 18.2,24.6 8.8,24.6 4.7,15.8" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>
-          <text x="13.5" y="19" text-anchor="middle" font-size="8.2" font-weight="800" fill="#FFFFFF" pointer-events="none">2 kg</text>
-        </g>
-      </g>
-    `;
-  }
+  const isTwo = kg === 2;
+  const col = isTwo ? '#5996C9' : '#E46B4D';
+  const w = isTwo ? 48 : 40;
+  const h = isTwo ? 26 : 22;
   return `
     <g transform="translate(${x},${y})" ${attrs}>
       <g${pop ? ' class="duo-pan-pop"' : ''}>
-        <rect x="-2" y="-2" width="42" height="26" fill="transparent"/>
-        <!-- Contact shadow on pan -->
-        <ellipse cx="19" cy="21.6" rx="17" ry="2.2" fill="rgba(22,38,60,0.12)"/>
-        <!-- 1) Back Bell (right side, gentle 3px elevation) -->
-        <polygon points="27,2.5 34.5,2.5 38,9.8 34.5,17.2 27,17.2 23.8,9.8" fill="#B25965" stroke="#8F434D" stroke-width="1.05" stroke-linejoin="round"/>
-        <polygon points="24.5,3.3 31.5,3.3 34.8,10.2 31.5,17.2 24.5,17.2 21.3,10.2" fill="#E3939D" stroke="#A14D58" stroke-width="1.05" stroke-linejoin="round"/>
-        <polygon points="24.5,3.3 31.5,3.3 34.5,2.5 27,2.5" fill="#F6C4CA"/>
-        <!-- 2) Cylindrical Handle -->
-        <line x1="13" y1="13.2" x2="27.8" y2="10.6" stroke="#A64E5A" stroke-width="6.2" stroke-linecap="round"/>
-        <line x1="13" y1="12.8" x2="27.8" y2="10.2" stroke="#E08B96" stroke-width="4.4" stroke-linecap="round"/>
-        <line x1="14" y1="11.8" x2="27.2" y2="9.3" stroke="#FAD2D7" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
-        <!-- 3) Front Bell (left side, 3D side prism + flat hex front face) -->
-        <polygon points="6,5 15.2,5 19.6,3.2 10.4,3.2" fill="#F7C7CD" stroke="#A8525D" stroke-width="0.85" stroke-linejoin="round"/>
-        <polygon points="15.2,5 19.6,3.2 23.2,11.2 19.2,13.5" fill="#E28F99" stroke="#9F4C57" stroke-width="0.85" stroke-linejoin="round"/>
-        <polygon points="19.2,13.5 23.2,11.2 19.6,19.4 15.2,22" fill="#B65B67" stroke="#8F434D" stroke-width="0.85" stroke-linejoin="round"/>
-        <polygon points="6,5 15.2,5 19.2,13.5 15.2,22 6,22 2,13.5" fill="#DC838E" stroke="#964651" stroke-width="1.15" stroke-linejoin="round"/>
-        <polygon points="6.7,6.2 14.5,6.2 17.8,13.4 14.5,20.8 6.7,20.8 3.4,13.4" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="0.75"/>
-        <text x="10.6" y="16.2" text-anchor="middle" font-size="7.2" font-weight="800" fill="#FFFFFF" pointer-events="none">1 kg</text>
+        <rect x="-2" y="-2" width="${w + 4}" height="${h + 4}" fill="transparent"/>
+        <rect x="${isTwo ? 12 : 10}" y="${isTwo ? 10 : 8.5}" width="${isTwo ? 24 : 20}" height="${isTwo ? 6 : 5}" rx="3" fill="#26374E"/>
+        <rect x="${isTwo ? 33 : 27}" y="${isTwo ? 3 : 2.5}" width="${isTwo ? 11 : 9.5}" height="${isTwo ? 20 : 17}" rx="4" fill="${col}"/>
+        <rect x="${isTwo ? 4 : 3.5}" y="${isTwo ? 3 : 2.5}" width="${isTwo ? 14 : 12}" height="${isTwo ? 20 : 17}" rx="4" fill="${col}"/>
+        <text x="${isTwo ? 11 : 9.5}" y="${isTwo ? 15.5 : 13.5}" text-anchor="middle" font-size="${isTwo ? 7.6 : 6.8}" font-weight="900" fill="#FAF1DD" pointer-events="none">${kg}kg</text>
       </g>
     </g>
   `;
 }
 
-// Clean kraft box SVG helpers with CLEAR size contrast & printed labels (小 / 大 / 货箱)!
-// Size ratios: 小 (18x15) << 大 (28x24) << 货箱 (64x44)
-// IMPORTANT: Never attach CSS transform animation (.duo-pan-pop) onto an SVG <g transform="translate(...)">;
-// always animate the inner <g> so translate coordinates are never overridden!
 function svgSmallBox(x, y, attrs = '', pop = false) {
   return `
     <g transform="translate(${x},${y})" ${attrs}>
       <g${pop ? ' class="duo-pan-pop"' : ''}>
-        <rect x="0" y="0" width="18" height="15" rx="2.5" fill="#F2D9AE" stroke="#A67432" stroke-width="1.3"/>
-        <line x1="9" y1="0" x2="9" y2="3.5" stroke="#A67432" stroke-width="1.2"/>
-        <text x="9" y="11.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="#6F4714" pointer-events="none">小</text>
+        <rect x="0" y="0" width="18" height="15" rx="3" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.3"/>
+        <rect x="7" y="0" width="4" height="4" fill="#E5B477"/>
+        <text x="9" y="11.5" text-anchor="middle" font-size="8.5" font-weight="900" fill="#26374E" pointer-events="none">小</text>
       </g>
     </g>
   `;
@@ -111,9 +80,9 @@ function svgBigBox(x, y, attrs = '', pop = false) {
   return `
     <g transform="translate(${x},${y})" ${attrs}>
       <g${pop ? ' class="duo-pan-pop"' : ''}>
-        <rect x="0" y="0" width="28" height="24" rx="3.5" fill="#DAA45D" stroke="#8A5A1E" stroke-width="1.5"/>
-        <rect x="11.5" y="0" width="5" height="6" fill="#F5E3C6"/>
-        <text x="14" y="17.5" text-anchor="middle" font-size="11.5" font-weight="800" fill="#523109" pointer-events="none">大</text>
+        <rect x="0" y="0" width="28" height="24" rx="4" fill="#E5B477"/>
+        <rect x="11.5" y="0" width="5" height="6" fill="#FAF1DD"/>
+        <text x="14" y="17.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#26374E" pointer-events="none">大</text>
       </g>
     </g>
   `;
@@ -123,22 +92,20 @@ function svgCrate(x, y, attrs = '', pop = false) {
   return `
     <g transform="translate(${x},${y})" ${attrs}>
       <g${pop ? ' class="duo-pan-pop"' : ''}>
-        <rect x="0" y="0" width="64" height="44" rx="5.5" fill="#B17636" stroke="#6B4112" stroke-width="1.8"/>
-        <rect x="27" y="0" width="10" height="13" fill="#EFD8B4"/>
-        <rect x="7" y="17" width="50" height="19" rx="3" fill="rgba(255,244,224,0.16)" stroke="rgba(255,240,214,0.35)" stroke-width="0.9"/>
-        <text x="32" y="31" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFF7E6" letter-spacing="1" pointer-events="none">货箱</text>
+        <rect x="0" y="0" width="64" height="44" rx="6" fill="#91613F"/>
+        <rect x="27" y="0" width="10" height="12" fill="#E5B477"/>
+        <rect x="8" y="17" width="48" height="19" rx="3.5" fill="#FAF1DD" opacity="0.16"/>
+        <text x="32" y="31" text-anchor="middle" font-size="13.5" font-weight="900" fill="#FAF1DD" letter-spacing="1" pointer-events="none">货箱</text>
       </g>
     </g>
   `;
 }
 
-// Fruit SVG helpers (watermelon, apple, orange) — pop animation always on INNER <g> so translate() is never overridden!
 function svgWatermelon(x, y, scale = 1) {
   return `
     <g transform="translate(${x},${y})${scale !== 1 ? ` scale(${scale})` : ''}">
-      <ellipse cx="22" cy="18" rx="20" ry="16" fill="#2E8B57" stroke="#1B5E39" stroke-width="1.6"/>
-      <path d="M12,4 Q16,18 12,32 M22,2 Q25,18 22,34 M32,4 Q28,18 32,32" fill="none" stroke="#184C2E" stroke-width="1.8" opacity="0.65"/>
-      <ellipse cx="15" cy="11" rx="4" ry="2.2" fill="rgba(255,255,255,0.28)" transform="rotate(-20 15 11)"/>
+      <ellipse cx="22" cy="18" rx="20" ry="16" fill="#27966D"/>
+      <path d="M12,4 Q16,18 12,32 M22,2 Q25,18 22,34 M32,4 Q28,18 32,32" fill="none" stroke="#26374E" stroke-width="2" opacity="0.35"/>
     </g>
   `;
 }
@@ -1681,62 +1648,9 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     const locked = Boolean(local.feedback?.ok);
     const checked = Boolean(local.feedback);
 
-    // Three clean bookstore scene illustrations (scene aid only — zero equation spoilers!)
-    const svgNotebook = `
-      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
-        <ellipse cx="56" cy="64" rx="34" ry="7" fill="rgba(26,45,70,0.09)"/>
-        <!-- Thin white page edge -->
-        <polygon points="18,41 55,14 96,43 59,68" fill="#F4F1EA" stroke="#BFC5CE" stroke-width="1"/>
-        <!-- Blue exercise notebook cover -->
-        <polygon points="18,38 55,11 96,40 59,65" fill="#5D84B5" stroke="#3F628F" stroke-width="1.3" stroke-linejoin="round"/>
-        <!-- Spine crease -->
-        <line x1="23" y1="34.5" x2="64" y2="61.5" stroke="#416593" stroke-width="1.2" opacity="0.7"/>
-        <!-- Classic white rectangular label box with blue lines -->
-        <polygon points="39,34 59,20 75,31 55,45" fill="#FFFDF9" stroke="#3F628F" stroke-width="1"/>
-        <line x1="46" y1="34.5" x2="60" y2="24.5" stroke="#9DB5D2" stroke-width="0.9"/>
-        <line x1="50" y1="37.5" x2="64" y2="27.5" stroke="#9DB5D2" stroke-width="0.9"/>
-        <line x1="54" y1="40.5" x2="68" y2="30.5" stroke="#9DB5D2" stroke-width="0.9"/>
-      </svg>
-    `;
-
-    const svgDictionary = `
-      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
-        <ellipse cx="56" cy="69" rx="26" ry="5" fill="rgba(26,45,70,0.11)"/>
-        <!-- Thick curved red spine (left) -->
-        <path d="M35,13 Q29,14 29,19 L29,63 Q29,68 37,69 L37,13 Z" fill="#9E1E24" stroke="#781318" stroke-width="1.1"/>
-        <!-- Front crimson cover -->
-        <rect x="37" y="13" width="44" height="56" rx="1.8" fill="#CE2B31" stroke="#8C181E" stroke-width="1.2"/>
-        <!-- Warm golden decorative wave at bottom -->
-        <path d="M37.5,52 Q59,46 80.5,54 L80.5,68.4 L37.5,68.4 Z" fill="#DF4C39" opacity="0.65"/>
-        <!-- Spine vertical label -->
-        <text x="33" y="34" text-anchor="middle" font-size="5" font-weight="800" fill="#F8E2A6" writing-mode="tb">字典</text>
-        <!-- Crisp cover title -->
-        <rect x="44" y="18" width="30" height="7" rx="3.5" fill="rgba(255,244,210,0.22)"/>
-        <text x="59" y="23.5" text-anchor="middle" font-size="5.2" font-weight="800" fill="#FFE6A8">XINHUA</text>
-        <text x="59" y="38.5" text-anchor="middle" font-size="10.2" font-weight="800" fill="#FAF1DD" letter-spacing="0.5">新华字典</text>
-        <circle cx="59" cy="51" r="4.5" fill="none" stroke="rgba(255,232,174,0.65)" stroke-width="0.9"/>
-      </svg>
-    `;
-
-    const svgEncyclopedia = `
-      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
-        <ellipse cx="56" cy="65" rx="40" ry="8" fill="rgba(26,45,70,0.12)"/>
-        <!-- Thick gilded page block (bottom-left & bottom-right thickness!) -->
-        <polygon points="15,43 57,68 57,57 15,32" fill="#E8C66D" stroke="#A67E26" stroke-width="1.1" stroke-linejoin="round"/>
-        <polygon points="57,68 97,45 97,34 57,57" fill="#D5AF52" stroke="#966E1B" stroke-width="1.1" stroke-linejoin="round"/>
-        <line x1="18" y1="37" x2="55" y2="60" stroke="#B98D2E" stroke-width="0.8"/>
-        <line x1="18" y1="40.5" x2="55" y2="63.5" stroke="#B98D2E" stroke-width="0.8"/>
-        <line x1="60" y1="60" x2="94" y2="40" stroke="#A97D22" stroke-width="0.8"/>
-        <line x1="60" y1="63.5" x2="94" y2="43.5" stroke="#A97D22" stroke-width="0.8"/>
-        <!-- Heavy terracotta-gold hardcover top -->
-        <polygon points="13,31 55,9 99,33 57,57" fill="#B84B24" stroke="#7A2D12" stroke-width="1.35" stroke-linejoin="round"/>
-        <!-- Inner ornate gold frame -->
-        <polygon points="22,31 55,14 90,33 57,51" fill="none" stroke="#F0C970" stroke-width="1.15" stroke-dasharray="2.5 1.5"/>
-        <!-- Gold medallion emblem on cover -->
-        <ellipse cx="58" cy="30" rx="11" ry="7.2" fill="#2A4468" stroke="#F4D078" stroke-width="1.4"/>
-        <circle cx="58" cy="30" r="3.4" fill="#F4D078"/>
-      </svg>
-    `;
+    const svgNotebook = renderEditorialNotebookSVG({ width: 112 });
+    const svgDictionary = renderEditorialDictionarySVG({ width: 112 });
+    const svgEncyclopedia = renderEditorialEncyclopediaSVG({ width: 112 });
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">书店工作人员发现，3 本练习本和 1 本字典一样重，2 本字典和 1 本百科全书一样重。那么，2 本百科全书和多少本练习本一样重？</h1>
@@ -1810,62 +1724,9 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     const inp = local.s6Inputs;
     const nextKey = !inp.milk ? 's6m' : (!inp.cookie ? 's6c' : null);
 
-    // Three clean grocery scene illustrations (scene aid only — zero equation repetition!)
-    const svgMilkTin = `
-      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
-        <ellipse cx="56" cy="68" rx="25" ry="5.5" fill="rgba(26,45,70,0.10)"/>
-        <!-- Cream cylindrical tin body -->
-        <path d="M33,20 L33,62 A23,6.5 0 0,0 79,62 L79,20 Z" fill="#FAF1DD" stroke="#D5C6AA" stroke-width="1.2"/>
-        <!-- Soft pastel gold lower accent -->
-        <path d="M33.5,52 Q56,57 78.5,52 L78.5,62 A22.5,6 0 0,1 33.5,62 Z" fill="#F4E7CF"/>
-        <!-- Golden snap-on lid -->
-        <path d="M31,15 L31,23 A25,6 0 0,0 81,23 L81,15 Z" fill="#C99843" stroke="#9B6E22" stroke-width="1.15"/>
-        <ellipse cx="56" cy="15" rx="25" ry="5.5" fill="#DFB564" stroke="#9B6E22" stroke-width="1.15"/>
-        <ellipse cx="56" cy="14.5" rx="18" ry="3.2" fill="rgba(255,247,226,0.35)"/>
-        <!-- Navy brand band & golden milk drop -->
-        <text x="56" y="34" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1E467A" letter-spacing="0.4">奶粉</text>
-        <path d="M56,38 Q62,45 62,49 A6,6 0 0,1 50,49 Q50,45 56,38 Z" fill="#F6D58E" stroke="#C99843" stroke-width="0.9"/>
-      </svg>
-    `;
-
-    const svgBiscuitPack = `
-      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
-        <ellipse cx="56" cy="69" rx="26" ry="4.5" fill="rgba(26,45,70,0.10)"/>
-        <!-- Classic deep-blue crimped foil snack pouch -->
-        <path d="M30,11 L82,11 L79,19 L79,61 L82,67 L30,67 L33,61 L33,19 Z" fill="#143791" stroke="#0C2363" stroke-width="1.2" stroke-linejoin="round"/>
-        <!-- Red flavor panel -->
-        <path d="M33,24 Q56,19 79,26 L79,53 Q56,57 33,51 Z" fill="#C92228"/>
-        <!-- Brand ribbon -->
-        <rect x="37" y="18" width="28" height="9" rx="4.5" fill="#1C46B3" stroke="#F4D37B" stroke-width="0.9" transform="rotate(-8 51 22)"/>
-        <text x="50" y="25" text-anchor="middle" font-size="6.4" font-weight="800" fill="#FAF1DD" transform="rotate(-8 51 22)">饼干</text>
-        <!-- Golden round wheat biscuit -->
-        <circle cx="64" cy="45" r="12.5" fill="#E39E3B" stroke="#A66516" stroke-width="1.15"/>
-        <circle cx="64" cy="45" r="10" fill="none" stroke="#F6C873" stroke-width="0.9" stroke-dasharray="2 1.6"/>
-        <circle cx="60" cy="42" r="0.9" fill="#9E5E12"/>
-        <circle cx="66" cy="41" r="0.9" fill="#9E5E12"/>
-        <circle cx="63" cy="47" r="0.9" fill="#9E5E12"/>
-        <circle cx="68" cy="48" r="0.9" fill="#9E5E12"/>
-      </svg>
-    `;
-
-    const svgGiftBox = `
-      <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
-        <ellipse cx="56" cy="65" rx="38" ry="7.5" fill="rgba(26,45,70,0.12)"/>
-        <!-- Left & right crimson box sides -->
-        <polygon points="18,37 46,64 46,49 18,27" fill="#C81E24" stroke="#8C1015" stroke-width="1.1" stroke-linejoin="round"/>
-        <polygon points="46,64 95,47 95,32 46,49" fill="#A5141A" stroke="#780D11" stroke-width="1.1" stroke-linejoin="round"/>
-        <!-- Festive top flaps -->
-        <polygon points="16,27 62,16 97,32 46,49" fill="#E0282F" stroke="#9C141A" stroke-width="1.2" stroke-linejoin="round"/>
-        <line x1="34" y1="36" x2="77" y2="23" stroke="#9C141A" stroke-width="1.1"/>
-        <!-- Subtle gold festive swirl dots -->
-        <circle cx="34" cy="29" r="1.4" fill="#F7D070" opacity="0.85"/>
-        <circle cx="45" cy="34" r="1.4" fill="#F7D070" opacity="0.85"/>
-        <circle cx="69" cy="31" r="1.4" fill="#F7D070" opacity="0.85"/>
-        <!-- Arched crimson carry handle -->
-        <path d="M44,28 C44,10 68,8 70,24" fill="none" stroke="#B5161D" stroke-width="6.5" stroke-linecap="round"/>
-        <path d="M44,28 C44,10 68,8 70,24" fill="none" stroke="#E5353C" stroke-width="3.2" stroke-linecap="round"/>
-      </svg>
-    `;
+    const svgMilkTin = renderEditorialMilkTinSVG({ width: 112 });
+    const svgBiscuitPack = renderEditorialBiscuitPackSVG({ width: 112 });
+    const svgGiftBox = renderEditorialGiftBoxSVG({ width: 112 });
 
     mainEl.innerHTML = `
       <h1 class="duo-prompt-stem">2 罐奶粉和 6 袋饼干一样重。1 个礼盒的重量等于 2 罐奶粉和 3 袋饼干的总重量。1 个礼盒分别和多少罐奶粉、多少袋饼干一样重？</h1>
@@ -2093,7 +1954,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=229');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=230');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

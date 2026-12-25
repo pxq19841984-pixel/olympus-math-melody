@@ -2,11 +2,16 @@
 // 三步预习架构：① 学例题（知识点 1 & 知识点 2 · 一题多解）→ ② 理知识 → ③ 做练习（★☆☆～★★★）
 // 视觉准则：白卡片=可交互点击，题干直接大粗字呈现不加白框；关键词仅变色不做按钮框
 
-import { audio } from '../audio.js?v=229';
-import { createLessonSession } from '../lesson-session.js?v=229';
-import { keypad } from '../keypad.js?v=229';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=229';
-import { renderEditorialTreeSVG } from '../editorial-art.js?v=229';
+import { audio } from '../audio.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=230';
+import { keypad } from '../keypad.js?v=230';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
+import {
+  renderEditorialTreeSVG,
+  renderEditorialBearToySVG,
+  renderEditorialDinoToySVG,
+  renderEditorialPlaneToySVG
+} from '../editorial-art.js?v=230';
 
 const TOTAL_STEPS = 10;
 
@@ -1574,9 +1579,9 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     const checked = Boolean(local.feedback);
 
     const toyItems = [
-      { id: 'bear', icon: '🧸', name: '玩具小熊', price: '20元/只', ok: true },
-      { id: 'dino', icon: '🦕', name: '玩具恐龙', price: '40元/只', ok: false },
-      { id: 'plane', icon: '✈️', name: '玩具飞机', price: '50元/架', ok: true }
+      { id: 'bear', icon: renderEditorialBearToySVG({ size: 46 }), name: '玩具小熊', price: '20元/只', ok: true },
+      { id: 'dino', icon: renderEditorialDinoToySVG({ size: 46 }), name: '玩具恐龙', price: '40元/只', ok: false },
+      { id: 'plane', icon: renderEditorialPlaneToySVG({ size: 46 }), name: '玩具飞机', price: '50元/架', ok: true }
     ];
 
     const reasonItems = [
@@ -1788,7 +1793,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=229');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=230');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-fireworks-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

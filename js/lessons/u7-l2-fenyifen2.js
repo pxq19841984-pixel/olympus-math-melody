@@ -11,22 +11,22 @@
 // - Step 6 (PR2): Mini Audio Editor ★★ (50s waveform, NO reserved anim height before check, inline horizontal "占原录音的 [2/5]", on-demand trim merge "共剪去20秒", NO duplicate 2/5 or extra "回答正确" row)
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
-import { audio } from '../audio.js?v=229';
-import { createLessonSession } from '../lesson-session.js?v=229';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=229';
-import { keypad } from '../keypad.js?v=229';
+import { audio } from '../audio.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=230';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
+import { keypad } from '../keypad.js?v=230';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=229';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=229';
-import { narrationSync } from '../narration-sync.js?v=229';
-import { mountFraction2Outro } from '../lesson-outro.js?v=229';
-import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=229';
-import { renderEditorialMooncakeSVG, renderEditorialEarthSVG } from '../editorial-art.js?v=229';
+} from '../lesson-kit.js?v=230';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
+import { narrationSync } from '../narration-sync.js?v=230';
+import { mountFraction2Outro } from '../lesson-outro.js?v=230';
+import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=230';
+import { renderEditorialMooncakeSVG, renderEditorialEarthSVG } from '../editorial-art.js?v=230';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;

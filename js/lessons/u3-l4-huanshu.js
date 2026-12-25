@@ -12,10 +12,14 @@
 // 9: ③ 做练习 2/3 — ★★☆ 运动会队列调整（2排、3排 + 答对后自动依次播放 60 名学生真实队列移动动画）
 // 10: ③ 做练习 3/3 — ★★★ 神秘算式挑战（179、32、3、99）
 
-import { audio } from '../audio.js?v=229';
-import { createLessonSession } from '../lesson-session.js?v=229';
-import { keypad } from '../keypad.js?v=229';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=229';
+import { audio } from '../audio.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=230';
+import { keypad } from '../keypad.js?v=230';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
+import {
+  renderEditorialMelodyAvatarSVG,
+  renderEditorialLeleAvatarSVG
+} from '../editorial-art.js?v=230';
 
 const TOTAL_STEPS = 11;
 const SCHEMA_VER = 2;
@@ -41,69 +45,31 @@ const easeIO = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
    CARTOON CHIBI AVATARS — Melody (Girl) & 乐乐 (Boy)
    ============================================================================ */
 function renderMelodyAvatarSVG() {
-  return `
-    <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" style="flex-shrink:0;border-radius:50%;box-shadow:0 2px 6px rgba(20,40,70,0.12);">
-      <circle cx="32" cy="32" r="31" fill="#FDEBD2" stroke="#E5B96B" stroke-width="2"/>
-      <circle cx="15" cy="21" r="7.5" fill="#91613F"/>
-      <circle cx="49" cy="21" r="7.5" fill="#91613F"/>
-      <circle cx="15.5" cy="22" r="3" fill="#E67E66"/>
-      <circle cx="48.5" cy="22" r="3" fill="#E67E66"/>
-      <path d="M14 60 C16 48 23 44 32 44 C41 44 48 48 50 60 Z" fill="#E8846B"/>
-      <path d="M25 45 Q32 51 39 45 L36 52 H28 Z" fill="#FFF7EB"/>
-      <ellipse cx="32" cy="31" rx="18" ry="17" fill="#91613F"/>
-      <circle cx="32" cy="34" r="14" fill="#FFE0C2"/>
-      <path d="M18 30 C20 20 26 17 32 17 C38 17 44 20 46 30 C42 25 37 24 32 25 C27 24 22 25 18 30 Z" fill="#91613F"/>
-      <circle cx="26.5" cy="34.5" r="2.2" fill="#231F20"/>
-      <circle cx="37.5" cy="34.5" r="2.2" fill="#231F20"/>
-      <circle cx="25.8" cy="33.7" r="0.8" fill="#FFFFFF"/>
-      <circle cx="36.8" cy="33.7" r="0.8" fill="#FFFFFF"/>
-      <ellipse cx="22.5" cy="37.8" rx="2.7" ry="1.6" fill="#F59B92" opacity="0.65"/>
-      <ellipse cx="41.5" cy="37.8" rx="2.7" ry="1.6" fill="#F59B92" opacity="0.65"/>
-      <path d="M28.5 39.2 Q32 42.5 35.5 39.2" fill="none" stroke="#9C4E3A" stroke-width="1.8" stroke-linecap="round"/>
-    </svg>
-  `;
+  return renderEditorialMelodyAvatarSVG({ size: 44 });
 }
 
 function renderLeleAvatarSVG() {
-  return `
-    <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" style="flex-shrink:0;border-radius:50%;box-shadow:0 2px 6px rgba(20,40,70,0.12);">
-      <circle cx="32" cy="32" r="31" fill="#E3F0FB" stroke="#7BAED9" stroke-width="2"/>
-      <path d="M14 60 C16 48 23 44 32 44 C41 44 48 48 50 60 Z" fill="#4A85BD"/>
-      <path d="M26 45 Q32 50 38 45" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="17.5" cy="34.5" r="3.2" fill="#FAD7B8"/>
-      <circle cx="46.5" cy="34.5" r="3.2" fill="#FAD7B8"/>
-      <circle cx="32" cy="34" r="14" fill="#FFE0C2"/>
-      <path d="M17 32 C17 20 23 14 33 14 C42 14 48 20 47 32 C45 26 42 24 38 25 C36 22 31 21 28 24 C24 23 20 26 17 32 Z" fill="#2E3B4E"/>
-      <path d="M27 15 L31 10 L35 15" fill="#2E3B4E"/>
-      <circle cx="26.5" cy="34.5" r="2.2" fill="#231F20"/>
-      <circle cx="37.5" cy="34.5" r="2.2" fill="#231F20"/>
-      <circle cx="25.8" cy="33.7" r="0.8" fill="#FFFFFF"/>
-      <circle cx="36.8" cy="33.7" r="0.8" fill="#FFFFFF"/>
-      <ellipse cx="22.5" cy="37.8" rx="2.6" ry="1.5" fill="#F49B8E" opacity="0.58"/>
-      <ellipse cx="41.5" cy="37.8" rx="2.6" ry="1.5" fill="#F49B8E" opacity="0.58"/>
-      <path d="M28 38.8 Q32 43 36 38.8" fill="none" stroke="#8C4A36" stroke-width="1.8" stroke-linecap="round"/>
-    </svg>
-  `;
+  return renderEditorialLeleAvatarSVG({ size: 44 });
 }
 
-// Reusable miniature ticket icon (with stub perforation line & subtle notch accent)
+// Reusable miniature ticket icon (pure matte 8-color editorial palette!)
 function svgTicketShape(x, y, w, h, { id = '' } = {}) {
   const stubX = x + w * 0.75;
   const r = Math.max(1.4, Math.min(2.4, h * 0.16));
   const dotR = Math.max(0.8, Math.min(1.6, h * 0.1));
   return `
     <g ${id ? `id="${id}"` : ''}>
-      <rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${r.toFixed(1)}" fill="#B6D7EA" stroke="#648FA8" stroke-width="0.85"/>
-      <line x1="${stubX.toFixed(2)}" y1="${(y + 1.4).toFixed(2)}" x2="${stubX.toFixed(2)}" y2="${(y + h - 1.4).toFixed(2)}" stroke="#5A85A0" stroke-width="0.75" stroke-dasharray="1.8 1.1"/>
-      <line x1="${(x + w * 0.14).toFixed(2)}" y1="${(y + h * 0.5).toFixed(2)}" x2="${(x + w * 0.58).toFixed(2)}" y2="${(y + h * 0.5).toFixed(2)}" stroke="#5A85A0" stroke-width="${Math.max(0.7, h * 0.08).toFixed(2)}" stroke-linecap="round" opacity="0.55"/>
-      <circle cx="${(x + w * 0.88).toFixed(2)}" cy="${(y + h * 0.5).toFixed(2)}" r="${dotR.toFixed(2)}" fill="#D4AA52" opacity="0.85"/>
+      <rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="${r.toFixed(1)}" fill="#FAF1DD" stroke="#5996C9" stroke-width="0.9"/>
+      <line x1="${stubX.toFixed(2)}" y1="${(y + 1.4).toFixed(2)}" x2="${stubX.toFixed(2)}" y2="${(y + h - 1.4).toFixed(2)}" stroke="#5996C9" stroke-width="0.8" stroke-dasharray="1.8 1.1"/>
+      <line x1="${(x + w * 0.14).toFixed(2)}" y1="${(y + h * 0.5).toFixed(2)}" x2="${(x + w * 0.58).toFixed(2)}" y2="${(y + h * 0.5).toFixed(2)}" stroke="#26374E" stroke-width="${Math.max(0.7, h * 0.08).toFixed(2)}" stroke-linecap="round" opacity="0.45"/>
+      <circle cx="${(x + w * 0.88).toFixed(2)}" cy="${(y + h * 0.5).toFixed(2)}" r="${dotR.toFixed(2)}" fill="#F1BD49"/>
     </g>
   `;
 }
 
-// Reusable top-down uniform student icon (identical scale across all 3 formations!)
+// Reusable uniform storybook student icon (exact same scale across all 3 formations!)
 function svgStudentInner() {
-  return `<rect x="-3" y="3" width="6" height="6" rx="2" fill="#648CB6"/><circle cy="1" r="2.8" fill="#E3B696" stroke="#735F48" stroke-width="0.35"/>`;
+  return `<rect x="-3" y="3" width="6" height="6" rx="2" fill="#5996C9"/><circle cy="1" r="2.8" fill="#F6C9A5"/><path d="M -2.8 0.5 A 2.8 2.8 0 0 1 2.8 0.5 Z" fill="#26374E"/>`;
 }
 
 function makeInitialLocal() {
@@ -1802,7 +1768,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=229');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=230');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

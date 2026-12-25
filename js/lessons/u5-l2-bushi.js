@@ -5,15 +5,15 @@
 // - Unified realistic 2D school drafting compass, single-frame canvas + bottom 撤销/重画 + pan-y smooth scrolling
 // - Real character art (chameleon, mosquitoes, garden sprinkler, flowers) strictly sharing math coordinates
 
-import { audio } from '../audio.js?v=229';
-import { createLessonSession } from '../lesson-session.js?v=229';
+import { audio } from '../audio.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=230';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasFullCircle,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=229';
+} from '../compass-ruler.js?v=230';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,13 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=229';
+} from '../lesson-kit.js?v=230';
+import {
+  renderEditorialChameleonGroup,
+  renderEditorialMosquitoGroup,
+  renderEditorialSprinklerGroup,
+  renderEditorialFlowerGroup
+} from '../editorial-art.js?v=230';
 
 const TOTAL_STEPS = 8;
 
@@ -52,63 +58,16 @@ function svgArc(cx, cy, r, startDeg, endDeg) {
   return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r.toFixed(1)} ${r.toFixed(1)} 0 ${large} ${sweep} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
 }
 
-// Cute flat green chameleon whose exact mouth tip sits at (mouthX, mouthY)
-function svgChameleon(mouthX, mouthY, { facing = 'right', scale = 1, tongueLen = 0, label = '' } = {}) {
-  const sx = facing === 'left' ? -scale : scale;
-  const labelY = mouthY + 31 * scale;
-  const bodyCenterOffset = facing === 'left' ? 24 * scale : -24 * scale;
-  return `
-    <g pointer-events="none">
-      ${tongueLen > 0 ? `<line x1="${mouthX}" y1="${mouthY}" x2="${mouthX + (facing === 'left' ? -tongueLen : tongueLen)}" y2="${mouthY}" stroke="#C95A52" stroke-width="4" stroke-linecap="round"/>` : ''}
-      <g transform="translate(${mouthX.toFixed(1)},${mouthY.toFixed(1)}) scale(${sx},${scale})">
-        <!-- Curled tail -->
-        <path d="M -42 2 C -54 0 -58 14 -49 17 C -43 19 -39 14 -43 10" fill="none" stroke="#6FA16A" stroke-width="5.2" stroke-linecap="round"/>
-        <!-- Body -->
-        <ellipse cx="-26" cy="2" rx="19" ry="12.5" fill="#77AA72"/>
-        <!-- Subtle belly highlight -->
-        <path d="M -38 7 Q -26 14 -14 8" fill="none" stroke="#9AC695" stroke-width="2.2" stroke-linecap="round"/>
-        <!-- Legs -->
-        <line x1="-34" y1="12" x2="-36" y2="18" stroke="#5A8B55" stroke-width="2.6" stroke-linecap="round"/>
-        <line x1="-18" y1="12" x2="-16" y2="18" stroke="#5A8B55" stroke-width="2.6" stroke-linecap="round"/>
-        <!-- Head pointing right to exact mouth tip (0,0) -->
-        <polygon points="-14,-9 -2,-6 0,0 -4,7 -14,9" fill="#689A63"/>
-        <path d="M -14 -9 Q -6 -12 -1 -5 L 0 0 L -5 7 Q -11 10 -14 8 Z" fill="#689A63"/>
-        <!-- Eye -->
-        <circle cx="-8.5" cy="-3.2" r="3.4" fill="#EEF4D8"/>
-        <circle cx="-7.6" cy="-3.2" r="1.6" fill="#1F2937"/>
-      </g>
-      ${label ? `<text x="${(mouthX + bodyCenterOffset).toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#2A5C3B">${label}</text>` : ''}
-    </g>
-  `;
+function svgChameleon(mouthX, mouthY, opts = {}) {
+  return renderEditorialChameleonGroup({ mouthX, mouthY, ...opts });
 }
 
-// Cute flat mosquito icon whose exact geometric judgment dot is at (x, y)
-function svgMosquito(x, y, label, { dx = 18, dy = 4 } = {}) {
-  return `
-    <g pointer-events="none">
-      <!-- Tiny wings tucked above the dot -->
-      <ellipse cx="${(x - 4).toFixed(1)}" cy="${(y - 7.5).toFixed(1)}" rx="5.5" ry="2.6" transform="rotate(-26 ${(x - 4).toFixed(1)} ${(y - 7.5).toFixed(1)})" fill="rgba(148,163,184,0.48)" stroke="#64748B" stroke-width="0.7"/>
-      <ellipse cx="${(x + 4).toFixed(1)}" cy="${(y - 7.5).toFixed(1)}" rx="5.5" ry="2.6" transform="rotate(26 ${(x + 4).toFixed(1)} ${(y - 7.5).toFixed(1)})" fill="rgba(148,163,184,0.48)" stroke="#64748B" stroke-width="0.7"/>
-      <!-- Tiny body -->
-      <ellipse cx="${x.toFixed(1)}" cy="${(y - 3.5).toFixed(1)}" rx="3" ry="1.8" fill="#475569"/>
-      <!-- Exact mathematical position dot -->
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="#C94A3F" stroke="#FFFDF8" stroke-width="1.5"/>
-      <text x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E293B">${label}</text>
-    </g>
-  `;
+function svgMosquito(x, y, label, opts = {}) {
+  return renderEditorialMosquitoGroup({ x, y, label, ...opts });
 }
 
-// Cute garden rotary sprinkler centered at (x, y)
 function svgSprinkler(x, y) {
-  return `
-    <g pointer-events="none">
-      <ellipse cx="${x}" cy="${y + 11}" rx="15" ry="5.5" fill="#94A3B8" opacity="0.55"/>
-      <rect x="${x - 5.5}" y="${y + 1}" width="11" height="10" rx="2" fill="#527182"/>
-      <rect x="${x - 13}" y="${y - 4.5}" width="20" height="6.5" rx="3.2" fill="#406173"/>
-      <circle cx="${x}" cy="${y}" r="3.6" fill="#173257" stroke="#FFFDF8" stroke-width="1.4"/>
-      <text x="${x}" y="${y + 28}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#2A4458">喷头</text>
-    </g>
-  `;
+  return renderEditorialSprinklerGroup({ x, y });
 }
 
 // Animated water-spray sweep shown after solving Step 3 (strictly matches exact radius r!)
@@ -119,39 +78,20 @@ function svgSprinklerSpray(cx, cy, r) {
   const y3 = cy + r * Math.sin(0.42);
   return `
     <g pointer-events="none">
-      <circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(56,163,219,0.11)" stroke="rgba(45,116,196,0.38)" stroke-width="1.4"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(89,150,201,0.12)" stroke="#5996C9" stroke-opacity="0.45" stroke-width="1.4"/>
       <g class="b2-spray-spin" style="transform-origin:${cx}px ${cy}px;">
-        <path d="M ${cx} ${cy} L ${x2.toFixed(1)} ${y2.toFixed(1)} A ${r} ${r} 0 0 1 ${x3.toFixed(1)} ${y3.toFixed(1)} Z" fill="rgba(56,163,219,0.28)"/>
-        <circle cx="${(cx + r * 0.45).toFixed(1)}" cy="${(cy - 6).toFixed(1)}" r="2.2" fill="#38A3DB"/>
-        <circle cx="${(cx + r * 0.72).toFixed(1)}" cy="${(cy + 8).toFixed(1)}" r="2.4" fill="#38A3DB"/>
-        <circle cx="${(cx + r * 0.88).toFixed(1)}" cy="${(cy - 10).toFixed(1)}" r="2" fill="#38A3DB"/>
-        <circle cx="${(cx + r * 0.62).toFixed(1)}" cy="${(cy + 14).toFixed(1)}" r="1.9" fill="#60A5FA"/>
+        <path d="M ${cx} ${cy} L ${x2.toFixed(1)} ${y2.toFixed(1)} A ${r} ${r} 0 0 1 ${x3.toFixed(1)} ${y3.toFixed(1)} Z" fill="rgba(89,150,201,0.28)"/>
+        <circle cx="${(cx + r * 0.45).toFixed(1)}" cy="${(cy - 6).toFixed(1)}" r="2.2" fill="#5996C9"/>
+        <circle cx="${(cx + r * 0.72).toFixed(1)}" cy="${(cy + 8).toFixed(1)}" r="2.4" fill="#5996C9"/>
+        <circle cx="${(cx + r * 0.88).toFixed(1)}" cy="${(cy - 10).toFixed(1)}" r="2" fill="#5996C9"/>
+        <circle cx="${(cx + r * 0.62).toFixed(1)}" cy="${(cy + 14).toFixed(1)}" r="1.9" fill="#5996C9"/>
       </g>
     </g>
   `;
 }
 
-// Cute 5-petal garden flower whose exact mathematical root point is at (x, y)
-function svgFlower(x, y, label, { dx = 16, dy = 3 } = {}) {
-  const fy = y - 16;
-  return `
-    <g pointer-events="none">
-      <!-- Stem & leaf -->
-      <line x1="${x}" y1="${y}" x2="${x}" y2="${fy + 3}" stroke="#4E9462" stroke-width="2.3" stroke-linecap="round"/>
-      <ellipse cx="${x - 4.5}" cy="${y - 6}" rx="4.5" ry="2.2" transform="rotate(-28 ${x - 4.5} ${y - 6})" fill="#5FA874"/>
-      <!-- 5 Petals -->
-      ${[0, 72, 144, 216, 288].map((deg) => {
-        const rad = (deg * Math.PI) / 180;
-        const px = x + 5.6 * Math.cos(rad);
-        const py = fy + 5.6 * Math.sin(rad);
-        return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.1" fill="#E998A6"/>`;
-      }).join('')}
-      <circle cx="${x}" cy="${fy}" r="3.1" fill="#F2CA52"/>
-      <!-- Exact root judgment dot -->
-      <circle cx="${x}" cy="${y}" r="3.4" fill="#173257" stroke="#FFFDF8" stroke-width="1.3"/>
-      <text x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#1E293B">${label}</text>
-    </g>
-  `;
+function svgFlower(x, y, label, opts = {}) {
+  return renderEditorialFlowerGroup({ x, y, label, ...opts });
 }
 
 // Prominent step banner ("第一步：……")

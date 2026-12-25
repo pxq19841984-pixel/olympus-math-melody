@@ -1,9 +1,9 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=229';
-import { createLessonSession } from '../lesson-session.js?v=229';
-import { keypad } from '../keypad.js?v=229';
+import { audio } from '../audio.js?v=230';
+import { createLessonSession } from '../lesson-session.js?v=230';
+import { keypad } from '../keypad.js?v=230';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,8 +14,13 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=229';
-import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=229';
+} from '../lesson-kit.js?v=230';
+import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=230';
+import {
+  renderEditorialWoodStampGroup,
+  renderEditorialPuppyGroup,
+  renderEditorialSolarCellGroup
+} from '../editorial-art.js?v=230';
 
 const TOTAL_STEPS = 10;
 const SCHEMA_VER = 3;
@@ -102,76 +107,16 @@ function makeInitialLocal() {
   };
 }
 
-// Reusable cute flat vector wooden-handle rubber stamp
-function svgWoodStamp(cx, cy, { type = 'circle', label = '甲', active = false, stamped = false } = {}) {
-  const isCircle = type === 'circle';
-  const padColor = isCircle ? '#D94B43' : '#2E6CB8';
-  const padDark = isCircle ? '#A8322B' : '#1E4E8C';
-  const padW = isCircle ? 56 : 76;
-  const x0 = cx - padW / 2;
-  return `
-    <g class="${active ? 'b2-pill-breathe' : ''}" opacity="${stamped ? 0.72 : 1}">
-      <!-- Soft shadow under stamp -->
-      <ellipse cx="${cx}" cy="${cy + 14}" rx="${padW / 2 + 2}" ry="5.5" fill="rgba(23,43,70,0.12)"/>
-      <!-- Wooden knob handle (true circular top knob + tapered neck) -->
-      <path d="M ${cx - 7.8} ${cy - 4} L ${cx - 5.2} ${cy - 22.9} A 10.5 10.5 0 1 1 ${cx + 5.2} ${cy - 22.9} L ${cx + 7.8} ${cy - 4} Z"
-        fill="#B67C46" stroke="#7A4C22" stroke-width="1.4" stroke-linejoin="round"/>
-      <!-- Wooden rectangular base block -->
-      <rect x="${x0}" y="${cy - 6}" width="${padW}" height="11" rx="3" fill="#C9925B" stroke="#7A4C22" stroke-width="1.3"/>
-      <line x1="${x0 + 3}" y1="${cy - 3.5}" x2="${x0 + padW - 3}" y2="${cy - 3.5}" stroke="rgba(255,244,218,0.45)" stroke-width="1.4" stroke-linecap="round"/>
-      <!-- Colored rubber stamp pad (exact width = 56 for 甲 circle, 76 for 乙 square!) -->
-      <rect x="${x0}" y="${cy + 5}" width="${padW}" height="7.5" rx="2" fill="${padColor}" stroke="${padDark}" stroke-width="1.2"/>
-      <!-- Clean white stamp label centered on round wooden knob -->
-      <text x="${cx}" y="${cy - 32}" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-weight="800" fill="#FFFFFF">${label}</text>
-    </g>
-  `;
+function svgWoodStamp(cx, cy, opts = {}) {
+  return renderEditorialWoodStampGroup({ cx, cy, ...opts });
 }
 
-// Reusable adorable top-down/cozy vector puppy (identical scale in both 甲 and 乙 enclosures!)
-function svgCutePuppy(cx, cy, { scale = 1, id = '' } = {}) {
-  return `
-    <g ${id ? `id="${id}"` : ''} transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" pointer-events="none">
-      <!-- Soft lawn contact shadow -->
-      <ellipse cx="0" cy="4" rx="11" ry="6.5" fill="rgba(20,58,34,0.2)"/>
-      <!-- Wagging tail -->
-      <path class="dlh-puppy-tail" d="M -9 1 Q -15 -3 -13 -8" fill="none" stroke="#C98A42" stroke-width="3.2" stroke-linecap="round"/>
-      <!-- Fluffy golden body -->
-      <ellipse cx="-2" cy="1" rx="9" ry="6" fill="#E3A65B" stroke="#9A6427" stroke-width="1"/>
-      <!-- Cute paws -->
-      <circle cx="5" cy="5.5" r="2.1" fill="#F8E3C0" stroke="#9A6427" stroke-width="0.7"/>
-      <circle cx="-7" cy="5.5" r="2.1" fill="#F8E3C0" stroke="#9A6427" stroke-width="0.7"/>
-      <!-- Red collar -->
-      <path d="M 3.2 -3.2 Q 5.2 1 3.2 4.8" fill="none" stroke="#D94B43" stroke-width="2" stroke-linecap="round"/>
-      <!-- Round puppy head -->
-      <circle cx="7.5" cy="-1.2" r="6.2" fill="#ECC07F" stroke="#9A6427" stroke-width="1"/>
-      <!-- Floppy warm brown ears -->
-      <ellipse cx="4.5" cy="-5.8" rx="3.4" ry="2.2" transform="rotate(-24 4.5 -5.8)" fill="#B57532"/>
-      <ellipse cx="10.5" cy="-5.5" rx="3.2" ry="2.1" transform="rotate(24 10.5 -5.5)" fill="#B57532"/>
-      <!-- Bright eyes & tiny nose -->
-      <circle cx="6.2" cy="-2" r="1.1" fill="#1F2937"/>
-      <circle cx="9.6" cy="-2" r="1.1" fill="#1F2937"/>
-      <circle cx="6.5" cy="-2.3" r="0.35" fill="#FFF"/>
-      <circle cx="9.9" cy="-2.3" r="0.35" fill="#FFF"/>
-      <ellipse cx="8.1" cy="0.3" rx="1.4" ry="1" fill="#2A1D14"/>
-      <path d="M 6.9 1.7 Q 8.1 2.9 9.3 1.7" fill="none" stroke="#7A4A20" stroke-width="0.85" stroke-linecap="round"/>
-    </g>
-  `;
+function svgCutePuppy(cx, cy, opts = {}) {
+  return renderEditorialPuppyGroup({ cx, cy, ...opts });
 }
 
-// Single realistic deep-blue solar photovoltaic panel cell
-function svgSolarPanelCell(x, y, u, { glint = false } = {}) {
-  const pad = 2;
-  const w = u - pad * 2;
-  const h = u - pad * 2;
-  return `
-    <g pointer-events="none">
-      <rect x="${x + pad}" y="${y + pad}" width="${w}" height="${h}" rx="2.5" fill="#173D7A" stroke="#60A5FA" stroke-width="1"/>
-      <line x1="${x + pad + w / 2}" y1="${y + pad}" x2="${x + pad + w / 2}" y2="${y + pad + h}" stroke="rgba(191,219,254,0.45)" stroke-width="0.8"/>
-      <line x1="${x + pad}" y1="${y + pad + h / 2}" x2="${x + pad + w}" y2="${y + pad + h / 2}" stroke="rgba(191,219,254,0.45)" stroke-width="0.8"/>
-      <polygon points="${x + pad + 2},${y + pad + 2} ${x + pad + w * 0.55},${y + pad + 2} ${x + pad + 2},${y + pad + h * 0.55}" fill="rgba(255,255,255,0.16)"/>
-      ${glint ? `<rect class="mj-solar-glint" x="${x + pad}" y="${y + pad}" width="${w}" height="${h}" rx="2.5" fill="rgba(253,224,71,0.32)"/>` : ''}
-    </g>
-  `;
+function svgSolarPanelCell(x, y, u, opts = {}) {
+  return renderEditorialSolarCellGroup({ x, y, u, ...opts });
 }
 
 export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, previewVictory = false }) {
@@ -325,7 +270,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
     const demeterBubbleHtml = locked ? `
       <div class="mj-demeter-bubble" role="status">
-        <img src="./assets/processed/god_06_demeter.webp?v=229" alt="德墨忒尔" class="mj-god-mini"/>
+        <img src="./assets/processed/god_06_demeter.webp?v=230" alt="德墨忒尔" class="mj-god-mini"/>
         <div class="mj-demeter-bubble-text">
           <strong style="color:#8C5B12;">德墨忒尔：</strong>物体表面或封闭平面图形的大小，就是它的<strong>面积</strong>！
         </div>
@@ -366,10 +311,10 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
               <!-- Exact proportional stamped shapes: 甲 solid circle d=56 (r=28), 乙 solid square 76x76 -->
               ${local.s0StampedA ? `
-                <circle cx="96" cy="142" r="28" fill="#D94B43" class="${locked ? 'mj-hi-a' : ''}"/>
+                <circle cx="96" cy="142" r="28" fill="#E46B4D" class="${locked ? 'mj-hi-a' : ''}"/>
               ` : ''}
               ${local.s0StampedB ? `
-                <rect x="182" y="104" width="76" height="76" rx="2" fill="#2E6CB8" class="${locked ? 'mj-hi-b' : ''}"/>
+                <rect x="182" y="104" width="76" height="76" rx="2" fill="#5996C9" class="${locked ? 'mj-hi-b' : ''}"/>
               ` : ''}
 
               <!-- Stamp 甲 (clickable when phase 0) -->

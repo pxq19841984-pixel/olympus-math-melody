@@ -624,3 +624,412 @@ export function renderEditorialRulerAndCompassSVG({ width = 200 } = {}) {
     </svg>
   `;
 }
+
+
+/* ============================================================================
+   11. UNIT 1 EDITORIAL TOYS (Replaces Emojis 🧸 / 🦕 / ✈️!)
+   ============================================================================ */
+export function renderEditorialBearToySVG({ size = 48 } = {}) {
+  return `
+    <svg viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="玩具小熊">
+      <!-- Ears -->
+      <circle cx="19" cy="17" r="7.5" fill="#91613F"/>
+      <circle cx="19" cy="17" r="4" fill="#E5B477"/>
+      <circle cx="45" cy="17" r="7.5" fill="#91613F"/>
+      <circle cx="45" cy="17" r="4" fill="#E5B477"/>
+      <!-- Body & limbs -->
+      <ellipse cx="32" cy="45" rx="16" ry="14" fill="#91613F"/>
+      <ellipse cx="32" cy="46" rx="9.5" ry="9" fill="#E5B477"/>
+      <ellipse cx="15" cy="42" rx="5.5" ry="9" transform="rotate(24 15 42)" fill="#91613F"/>
+      <ellipse cx="49" cy="42" rx="5.5" ry="9" transform="rotate(-24 49 42)" fill="#91613F"/>
+      <ellipse cx="22" cy="56" rx="6.5" ry="5" fill="#91613F"/>
+      <ellipse cx="42" cy="56" rx="6.5" ry="5" fill="#91613F"/>
+      <!-- Coral scarf ribbon -->
+      <rect x="21" y="34" width="22" height="5" rx="2.5" fill="#E46B4D"/>
+      <path d="M 38 38 L 43 46 L 36 46 Z" fill="#E46B4D"/>
+      <!-- Head & friendly storybook face -->
+      <circle cx="32" cy="25" r="14" fill="#91613F"/>
+      <ellipse cx="32" cy="28.5" rx="6.5" ry="5" fill="#FAF1DD"/>
+      <circle cx="26.5" cy="23.5" r="1.8" fill="#26374E"/>
+      <circle cx="37.5" cy="23.5" r="1.8" fill="#26374E"/>
+      <ellipse cx="32" cy="26.8" rx="2.5" ry="1.8" fill="#26374E"/>
+      <path d="M 29.8 30.2 Q 32 32 34.2 30.2" fill="none" stroke="#91613F" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialDinoToySVG({ size = 48 } = {}) {
+  return `
+    <svg viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="玩具恐龙">
+      <!-- Warm gold back plates -->
+      <circle cx="24" cy="26" r="4" fill="#F1BD49"/>
+      <circle cx="31" cy="30" r="4.2" fill="#F1BD49"/>
+      <circle cx="39" cy="33" r="3.8" fill="#F1BD49"/>
+      <!-- Tail & plump matte forest-green body -->
+      <path d="M 42 44 Q 56 44 58 34 Q 52 38 45 38 Z" fill="#27966D"/>
+      <ellipse cx="34" cy="43" rx="15" ry="11" fill="#27966D"/>
+      <ellipse cx="31" cy="46" rx="9" ry="6.5" fill="#FAF1DD" opacity="0.72"/>
+      <!-- Legs -->
+      <rect x="23" y="48" width="7" height="10" rx="3.2" fill="#27966D"/>
+      <rect x="37" y="48" width="7" height="10" rx="3.2" fill="#27966D"/>
+      <!-- Long neck & friendly head -->
+      <path d="M 22 41 C 19 30, 17 20, 20 14 L 28 16 C 26 23, 27 32, 30 39 Z" fill="#27966D"/>
+      <ellipse cx="19" cy="15" rx="9.5" ry="6.8" fill="#27966D"/>
+      <circle cx="15.5" cy="14" r="1.7" fill="#26374E"/>
+      <circle cx="19.5" cy="16.8" r="2" fill="#E46B4D" opacity="0.35"/>
+      <path d="M 11 17.5 Q 14.5 19.5 18 18" fill="none" stroke="#FAF1DD" stroke-width="1.3" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialPlaneToySVG({ size = 48 } = {}) {
+  return `
+    <svg viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="玩具飞机">
+      <!-- Tail fin -->
+      <path d="M 10 28 L 16 17 L 23 28 Z" fill="#E46B4D"/>
+      <!-- Upper wing behind body -->
+      <polygon points="27,26 39,14 44,15 35,28" fill="#E46B4D" opacity="0.88"/>
+      <!-- Sky-blue fuselage -->
+      <path d="M 11 33 Q 11 26 23 26 L 47 26 Q 56 26 57 33 Q 56 40 47 40 L 20 40 Q 11 39 11 33 Z" fill="#5996C9"/>
+      <!-- Warm gold nose & cream cabin windows -->
+      <path d="M 49 26.3 Q 56.5 27 57 33 Q 56.5 39 49 39.7 Z" fill="#F1BD49"/>
+      <circle cx="29" cy="31.5" r="2.6" fill="#FAF1DD"/>
+      <circle cx="37" cy="31.5" r="2.6" fill="#FAF1DD"/>
+      <circle cx="44" cy="31.5" r="2.6" fill="#FAF1DD"/>
+      <!-- Front coral wing -->
+      <polygon points="26,35 38,35 30,50 23,49" fill="#E46B4D"/>
+      <!-- Ink-navy landing wheel -->
+      <circle cx="44" cy="43" r="3.2" fill="#26374E"/>
+      <circle cx="44" cy="43" r="1.2" fill="#FAF1DD"/>
+    </svg>
+  `;
+}
+
+/* ============================================================================
+   12. PERMANENT STORYBOOK CHARACTER MASTERS — MELODY & 乐乐 (Matches Turn 7 Explorers!)
+   ============================================================================ */
+export function renderEditorialMelodyAvatarSVG({ size = 44 } = {}) {
+  return `
+    <svg viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="Melody" style="flex-shrink:0;">
+      <circle cx="32" cy="32" r="30" fill="#FAF1DD" stroke="#E5B477" stroke-width="2"/>
+      <!-- Warm dark twin buns + coral ribbons (signature Melody look!) -->
+      <circle cx="15" cy="22" r="7" fill="#26374E"/>
+      <circle cx="49" cy="22" r="7" fill="#26374E"/>
+      <circle cx="17.5" cy="24" r="2.8" fill="#E46B4D"/>
+      <circle cx="46.5" cy="24" r="2.8" fill="#E46B4D"/>
+      <!-- Shoulders: coral storybook cardigan + cream inner collar -->
+      <path d="M 13 58 C 16 46, 23 43, 32 43 C 41 43, 48 46, 51 58 A 30 30 0 0 1 13 58 Z" fill="#E46B4D"/>
+      <polygon points="27,43 37,43 35,55 29,55" fill="#FAF1DD"/>
+      <!-- Neck & friendly storybook face -->
+      <rect x="28.5" y="38" width="7" height="7" rx="3" fill="#F6C9A5"/>
+      <circle cx="32" cy="30" r="13.5" fill="#F6C9A5"/>
+      <!-- Soft bangs (ink-navy #26374E, relaxed curve matching explorer hikers) -->
+      <path d="M 18.5 29 C 19 17, 25 14, 32 14 C 39 14, 45 17, 45.5 29 C 41 22, 36 22, 32 23 C 28 22, 23 22, 18.5 29 Z" fill="#26374E"/>
+      <!-- Dot eyes, warm rosy cheeks & gentle smile -->
+      <circle cx="27" cy="30.5" r="1.8" fill="#26374E"/>
+      <circle cx="37" cy="30.5" r="1.8" fill="#26374E"/>
+      <circle cx="23.5" cy="33.5" r="2.3" fill="#E46B4D" opacity="0.32"/>
+      <circle cx="40.5" cy="33.5" r="2.3" fill="#E46B4D" opacity="0.32"/>
+      <path d="M 29 35.2 Q 32 37.8 35 35.2" fill="none" stroke="#91613F" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialLeleAvatarSVG({ size = 44 } = {}) {
+  return `
+    <svg viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="乐乐" style="flex-shrink:0;">
+      <circle cx="32" cy="32" r="30" fill="#FAF1DD" stroke="#5996C9" stroke-width="2"/>
+      <!-- Shoulders: sky-blue outdoor jacket + warm gold collar accent + cream tee -->
+      <path d="M 13 58 C 16 46, 23 43, 32 43 C 41 43, 48 46, 51 58 A 30 30 0 0 1 13 58 Z" fill="#5996C9"/>
+      <polygon points="27,43 37,43 35,55 29,55" fill="#FAF1DD"/>
+      <line x1="25" y1="45" x2="25" y2="56" stroke="#F1BD49" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="39" y1="45" x2="39" y2="56" stroke="#F1BD49" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Neck & friendly storybook face -->
+      <rect x="28.5" y="38" width="7" height="7" rx="3" fill="#F6C9A5"/>
+      <circle cx="32" cy="30" r="13.5" fill="#F6C9A5"/>
+      <!-- Relaxed tousled short hair (exact Turn 7 explorer boy silhouette!) -->
+      <path d="M 18 30 C 18 17, 24 13, 32 13 C 40 13, 46 17, 46 30 C 43 23, 39 21, 35 23 C 33 20, 29 20, 26 23 C 23 21, 20 24, 18 30 Z" fill="#26374E"/>
+      <path d="M 28 14 L 31.5 9.5 L 35 14 Z" fill="#26374E"/>
+      <!-- Dot eyes, warm rosy cheeks & cheerful smile -->
+      <circle cx="27" cy="30.5" r="1.8" fill="#26374E"/>
+      <circle cx="37" cy="30.5" r="1.8" fill="#26374E"/>
+      <circle cx="23.5" cy="33.5" r="2.2" fill="#E46B4D" opacity="0.28"/>
+      <circle cx="40.5" cy="33.5" r="2.2" fill="#E46B4D" opacity="0.28"/>
+      <path d="M 28.5 35 Q 32 38 35.5 35" fill="none" stroke="#91613F" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  `;
+}
+
+/* ============================================================================
+   13. UNIT 3 FLAT EDITORIAL BOOKS & SUPERMARKET PROPS (ZERO 3D borders/shadows!)
+   ============================================================================ */
+export function renderEditorialNotebookSVG({ width = 112 } = {}) {
+  const h = Math.round(width * 0.7);
+  return `
+    <svg viewBox="0 0 112 78" width="${width}" height="${h}" style="width:100%;height:auto;display:block;" role="img" aria-label="练习本">
+      <rect x="26" y="10" width="60" height="58" rx="5" fill="#5996C9"/>
+      <rect x="26" y="10" width="11" height="58" rx="4" fill="#26374E"/>
+      <rect x="44" y="21" width="34" height="22" rx="3" fill="#FAF1DD"/>
+      <line x1="49" y1="29" x2="73" y2="29" stroke="#5996C9" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="49" y1="36" x2="68" y2="36" stroke="#5996C9" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="33" y="64" width="53" height="5" rx="2.5" fill="#FAF1DD"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialDictionarySVG({ width = 112 } = {}) {
+  const h = Math.round(width * 0.7);
+  return `
+    <svg viewBox="0 0 112 78" width="${width}" height="${h}" style="width:100%;height:auto;display:block;" role="img" aria-label="字典">
+      <!-- Thick matte coral dictionary -->
+      <rect x="29" y="10" width="54" height="58" rx="5" fill="#E46B4D"/>
+      <rect x="29" y="10" width="11" height="58" rx="4" fill="#91613F"/>
+      <!-- Warm gold band & title -->
+      <rect x="45" y="19" width="32" height="10" rx="3" fill="#F1BD49"/>
+      <text x="61" y="27" text-anchor="middle" font-size="8.5" font-weight="900" fill="#26374E">字典</text>
+      <line x1="46" y1="39" x2="76" y2="39" stroke="#FAF1DD" stroke-width="2" stroke-linecap="round" opacity="0.78"/>
+      <line x1="50" y1="46" x2="72" y2="46" stroke="#FAF1DD" stroke-width="2" stroke-linecap="round" opacity="0.58"/>
+      <!-- Cream page thickness block -->
+      <rect x="37" y="63" width="46" height="6" rx="2" fill="#FAF1DD"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialEncyclopediaSVG({ width = 112 } = {}) {
+  const h = Math.round(width * 0.7);
+  return `
+    <svg viewBox="0 0 112 78" width="${width}" height="${h}" style="width:100%;height:auto;display:block;" role="img" aria-label="百科全书">
+      <!-- Thick matte ink-navy encyclopedia with golden bookmark -->
+      <rect x="22" y="8" width="68" height="58" rx="6" fill="#26374E"/>
+      <rect x="22" y="8" width="13" height="58" rx="5" fill="#91613F"/>
+      <!-- Warm gold cover crest -->
+      <rect x="41" y="16" width="42" height="36" rx="4" fill="none" stroke="#F1BD49" stroke-width="1.8"/>
+      <circle cx="62" cy="30" r="8.5" fill="#F1BD49"/>
+      <circle cx="62" cy="30" r="4" fill="#26374E"/>
+      <text x="62" y="47" text-anchor="middle" font-size="8" font-weight="900" fill="#FAF1DD">百科全书</text>
+      <!-- Gilded thick page block & coral ribbon bookmark -->
+      <rect x="32" y="61" width="58" height="8" rx="2.5" fill="#F1BD49"/>
+      <polygon points="72,61 79,61 79,75 75.5,72 72,75" fill="#E46B4D"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialMilkTinSVG({ width = 112 } = {}) {
+  const h = Math.round(width * 0.7);
+  return `
+    <svg viewBox="0 0 112 78" width="${width}" height="${h}" style="width:100%;height:auto;display:block;" role="img" aria-label="奶粉">
+      <rect x="33" y="18" width="46" height="50" rx="7" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.6"/>
+      <rect x="30" y="12" width="52" height="10" rx="4" fill="#F1BD49"/>
+      <rect x="33" y="46" width="46" height="14" fill="#5996C9"/>
+      <text x="56" y="37" text-anchor="middle" font-size="10.5" font-weight="900" fill="#26374E">奶粉</text>
+      <circle cx="56" cy="53" r="3.5" fill="#FAF1DD"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialBiscuitPackSVG({ width = 112 } = {}) {
+  const h = Math.round(width * 0.7);
+  return `
+    <svg viewBox="0 0 112 78" width="${width}" height="${h}" style="width:100%;height:auto;display:block;" role="img" aria-label="饼干">
+      <path d="M 30 12 L 82 12 L 79 20 L 79 60 L 82 67 L 30 67 L 33 60 L 33 20 Z" fill="#26374E"/>
+      <rect x="33" y="25" width="46" height="27" fill="#E46B4D"/>
+      <text x="48" y="39" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FAF1DD">饼干</text>
+      <circle cx="65" cy="44" r="10.5" fill="#F1BD49"/>
+      <circle cx="62" cy="41" r="1.2" fill="#91613F"/>
+      <circle cx="68" cy="42" r="1.2" fill="#91613F"/>
+      <circle cx="64" cy="47" r="1.2" fill="#91613F"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialGiftBoxSVG({ width = 112 } = {}) {
+  const h = Math.round(width * 0.7);
+  return `
+    <svg viewBox="0 0 112 78" width="${width}" height="${h}" style="width:100%;height:auto;display:block;" role="img" aria-label="礼盒">
+      <!-- Carry bow -->
+      <path d="M 46 22 C 40 12, 54 11, 56 22 C 58 11, 72 12, 66 22 Z" fill="#F1BD49"/>
+      <!-- Matte coral gift box -->
+      <rect x="24" y="26" width="64" height="40" rx="6" fill="#E46B4D"/>
+      <rect x="20" y="20" width="72" height="11" rx="4" fill="#E46B4D"/>
+      <!-- Warm gold vertical & horizontal ribbons -->
+      <rect x="51" y="20" width="10" height="46" fill="#F1BD49"/>
+      <rect x="24" y="42" width="64" height="7" fill="#F1BD49" opacity="0.9"/>
+    </svg>
+  `;
+}
+
+export function renderEditorialBanknoteSVG({ currency = 'rmb' } = {}) {
+  const isRmb = currency === 'rmb';
+  const accent = isRmb ? '#E46B4D' : '#27966D';
+  const sym = isRmb ? '¥' : '$';
+  const num = isRmb ? '100' : '14';
+  const lbl = isRmb ? '人民币' : '美元';
+  return `
+    <svg viewBox="0 0 92 50" width="82" height="45" role="img" aria-label="${lbl}">
+      <rect x="2" y="2" width="88" height="46" rx="6" fill="#FAF1DD" stroke="${accent}" stroke-width="2"/>
+      <rect x="7" y="7" width="78" height="36" rx="4" fill="none" stroke="${accent}" stroke-width="1" stroke-dasharray="3 2" opacity="0.55"/>
+      <circle cx="24" cy="25" r="11" fill="${accent}" opacity="0.18"/>
+      <text x="24" y="29.5" text-anchor="middle" font-size="13" font-weight="900" fill="${accent}">${sym}</text>
+      <text x="60" y="27" text-anchor="middle" font-size="16" font-weight="900" fill="#26374E" font-family="ui-rounded, sans-serif">${num}</text>
+      <text x="60" y="38.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="${accent}">${lbl}</text>
+    </svg>
+  `;
+}
+
+/* ============================================================================
+   14. UNIT 4 WILDLIFE & GARDEN ASSETS (Chameleon, Mosquito, Sprinkler, Flower)
+       — Strictly preserve exact mathematical coordinates!
+   ============================================================================ */
+export function renderEditorialChameleonGroup({ mouthX = 0, mouthY = 0, facing = 'right', scale = 1, tongueLen = 0, label = '' } = {}) {
+  const sx = facing === 'left' ? -scale : scale;
+  const labelY = mouthY + 31 * scale;
+  const bodyCenterOffset = facing === 'left' ? 24 * scale : -24 * scale;
+  return `
+    <g pointer-events="none">
+      ${tongueLen > 0 ? `<line x1="${mouthX}" y1="${mouthY}" x2="${mouthX + (facing === 'left' ? -tongueLen : tongueLen)}" y2="${mouthY}" stroke="#E46B4D" stroke-width="4" stroke-linecap="round"/>` : ''}
+      <g transform="translate(${mouthX.toFixed(1)},${mouthY.toFixed(1)}) scale(${sx},${scale})">
+        <!-- Curled spiral tail (pure flat matte #27966D) -->
+        <path d="M -42 2 C -54 0 -58 14 -49 17 C -43 19 -39 14 -43 10" fill="none" stroke="#27966D" stroke-width="5.4" stroke-linecap="round"/>
+        <!-- Body -->
+        <ellipse cx="-26" cy="2" rx="19" ry="12.5" fill="#27966D"/>
+        <!-- Warm gold editorial dorsal spots -->
+        <circle cx="-33" cy="-5" r="2.2" fill="#F1BD49"/>
+        <circle cx="-25" cy="-6.5" r="2.4" fill="#F1BD49"/>
+        <circle cx="-18" cy="-4.5" r="2" fill="#F1BD49"/>
+        <!-- Cream belly accent -->
+        <path d="M -38 7 Q -26 13 -14 8" fill="none" stroke="#FAF1DD" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/>
+        <!-- Legs -->
+        <line x1="-34" y1="12" x2="-36" y2="18" stroke="#26374E" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="-18" y1="12" x2="-16" y2="18" stroke="#26374E" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- Casque head pointing right to exact mouth tip (0,0) -->
+        <path d="M -14 -10 Q -5 -13 -1 -5 L 0 0 L -5 7 Q -11 10 -14 8 Z" fill="#27966D"/>
+        <!-- Expressive storybook eye -->
+        <circle cx="-8.5" cy="-3.2" r="3.6" fill="#FAF1DD"/>
+        <circle cx="-7.5" cy="-3.2" r="1.7" fill="#26374E"/>
+      </g>
+      ${label ? `<text x="${(mouthX + bodyCenterOffset).toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#26374E">${label}</text>` : ''}
+    </g>
+  `;
+}
+
+export function renderEditorialMosquitoGroup({ x = 0, y = 0, label = '', dx = 18, dy = 4 } = {}) {
+  return `
+    <g pointer-events="none">
+      <!-- Clear editorial mosquito silhouette: wings + slender body + delicate legs! -->
+      <ellipse cx="${(x - 6.5).toFixed(1)}" cy="${(y - 10.5).toFixed(1)}" rx="6.8" ry="2.8" transform="rotate(-28 ${(x - 6.5).toFixed(1)} ${(y - 10.5).toFixed(1)})" fill="#5996C9" opacity="0.52"/>
+      <ellipse cx="${(x + 6.5).toFixed(1)}" cy="${(y - 10.5).toFixed(1)}" rx="6.8" ry="2.8" transform="rotate(28 ${(x + 6.5).toFixed(1)} ${(y - 10.5).toFixed(1)})" fill="#5996C9" opacity="0.52"/>
+      <!-- Thin editorial legs -->
+      <g stroke="#26374E" stroke-width="1.05" stroke-linecap="round" fill="none">
+        <path d="M ${(x - 2).toFixed(1)} ${(y - 6).toFixed(1)} L ${(x - 8).toFixed(1)} ${(y - 2).toFixed(1)}"/>
+        <path d="M ${(x + 2).toFixed(1)} ${(y - 6).toFixed(1)} L ${(x + 8).toFixed(1)} ${(y - 2).toFixed(1)}"/>
+        <path d="M ${(x - 1.5).toFixed(1)} ${(y - 4).toFixed(1)} L ${(x - 6.5).toFixed(1)} ${(y + 1.5).toFixed(1)}"/>
+        <path d="M ${(x + 1.5).toFixed(1)} ${(y - 4).toFixed(1)} L ${(x + 6.5).toFixed(1)} ${(y + 1.5).toFixed(1)}"/>
+      </g>
+      <!-- Slender segmented body & proboscis -->
+      <ellipse cx="${x.toFixed(1)}" cy="${(y - 6.5).toFixed(1)}" rx="2.4" ry="4.5" fill="#26374E"/>
+      <circle cx="${x.toFixed(1)}" cy="${(y - 12).toFixed(1)}" r="2.1" fill="#26374E"/>
+      <line x1="${x.toFixed(1)}" y1="${(y - 14).toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y - 17.5).toFixed(1)}" stroke="#26374E" stroke-width="1" stroke-linecap="round"/>
+      <!-- Exact mathematical target dot at (x, y) -->
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="#E46B4D" stroke="#FAF1DD" stroke-width="1.5"/>
+      ${label ? `<text x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#26374E">${label}</text>` : ''}
+    </g>
+  `;
+}
+
+export function renderEditorialSprinklerGroup({ x = 0, y = 0 } = {}) {
+  return `
+    <g pointer-events="none">
+      <ellipse cx="${x}" cy="${y + 11}" rx="15" ry="5" fill="#E5B477" opacity="0.45"/>
+      <rect x="${x - 5.5}" y="${y + 1}" width="11" height="10" rx="2.5" fill="#26374E"/>
+      <rect x="${x - 13}" y="${y - 4.5}" width="21" height="6.5" rx="3.2" fill="#5996C9"/>
+      <circle cx="${x}" cy="${y}" r="3.6" fill="#F1BD49" stroke="#FAF1DD" stroke-width="1.3"/>
+      <text x="${x}" y="${y + 28}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#26374E">喷头</text>
+    </g>
+  `;
+}
+
+export function renderEditorialFlowerGroup({ x = 0, y = 0, label = '', dx = 16, dy = 3 } = {}) {
+  const fy = y - 16;
+  return `
+    <g pointer-events="none">
+      <line x1="${x}" y1="${y}" x2="${x}" y2="${fy + 3}" stroke="#27966D" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="${x - 4.5}" cy="${y - 6}" rx="4.6" ry="2.2" transform="rotate(-28 ${x - 4.5} ${y - 6})" fill="#27966D"/>
+      ${[0, 72, 144, 216, 288].map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        const px = x + 5.6 * Math.cos(rad);
+        const py = fy + 5.6 * Math.sin(rad);
+        return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.1" fill="#E46B4D"/>`;
+      }).join('')}
+      <circle cx="${x}" cy="${fy}" r="3.2" fill="#F1BD49"/>
+      <circle cx="${x}" cy="${y}" r="3.4" fill="#26374E" stroke="#FAF1DD" stroke-width="1.3"/>
+      ${label ? `<text x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#26374E">${label}</text>` : ''}
+    </g>
+  `;
+}
+
+/* ============================================================================
+   15. UNIT 5 EDITORIAL WOOD STAMPS, PUPPY & SOLAR PANEL CELL
+   ============================================================================ */
+export function renderEditorialWoodStampGroup({ cx = 0, cy = 0, type = 'circle', label = '甲', active = false, stamped = false } = {}) {
+  const isCircle = type === 'circle';
+  const padColor = isCircle ? '#E46B4D' : '#5996C9';
+  const padW = isCircle ? 56 : 76;
+  const x0 = cx - padW / 2;
+  return `
+    <g class="${active ? 'b2-pill-breathe' : ''}" opacity="${stamped ? 0.78 : 1}">
+      <!-- Soft matte offset shadow -->
+      <ellipse cx="${cx}" cy="${cy + 14}" rx="${padW / 2}" ry="4.5" fill="#E5B477" opacity="0.28"/>
+      <!-- Matte malt-wood knob handle (ZERO dark stroke!) -->
+      <path d="M ${cx - 8} ${cy - 4} L ${cx - 5.4} ${cy - 23} A 10.5 10.5 0 1 1 ${cx + 5.4} ${cy - 23} L ${cx + 8} ${cy - 4} Z" fill="#E5B477"/>
+      <line x1="${cx - 2}" y1="${cy - 18}" x2="${cx - 2.5}" y2="${cy - 8}" stroke="#91613F" stroke-width="1.3" stroke-linecap="round" opacity="0.45"/>
+      <!-- Malt-wood base block -->
+      <rect x="${x0}" y="${cy - 6}" width="${padW}" height="11" rx="3.5" fill="#E5B477"/>
+      <line x1="${x0 + 6}" y1="${cy - 3}" x2="${x0 + padW - 6}" y2="${cy - 3}" stroke="#FAF1DD" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/>
+      <!-- Exact-width coral / sky-blue matte rubber pad -->
+      <rect x="${x0}" y="${cy + 5}" width="${padW}" height="7.5" rx="2.5" fill="${padColor}"/>
+      <!-- Crisp ink-navy label on knob -->
+      <text x="${cx}" y="${cy - 32}" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="900" fill="#26374E">${label}</text>
+    </g>
+  `;
+}
+
+export function renderEditorialPuppyGroup({ cx = 0, cy = 0, scale = 1, id = '' } = {}) {
+  return `
+    <g ${id ? `id="${id}"` : ''} transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale})" pointer-events="none">
+      <ellipse cx="0" cy="4.5" rx="10.5" ry="5.5" fill="#26374E" opacity="0.12"/>
+      <!-- Wagging malt-tan tail -->
+      <path class="dlh-puppy-tail" d="M -9 1 Q -15 -3 -13 -8" fill="none" stroke="#91613F" stroke-width="3.2" stroke-linecap="round"/>
+      <!-- Matte malt-tan body -->
+      <ellipse cx="-2" cy="1" rx="9" ry="6" fill="#E5B477"/>
+      <!-- Cream paws -->
+      <circle cx="5" cy="5.5" r="2.2" fill="#FAF1DD"/>
+      <circle cx="-7" cy="5.5" r="2.2" fill="#FAF1DD"/>
+      <!-- Coral collar -->
+      <path d="M 3.2 -3.2 Q 5.2 1 3.2 4.8" fill="none" stroke="#E46B4D" stroke-width="2.2" stroke-linecap="round"/>
+      <!-- Round puppy head -->
+      <circle cx="7.5" cy="-1.2" r="6.3" fill="#E5B477"/>
+      <!-- Cocoa floppy ears -->
+      <ellipse cx="4.5" cy="-5.8" rx="3.4" ry="2.2" transform="rotate(-24 4.5 -5.8)" fill="#91613F"/>
+      <ellipse cx="10.5" cy="-5.5" rx="3.2" ry="2.1" transform="rotate(24 10.5 -5.5)" fill="#91613F"/>
+      <!-- Ink-navy dot eyes & nose -->
+      <circle cx="6.2" cy="-2" r="1.15" fill="#26374E"/>
+      <circle cx="9.6" cy="-2" r="1.15" fill="#26374E"/>
+      <ellipse cx="8.1" cy="0.3" rx="1.4" ry="1" fill="#26374E"/>
+      <path d="M 6.9 1.8 Q 8.1 3 9.3 1.8" fill="none" stroke="#91613F" stroke-width="0.95" stroke-linecap="round"/>
+    </g>
+  `;
+}
+
+export function renderEditorialSolarCellGroup({ x = 0, y = 0, u = 26, glint = false } = {}) {
+  const pad = 2;
+  const w = u - pad * 2;
+  const h = u - pad * 2;
+  return `
+    <g pointer-events="none">
+      <rect x="${x + pad}" y="${y + pad}" width="${w}" height="${h}" rx="2.5" fill="#26374E" stroke="#5996C9" stroke-width="1.2"/>
+      <line x1="${x + pad + w / 2}" y1="${y + pad}" x2="${x + pad + w / 2}" y2="${y + pad + h}" stroke="#5996C9" stroke-width="0.9" opacity="0.7"/>
+      <line x1="${x + pad}" y1="${y + pad + h / 2}" x2="${x + pad + w}" y2="${y + pad + h / 2}" stroke="#5996C9" stroke-width="0.9" opacity="0.7"/>
+      ${glint ? `<rect class="mj-solar-glint" x="${x + pad}" y="${y + pad}" width="${w}" height="${h}" rx="2.5" fill="#F1BD49" opacity="0.34"/>` : ''}
+    </g>
+  `;
+}
