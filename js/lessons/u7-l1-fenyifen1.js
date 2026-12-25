@@ -2,23 +2,23 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=226';
-import { createLessonSession } from '../lesson-session.js?v=226';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=226';
-import { keypad } from '../keypad.js?v=226';
+import { audio } from '../audio.js?v=227';
+import { createLessonSession } from '../lesson-session.js?v=227';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=227';
+import { keypad } from '../keypad.js?v=227';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=226';
-import { renderCanvasTip } from '../u4-ui.js?v=226';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=226';
-import { narrationSync } from '../narration-sync.js?v=226';
-import { mountLessonOutro } from '../lesson-outro.js?v=226';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=226';
-import { renderEditorialRoverGroup } from '../editorial-art.js?v=226';
+} from '../lesson-kit.js?v=227';
+import { renderCanvasTip } from '../u4-ui.js?v=227';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=227';
+import { narrationSync } from '../narration-sync.js?v=227';
+import { mountLessonOutro } from '../lesson-outro.js?v=227';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=227';
+import { renderEditorialRoverGroup } from '../editorial-art.js?v=227';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识 + 3 做练习
 const SCHEMA_VER = 2;

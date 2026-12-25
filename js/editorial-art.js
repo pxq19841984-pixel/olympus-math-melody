@@ -550,8 +550,7 @@ export function renderEditorialTreeSVG({ kind = 'evergreen', size = 64 } = {}) {
       <svg viewBox="0 0 64 84" width="${size}" height="${Math.round(size * 1.31)}" role="img" aria-label="白杨树">
         <rect x="28" y="48" width="8" height="30" rx="3" fill="#91613F"/>
         <ellipse cx="32" cy="34" rx="18" ry="26" fill="#27966D"/>
-        <ellipse cx="26" cy="28" rx="8" ry="13" fill="#27966D" opacity="0.45"/>
-        <line x1="32" y1="22" x2="32" y2="54" stroke="#27966D" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+        <line x1="32" y1="22" x2="32" y2="54" stroke="#26374E" stroke-width="1.5" stroke-linecap="round" opacity="0.22"/>
       </svg>
     `;
   }

@@ -9,11 +9,11 @@
 // 6: ③ 做练习 2/3 — 绿色公益（2000km→3 棵树、100 度电→1 棵树，生活迁移 + 可选倍数提示）
 // 7: ③ 做练习 3/3 — 赫尔墨斯宝物兑换机（95 碎片多级兑换 + 余数思考 + 可选模拟器与答对后多级展示）
 
-import { audio } from '../audio.js?v=226';
-import { createLessonSession } from '../lesson-session.js?v=226';
-import { keypad } from '../keypad.js?v=226';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=226';
-import { renderEditorialBottleSVG } from '../editorial-art.js?v=226';
+import { audio } from '../audio.js?v=227';
+import { createLessonSession } from '../lesson-session.js?v=227';
+import { keypad } from '../keypad.js?v=227';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=227';
+import { renderEditorialBottleSVG } from '../editorial-art.js?v=227';
 
 const TOTAL_STEPS = 8;
 
@@ -79,38 +79,26 @@ function renderStarCardSVG(size = 26) {
 function renderBumperCarSVG() {
   return `
     <svg viewBox="0 0 200 124" width="100%" height="100%" aria-hidden="true">
-      <defs>
-        <linearGradient id="bcBg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#F7FAFC"/>
-          <stop offset="100%" stop-color="#E7EEF5"/>
-        </linearGradient>
-        <linearGradient id="bcBody" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#A6F52B"/>
-          <stop offset="55%" stop-color="#5CD11D"/>
-          <stop offset="100%" stop-color="#2D8C14"/>
-        </linearGradient>
-      </defs>
-      <rect width="200" height="124" fill="url(#bcBg)"/>
-      <!-- Floor shadow -->
-      <ellipse cx="100" cy="105" rx="74" ry="11" fill="#1C2938" opacity="0.16"/>
+      <rect width="200" height="124" fill="#FAF1DD"/>
+      <!-- Flat subtle floor shadow -->
+      <ellipse cx="100" cy="105" rx="74" ry="11" fill="#E5B477" opacity="0.32"/>
       <!-- Pole -->
-      <line x1="158" y1="10" x2="152" y2="62" stroke="#536374" stroke-width="3.2" stroke-linecap="round"/>
-      <circle cx="158" cy="12" r="4" fill="#F2B734"/>
+      <line x1="158" y1="10" x2="152" y2="62" stroke="#26374E" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="158" cy="12" r="4" fill="#F1BD49"/>
       <!-- Rubber bumper ring -->
-      <path d="M26 85 C26 71 58 64 102 64 C146 64 174 71 174 85 C174 99 146 107 100 107 C54 107 26 99 26 85 Z" fill="#232B34"/>
-      <path d="M32 84 C32 74 60 68 100 68 C140 68 168 74 168 84" fill="none" stroke="#45515E" stroke-width="2.5"/>
-      <!-- Green sports body -->
-      <path d="M36 82 C36 62 56 46 86 44 L108 38 C126 36 146 44 156 58 L164 78 C154 88 128 92 100 92 C68 92 44 88 36 82 Z" fill="url(#bcBody)" stroke="#236E10" stroke-width="1.6"/>
+      <path d="M26 85 C26 71 58 64 102 64 C146 64 174 71 174 85 C174 99 146 107 100 107 C54 107 26 99 26 85 Z" fill="#26374E"/>
+      <!-- Matte editorial forest-green sports body (ZERO gradient!) -->
+      <path d="M36 82 C36 62 56 46 86 44 L108 38 C126 36 146 44 156 58 L164 78 C154 88 128 92 100 92 C68 92 44 88 36 82 Z" fill="#27966D"/>
       <!-- Cockpit & seat -->
       <ellipse cx="110" cy="54" rx="26" ry="12" fill="#26374E"/>
-      <path d="M114 40 C124 38 134 45 134 55 L118 57 Z" fill="#32404E"/>
+      <path d="M114 40 C124 38 134 45 134 55 L118 57 Z" fill="#91613F"/>
       <!-- Steering wheel -->
-      <line x1="88" y1="56" x2="96" y2="42" stroke="#26374E" stroke-width="3.2" stroke-linecap="round"/>
-      <ellipse cx="96" cy="40" rx="10" ry="4" fill="none" stroke="#26374E" stroke-width="3"/>
-      <!-- Racing stripes & headlights -->
-      <path d="M44 74 L76 62 L84 68 L52 80 Z" fill="#E8FF7A" opacity="0.88"/>
-      <ellipse cx="52" cy="70" rx="8" ry="4.5" fill="#4BE0FF" stroke="#1A5C75" stroke-width="1.2"/>
-      <ellipse cx="82" cy="78" rx="9" ry="4.2" fill="#4BE0FF" stroke="#1A5C75" stroke-width="1.2"/>
+      <line x1="88" y1="56" x2="96" y2="42" stroke="#26374E" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="96" cy="40" rx="10" ry="4" fill="none" stroke="#26374E" stroke-width="2.8"/>
+      <!-- Racing stripe & headlights -->
+      <path d="M44 74 L76 62 L84 68 L52 80 Z" fill="#F1BD49"/>
+      <ellipse cx="52" cy="70" rx="8" ry="4.5" fill="#5996C9"/>
+      <ellipse cx="82" cy="78" rx="9" ry="4.2" fill="#5996C9"/>
     </svg>
   `;
 }
@@ -118,41 +106,29 @@ function renderBumperCarSVG() {
 function renderCarouselSVG() {
   return `
     <svg viewBox="0 0 200 124" width="100%" height="100%" aria-hidden="true">
-      <defs>
-        <linearGradient id="crSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#1E3050"/>
-          <stop offset="100%" stop-color="#3C4E73"/>
-        </linearGradient>
-        <linearGradient id="crRoof" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#F7CF6F"/>
-          <stop offset="100%" stop-color="#C88725"/>
-        </linearGradient>
-      </defs>
-      <rect width="200" height="124" fill="url(#crSky)"/>
-      <!-- Soft warm glow -->
-      <ellipse cx="100" cy="72" rx="76" ry="44" fill="#FFD97D" opacity="0.22"/>
-      <!-- Carousel spire & scalloped canopy -->
-      <polygon points="100,6 105,18 95,18" fill="#FFE08A"/>
-      <path d="M100 14 L176 42 H24 Z" fill="url(#crRoof)" stroke="#9A6213" stroke-width="1.4"/>
-      <path d="M100 14 L144 42 H56 Z" fill="#D94B4B" opacity="0.85"/>
-      <path d="M100 14 L118 42 H82 Z" fill="#FCE29C"/>
+      <rect width="200" height="124" fill="#26374E"/>
+      <!-- Carousel spire & matte striped canopy (ZERO gradient!) -->
+      <polygon points="100,6 105,18 95,18" fill="#F1BD49"/>
+      <path d="M100 14 L176 42 H24 Z" fill="#F1BD49"/>
+      <path d="M100 14 L144 42 H56 Z" fill="#E46B4D"/>
+      <path d="M100 14 L118 42 H82 Z" fill="#FAF1DD"/>
       <!-- Scalloped trim with lights -->
-      <rect x="24" y="42" width="152" height="10" rx="3" fill="#B5741B" stroke="#FCE29C" stroke-width="1"/>
-      <g fill="#FFF5C8">
+      <rect x="24" y="42" width="152" height="10" rx="3" fill="#91613F"/>
+      <g fill="#FAF1DD">
         <circle cx="36" cy="47" r="2.2"/><circle cx="56" cy="47" r="2.2"/><circle cx="76" cy="47" r="2.2"/>
         <circle cx="96" cy="47" r="2.2"/><circle cx="116" cy="47" r="2.2"/><circle cx="136" cy="47" r="2.2"/>
         <circle cx="156" cy="47" r="2.2"/><circle cx="168" cy="47" r="2.2"/>
       </g>
       <!-- Center column & brass poles -->
-      <rect x="86" y="52" width="28" height="50" fill="#F2D186" stroke="#A66D1D" stroke-width="1.2"/>
+      <rect x="86" y="52" width="28" height="50" fill="#E5B477"/>
       <line x1="48" y1="52" x2="48" y2="100" stroke="#F1BD49" stroke-width="2.5"/>
       <line x1="72" y1="52" x2="72" y2="100" stroke="#F1BD49" stroke-width="2.5"/>
       <line x1="128" y1="52" x2="128" y2="100" stroke="#F1BD49" stroke-width="2.5"/>
       <line x1="152" y1="52" x2="152" y2="100" stroke="#F1BD49" stroke-width="2.5"/>
       <!-- Carousel horses -->
       <g>
-        <ellipse cx="48" cy="79" rx="13" ry="6.5" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.1"/>
-        <circle cx="59" cy="72" r="4.2" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.1"/>
+        <ellipse cx="48" cy="79" rx="13" ry="6.5" fill="#FAF1DD"/>
+        <circle cx="59" cy="72" r="4.2" fill="#FAF1DD"/>
         <rect x="44" y="74" width="8" height="5" rx="2" fill="#D94B4B"/>
       </g>
       <g>
@@ -1233,7 +1209,7 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
         <div class="ex-ride-grid">
           <div class="duo-method-card" style="padding:10px;gap:6px;background:#EEF8F2;border-color:#C5E4D2;">
             <div style="font-size:13.5px;font-weight:800;color:#1A6340;">🚲 绿色出行</div>
-            <img src="./assets/u3l2_eco_bike.jpg?v=226" alt="绿色出行骑行" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
+            <img src="./assets/u3l2_eco_bike.jpg?v=227" alt="绿色出行骑行" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
             <div style="font-size:11px;font-weight:700;color:#2E7D57;">步行、骑自行车等</div>
             <div style="display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#1F3128;line-height:1.45;">
               <div style="white-space:nowrap;">团队每累计出行 <strong class="num-font">2000</strong> 千米</div>
@@ -1242,7 +1218,7 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
           </div>
           <div class="duo-method-card" style="padding:10px;gap:6px;background:#FDF8EC;border-color:#EADAB5;">
             <div style="font-size:13.5px;font-weight:800;color:#8D5F16;">💡 节约用电</div>
-            <img src="./assets/u3l2_eco_switch.jpg?v=226" alt="随手关灯节约用电" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
+            <img src="./assets/u3l2_eco_switch.jpg?v=227" alt="随手关灯节约用电" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
             <div style="font-size:11px;font-weight:700;color:#9B6D21;">随手关灯、减少电器空转</div>
             <div style="display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#3A301F;line-height:1.45;">
               <div style="white-space:nowrap;">社区每累计节约 <strong class="num-font">100</strong> 度电</div>
@@ -1536,7 +1512,7 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=226');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=227');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

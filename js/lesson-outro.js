@@ -6,9 +6,9 @@
 // - Act 3: Brief sequential visual reviews (平均分 4 apples on 2 plates -> 统一的单位 ruler + unit square grid)
 // - Act 4: Return to core comparison + 3 sequential unlinked soft future pills (小数 / 分数运算 / 比例) -> unlock "完成本课"
 
-import { audio } from './audio.js?v=226';
-import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=226';
-import { narrationSync } from './narration-sync.js?v=226';
+import { audio } from './audio.js?v=227';
+import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=227';
+import { narrationSync } from './narration-sync.js?v=227';
 
 export function mountLessonOutro(container, cfg) {
   const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.artemis;

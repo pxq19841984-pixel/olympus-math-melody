@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=226';
-import { createLessonSession } from '../lesson-session.js?v=226';
-import { keypad } from '../keypad.js?v=226';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=226';
+import { audio } from '../audio.js?v=227';
+import { createLessonSession } from '../lesson-session.js?v=227';
+import { keypad } from '../keypad.js?v=227';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=227';
 
 const TOTAL_STEPS = 8;
 
@@ -1322,25 +1322,17 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     // Crisp custom SVG illustrations matching the 3 baking items: flour spoon, measuring cup, sponge cake
     const svgFlourSpoon = `
       <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
-        <defs>
-          <radialGradient id="flrSpoonGrad" cx="38%" cy="35%" r="65%">
-            <stop offset="0%" stop-color="#FFFFFF"/>
-            <stop offset="72%" stop-color="#F6F0E4"/>
-            <stop offset="100%" stop-color="#E3D7C3"/>
-          </radialGradient>
-        </defs>
-        <ellipse cx="42" cy="54" rx="26" ry="7" fill="rgba(40,48,60,0.08)"/>
-        <!-- Stainless open-loop handle -->
-        <path d="M58,39 L94,35 C101,35 101,45 94,45 L58,41" fill="none" stroke="#9AA5B4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M62,39.5 L92,36.8 C96,36.8 96,43.2 92,43.2 L62,40.5" fill="none" stroke="#DCE2EA" stroke-width="1.2"/>
-        <!-- Metal spoon bowl -->
-        <ellipse cx="38" cy="40" rx="23" ry="18" fill="#BDC6D2" stroke="#8994A4" stroke-width="1.4"/>
-        <!-- Heaped fluffy flour -->
-        <path d="M18,41 Q20,21 38,22 Q54,23 58,39 Q55,54 37,55 Q20,54 18,41 Z" fill="url(#flrSpoonGrad)" stroke="#DDD1BC" stroke-width="0.9"/>
-        <circle cx="30" cy="34" r="1.1" fill="#DDD2BE"/>
-        <circle cx="43" cy="31" r="1" fill="#DDD2BE"/>
-        <circle cx="36" cy="44" r="1.2" fill="#E3D8C6"/>
-        <circle cx="48" cy="40" r="0.9" fill="#DDD2BE"/>
+        <ellipse cx="42" cy="54" rx="26" ry="7" fill="#E5B477" opacity="0.22"/>
+        <!-- Flat matte handle -->
+        <path d="M58,39 L94,35 C101,35 101,45 94,45 L58,41" fill="none" stroke="#26374E" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
+        <!-- Spoon bowl -->
+        <ellipse cx="38" cy="40" rx="23" ry="18" fill="#5996C9" opacity="0.28"/>
+        <!-- Heaped matte cream flour -->
+        <path d="M18,41 Q20,21 38,22 Q54,23 58,39 Q55,54 37,55 Q20,54 18,41 Z" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.2"/>
+        <circle cx="30" cy="34" r="1.2" fill="#E5B477"/>
+        <circle cx="43" cy="31" r="1.1" fill="#E5B477"/>
+        <circle cx="36" cy="44" r="1.2" fill="#E5B477"/>
+        <circle cx="48" cy="40" r="1" fill="#E5B477"/>
       </svg>
     `;
 
@@ -1372,29 +1364,15 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
 
     const svgSpongeCake = `
       <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
-        <defs>
-          <radialGradient id="cakeTopGrad" cx="44%" cy="38%" r="62%">
-            <stop offset="0%" stop-color="#F8C463"/>
-            <stop offset="70%" stop-color="#E79C35"/>
-            <stop offset="100%" stop-color="#C9781D"/>
-          </radialGradient>
-          <linearGradient id="cakeSideGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stop-color="#E7B345"/>
-            <stop offset="45%" stop-color="#F7CF67"/>
-            <stop offset="100%" stop-color="#D99C30"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="56" cy="64" rx="38" ry="8" fill="rgba(40,48,60,0.11)"/>
-        <!-- Sponge side cylinder -->
-        <path d="M20,35 L20,56 A36,12 0 0,0 92,56 L92,35 Z" fill="url(#cakeSideGrad)" stroke="#C68824" stroke-width="1.2"/>
-        <!-- Golden baked top -->
-        <ellipse cx="56" cy="35" rx="36" ry="13.5" fill="url(#cakeTopGrad)" stroke="#BC721C" stroke-width="1.2"/>
-        <ellipse cx="50" cy="31.5" rx="18" ry="5.2" fill="rgba(255,244,210,0.28)"/>
-        <!-- Subtle sponge texture dots -->
-        <circle cx="34" cy="49" r="1" fill="#F1BD49" opacity="0.5"/>
-        <circle cx="52" cy="54" r="1.1" fill="#F1BD49" opacity="0.45"/>
-        <circle cx="71" cy="50" r="1" fill="#F1BD49" opacity="0.5"/>
-        <circle cx="80" cy="46" r="0.9" fill="#F1BD49" opacity="0.45"/>
+        <ellipse cx="56" cy="64" rx="38" ry="8" fill="#E5B477" opacity="0.25"/>
+        <!-- Matte flat sponge side -->
+        <path d="M20,35 L20,56 A36,12 0 0,0 92,56 L92,35 Z" fill="#E5B477"/>
+        <!-- Matte flat warm-gold baked top -->
+        <ellipse cx="56" cy="35" rx="36" ry="13.5" fill="#F1BD49"/>
+        <circle cx="34" cy="49" r="1.2" fill="#91613F" opacity="0.45"/>
+        <circle cx="52" cy="54" r="1.2" fill="#91613F" opacity="0.45"/>
+        <circle cx="71" cy="50" r="1.2" fill="#91613F" opacity="0.45"/>
+        <circle cx="80" cy="46" r="1" fill="#91613F" opacity="0.4"/>
       </svg>
     `;
 
@@ -2115,7 +2093,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=226');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=227');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

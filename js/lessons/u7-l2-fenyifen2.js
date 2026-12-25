@@ -11,22 +11,22 @@
 // - Step 6 (PR2): Mini Audio Editor ★★ (50s waveform, NO reserved anim height before check, inline horizontal "占原录音的 [2/5]", on-demand trim merge "共剪去20秒", NO duplicate 2/5 or extra "回答正确" row)
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
-import { audio } from '../audio.js?v=226';
-import { createLessonSession } from '../lesson-session.js?v=226';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=226';
-import { keypad } from '../keypad.js?v=226';
+import { audio } from '../audio.js?v=227';
+import { createLessonSession } from '../lesson-session.js?v=227';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=227';
+import { keypad } from '../keypad.js?v=227';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=226';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=226';
-import { narrationSync } from '../narration-sync.js?v=226';
-import { mountFraction2Outro } from '../lesson-outro.js?v=226';
-import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=226';
-import { renderEditorialMooncakeSVG, renderEditorialEarthSVG } from '../editorial-art.js?v=226';
+} from '../lesson-kit.js?v=227';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=227';
+import { narrationSync } from '../narration-sync.js?v=227';
+import { mountFraction2Outro } from '../lesson-outro.js?v=227';
+import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=227';
+import { renderEditorialMooncakeSVG, renderEditorialEarthSVG } from '../editorial-art.js?v=227';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -253,19 +253,11 @@ function renderFlatMooncakeSvg({ cutStage = 0, hlQ = false } = {}) {
 function renderMosaicPatternDefs(uid = 'f2m') {
   return `
     <defs>
-      <linearGradient id="${uid}Bg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#1E467A"/>
-        <stop offset="100%" stop-color="#15325B"/>
-      </linearGradient>
-      <linearGradient id="${uid}Gold" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#F7DF9C"/>
-        <stop offset="100%" stop-color="#C9963B"/>
-      </linearGradient>
       <pattern id="${uid}Diamond" width="20" height="20" patternUnits="userSpaceOnUse">
-        <rect width="20" height="20" fill="url(#${uid}Bg)"/>
-        <polygon points="10,2 18,10 10,18 2,10" fill="rgba(59,130,246,0.34)" stroke="url(#${uid}Gold)" stroke-width="1.15"/>
-        <polygon points="10,6.5 13.5,10 10,13.5 6.5,10" fill="#F3D27E" opacity="0.88"/>
-        <rect x="0.4" y="0.4" width="19.2" height="19.2" fill="none" stroke="rgba(255,240,196,0.18)" stroke-width="0.6"/>
+        <rect width="20" height="20" fill="#26374E"/>
+        <polygon points="10,2 18,10 10,18 2,10" fill="#5996C9" fill-opacity="0.38" stroke="#F1BD49" stroke-width="1.15"/>
+        <polygon points="10,6.5 13.5,10 10,13.5 6.5,10" fill="#F1BD49" opacity="0.9"/>
+        <rect x="0.4" y="0.4" width="19.2" height="19.2" fill="none" stroke="#FAF1DD" stroke-opacity="0.16" stroke-width="0.6"/>
       </pattern>
     </defs>
   `;

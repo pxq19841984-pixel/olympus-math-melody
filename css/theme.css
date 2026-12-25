@@ -2926,8 +2926,8 @@ body.keypad-is-open .duo-shell {
 
 .duo-rods.compact .duo-bead.is-hundred {
   width: 30px;
-  background: radial-gradient(circle at 32% 28%, #5D92CA, #1E4470 65%, #102642);
-  color: #FFE49E;
+  background: #5996C9;
+  color: #FAF1DD;
   font-size: 8.5px;
 }
 
@@ -2974,7 +2974,7 @@ body.keypad-is-open .duo-shell {
 .duo-orchard-tree.is-lit {
   opacity: 1;
   transform: scale(1.04);
-  filter: drop-shadow(0 3px 5px rgba(24, 92, 54, 0.24));
+  filter: none;
 }
 
 .duo-orchard-tree svg {
@@ -3057,7 +3057,7 @@ body.keypad-is-open .duo-shell {
   left: 50%;
   width: 4px;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, #E2CFA8, #BA8E45);
+  background: #E5B477;
   border-radius: 2px;
   z-index: 0;
 }
@@ -3109,11 +3109,11 @@ body.keypad-is-open .duo-shell {
   width: 34px;
   height: 17px;
   border-radius: 999px;
-  background: radial-gradient(circle at 32% 28%, #FFE094, #DC8628 65%, #9B4C0E);
-  box-shadow: 0 2px 5px rgba(130, 70, 12, 0.3);
+  background: #F1BD49;
+  box-shadow: none;
   font-size: 10px;
   font-weight: 800;
-  color: #3D1D03;
+  color: #26374E;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3123,8 +3123,8 @@ body.keypad-is-open .duo-shell {
   width: 224px;
   display: grid;
   grid-template-columns: 54px 116px 54px;
-  background: #EFE4CE;
-  border: 1.5px solid #D5BF96;
+  background: #FAF1DD;
+  border: 1.5px solid #E5B477;
   border-radius: 9px;
   padding: 5px 0;
   text-align: center;
