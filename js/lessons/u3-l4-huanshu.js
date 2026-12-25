@@ -12,10 +12,10 @@
 // 9: ③ 做练习 2/3 — ★★☆ 运动会队列调整（2排、3排 + 答对后自动依次播放 60 名学生真实队列移动动画）
 // 10: ③ 做练习 3/3 — ★★★ 神秘算式挑战（179、32、3、99）
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
-import { keypad } from '../keypad.js?v=225';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
+import { keypad } from '../keypad.js?v=226';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=226';
 
 const TOTAL_STEPS = 11;
 const SCHEMA_VER = 2;
@@ -44,15 +44,15 @@ function renderMelodyAvatarSVG() {
   return `
     <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" style="flex-shrink:0;border-radius:50%;box-shadow:0 2px 6px rgba(20,40,70,0.12);">
       <circle cx="32" cy="32" r="31" fill="#FDEBD2" stroke="#E5B96B" stroke-width="2"/>
-      <circle cx="15" cy="21" r="7.5" fill="#4A3228"/>
-      <circle cx="49" cy="21" r="7.5" fill="#4A3228"/>
+      <circle cx="15" cy="21" r="7.5" fill="#91613F"/>
+      <circle cx="49" cy="21" r="7.5" fill="#91613F"/>
       <circle cx="15.5" cy="22" r="3" fill="#E67E66"/>
       <circle cx="48.5" cy="22" r="3" fill="#E67E66"/>
       <path d="M14 60 C16 48 23 44 32 44 C41 44 48 48 50 60 Z" fill="#E8846B"/>
       <path d="M25 45 Q32 51 39 45 L36 52 H28 Z" fill="#FFF7EB"/>
-      <ellipse cx="32" cy="31" rx="18" ry="17" fill="#4A3228"/>
+      <ellipse cx="32" cy="31" rx="18" ry="17" fill="#91613F"/>
       <circle cx="32" cy="34" r="14" fill="#FFE0C2"/>
-      <path d="M18 30 C20 20 26 17 32 17 C38 17 44 20 46 30 C42 25 37 24 32 25 C27 24 22 25 18 30 Z" fill="#4A3228"/>
+      <path d="M18 30 C20 20 26 17 32 17 C38 17 44 20 46 30 C42 25 37 24 32 25 C27 24 22 25 18 30 Z" fill="#91613F"/>
       <circle cx="26.5" cy="34.5" r="2.2" fill="#231F20"/>
       <circle cx="37.5" cy="34.5" r="2.2" fill="#231F20"/>
       <circle cx="25.8" cy="33.7" r="0.8" fill="#FFFFFF"/>
@@ -630,7 +630,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
           </g>
 
           <!-- Transition arrow -->
-          <path id="s2-arrow" d="M100 76 H130 M123 70 L130 76 L123 82" fill="none" stroke="#B48A3A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="${animDone ? 1 : 0}"/>
+          <path id="s2-arrow" d="M100 76 H130 M123 70 L130 76 L123 82" fill="none" stroke="#91613F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="${animDone ? 1 : 0}"/>
 
           <!-- 4 IDENTICAL-SCALE new paper sheets (each 58×68!) -->
           <g id="s2-new-sheets" opacity="${animDone ? 1 : 0}">
@@ -652,25 +652,25 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
             }).join('')}
           </g>
 
-          <text x="${origX + SW / 2}" y="${origY + SH + 14}" font-size="10.5" font-weight="700" fill="#3B4C62" text-anchor="middle">1张纸 · 12张券</text>
-          <text id="s2-new-sub" x="213" y="170" font-size="10.5" font-weight="700" fill="#3B4C62" text-anchor="middle" opacity="${animDone ? 1 : 0}">4张纸 · 共12张券（每张印3张）</text>
+          <text x="${origX + SW / 2}" y="${origY + SH + 14}" font-size="10.5" font-weight="700" fill="#26374E" text-anchor="middle">1张纸 · 12张券</text>
+          <text id="s2-new-sub" x="213" y="170" font-size="10.5" font-weight="700" fill="#26374E" text-anchor="middle" opacity="${animDone ? 1 : 0}">4张纸 · 共12张券（每张印3张）</text>
         </svg>
 
         <!-- Stage 4 Compact Summary: Paper ×4 / Tickets ÷4 + Total 432 unchanged -->
         <div id="s2-summary" style="opacity:${animDone ? 1 : 0};transition:opacity 0.35s ease;border-top:1px solid #EDE2CE;padding-top:6px;display:flex;flex-direction:column;gap:5px;">
           <svg viewBox="0 0 320 68" style="width:100%;max-width:300px;display:block;margin:0 auto;" aria-label="纸张数乘4与每张印刷数除以4反比关系">
-            <text x="68" y="11" font-size="10.5" font-weight="700" text-anchor="middle" fill="#B48A3A">纸张数</text>
-            <text x="252" y="11" font-size="10.5" font-weight="700" text-anchor="middle" fill="#397FA8">每张纸印刷数量</text>
-            <text x="68" y="30" font-size="17" font-weight="800" text-anchor="middle" fill="#B48A3A" class="num-font">36</text>
-            <text x="160" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="#334155">×</text>
-            <text x="252" y="30" font-size="17" font-weight="800" text-anchor="middle" fill="#397FA8" class="num-font">12</text>
-            <path d="M68 34 V48 M64 44 L68 48 L72 44" fill="none" stroke="#B48A3A" stroke-width="1.5" stroke-linecap="round"/>
-            <path d="M252 34 V48 M248 44 L252 48 L256 44" fill="none" stroke="#397FA8" stroke-width="1.5" stroke-linecap="round"/>
-            <text x="84" y="44" font-size="11" font-weight="800" fill="#B48A3A" class="num-font">×4</text>
-            <text x="236" y="44" font-size="11" font-weight="800" text-anchor="end" fill="#397FA8" class="num-font">÷4</text>
-            <text x="68" y="65" font-size="17" font-weight="800" text-anchor="middle" fill="#B48A3A" class="num-font">144</text>
-            <text x="160" y="64" font-size="15" font-weight="700" text-anchor="middle" fill="#334155">×</text>
-            <text x="252" y="65" font-size="17" font-weight="800" text-anchor="middle" fill="#397FA8" class="num-font">3</text>
+            <text x="68" y="11" font-size="10.5" font-weight="700" text-anchor="middle" fill="#91613F">纸张数</text>
+            <text x="252" y="11" font-size="10.5" font-weight="700" text-anchor="middle" fill="#5996C9">每张纸印刷数量</text>
+            <text x="68" y="30" font-size="17" font-weight="800" text-anchor="middle" fill="#91613F" class="num-font">36</text>
+            <text x="160" y="29" font-size="15" font-weight="700" text-anchor="middle" fill="#26374E">×</text>
+            <text x="252" y="30" font-size="17" font-weight="800" text-anchor="middle" fill="#5996C9" class="num-font">12</text>
+            <path d="M68 34 V48 M64 44 L68 48 L72 44" fill="none" stroke="#91613F" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M252 34 V48 M248 44 L252 48 L256 44" fill="none" stroke="#5996C9" stroke-width="1.5" stroke-linecap="round"/>
+            <text x="84" y="44" font-size="11" font-weight="800" fill="#91613F" class="num-font">×4</text>
+            <text x="236" y="44" font-size="11" font-weight="800" text-anchor="end" fill="#5996C9" class="num-font">÷4</text>
+            <text x="68" y="65" font-size="17" font-weight="800" text-anchor="middle" fill="#91613F" class="num-font">144</text>
+            <text x="160" y="64" font-size="15" font-weight="700" text-anchor="middle" fill="#26374E">×</text>
+            <text x="252" y="65" font-size="17" font-weight="800" text-anchor="middle" fill="#5996C9" class="num-font">3</text>
           </svg>
           <div style="background:#E4F3EB;color:#21704E;border-radius:8px;padding:4px 8px;text-align:center;font-size:12px;font-weight:800;" class="num-font">
             36 × 12 = 144 × 3 = 432（入场券总数始终不变）
@@ -846,8 +846,8 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 ${locked ? 150 : 72}" role="img" aria-label="和不变的规律圆珠演示">
               <!-- Initial state: 8 + 4 = 12 (always retained) -->
-              <text x="160" y="21" font-size="18" font-weight="800" text-anchor="middle" fill="#172B46" class="num-font">8 + 4 = 12</text>
-              ${xs.map((cx, i) => `<circle cx="${cx}" cy="46" r="8.5" fill="${i < 8 ? '#D4AB55' : '#5794C0'}"/>`).join('')}
+              <text x="160" y="21" font-size="18" font-weight="800" text-anchor="middle" fill="#26374E" class="num-font">8 + 4 = 12</text>
+              ${xs.map((cx, i) => `<circle cx="${cx}" cy="46" r="8.5" fill="${i < 8 ? '#F1BD49' : '#5996C9'}"/>`).join('')}
 
               ${locked ? `
                 <!-- Highlight box around the 2 moving beads (#8 & #9) -->
@@ -855,16 +855,16 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
                 <!-- Middle arrow +2 / -2 -->
                 <g id="k1-mid" opacity="${done ? 1 : 0}">
                   <path d="M160 63 V86 M155 81 L160 86 L165 81" fill="none" stroke="#8C939B" stroke-width="1.6" stroke-linecap="round"/>
-                  <text x="100" y="79" font-size="12" font-weight="800" fill="#B48A3A" text-anchor="middle" class="num-font">+2</text>
-                  <text x="270" y="79" font-size="12" font-weight="800" fill="#397FA8" text-anchor="middle" class="num-font">−2</text>
+                  <text x="100" y="79" font-size="12" font-weight="800" fill="#91613F" text-anchor="middle" class="num-font">+2</text>
+                  <text x="270" y="79" font-size="12" font-weight="800" fill="#5996C9" text-anchor="middle" class="num-font">−2</text>
                 </g>
                 <!-- Bottom row: exact same 12 beads moving down, #8 & #9 transition blue -> gold! -->
                 ${xs.map((cx, i) => {
                   const initY = done ? 104 : 46;
-                  const fill = i < 8 ? '#D4AB55' : (i < 10 ? (done ? '#D4AB55' : '#5794C0') : '#5794C0');
+                  const fill = i < 8 ? '#F1BD49' : (i < 10 ? (done ? '#F1BD49' : '#5996C9') : '#5996C9');
                   return `<circle id="k1-b-${i}" cx="${cx}" cy="${initY}" r="8.5" fill="${fill}" opacity="${done ? 1 : 0}"/>`;
                 }).join('')}
-                <text id="k1-eq2" x="160" y="140" font-size="18" font-weight="800" text-anchor="middle" fill="#172B46" class="num-font" opacity="${done ? 1 : 0}">10 + 2 = 12</text>
+                <text id="k1-eq2" x="160" y="140" font-size="18" font-weight="800" text-anchor="middle" fill="#26374E" class="num-font" opacity="${done ? 1 : 0}">10 + 2 = 12</text>
               ` : ''}
             </svg>
           </div>
@@ -982,20 +982,20 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 ${locked ? 196 : 112}" role="img" aria-label="差不变的规律线段演示">
               <!-- Initial state: 8 - 3 = 5 (unit = 25px) -->
-              <text x="160" y="19" text-anchor="middle" font-size="17" font-weight="800" fill="#172B46" class="num-font">8 − 3 = 5</text>
-              <rect x="24" y="30" width="200" height="19" rx="3" fill="#5794C0"/>
+              <text x="160" y="19" text-anchor="middle" font-size="17" font-weight="800" fill="#26374E" class="num-font">8 − 3 = 5</text>
+              <rect x="24" y="30" width="200" height="19" rx="3" fill="#5996C9"/>
               <text x="32" y="43.5" font-size="11.5" font-weight="800" fill="#FFFFFF" class="num-font">8</text>
-              <rect x="24" y="55" width="75" height="19" rx="3" fill="#D4AB55"/>
+              <rect x="24" y="55" width="75" height="19" rx="3" fill="#F1BD49"/>
               <text x="32" y="68.5" font-size="11.5" font-weight="800" fill="#FFFFFF" class="num-font">3</text>
               <path d="M99 81 V87 H224 V81" stroke="#27916A" fill="none" stroke-width="1.6"/>
               <text x="161.5" y="101" font-size="12" font-weight="800" fill="#27815F" text-anchor="middle">相差 5</text>
 
               ${locked ? `
                 <!-- Bottom comparison: both bars extend right by +2 units (+50px) together! -->
-                <text id="k2-eq2" x="160" y="124" text-anchor="middle" font-size="17" font-weight="800" fill="#172B46" class="num-font" opacity="${done ? 1 : 0}">10 − 5 = 5</text>
-                <rect id="k2-bar1" x="24" y="134" width="${done ? 250 : 200}" height="16" rx="3" fill="#5794C0"/>
+                <text id="k2-eq2" x="160" y="124" text-anchor="middle" font-size="17" font-weight="800" fill="#26374E" class="num-font" opacity="${done ? 1 : 0}">10 − 5 = 5</text>
+                <rect id="k2-bar1" x="24" y="134" width="${done ? 250 : 200}" height="16" rx="3" fill="#5996C9"/>
                 <text id="k2-t1" x="32" y="145.5" font-size="11" font-weight="800" fill="#FFFFFF" class="num-font">${done ? '10' : '8'}</text>
-                <rect id="k2-bar2" x="24" y="155" width="${done ? 125 : 75}" height="16" rx="3" fill="#D4AB55"/>
+                <rect id="k2-bar2" x="24" y="155" width="${done ? 125 : 75}" height="16" rx="3" fill="#F1BD49"/>
                 <text id="k2-t2" x="32" y="166.5" font-size="11" font-weight="800" fill="#FFFFFF" class="num-font">${done ? '5' : '3'}</text>
                 <!-- Rigid green difference marker (always width = 125px!) glides right by +50px -->
                 <g id="k2-diff" transform="translate(${done ? 50 : 0},0)">
@@ -1118,15 +1118,15 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
         <div class="cr-shell is-minimal">
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 ${locked ? 142 : 116}" role="img" aria-label="积不变的规律圆珠重排演示">
-              <text x="${locked ? 75 : 160}" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#3B4C62">2排，每排6个</text>
-              ${initBeads.map((b) => `<circle cx="${b.sx}" cy="${b.sy}" r="7.5" fill="#5794C0"/>`).join('')}
-              <text x="${locked ? 75 : 160}" y="${locked ? 132 : 104}" text-anchor="middle" font-size="16" font-weight="800" fill="#172B46" class="num-font">2 × 6 = 12</text>
+              <text x="${locked ? 75 : 160}" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#26374E">2排，每排6个</text>
+              ${initBeads.map((b) => `<circle cx="${b.sx}" cy="${b.sy}" r="7.5" fill="#5996C9"/>`).join('')}
+              <text x="${locked ? 75 : 160}" y="${locked ? 132 : 104}" text-anchor="middle" font-size="16" font-weight="800" fill="#26374E" class="num-font">2 × 6 = 12</text>
 
               ${locked ? `
-                <path id="k3-arrow" d="M148 64 H184 M177 58 L184 64 L177 70" fill="none" stroke="#B48A3A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="${done ? 1 : 0}"/>
-                <text id="k3-rtitle" x="245" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#3B4C62" opacity="${done ? 1 : 0}">4排，每排3个</text>
-                ${initBeads.map((b) => `<circle id="k3-m-${b.i}" cx="${done ? b.tx : b.sx}" cy="${done ? b.ty : b.sy}" r="7.5" fill="#5794C0"/>`).join('')}
-                <text id="k3-req" x="245" y="132" text-anchor="middle" font-size="16" font-weight="800" fill="#172B46" class="num-font" opacity="${done ? 1 : 0}">4 × 3 = 12</text>
+                <path id="k3-arrow" d="M148 64 H184 M177 58 L184 64 L177 70" fill="none" stroke="#91613F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="${done ? 1 : 0}"/>
+                <text id="k3-rtitle" x="245" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#26374E" opacity="${done ? 1 : 0}">4排，每排3个</text>
+                ${initBeads.map((b) => `<circle id="k3-m-${b.i}" cx="${done ? b.tx : b.sx}" cy="${done ? b.ty : b.sy}" r="7.5" fill="#5996C9"/>`).join('')}
+                <text id="k3-req" x="245" y="132" text-anchor="middle" font-size="16" font-weight="800" fill="#26374E" class="num-font" opacity="${done ? 1 : 0}">4 × 3 = 12</text>
               ` : ''}
             </svg>
           </div>
@@ -1231,26 +1231,26 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 ${locked ? 146 : 68}" role="img" aria-label="商不变的规律分组演示">
               <!-- Initial state: 12 ÷ 3 = 4 (4 groups of 3) -->
-              <text x="160" y="18" font-size="17" font-weight="800" text-anchor="middle" fill="#172B46" class="num-font">12 ÷ 3 = 4</text>
+              <text x="160" y="18" font-size="17" font-weight="800" text-anchor="middle" fill="#26374E" class="num-font">12 ÷ 3 = 4</text>
               ${grpXs.map((gx) => `
                 <rect x="${gx}" y="28" width="65" height="31" rx="5" fill="rgba(87,148,192,0.08)" stroke="#8DAEC4" stroke-width="1.1"/>
-                <circle cx="${gx + 14}" cy="43.5" r="6.2" fill="#5794C0"/>
-                <circle cx="${gx + 32}" cy="43.5" r="6.2" fill="#5794C0"/>
-                <circle cx="${gx + 50}" cy="43.5" r="6.2" fill="#5794C0"/>
+                <circle cx="${gx + 14}" cy="43.5" r="6.2" fill="#5996C9"/>
+                <circle cx="${gx + 32}" cy="43.5" r="6.2" fill="#5996C9"/>
+                <circle cx="${gx + 50}" cy="43.5" r="6.2" fill="#5996C9"/>
               `).join('')}
 
               ${locked ? `
                 <!-- Bottom state: 24 ÷ 6 = 4 (same 4 groups, +3 beads simultaneously added to each!) -->
-                <text id="k4-eq2" x="160" y="83" font-size="17" font-weight="800" text-anchor="middle" fill="#172B46" class="num-font" opacity="${done ? 1 : 0}">24 ÷ 6 = 4</text>
+                <text id="k4-eq2" x="160" y="83" font-size="17" font-weight="800" text-anchor="middle" fill="#26374E" class="num-font" opacity="${done ? 1 : 0}">24 ÷ 6 = 4</text>
                 ${grpXs.map((gx, gi) => `
                   <rect id="k4-box-${gi}" x="${gx}" y="94" width="65" height="${done ? 42 : 31}" rx="5" fill="rgba(87,148,192,0.08)" stroke="#8DAEC4" stroke-width="1.1"/>
-                  <circle cx="${gx + 14}" cy="106" r="6.2" fill="#5794C0"/>
-                  <circle cx="${gx + 32}" cy="106" r="6.2" fill="#5794C0"/>
-                  <circle cx="${gx + 50}" cy="106" r="6.2" fill="#5794C0"/>
+                  <circle cx="${gx + 14}" cy="106" r="6.2" fill="#5996C9"/>
+                  <circle cx="${gx + 32}" cy="106" r="6.2" fill="#5996C9"/>
+                  <circle cx="${gx + 50}" cy="106" r="6.2" fill="#5996C9"/>
                   <g id="k4-add-${gi}" transform="translate(0,${done ? 0 : -14})" opacity="${done ? 1 : 0}">
-                    <circle cx="${gx + 14}" cy="123" r="6.2" fill="#5794C0"/>
-                    <circle cx="${gx + 32}" cy="123" r="6.2" fill="#5794C0"/>
-                    <circle cx="${gx + 50}" cy="123" r="6.2" fill="#5794C0"/>
+                    <circle cx="${gx + 14}" cy="123" r="6.2" fill="#5996C9"/>
+                    <circle cx="${gx + 32}" cy="123" r="6.2" fill="#5996C9"/>
+                    <circle cx="${gx + 50}" cy="123" r="6.2" fill="#5996C9"/>
                   </g>
                 `).join('')}
               ` : ''}
@@ -1802,7 +1802,7 @@ export function mountUnit3Lesson4Huanshu(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=225');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=226');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

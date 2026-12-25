@@ -5,15 +5,15 @@
 // - Unified realistic 2D school drafting compass, single-frame canvas + bottom 撤销/重画 + pan-y smooth scrolling
 // - Real character art (chameleon, mosquitoes, garden sprinkler, flowers) strictly sharing math coordinates
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasFullCircle,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=225';
+} from '../compass-ruler.js?v=226';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=225';
+} from '../lesson-kit.js?v=226';
 
 const TOTAL_STEPS = 8;
 
@@ -623,7 +623,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                 </g>
               ` : ''}
               ${local.s0Phase === 1 && !locked ? `
-                <path d="M ${REF_X1 + 14} ${REF_Y + 8} Q 72 96 ${O.x} ${O.y - 16}" fill="none" stroke="#E04638" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.72" pointer-events="none"/>
+                <path d="M ${REF_X1 + 14} ${REF_Y + 8} Q 72 96 ${O.x} ${O.y - 16}" fill="none" stroke="#E46B4D" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.72" pointer-events="none"/>
                 <g data-s0-plant="1" style="cursor:pointer;">
                   ${svgRedPulseTarget(O.x, O.y, { hitR: 30, dotR: 5 })}
                 </g>
@@ -817,7 +817,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
               <!-- Subtle dashed rays from O to each mosquito -->
               ${MOS.map((m) => `<line x1="${O.x}" y1="${O.y}" x2="${m.x}" y2="${m.y}" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="3.5 3"/>`).join('')}
               <!-- Active verified arc (replaces previous arc cleanly!) -->
-              <path id="s1-arc" d="${verifiedM ? svgArc(O.x, O.y, verifiedM.d, -42, 36) : ''}" fill="none" stroke="#C88D2A" stroke-width="2.6" stroke-linecap="round"/>
+              <path id="s1-arc" d="${verifiedM ? svgArc(O.x, O.y, verifiedM.d, -42, 36) : ''}" fill="none" stroke="#F1BD49" stroke-width="2.6" stroke-linecap="round"/>
               <!-- Chameleon & Mosquitoes -->
               ${svgChameleon(O.x, O.y, { scale: 0.9, label: '变色龙' })}
               ${needsVerify ? `
@@ -825,7 +825,7 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                   ${svgRedPulseTarget(O.x, O.y, { hitR: 28, dotR: 4.8 })}
                 </g>
               ` : `
-                <circle cx="${O.x}" cy="${O.y}" r="3.4" fill="#173257" stroke="#FFFDF8" stroke-width="1.3"/>
+                <circle cx="${O.x}" cy="${O.y}" r="3.4" fill="#26374E" stroke="#FAF1DD" stroke-width="1.3"/>
               `}
               ${MOS.map((m) => svgMosquito(m.x, m.y, m.label, { dx: m.dx, dy: m.dy })).join('')}
               <!-- Animated compass layer -->
@@ -1005,9 +1005,9 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
             ${s2CanvasTip}
             <svg class="cr-svg" viewBox="0 0 320 174" role="img" aria-label="圆规比较三条灰色线段与金色线段">
               <!-- Reference Golden Segment -->
-              <line x1="${REF.x1}" y1="${REF.y1}" x2="${REF.x2}" y2="${REF.y2}" stroke="#C88D2A" stroke-width="3.4" stroke-linecap="round"/>
-              <circle cx="${REF.x1}" cy="${REF.y1}" r="4.2" fill="#9A6212" stroke="#FFFDF8" stroke-width="1.4"/>
-              <circle cx="${REF.x2}" cy="${REF.y2}" r="4.2" fill="#9A6212" stroke="#FFFDF8" stroke-width="1.4"/>
+              <line x1="${REF.x1}" y1="${REF.y1}" x2="${REF.x2}" y2="${REF.y2}" stroke="#F1BD49" stroke-width="3.4" stroke-linecap="round"/>
+              <circle cx="${REF.x1}" cy="${REF.y1}" r="4.2" fill="#91613F" stroke="#FAF1DD" stroke-width="1.4"/>
+              <circle cx="${REF.x2}" cy="${REF.y2}" r="4.2" fill="#91613F" stroke="#FAF1DD" stroke-width="1.4"/>
               <text x="160" y="34" text-anchor="middle" font-size="11" font-weight="800" fill="#8C5B12">金色线段</text>
               <line x1="16" y1="45" x2="304" y2="45" stroke="#E4D7BE" stroke-width="1.1"/>
 
@@ -1024,15 +1024,15 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                 const shouldPulse = local.s2Measured && !local.s2ComparedList.includes(s.id) && !locked;
                 return `
                   <g data-s2-seg="${s.id}" style="cursor:${local.s2Measured && !locked ? 'pointer' : 'default'};">
-                    ${shouldPulse ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#2563EB" stroke-width="13" stroke-linecap="round"/>` : ''}
+                    ${shouldPulse ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#5996C9" stroke-width="13" stroke-linecap="round"/>` : ''}
                     <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#94A3B8" stroke-width="3.4" stroke-linecap="round"/>
                     <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="30" stroke-linecap="round"/>
-                    <circle cx="${s.x1}" cy="${s.y1}" r="4.0" fill="#64748B" stroke="#FFFDF8" stroke-width="1.4"/>
-                    <circle cx="${s.x2}" cy="${s.y2}" r="4.0" fill="#64748B" stroke="#FFFDF8" stroke-width="1.4"/>
+                    <circle cx="${s.x1}" cy="${s.y1}" r="4.0" fill="#64748B" stroke="#FAF1DD" stroke-width="1.4"/>
+                    <circle cx="${s.x2}" cy="${s.y2}" r="4.0" fill="#64748B" stroke="#FAF1DD" stroke-width="1.4"/>
                     ${shouldPulse ? `
                       <g class="b2-pill-breathe">
-                        <circle cx="${s.lx}" cy="${s.ly - 4}" r="11.5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.8"/>
-                        <text x="${s.lx}" y="${s.ly}" text-anchor="middle" font-size="13" font-weight="900" fill="#1D4ED8">${s.label}</text>
+                        <circle cx="${s.lx}" cy="${s.ly - 4}" r="11.5" fill="#EFF6FF" stroke="#5996C9" stroke-width="1.8"/>
+                        <text x="${s.lx}" y="${s.ly}" text-anchor="middle" font-size="13" font-weight="900" fill="#5996C9">${s.label}</text>
                       </g>
                     ` : `
                       <text x="${s.lx}" y="${s.ly}" text-anchor="middle" font-size="13.5" font-weight="900" fill="#475569">${s.label}</text>
@@ -1434,20 +1434,20 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
               ` : `
                 <!-- Neutral Gray Horizontal Line (turns warm gold once measured) -->
                 <g data-s5-horiz="1" style="cursor:${local.s5Measured && !locked ? 'pointer' : 'default'};">
-                  <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="${local.s5Measured ? '#C88D2A' : '#94A3B8'}" stroke-width="3.6" stroke-linecap="round"/>
+                  <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="${local.s5Measured ? '#F1BD49' : '#94A3B8'}" stroke-width="3.6" stroke-linecap="round"/>
                   <line x1="${H.x1}" y1="${H.y1}" x2="${H.x2}" y2="${H.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
                   <text x="160" y="151" text-anchor="middle" font-size="11.5" font-weight="800" fill="${local.s5Measured ? '#8C5B12' : '#475569'}">横线</text>
                 </g>
 
                 <!-- Neutral Gray Vertical Line (turns emerald green once compared, vivid blue glow when ready to tap!) -->
                 <g data-s5-vert="1" style="cursor:${local.s5Measured && !locked ? 'pointer' : 'default'};">
-                  ${local.s5Measured && !local.s5Compared && !locked ? `<line class="b2-blue-breathe" x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="#2563EB" stroke-width="14" stroke-linecap="round"/>` : ''}
+                  ${local.s5Measured && !local.s5Compared && !locked ? `<line class="b2-blue-breathe" x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="#5996C9" stroke-width="14" stroke-linecap="round"/>` : ''}
                   <line x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="${local.s5Compared ? '#1F9D63' : '#94A3B8'}" stroke-width="3.6" stroke-linecap="round"/>
                   <line x1="${V.x1}" y1="${V.y1}" x2="${V.x2}" y2="${V.y2}" stroke="transparent" stroke-width="32" stroke-linecap="round"/>
                   ${local.s5Measured && !local.s5Compared && !locked ? `
                     <g class="b2-pill-breathe">
-                      <rect x="115" y="45" width="36" height="20" rx="10" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>
-                      <text x="133" y="59" text-anchor="middle" font-size="11" font-weight="900" fill="#1D4ED8">竖线</text>
+                      <rect x="115" y="45" width="36" height="20" rx="10" fill="#EFF6FF" stroke="#5996C9" stroke-width="1.6"/>
+                      <text x="133" y="59" text-anchor="middle" font-size="11" font-weight="900" fill="#5996C9">竖线</text>
                     </g>
                   ` : `
                     <text x="148" y="59" text-anchor="end" font-size="11.5" font-weight="800" fill="${local.s5Compared ? '#1F9D63' : '#475569'}">竖线</text>
@@ -1455,9 +1455,9 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                 </g>
 
                 <!-- Endpoints -->
-                <circle cx="${H.x1}" cy="${H.y1}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.3"/>
-                <circle cx="${H.x2}" cy="${H.y2}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.3"/>
-                <circle cx="${V.x2}" cy="${V.y2}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.3"/>
+                <circle cx="${H.x1}" cy="${H.y1}" r="4" fill="#64748B" stroke="#FAF1DD" stroke-width="1.3"/>
+                <circle cx="${H.x2}" cy="${H.y2}" r="4" fill="#64748B" stroke="#FAF1DD" stroke-width="1.3"/>
+                <circle cx="${V.x2}" cy="${V.y2}" r="4" fill="#64748B" stroke="#FAF1DD" stroke-width="1.3"/>
 
                 <!-- Subtle gray dashed compass arc on vertical line once compared -->
                 ${local.s5Compared ? svgCompareTrace(V.x1, V.y1, V.x2, V.y2, H.len, { emphasize: true, grayDashedArc: true }) : ''}
@@ -1734,10 +1734,10 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                 ${EDGES.map((e) => {
                   const isBase = local.s6BaseId === e.id;
                   const pulse = e.id === nextGuideId && !locked;
-                  const col = isBase ? '#C88D2A' : '#94A3B8';
+                  const col = isBase ? '#F1BD49' : '#94A3B8';
                   return `
                     <g data-s6-edge="${e.id}" style="cursor:${locked ? 'default' : 'pointer'};">
-                      ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#2563EB" stroke-width="13" stroke-linecap="round"/>` : ''}
+                      ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#5996C9" stroke-width="13" stroke-linecap="round"/>` : ''}
                       <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${col}" stroke-width="${isBase ? 3.8 : 3.2}" stroke-linecap="round"/>
                       <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="transparent" stroke-width="26" stroke-linecap="round"/>
                     </g>
@@ -1750,8 +1750,8 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                   { pt: B, lbl: 'B', dx: 13, dy: 5 },
                   { pt: C, lbl: 'C', dx: 0, dy: -11 }
                 ].map(({ pt, lbl, dx, dy }) => `
-                  <circle cx="${pt.x}" cy="${pt.y}" r="4.2" fill="#64748B" stroke="#FFFDF8" stroke-width="1.4" pointer-events="none"/>
-                  <text x="${pt.x + dx}" y="${pt.y + dy}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#334155" pointer-events="none">${lbl}</text>
+                  <circle cx="${pt.x}" cy="${pt.y}" r="4.2" fill="#64748B" stroke="#FAF1DD" stroke-width="1.4" pointer-events="none"/>
+                  <text x="${pt.x + dx}" y="${pt.y + dy}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#26374E" pointer-events="none">${lbl}</text>
                 `).join('')}
 
                 ${tracesHtml}
@@ -1764,9 +1764,9 @@ export function mountUnit5Lesson2Bushi(container, { state, onBack, onComplete, p
                   const isNext = e.id === nextGuideId && !locked;
                   const canTap = (!baseE || (!isCompared && !isBase)) && !locked;
                   const pal = EDGE_PALETTE[e.id];
-                  const fill = isBase ? '#FFF5DB' : (isNext ? '#DBEAFE' : (canTap ? '#EFF6FF' : '#FFFDF8'));
-                  const stroke = isBase ? '#C88D2A' : (isNext ? '#2563EB' : (isCompared ? pal.accentColor : '#93C5FD'));
-                  const txtCol = isBase ? '#9A6212' : (isNext ? '#1D4ED8' : (isCompared ? pal.accentColor : '#2563EB'));
+                  const fill = isBase ? '#FFF5DB' : (isNext ? '#DBEAFE' : (canTap ? '#EFF6FF' : '#FAF1DD'));
+                  const stroke = isBase ? '#F1BD49' : (isNext ? '#5996C9' : (isCompared ? pal.accentColor : '#93C5FD'));
+                  const txtCol = isBase ? '#91613F' : (isNext ? '#5996C9' : (isCompared ? pal.accentColor : '#5996C9'));
                   return `
                     <g data-s6-edge="${e.id}" style="cursor:${locked ? 'default' : 'pointer'};">
                       <rect x="${e.mx - 26}" y="${e.my - 15}" width="52" height="30" rx="15" fill="transparent"/>

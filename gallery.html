@@ -332,7 +332,7 @@
         <button class="tab-btn" data-filter="u6l12" type="button">分一分（一/二）</button>
         <button class="tab-btn" data-filter="prior" type="button">前序 U1–U5</button>
         <button class="size-btn" id="btn-size-toggle" type="button">切换大图</button>
-        <a class="back-link" href="./index.html?v=225">返回课程首页 →</a>
+        <a class="back-link" href="./index.html?v=226">返回课程首页 →</a>
       </div>
     </div>
   </header>
@@ -358,7 +358,7 @@
       renderEditorialWindowSVG,
       renderEditorialChocolateSVG,
       renderEditorialRulerAndCompassSVG
-    } from './js/editorial-art.js?v=225';
+    } from './js/editorial-art.js?v=226';
 
     const PALETTE_LIST = [
       { name: '森林绿', hex: EDITORIAL_PALETTE.forestGreen },
@@ -604,7 +604,35 @@
           <article class="art-card">
             <div class="art-meta"><span class="art-title">第四单元 · 无刻度直尺与圆规</span><span class="art-tag">U5L1 尺规</span></div>
             <div class="art-stage">${renderEditorialRulerAndCompassSVG({ width: 196 })}</div>
-            <p class="art-note">暖金黄直尺 + 墨青蓝/晴空蓝/珊瑚橙圆规，题内保留全部 4 个教材部位标注。</p>
+            <p class="art-note">暖金黄 #F1BD49 直尺 + 墨青蓝 #26374E / 晴空蓝 #5996C9 / 珊瑚橙 #E46B4D 圆规。</p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">第二单元 · 几何图形分类</span><span class="art-tag">U2L1–L4</span></div>
+            <div class="art-stage">
+              <svg viewBox="0 0 210 92" width="198" height="86" role="img" aria-label="几何图形统一8色板示例">
+                <polygon points="34,16 62,74 6,74" fill="#5996C9" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
+                <polygon points="84,22 134,22 122,74 72,74" fill="#27966D" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
+                <polygon points="154,24 190,24 202,74 142,74" fill="#F1BD49" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <p class="art-note">全单元三角形、平行四边形与梯形已统一收口至晴空蓝 / 森林绿 / 暖金黄 + 墨青蓝边线。</p>
+          </article>
+
+          <article class="art-card">
+            <div class="art-meta"><span class="art-title">第五单元 · 面积方格对比</span><span class="art-tag">U6L1 面积</span></div>
+            <div class="art-stage">
+              <svg viewBox="0 0 210 82" width="198" height="78" role="img" aria-label="面积方格统一色板示例">
+                <rect x="10" y="16" width="84" height="50" rx="4" fill="#F1BD49"/>
+                <line x1="38" y1="16" x2="38" y2="66" stroke="#FAF1DD" stroke-width="2"/>
+                <line x1="66" y1="16" x2="66" y2="66" stroke="#FAF1DD" stroke-width="2"/>
+                <rect x="116" y="16" width="84" height="50" rx="4" fill="#5996C9"/>
+                <line x1="144" y1="16" x2="144" y2="66" stroke="#FAF1DD" stroke-width="2"/>
+                <line x1="172" y1="16" x2="172" y2="66" stroke="#FAF1DD" stroke-width="2"/>
+                <line x1="172" y1="66" x2="200" y2="16" stroke="#FAF1DD" stroke-width="2"/>
+              </svg>
+            </div>
+            <p class="art-note">面积单元割补方格与印章统一采用暖金黄 #F1BD49、晴空蓝 #5996C9 与暖奶白 #FAF1DD 分格线。</p>
           </article>
         </div>
       </section>

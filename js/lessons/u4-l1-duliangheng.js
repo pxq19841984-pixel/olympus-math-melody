@@ -1,9 +1,9 @@
 // 综合实践：度量衡的故事（正义天平殿 · 忒弥斯守护，t04-l1）
 // Strictly implements 《奥林匹斯数学冒险_第一批六节课制作稿.md》 Lesson 1 (8 mandatory screens)
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
-import { keypad } from '../keypad.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
+import { keypad } from '../keypad.js?v=226';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=225';
+} from '../lesson-kit.js?v=226';
 
 const TOTAL_STEPS = 8;
 
@@ -182,21 +182,21 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
         title: '古代量尺',
         desc: '测量物体的长度',
         detail: '古人用木、骨或青铜制成有刻度的量尺，用来量布匹、木料和房梁的长短。',
-        img: './assets/artifacts/ancient_ruler.webp?v=225',
+        img: './assets/artifacts/ancient_ruler.webp?v=226',
         ans: '度'
       },
       {
         title: '古代量斗',
         desc: '测量粮食的容量',
         detail: '古代的方形木斗用榫卯拼合、铁片包角，装满谷物刮平斗口，就能准确量出粮食的容量。',
-        img: './assets/artifacts/ancient_dou.webp?v=225',
+        img: './assets/artifacts/ancient_dou.webp?v=226',
         ans: '量'
       },
       {
         title: '古代杆秤',
         desc: '测量物体的质量',
         detail: '杆秤由带铜星刻度的秤杆、铜秤盘、秤钩和可滑动的秤砣组成，平衡时就能读出物体的质量。',
-        img: './assets/artifacts/ancient_steelyard.webp?v=225',
+        img: './assets/artifacts/ancient_steelyard.webp?v=226',
         ans: '衡'
       }
     ];
@@ -314,29 +314,29 @@ export function mountUnit4Lesson1Duliangheng(container, { state, onBack, onCompl
           <div class="cr-canvas-frame">
             <svg class="cr-svg" viewBox="0 0 320 148" role="img" aria-label="手掌尺测量同一条桌边">
               <!-- Reference hand-span lengths (same scale, NO numbers!) -->
-              <text x="14" y="20" font-size="10.5" font-weight="800" fill="#8C5918">${state.studentName}一拃</text>
-              <rect x="76" y="8" width="60" height="15" rx="5" fill="#FDEBD0" stroke="#C88D2A" stroke-width="1.5"/>
-              <text x="152" y="20" font-size="10.5" font-weight="800" fill="#1F588A">乐乐一拃</text>
-              <rect x="202" y="8" width="80" height="15" rx="5" fill="#E1F0FB" stroke="#2C6AA0" stroke-width="1.5"/>
+              <text x="14" y="20" font-size="10.5" font-weight="800" fill="#91613F">${state.studentName}一拃</text>
+              <rect x="76" y="8" width="60" height="15" rx="5" fill="#E5B477" stroke="#F1BD49" stroke-width="1.5"/>
+              <text x="152" y="20" font-size="10.5" font-weight="800" fill="#5996C9">乐乐一拃</text>
+              <rect x="202" y="8" width="80" height="15" rx="5" fill="#E1F0FB" stroke="#5996C9" stroke-width="1.5"/>
 
               <!-- Desk edge (exact logical width 240: x=36..276) -->
               <text x="36" y="42" font-size="10.5" font-weight="800" fill="#475569">桌边左端</text>
               <text x="276" y="42" text-anchor="end" font-size="10.5" font-weight="800" fill="#475569">桌边右端</text>
               <line x1="${deskX0}" y1="50" x2="${deskX0 + deskW}" y2="50" stroke="#6B4F2B" stroke-width="5.5" stroke-linecap="round"/>
-              <line x1="${deskX0}" y1="45" x2="${deskX0}" y2="136" stroke="#B8A98E" stroke-width="1.2" stroke-dasharray="3 3"/>
-              <line x1="${deskX0 + deskW}" y1="45" x2="${deskX0 + deskW}" y2="136" stroke="#B8A98E" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="${deskX0}" y1="45" x2="${deskX0}" y2="136" stroke="#E5B477" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="${deskX0 + deskW}" y1="45" x2="${deskX0 + deskW}" y2="136" stroke="#E5B477" stroke-width="1.2" stroke-dasharray="3 3"/>
 
               <!-- Track 1: Melody -->
-              <text x="16" y="81" font-size="10.5" font-weight="800" fill="#8C5918">M</text>
-              <rect x="${deskX0}" y="65" width="${deskW}" height="24" rx="6" fill="rgba(255,255,255,0.6)" stroke="${!isLeleTurn && !bothDone ? '#C88D2A' : '#E3D6BE'}" stroke-width="${!isLeleTurn && !bothDone ? '1.5' : '1'}"/>
-              ${drawSpans(local.s1MelodySpans, 60, 66, '#C88D2A', '#FDEBD0')}
-              ${local.s1MelodySpans > 0 ? `<text x="298" y="81" text-anchor="middle" font-size="11.5" font-weight="900" fill="#8C5918">${local.s1MelodySpans}拃</text>` : ''}
+              <text x="16" y="81" font-size="10.5" font-weight="800" fill="#91613F">M</text>
+              <rect x="${deskX0}" y="65" width="${deskW}" height="24" rx="6" fill="rgba(255,255,255,0.6)" stroke="${!isLeleTurn && !bothDone ? '#F1BD49' : '#E3D6BE'}" stroke-width="${!isLeleTurn && !bothDone ? '1.5' : '1'}"/>
+              ${drawSpans(local.s1MelodySpans, 60, 66, '#F1BD49', '#E5B477')}
+              ${local.s1MelodySpans > 0 ? `<text x="298" y="81" text-anchor="middle" font-size="11.5" font-weight="900" fill="#91613F">${local.s1MelodySpans}拃</text>` : ''}
 
               <!-- Track 2: Lele -->
-              <text x="16" y="118" font-size="10.5" font-weight="800" fill="#1F588A">乐</text>
-              <rect x="${deskX0}" y="102" width="${deskW}" height="24" rx="6" fill="rgba(255,255,255,0.6)" stroke="${isLeleTurn ? '#2C6AA0' : '#E3D6BE'}" stroke-width="${isLeleTurn ? '1.5' : '1'}"/>
-              ${drawSpans(local.s1LeleSpans, 80, 103, '#2C6AA0', '#E1F0FB')}
-              ${local.s1LeleSpans > 0 ? `<text x="298" y="118" text-anchor="middle" font-size="11.5" font-weight="900" fill="#1F588A">${local.s1LeleSpans}拃</text>` : ''}
+              <text x="16" y="118" font-size="10.5" font-weight="800" fill="#5996C9">乐</text>
+              <rect x="${deskX0}" y="102" width="${deskW}" height="24" rx="6" fill="rgba(255,255,255,0.6)" stroke="${isLeleTurn ? '#5996C9' : '#E3D6BE'}" stroke-width="${isLeleTurn ? '1.5' : '1'}"/>
+              ${drawSpans(local.s1LeleSpans, 80, 103, '#5996C9', '#E1F0FB')}
+              ${local.s1LeleSpans > 0 ? `<text x="298" y="118" text-anchor="middle" font-size="11.5" font-weight="900" fill="#5996C9">${local.s1LeleSpans}拃</text>` : ''}
             </svg>
           </div>
 

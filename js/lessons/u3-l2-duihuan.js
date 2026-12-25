@@ -9,11 +9,11 @@
 // 6: ③ 做练习 2/3 — 绿色公益（2000km→3 棵树、100 度电→1 棵树，生活迁移 + 可选倍数提示）
 // 7: ③ 做练习 3/3 — 赫尔墨斯宝物兑换机（95 碎片多级兑换 + 余数思考 + 可选模拟器与答对后多级展示）
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
-import { keypad } from '../keypad.js?v=225';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=225';
-import { renderEditorialBottleSVG } from '../editorial-art.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
+import { keypad } from '../keypad.js?v=226';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=226';
+import { renderEditorialBottleSVG } from '../editorial-art.js?v=226';
 
 const TOTAL_STEPS = 8;
 
@@ -60,8 +60,8 @@ function renderOceanCardSVG(variant = 0, size = 28) {
 function renderTicketSVG(size = 26) {
   return `
     <svg viewBox="0 0 38 28" width="${Math.round(size * 1.32)}" height="${size}" aria-hidden="true">
-      <path d="M4 3 H34 C35.5 3 36 4 36 5.5 V10.5 A3.5 3.5 0 0 0 36 17.5 V22.5 C36 24 35.5 25 34 25 H4 C2.5 25 2 24 2 22.5 V17.5 A3.5 3.5 0 0 0 2 10.5 V5.5 C2 4 2.5 3 4 3 Z" fill="#F8E4AF" stroke="#C59233" stroke-width="1.6"/>
-      <line x1="12" y1="5" x2="12" y2="23" stroke="#C59233" stroke-width="1.2" stroke-dasharray="2.2 2"/>
+      <path d="M4 3 H34 C35.5 3 36 4 36 5.5 V10.5 A3.5 3.5 0 0 0 36 17.5 V22.5 C36 24 35.5 25 34 25 H4 C2.5 25 2 24 2 22.5 V17.5 A3.5 3.5 0 0 0 2 10.5 V5.5 C2 4 2.5 3 4 3 Z" fill="#E5B477" stroke="#F1BD49" stroke-width="1.6"/>
+      <line x1="12" y1="5" x2="12" y2="23" stroke="#F1BD49" stroke-width="1.2" stroke-dasharray="2.2 2"/>
       <polygon points="24,8 25.7,12 30,12.3 26.7,15 27.7,19.2 24,17 20.3,19.2 21.3,15 18,12.3 22.3,12" fill="#D58E1E"/>
     </svg>
   `;
@@ -102,11 +102,11 @@ function renderBumperCarSVG() {
       <!-- Green sports body -->
       <path d="M36 82 C36 62 56 46 86 44 L108 38 C126 36 146 44 156 58 L164 78 C154 88 128 92 100 92 C68 92 44 88 36 82 Z" fill="url(#bcBody)" stroke="#236E10" stroke-width="1.6"/>
       <!-- Cockpit & seat -->
-      <ellipse cx="110" cy="54" rx="26" ry="12" fill="#1E2833"/>
+      <ellipse cx="110" cy="54" rx="26" ry="12" fill="#26374E"/>
       <path d="M114 40 C124 38 134 45 134 55 L118 57 Z" fill="#32404E"/>
       <!-- Steering wheel -->
-      <line x1="88" y1="56" x2="96" y2="42" stroke="#1E2833" stroke-width="3.2" stroke-linecap="round"/>
-      <ellipse cx="96" cy="40" rx="10" ry="4" fill="none" stroke="#1E2833" stroke-width="3"/>
+      <line x1="88" y1="56" x2="96" y2="42" stroke="#26374E" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="96" cy="40" rx="10" ry="4" fill="none" stroke="#26374E" stroke-width="3"/>
       <!-- Racing stripes & headlights -->
       <path d="M44 74 L76 62 L84 68 L52 80 Z" fill="#E8FF7A" opacity="0.88"/>
       <ellipse cx="52" cy="70" rx="8" ry="4.5" fill="#4BE0FF" stroke="#1A5C75" stroke-width="1.2"/>
@@ -145,24 +145,24 @@ function renderCarouselSVG() {
       </g>
       <!-- Center column & brass poles -->
       <rect x="86" y="52" width="28" height="50" fill="#F2D186" stroke="#A66D1D" stroke-width="1.2"/>
-      <line x1="48" y1="52" x2="48" y2="100" stroke="#F6D078" stroke-width="2.5"/>
-      <line x1="72" y1="52" x2="72" y2="100" stroke="#F6D078" stroke-width="2.5"/>
-      <line x1="128" y1="52" x2="128" y2="100" stroke="#F6D078" stroke-width="2.5"/>
-      <line x1="152" y1="52" x2="152" y2="100" stroke="#F6D078" stroke-width="2.5"/>
+      <line x1="48" y1="52" x2="48" y2="100" stroke="#F1BD49" stroke-width="2.5"/>
+      <line x1="72" y1="52" x2="72" y2="100" stroke="#F1BD49" stroke-width="2.5"/>
+      <line x1="128" y1="52" x2="128" y2="100" stroke="#F1BD49" stroke-width="2.5"/>
+      <line x1="152" y1="52" x2="152" y2="100" stroke="#F1BD49" stroke-width="2.5"/>
       <!-- Carousel horses -->
       <g>
-        <ellipse cx="48" cy="79" rx="13" ry="6.5" fill="#FFFDF7" stroke="#C59C57" stroke-width="1.1"/>
-        <circle cx="59" cy="72" r="4.2" fill="#FFFDF7" stroke="#C59C57" stroke-width="1.1"/>
+        <ellipse cx="48" cy="79" rx="13" ry="6.5" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.1"/>
+        <circle cx="59" cy="72" r="4.2" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.1"/>
         <rect x="44" y="74" width="8" height="5" rx="2" fill="#D94B4B"/>
       </g>
       <g>
-        <ellipse cx="152" cy="76" rx="13" ry="6.5" fill="#FFF7E2" stroke="#C59C57" stroke-width="1.1"/>
-        <circle cx="141" cy="69" r="4.2" fill="#FFF7E2" stroke="#C59C57" stroke-width="1.1"/>
+        <ellipse cx="152" cy="76" rx="13" ry="6.5" fill="#FFF7E2" stroke="#E5B477" stroke-width="1.1"/>
+        <circle cx="141" cy="69" r="4.2" fill="#FFF7E2" stroke="#E5B477" stroke-width="1.1"/>
         <rect x="148" y="71" width="8" height="5" rx="2" fill="#3B82C4"/>
       </g>
       <g>
-        <ellipse cx="100" cy="84" rx="16" ry="7.5" fill="#FFFDF7" stroke="#C59C57" stroke-width="1.2"/>
-        <circle cx="114" cy="76" r="4.6" fill="#FFFDF7" stroke="#C59C57" stroke-width="1.2"/>
+        <ellipse cx="100" cy="84" rx="16" ry="7.5" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.2"/>
+        <circle cx="114" cy="76" r="4.6" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.2"/>
         <rect x="95" y="79" width="10" height="5.5" rx="2" fill="#E39B2B"/>
       </g>
       <!-- Platform base -->
@@ -1040,9 +1040,9 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
               <div class="ex-method-mini">
                 <svg viewBox="0 0 48 32" width="44" height="30" aria-hidden="true">
                   <rect x="2" y="4" width="20" height="24" rx="5" fill="#EAF4FC" stroke="#5A9AD1" stroke-dasharray="3 2"/>
-                  <circle cx="9" cy="16" r="3" fill="#4693CC"/><circle cx="15" cy="16" r="3" fill="#4693CC"/>
+                  <circle cx="9" cy="16" r="3" fill="#5996C9"/><circle cx="15" cy="16" r="3" fill="#5996C9"/>
                   <rect x="26" y="4" width="20" height="24" rx="5" fill="#EAF4FC" stroke="#5A9AD1" stroke-dasharray="3 2"/>
-                  <circle cx="33" cy="16" r="3" fill="#4693CC"/><circle cx="39" cy="16" r="3" fill="#4693CC"/>
+                  <circle cx="33" cy="16" r="3" fill="#5996C9"/><circle cx="39" cy="16" r="3" fill="#5996C9"/>
                 </svg>
                 <div style="font-size:12.5px;font-weight:800;color:#173257;">画图法</div>
                 <div style="font-size:11px;color:#667080;line-height:1.35;">把物品按兑换规则分组</div>
@@ -1051,9 +1051,9 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
                 <svg viewBox="0 0 48 32" width="44" height="30" aria-hidden="true">
                   <rect x="3" y="4" width="42" height="24" rx="4" fill="#FFF" stroke="#C9B288" stroke-width="1.4"/>
                   <line x1="3" y1="12" x2="45" y2="12" stroke="#C9B288"/>
-                  <line x1="3" y1="20" x2="45" y2="20" stroke="#E5D9C0"/>
-                  <line x1="18" y1="4" x2="18" y2="28" stroke="#E5D9C0"/>
-                  <line x1="32" y1="4" x2="32" y2="28" stroke="#E5D9C0"/>
+                  <line x1="3" y1="20" x2="45" y2="20" stroke="#E5B477"/>
+                  <line x1="18" y1="4" x2="18" y2="28" stroke="#E5B477"/>
+                  <line x1="32" y1="4" x2="32" y2="28" stroke="#E5B477"/>
                 </svg>
                 <div style="font-size:12.5px;font-weight:800;color:#173257;">表格法</div>
                 <div style="font-size:11px;color:#667080;line-height:1.35;">记录两种物品的数量变化</div>
@@ -1233,7 +1233,7 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
         <div class="ex-ride-grid">
           <div class="duo-method-card" style="padding:10px;gap:6px;background:#EEF8F2;border-color:#C5E4D2;">
             <div style="font-size:13.5px;font-weight:800;color:#1A6340;">🚲 绿色出行</div>
-            <img src="./assets/u3l2_eco_bike.jpg?v=225" alt="绿色出行骑行" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
+            <img src="./assets/u3l2_eco_bike.jpg?v=226" alt="绿色出行骑行" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
             <div style="font-size:11px;font-weight:700;color:#2E7D57;">步行、骑自行车等</div>
             <div style="display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#1F3128;line-height:1.45;">
               <div style="white-space:nowrap;">团队每累计出行 <strong class="num-font">2000</strong> 千米</div>
@@ -1242,7 +1242,7 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
           </div>
           <div class="duo-method-card" style="padding:10px;gap:6px;background:#FDF8EC;border-color:#EADAB5;">
             <div style="font-size:13.5px;font-weight:800;color:#8D5F16;">💡 节约用电</div>
-            <img src="./assets/u3l2_eco_switch.jpg?v=225" alt="随手关灯节约用电" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
+            <img src="./assets/u3l2_eco_switch.jpg?v=226" alt="随手关灯节约用电" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block;" />
             <div style="font-size:11px;font-weight:700;color:#9B6D21;">随手关灯、减少电器空转</div>
             <div style="display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:#3A301F;line-height:1.45;">
               <div style="white-space:nowrap;">社区每累计节约 <strong class="num-font">100</strong> 度电</div>
@@ -1536,7 +1536,7 @@ export function mountUnit3Lesson2Duihuan(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=225');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=226');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

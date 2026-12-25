@@ -6,9 +6,9 @@
 // - Act 3: Brief sequential visual reviews (平均分 4 apples on 2 plates -> 统一的单位 ruler + unit square grid)
 // - Act 4: Return to core comparison + 3 sequential unlinked soft future pills (小数 / 分数运算 / 比例) -> unlock "完成本课"
 
-import { audio } from './audio.js?v=225';
-import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=225';
-import { narrationSync } from './narration-sync.js?v=225';
+import { audio } from './audio.js?v=226';
+import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=226';
+import { narrationSync } from './narration-sync.js?v=226';
 
 export function mountLessonOutro(container, cfg) {
   const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.artemis;
@@ -72,8 +72,8 @@ export function mountLessonOutro(container, cfg) {
                   <stop offset="100%" stop-color="#D49B32"/>
                 </linearGradient>
                 <linearGradient id="omBlueQ" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#60A5FA"/>
-                  <stop offset="100%" stop-color="#2563EB"/>
+                  <stop offset="0%" stop-color="#5996C9"/>
+                  <stop offset="100%" stop-color="#5996C9"/>
                 </linearGradient>
               </defs>
 
@@ -113,9 +113,9 @@ export function mountLessonOutro(container, cfg) {
                     [53, 187], [87, 187],
                     [53, 221], [87, 221]
                   ].map(([qx, qy]) => `
-                    <text x="${qx}" y="${qy - 6.5}" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="900" fill="#F8FAFC">1</text>
-                    <line x1="${qx - 6}" y1="${qy}" x2="${qx + 6}" y2="${qy}" stroke="#F8FAFC" stroke-width="1.2"/>
-                    <text x="${qx}" y="${qy + 7.5}" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="900" fill="#F8FAFC">4</text>
+                    <text x="${qx}" y="${qy - 6.5}" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="900" fill="#FAF1DD">1</text>
+                    <line x1="${qx - 6}" y1="${qy}" x2="${qx + 6}" y2="${qy}" stroke="#FAF1DD" stroke-width="1.2"/>
+                    <text x="${qx}" y="${qy + 7.5}" text-anchor="middle" dominant-baseline="central" font-size="9.5" font-weight="900" fill="#FAF1DD">4</text>
                   `).join('')}
                 </g>
 
@@ -172,7 +172,7 @@ export function mountLessonOutro(container, cfg) {
             <svg class="outro-micro-svg" viewBox="0 0 320 190" role="img" aria-label="统一的测量单位：尺子刻度与面积单位格">
               <g transform="translate(30, 18)">
                 <rect x="0" y="0" width="260" height="40" rx="6" fill="rgba(252,228,156,0.14)" stroke="#E5C06E" stroke-width="1.6"/>
-                <rect x="15" y="1" width="46" height="17" fill="rgba(245,205,112,0.28)" stroke="#F5CD70" stroke-width="1.4"/>
+                <rect x="15" y="1" width="46" height="17" fill="rgba(245,205,112,0.28)" stroke="#F1BD49" stroke-width="1.4"/>
                 ${[0, 1, 2, 3, 4, 5].map((t) => {
                   const tx = 15 + t * 46;
                   return `
@@ -590,8 +590,8 @@ export function mountFraction2Outro(container, cfg) {
             <svg class="outro-micro-svg" viewBox="0 0 320 176" role="img" aria-label="一个整体平均分成4份，点亮其中3份表示四分之三">
               <defs>
                 <linearGradient id="f2oBlueQ" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#60A5FA"/>
-                  <stop offset="100%" stop-color="#2563EB"/>
+                  <stop offset="0%" stop-color="#5996C9"/>
+                  <stop offset="100%" stop-color="#5996C9"/>
                 </linearGradient>
               </defs>
               <rect x="44" y="34" width="112" height="112" rx="8" fill="rgba(147,197,253,0.12)" stroke="#93C5FD" stroke-width="1.8"/>
@@ -617,11 +617,11 @@ export function mountFraction2Outro(container, cfg) {
               <g id="f2o-papers" class="outro-fade-el ${vis.showPapers ? 'is-on' : ''}">
                 <text x="160" y="12" text-anchor="middle" font-size="11.5" font-weight="800" fill="#F4D896">同样的分数，整体不同，大小不同</text>
                 <!-- Small paper: 52x52 at (52, 54) -> bottom y=106 -->
-                <rect x="52" y="54" width="52" height="52" rx="3" fill="rgba(255,244,218,0.14)" stroke="#D6BE88" stroke-width="1.4"/>
-                <rect x="52" y="54" width="26" height="26" fill="#3B82F6"/>
+                <rect x="52" y="54" width="52" height="52" rx="3" fill="rgba(255,244,218,0.14)" stroke="#E5B477" stroke-width="1.4"/>
+                <rect x="52" y="54" width="26" height="26" fill="#5996C9"/>
                 <line x1="78" y1="54" x2="78" y2="106" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
                 <line x1="52" y1="80" x2="104" y2="80" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
-                <rect id="f2o-wh-p1" x="50" y="52" width="56" height="56" rx="4" fill="none" stroke="#FCD34D" stroke-width="2.2" style="opacity:0;transition:opacity 0.35s ease;"/>
+                <rect id="f2o-wh-p1" x="50" y="52" width="56" height="56" rx="4" fill="none" stroke="#F1BD49" stroke-width="2.2" style="opacity:0;transition:opacity 0.35s ease;"/>
                 <!-- 1/4 next to small -->
                 <g transform="translate(30, 80)">
                   <text x="0" y="-7" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7CC0FA">1</text>
@@ -630,11 +630,11 @@ export function mountFraction2Outro(container, cfg) {
                 </g>
 
                 <!-- Large paper: 84x84 at (156, 22) -> bottom y=106 -->
-                <rect x="156" y="22" width="84" height="84" rx="3" fill="rgba(255,244,218,0.14)" stroke="#D6BE88" stroke-width="1.4"/>
-                <rect x="156" y="22" width="42" height="42" fill="#3B82F6"/>
+                <rect x="156" y="22" width="84" height="84" rx="3" fill="rgba(255,244,218,0.14)" stroke="#E5B477" stroke-width="1.4"/>
+                <rect x="156" y="22" width="42" height="42" fill="#5996C9"/>
                 <line x1="198" y1="22" x2="198" y2="106" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
                 <line x1="156" y1="64" x2="240" y2="64" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
-                <rect id="f2o-wh-p2" x="154" y="20" width="88" height="88" rx="4" fill="none" stroke="#FCD34D" stroke-width="2.2" style="opacity:0;transition:opacity 0.35s ease;"/>
+                <rect id="f2o-wh-p2" x="154" y="20" width="88" height="88" rx="4" fill="none" stroke="#F1BD49" stroke-width="2.2" style="opacity:0;transition:opacity 0.35s ease;"/>
                 <!-- 1/4 next to large -->
                 <g transform="translate(262, 64)">
                   <text x="0" y="-7" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7CC0FA">1</text>
@@ -643,7 +643,7 @@ export function mountFraction2Outro(container, cfg) {
                 </g>
 
                 <!-- Gliding copy of small 1/4 (52,54) -> (156,22), dx=+104, dy=-32 -->
-                <rect id="f2o-p-copy" x="52" y="54" width="26" height="26" fill="rgba(252,211,77,0.45)" stroke="#FDE68A" stroke-width="2"
+                <rect id="f2o-p-copy" x="52" y="54" width="26" height="26" fill="rgba(252,211,77,0.45)" stroke="#E5B477" stroke-width="2"
                   style="opacity:0;transform:translate(0px,0px);transition:transform 0.9s cubic-bezier(0.22,1,0.36,1),opacity 0.3s ease;"/>
               </g>
 
@@ -654,11 +654,11 @@ export function mountFraction2Outro(container, cfg) {
               <g id="f2o-ribbons" class="outro-fade-el ${vis.showRibbons ? 'is-on' : ''}">
                 <text x="160" y="136" text-anchor="middle" font-size="11.5" font-weight="800" fill="#93C5FD">同样长的一段，整体不同，分数不同</text>
                 <!-- Ribbon A: 2x52 = 104px at (36, 148) -->
-                <rect x="36" y="148" width="52" height="24" rx="2" fill="#3B82F6"/>
+                <rect x="36" y="148" width="52" height="24" rx="2" fill="#5996C9"/>
                 <rect x="88" y="148" width="52" height="24" rx="2" fill="rgba(255,244,218,0.18)"/>
-                <rect x="36" y="148" width="104" height="24" rx="3" fill="none" stroke="#D6BE88" stroke-width="1.3"/>
+                <rect x="36" y="148" width="104" height="24" rx="3" fill="none" stroke="#E5B477" stroke-width="1.3"/>
                 <line x1="88" y1="148" x2="88" y2="172" stroke="#E2EEFF" stroke-width="1.2"/>
-                <rect id="f2o-wh-r1" x="34" y="146" width="108" height="28" rx="4" fill="none" stroke="#FCD34D" stroke-width="2.2" style="opacity:0;transition:opacity 0.35s ease;"/>
+                <rect id="f2o-wh-r1" x="34" y="146" width="108" height="28" rx="4" fill="none" stroke="#F1BD49" stroke-width="2.2" style="opacity:0;transition:opacity 0.35s ease;"/>
                 <g transform="translate(274, 160)">
                   <text x="0" y="-7" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7CC0FA">1</text>
                   <line x1="-7" y1="0" x2="7" y2="0" stroke="#E2EEFF" stroke-width="1.6"/>
@@ -666,13 +666,13 @@ export function mountFraction2Outro(container, cfg) {
                 </g>
 
                 <!-- Ribbon B: 4x52 = 208px at (36, 186) -->
-                <rect x="36" y="186" width="52" height="24" rx="2" fill="#3B82F6"/>
+                <rect x="36" y="186" width="52" height="24" rx="2" fill="#5996C9"/>
                 <rect x="88" y="186" width="156" height="24" rx="2" fill="rgba(255,244,218,0.18)"/>
-                <rect x="36" y="186" width="208" height="24" rx="3" fill="none" stroke="#D6BE88" stroke-width="1.3"/>
+                <rect x="36" y="186" width="208" height="24" rx="3" fill="none" stroke="#E5B477" stroke-width="1.3"/>
                 <line x1="88" y1="186" x2="88" y2="210" stroke="#E2EEFF" stroke-width="1.2"/>
                 <line x1="140" y1="186" x2="140" y2="210" stroke="#E2EEFF" stroke-width="1.2"/>
                 <line x1="192" y1="186" x2="192" y2="210" stroke="#E2EEFF" stroke-width="1.2"/>
-                <rect id="f2o-wh-r2" x="34" y="184" width="212" height="28" rx="4" fill="none" stroke="#FCD34D" stroke-width="2.2" style="opacity:0;transition:opacity 0.35s ease;"/>
+                <rect id="f2o-wh-r2" x="34" y="184" width="212" height="28" rx="4" fill="none" stroke="#F1BD49" stroke-width="2.2" style="opacity:0;transition:opacity 0.35s ease;"/>
                 <g transform="translate(274, 198)">
                   <text x="0" y="-7" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7CC0FA">1</text>
                   <line x1="-7" y1="0" x2="7" y2="0" stroke="#E2EEFF" stroke-width="1.6"/>
@@ -710,7 +710,7 @@ export function mountFraction2Outro(container, cfg) {
                 const by = 50 + sq.r * 38;
                 return `
                   <rect id="f2o-sq-${idx}" data-dx="${sq.dx}" data-dy="${sq.dy}" x="${bx}" y="${by}" width="36" height="36" rx="4"
-                    fill="${sq.blue ? '#3B82F6' : 'rgba(255,244,218,0.22)'}"
+                    fill="${sq.blue ? '#5996C9' : 'rgba(255,244,218,0.22)'}"
                     stroke="${sq.blue ? '#93C5FD' : '#E3C47C'}" stroke-width="1.6"
                     style="transform:translate(0px,0px);transition:transform 1.1s cubic-bezier(0.22,1,0.36,1);"/>
                 `;

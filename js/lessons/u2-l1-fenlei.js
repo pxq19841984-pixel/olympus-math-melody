@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（维度分类 · 平面二次分类 · 线段围成底层定义 · 多视角分类）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.16–17 及预习辅材 p.17–18
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
-import { keypad } from '../keypad.js?v=225';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
+import { keypad } from '../keypad.js?v=226';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=226';
 
 const TOTAL_STEPS = 9;
 
@@ -1135,7 +1135,7 @@ export function mountUnit2Lesson1Fenlei(container, ctx) {
             <button class="duo-board-reset" id="btn-s6-clear" type="button" ${locked ? 'disabled' : ''}>清空重画</button>
           </div>
           <svg class="duo-svg-board" viewBox="0 0 ${W} ${H}" aria-label="点子图画板">
-            <rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="12" fill="#FAF6EE" stroke="#E5D9C2" stroke-width="1.2"/>
+            <rect x="4" y="4" width="${W - 8}" height="${H - 8}" rx="12" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.2"/>
             ${overlaySvg}
             ${dotsSvg}
           </svg>
@@ -1443,9 +1443,9 @@ export function mountUnit2Lesson1Fenlei(container, ctx) {
       <div class="duo-stage" style="gap:11px;">
         <div class="duo-method-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <svg viewBox="0 0 130 92" width="118" height="84" aria-label="大三角形内有两条线段">
-            <polygon points="65,10 12,82 118,82" fill="rgba(26,58,99,0.06)" stroke="#1A3A63" stroke-width="2.2" stroke-linejoin="round"/>
-            <line x1="65" y1="10" x2="47" y2="82" stroke="#C5841F" stroke-width="2"/>
-            <line x1="65" y1="10" x2="83" y2="82" stroke="#C5841F" stroke-width="2"/>
+            <polygon points="65,10 12,82 118,82" fill="rgba(26,58,99,0.06)" stroke="#26374E" stroke-width="2.2" stroke-linejoin="round"/>
+            <line x1="65" y1="10" x2="47" y2="82" stroke="#F1BD49" stroke-width="2"/>
+            <line x1="65" y1="10" x2="83" y2="82" stroke="#F1BD49" stroke-width="2"/>
           </svg>
           <div style="flex:1;display:flex;flex-direction:column;gap:7px;">
             <div style="font-size:14px;font-weight:800;color:#162842;">(1) 一共有多少个三角形？</div>
@@ -1533,7 +1533,7 @@ export function mountUnit2Lesson1Fenlei(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=225');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=226');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

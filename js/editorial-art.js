@@ -22,7 +22,7 @@ export const EDITORIAL_PALETTE = {
   softIce:     '#DCEBF5',
   softWater:   '#9EC6E3',
   softPeach:   '#F6C9A5',
-  softClay:    '#F3E6CE'
+  softClay:    '#FAF1DD'
 };
 
 /* ----------------------------------------------------------------------------
@@ -79,13 +79,13 @@ export function renderEditorialMooncakeSVG({ cutStage = 0, hlQ = false, id = 'ex
       <path d="${rimPath}" transform="translate(3, 5)" fill="#E5B477" opacity="0.28"/>
 
       <!-- Pure matte warm honey-gold scalloped pastry (NO heavy outline, NO 3D gloss!) -->
-      <path d="${rimPath}" fill="#EAA53B"/>
+      <path d="${rimPath}" fill="#F1BD49"/>
       <circle cx="${cx}" cy="${cy}" r="60" fill="#F1BD49" opacity="0.52"/>
 
       <!-- Delicate cocoa-brown hand-drawn floral relief (ZERO grids!) -->
       <circle cx="${cx}" cy="${cy}" r="57" fill="none" stroke="#91613F" stroke-width="1.6" stroke-dasharray="10 4 6 4" stroke-linecap="round" opacity="0.65"/>
       ${outerPetals}
-      <circle cx="${cx}" cy="${cy}" r="16" fill="#EAA53B" stroke="#91613F" stroke-width="1.7" stroke-dasharray="6 3" opacity="0.85"/>
+      <circle cx="${cx}" cy="${cy}" r="16" fill="#F1BD49" stroke="#91613F" stroke-width="1.7" stroke-dasharray="6 3" opacity="0.85"/>
       ${centerDots}
 
       <!-- Top-right 1/4 highlight clipped cleanly to scalloped rim -->
@@ -170,7 +170,7 @@ export function renderEditorialRoverGroup({ x = 0, y = 0, scale = 1, id = '', cl
       <line x1="27" y1="-34" x2="30" y2="-32" stroke="#26374E" stroke-width="1.8" stroke-linecap="round"/>
 
       <!-- Main rounded cream body + sky-blue top accent -->
-      <path d="M -22 -14 Q -18 -24 2 -24 L 22 -24 Q 28 -24 28 -14 L 28 -4 L -24 -4 Z" fill="#F3E6CE"/>
+      <path d="M -22 -14 Q -18 -24 2 -24 L 22 -24 Q 28 -24 28 -14 L 28 -4 L -24 -4 Z" fill="#FAF1DD"/>
       <path d="M -6 -24 L 20 -24 Q 26 -24 27 -18 L -8 -18 Z" fill="#5996C9"/>
       <!-- Front sloped visor accent -->
       <polygon points="-16,-14 -4,-14 -8,-8 -18,-8" fill="#5996C9"/>
@@ -181,7 +181,7 @@ export function renderEditorialRoverGroup({ x = 0, y = 0, scale = 1, id = '', cl
 
       <!-- Neck + angled camera head (ink-navy visor + crisp white lens ring) -->
       <rect x="-12" y="-31" width="7" height="9" rx="2" fill="#26374E"/>
-      <path d="M -25 -42 Q -25 -47 -18 -47 L 0 -46 Q 6 -46 6 -40 L 5 -31 Q 5 -27 -1 -27 L -20 -28 Q -25 -28 -25 -34 Z" fill="#F3E6CE"/>
+      <path d="M -25 -42 Q -25 -47 -18 -47 L 0 -46 Q 6 -46 6 -40 L 5 -31 Q 5 -27 -1 -27 L -20 -28 Q -25 -28 -25 -34 Z" fill="#FAF1DD"/>
       <rect x="-22" y="-44" width="21" height="13" rx="4" fill="#26374E"/>
       <circle cx="-13" cy="-37.5" r="4.3" fill="none" stroke="#FAF1DD" stroke-width="1.8"/>
       <circle cx="-13" cy="-37.5" r="1.5" fill="#5996C9"/>
@@ -192,13 +192,13 @@ export function renderEditorialRoverGroup({ x = 0, y = 0, scale = 1, id = '', cl
 
       <!-- Chunky wheels (cream hub + ink-navy tire) -->
       <circle cx="-18" cy="1" r="9.5" fill="#26374E"/>
-      <circle cx="-18" cy="1" r="4.2" fill="#F3E6CE"/>
+      <circle cx="-18" cy="1" r="4.2" fill="#FAF1DD"/>
       <circle cx="-18" cy="1" r="1.8" fill="#26374E"/>
       <circle cx="0" cy="2" r="9.5" fill="#26374E"/>
-      <circle cx="0" cy="2" r="4.2" fill="#F3E6CE"/>
+      <circle cx="0" cy="2" r="4.2" fill="#FAF1DD"/>
       <circle cx="0" cy="2" r="1.8" fill="#26374E"/>
       <circle cx="21" cy="1" r="9.5" fill="#26374E"/>
-      <circle cx="21" cy="1" r="4.2" fill="#F3E6CE"/>
+      <circle cx="21" cy="1" r="4.2" fill="#FAF1DD"/>
       <circle cx="21" cy="1" r="1.8" fill="#26374E"/>
     </g>
   `;
@@ -219,16 +219,16 @@ export function renderEditorialFenceSVG({ width = 220, height = 110 } = {}) {
   return `
     <svg viewBox="0 0 212 110" width="${width}" height="${height}" role="img" aria-label="手绘风格木质围栏">
       <!-- Two warm honey-ochre horizontal rails behind planks -->
-      <rect x="6" y="42" width="200" height="12" rx="4" fill="#E5A23E"/>
-      <rect x="6" y="76" width="200" height="12" rx="4" fill="#E5A23E"/>
+      <rect x="6" y="42" width="200" height="12" rx="4" fill="#F1BD49"/>
+      <rect x="6" y="76" width="200" height="12" rx="4" fill="#F1BD49"/>
       <!-- 5 organic wheat-cream pointed planks -->
       ${planks.map((p) => {
         const cx = p.x + p.w / 2;
         return `
           <g transform="rotate(${p.tilt} ${cx} 65)">
-            <path d="M ${p.x + 2} 102 L ${p.x} ${p.top + 14} L ${cx} ${p.top} L ${p.x + p.w} ${p.top + 13} L ${p.x + p.w - 1} 102 Q ${cx} 104 ${p.x + 2} 102 Z" fill="#F6D9A5"/>
-            <line x1="${cx - 3}" y1="${p.top + 12}" x2="${cx - 4}" y2="${p.top + 28}" stroke="#C8934A" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
-            <line x1="${cx + 4}" y1="${p.top + 18}" x2="${cx + 3}" y2="${p.top + 32}" stroke="#C8934A" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+            <path d="M ${p.x + 2} 102 L ${p.x} ${p.top + 14} L ${cx} ${p.top} L ${p.x + p.w} ${p.top + 13} L ${p.x + p.w - 1} 102 Q ${cx} 104 ${p.x + 2} 102 Z" fill="#E5B477"/>
+            <line x1="${cx - 3}" y1="${p.top + 12}" x2="${cx - 4}" y2="${p.top + 28}" stroke="#E5B477" stroke-width="1.3" stroke-linecap="round" opacity="0.65"/>
+            <line x1="${cx + 4}" y1="${p.top + 18}" x2="${cx + 3}" y2="${p.top + 32}" stroke="#E5B477" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
             <circle cx="${cx}" cy="48" r="2.1" fill="#91613F"/>
             <circle cx="${cx}" cy="82" r="2.1" fill="#91613F"/>
           </g>
@@ -244,10 +244,10 @@ export function renderEditorialFenceSVG({ width = 220, height = 110 } = {}) {
    ---------------------------------------------------------------------------- */
 export function renderEditorialBottleSVG({ variant = 'blue', size = 58, cls = '', id = '' } = {}) {
   // variant: 'blue' (蓝色塑料瓶) | 'clear' (透明塑料瓶)
-  const capFill = variant === 'blue' ? '#3B74B2' : '#7E9DB8';
+  const capFill = variant === 'blue' ? '#5996C9' : '#7E9DB8';
   const bodyTop = variant === 'blue' ? '#D6EAF8' : '#EEF3F7';
   const liquid  = variant === 'blue' ? '#5996C9' : '#D5E2EB';
-  const ribCol  = variant === 'blue' ? '#3B74B2' : '#A9BCCC';
+  const ribCol  = variant === 'blue' ? '#5996C9' : '#A9BCCC';
   const h = Math.round(size * 1.38);
   return `
     <svg ${id ? `id="${id}"` : ''} class="${cls}" viewBox="0 0 64 88" width="${size}" height="${h}" role="img" aria-label="${variant === 'blue' ? '蓝色塑料瓶' : '透明塑料瓶'}">
@@ -301,25 +301,22 @@ export function renderEditorialCanSVG({ size = 54, cls = '', id = '' } = {}) {
    ---------------------------------------------------------------------------- */
 export function renderEditorialGemSVG({ color = 'blue', scale = 1, size = 54, id = '', cls = '' } = {}) {
   const isBlue = color === 'blue';
-  const topCol   = isBlue ? '#90C2E7' : '#FBE08B';
-  const midCol   = isBlue ? '#5996C9' : '#F1BD49';
-  const darkCol  = isBlue ? '#3C75A8' : '#D5982B';
-  const deepCol  = isBlue ? '#2B5982' : '#B57B1B';
+  const baseCol  = isBlue ? '#5996C9' : '#F1BD49';
+  const shadeCol = isBlue ? '#26374E' : '#91613F';
   const w = Math.round(size * scale);
   const h = Math.round(size * 0.92 * scale);
   return `
     <svg ${id ? `id="${id}"` : ''} class="${cls}" viewBox="0 0 64 58" width="${w}" height="${h}" role="img" aria-label="${isBlue ? '蓝色宝石' : '金色宝石'}">
-      <!-- Crown left / center / right facets -->
-      <polygon points="16,10 48,10 58,24 6,24" fill="${topCol}"/>
-      <polygon points="16,10 26,24 6,24" fill="${midCol}" opacity="0.72"/>
-      <polygon points="48,10 58,24 38,24" fill="${darkCol}" opacity="0.62"/>
-      <polygon points="22,10 42,10 38,24 26,24" fill="#FFFFFF" opacity="0.28"/>
-      <!-- Pavilion facets -->
-      <polygon points="6,24 26,24 32,53" fill="${midCol}"/>
-      <polygon points="26,24 38,24 32,53" fill="${darkCol}"/>
-      <polygon points="38,24 58,24 32,53" fill="${deepCol}"/>
-      <!-- Crisp minimal inner facet glints -->
-      <polygon points="19,12 26,12 22,19" fill="#FFFFFF" opacity="0.52"/>
+      <!-- Pure locked base color silhouette -->
+      <polygon points="16,10 48,10 58,24 32,53 6,24" fill="${baseCol}"/>
+      <!-- Crown & pavilion facets derived purely via #FAF1DD & shade overlays -->
+      <polygon points="16,10 48,10 58,24 6,24" fill="#FAF1DD" opacity="0.28"/>
+      <polygon points="22,10 42,10 38,24 26,24" fill="#FAF1DD" opacity="0.34"/>
+      <polygon points="48,10 58,24 38,24" fill="${shadeCol}" opacity="0.16"/>
+      <polygon points="26,24 38,24 32,53" fill="${shadeCol}" opacity="0.14"/>
+      <polygon points="38,24 58,24 32,53" fill="${shadeCol}" opacity="0.28"/>
+      <!-- Crisp minimal inner facet glint -->
+      <polygon points="19,12 26,12 22,19" fill="#FAF1DD" opacity="0.6"/>
     </svg>
   `;
 }
@@ -330,19 +327,18 @@ export function renderEditorialGemSVG({ color = 'blue', scale = 1, size = 54, id
 export function renderEditorialButterflySVG({ color = 'blue', size = 48, id = '', cls = '' } = {}) {
   const isBlue = color === 'blue';
   const wingMain = isBlue ? '#5996C9' : '#F1BD49';
-  const wingSub  = isBlue ? '#8CC0E6' : '#F8D87B';
   const wingDot  = isBlue ? '#FAF1DD' : '#E46B4D';
   return `
     <svg ${id ? `id="${id}"` : ''} class="${cls}" viewBox="0 0 64 52" width="${size}" height="${Math.round(size * 0.82)}" role="img" aria-label="${isBlue ? '蓝色蝴蝶' : '黄色蝴蝶'}">
       <!-- Upper wings -->
       <path d="M 32 24 C 24 6, 4 6, 7 22 C 9 30, 21 31, 32 27 Z" fill="${wingMain}"/>
       <path d="M 32 24 C 40 6, 60 6, 57 22 C 55 30, 43 31, 32 27 Z" fill="${wingMain}"/>
-      <!-- Lower wings -->
-      <path d="M 32 27 C 21 29, 10 37, 15 44 C 20 49, 29 44, 32 34 Z" fill="${wingSub}"/>
-      <path d="M 32 27 C 43 29, 54 37, 49 44 C 44 49, 35 44, 32 34 Z" fill="${wingSub}"/>
+      <!-- Lower wings (exact base color + subtle warm cream tint) -->
+      <path d="M 32 27 C 21 29, 10 37, 15 44 C 20 49, 29 44, 32 34 Z" fill="${wingMain}" opacity="0.8"/>
+      <path d="M 32 27 C 43 29, 54 37, 49 44 C 44 49, 35 44, 32 34 Z" fill="${wingMain}" opacity="0.8"/>
       <!-- Soft wing spots -->
-      <circle cx="17" cy="19" r="3.4" fill="${wingDot}" opacity="0.72"/>
-      <circle cx="47" cy="19" r="3.4" fill="${wingDot}" opacity="0.72"/>
+      <circle cx="17" cy="19" r="3.4" fill="${wingDot}" opacity="0.78"/>
+      <circle cx="47" cy="19" r="3.4" fill="${wingDot}" opacity="0.78"/>
       <!-- Ink-navy body & delicate antennae -->
       <rect x="29.6" y="16" width="4.8" height="23" rx="2.4" fill="#26374E"/>
       <path d="M 31 17 Q 27 9 23 8" fill="none" stroke="#26374E" stroke-width="1.5" stroke-linecap="round"/>
@@ -385,7 +381,7 @@ export function renderEditorialExplorerSVG({
       ${hasPack ? `
         <g class="ed-pack-grp ${hlPack ? 'is-hl' : ''}">
           <!-- Main chunky hiking backpack sticking clearly out on left -->
-          <rect x="8" y="42" width="24" height="36" rx="8" fill="${st.pack}" stroke="${hlPack ? '#F59E0B' : 'none'}" stroke-width="${hlPack ? 3 : 0}"/>
+          <rect x="8" y="42" width="24" height="36" rx="8" fill="${st.pack}" stroke="${hlPack ? '#F1BD49' : 'none'}" stroke-width="${hlPack ? 3 : 0}"/>
           <!-- Rolled sleeping pad on top of backpack -->
           <rect x="10" y="37" width="18" height="7" rx="3.5" fill="#FAF1DD" opacity="0.9"/>
           <!-- Side pocket detail -->
@@ -421,9 +417,9 @@ export function renderEditorialExplorerSVG({
       <!-- Visible Backpack Shoulder Straps & Chest Buckle on front of jacket! -->
       ${hasPack ? `
         <g class="ed-pack-straps">
-          <path d="M 36 41 L 34 74" stroke="${hlPack ? '#F59E0B' : '#26374E'}" stroke-width="4.2" stroke-linecap="round"/>
-          <path d="M 54 41 L 56 74" stroke="${hlPack ? '#F59E0B' : '#26374E'}" stroke-width="4.2" stroke-linecap="round"/>
-          <line x1="35" y1="54" x2="55" y2="54" stroke="${hlPack ? '#F59E0B' : '#26374E'}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 36 41 L 34 74" stroke="${hlPack ? '#F1BD49' : '#26374E'}" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M 54 41 L 56 74" stroke="${hlPack ? '#F1BD49' : '#26374E'}" stroke-width="4.2" stroke-linecap="round"/>
+          <line x1="35" y1="54" x2="55" y2="54" stroke="${hlPack ? '#F1BD49' : '#26374E'}" stroke-width="3" stroke-linecap="round"/>
           <rect x="42.5" y="51.5" width="5" height="5" rx="1.2" fill="#F1BD49"/>
         </g>
       ` : ''}
@@ -450,9 +446,9 @@ export function renderEditorialExplorerSVG({
       ${hasHat ? `
         <g class="ed-hat-grp ${hlHat ? 'is-hl' : ''}">
           <!-- Wide curved brim -->
-          <ellipse cx="47" cy="16.5" rx="22" ry="6.2" transform="rotate(-7 47 16.5)" fill="${st.hat}" stroke="${hlHat ? '#F59E0B' : 'none'}" stroke-width="${hlHat ? 2.8 : 0}"/>
+          <ellipse cx="47" cy="16.5" rx="22" ry="6.2" transform="rotate(-7 47 16.5)" fill="${st.hat}" stroke="${hlHat ? '#F1BD49' : 'none'}" stroke-width="${hlHat ? 2.8 : 0}"/>
           <!-- Hat crown -->
-          <path d="M 35 16 Q 36 5 46.5 5 Q 57 5 58 15 Z" fill="${st.hat}" stroke="${hlHat ? '#F59E0B' : 'none'}" stroke-width="${hlHat ? 2.4 : 0}"/>
+          <path d="M 35 16 Q 36 5 46.5 5 Q 57 5 58 15 Z" fill="${st.hat}" stroke="${hlHat ? '#F1BD49' : 'none'}" stroke-width="${hlHat ? 2.4 : 0}"/>
           <!-- Hat band ribbon -->
           <path d="M 35.5 14.2 Q 46.5 16.5 57.5 13.5" fill="none" stroke="#91613F" stroke-width="2.6" stroke-linecap="round"/>
         </g>
@@ -477,7 +473,7 @@ export function renderEditorial3DPrinterSVG({ printingLayer = 0, nozzleX = 110, 
       <rect x="154" y="144" width="22" height="7" rx="3.5" fill="#26374E"/>
 
       <!-- Rounded warm-cream outer chassis -->
-      <rect x="26" y="18" width="168" height="128" rx="18" fill="#F3E6CE"/>
+      <rect x="26" y="18" width="168" height="128" rx="18" fill="#FAF1DD"/>
 
       <!-- Deep ink-navy print chamber cavity -->
       <rect x="42" y="30" width="136" height="86" rx="10" fill="#26374E"/>
@@ -488,7 +484,7 @@ export function renderEditorial3DPrinterSVG({ printingLayer = 0, nozzleX = 110, 
       <rect x="56" y="106" width="108" height="6" rx="2.5" fill="#DCEBF5"/>
 
       <!-- Horizontal gantry rod -->
-      <rect x="48" y="54" width="124" height="5" rx="2" fill="#F3E6CE"/>
+      <rect x="48" y="54" width="124" height="5" rx="2" fill="#FAF1DD"/>
 
       <!-- Coral-orange print head + golden nozzle (moves smoothly during layer printing!) -->
       <g id="pr3-nozzle" style="transform:translateX(${nozzleX - 110}px);transition:transform 0.35s ease;">
@@ -517,7 +513,7 @@ export function renderEditorial3DPrinterSVG({ printingLayer = 0, nozzleX = 110, 
 
 export function renderEditorialRobotPartSVG({ size = 46, isNew = false, cls = '', id = '' } = {}) {
   const mainCol = isNew ? '#27966D' : '#5996C9';
-  const topCol  = isNew ? '#54B891' : '#85B8E0';
+  const topCol  = isNew ? '#27966D' : '#85B8E0';
   return `
     <svg ${id ? `id="${id}"` : ''} class="${cls}" viewBox="0 0 56 44" width="${size}" height="${Math.round(size * 0.78)}" role="img" aria-label="3D打印机器人零件">
       <!-- Stepped editorial mechanical block (exact Turn 7 printed part silhouette!) -->
@@ -554,8 +550,8 @@ export function renderEditorialTreeSVG({ kind = 'evergreen', size = 64 } = {}) {
       <svg viewBox="0 0 64 84" width="${size}" height="${Math.round(size * 1.31)}" role="img" aria-label="白杨树">
         <rect x="28" y="48" width="8" height="30" rx="3" fill="#91613F"/>
         <ellipse cx="32" cy="34" rx="18" ry="26" fill="#27966D"/>
-        <ellipse cx="26" cy="28" rx="8" ry="13" fill="#52B58D" opacity="0.45"/>
-        <line x1="32" y1="22" x2="32" y2="54" stroke="#1E7353" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
+        <ellipse cx="26" cy="28" rx="8" ry="13" fill="#27966D" opacity="0.45"/>
+        <line x1="32" y1="22" x2="32" y2="54" stroke="#27966D" stroke-width="1.6" stroke-linecap="round" opacity="0.5"/>
       </svg>
     `;
   }
@@ -564,7 +560,7 @@ export function renderEditorialTreeSVG({ kind = 'evergreen', size = 64 } = {}) {
       <rect x="28" y="58" width="8" height="20" rx="3" fill="#91613F"/>
       <path d="M 32 10 L 50 36 L 14 36 Z" fill="#27966D"/>
       <path d="M 32 24 L 54 52 L 10 52 Z" fill="#27966D"/>
-      <path d="M 32 38 L 56 64 L 8 64 Z" fill="#207C5A"/>
+      <path d="M 32 38 L 56 64 L 8 64 Z" fill="#27966D"/>
     </svg>
   `;
 }
@@ -574,14 +570,14 @@ export function renderEditorialWindowSVG({ installed = 3, width = 180 } = {}) {
   return `
     <svg viewBox="0 0 180 140" width="${width}" height="${h}" role="img" aria-label="现代绘本风格四格窗户">
       <!-- Warm honey-amber wooden frame (exact Turn 7 master style!) -->
-      <rect x="14" y="10" width="152" height="114" rx="5" fill="#EAA33D"/>
+      <rect x="14" y="10" width="152" height="114" rx="5" fill="#F1BD49"/>
       <!-- 4 equal vertical panes -->
       ${[0, 1, 2, 3].map((i) => {
         const px = 22 + i * 34.5;
         return `<rect x="${px}" y="18" width="30.5" height="98" rx="2" fill="${i < installed ? '#5996C9' : '#FAF1DD'}"/>`;
       }).join('')}
       <!-- Crisp wooden window sill -->
-      <rect x="8" y="122" width="164" height="12" rx="4" fill="#DF952E"/>
+      <rect x="8" y="122" width="164" height="12" rx="4" fill="#E5B477"/>
     </svg>
   `;
 }

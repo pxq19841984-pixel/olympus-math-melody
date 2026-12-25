@@ -2,10 +2,10 @@
 // 三步预习架构：① 学例题（快递逐步等量替换 · 超市水果自主替换 · 仓库同去同留推理 · 单重计算）→ ② 理知识（数量相同 vs 质量相等微实验 + 严谨心法）→ ③ 做练习（低辅助 → 按需提示 → 连续图形代换挑战）
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
-import { keypad } from '../keypad.js?v=225';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
+import { keypad } from '../keypad.js?v=226';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=226';
 
 const TOTAL_STEPS = 8;
 
@@ -209,19 +209,19 @@ function renderBalanceSVG({ leftMarkup, rightMarkup, tiltDeg = 0, wobble = false
       <g class="${beamCls}" style="transform:rotate(${tiltDeg}deg);">
         <!-- Horizontal beam bar -->
         <rect x="40" y="94" width="240" height="6" rx="3" fill="#6F8094"/>
-        <circle cx="160" cy="97" r="4.5" fill="#FFFDF7" stroke="#4D5E73" stroke-width="2"/>
+        <circle cx="160" cy="97" r="4.5" fill="#FAF1DD" stroke="#4D5E73" stroke-width="2"/>
         <!-- Left Pan Contents (centered around x=82, sitting flush on y=94) -->
         <g transform="translate(36, 46)">
           ${leftMarkup}
         </g>
         <!-- Right Pan Contents (centered around x=238, sitting on y=94) -->
         <g transform="translate(192, 46)" ${clickableRight ? `class="duo-svg-hit" ${rightAttr}` : ''}>
-          ${clickableRight ? `<rect x="-6" y="-4" width="104" height="54" rx="10" fill="rgba(30,93,155,0.06)" stroke="#1E5D9B" stroke-width="1.4" stroke-dasharray="4 3"/>` : ''}
+          ${clickableRight ? `<rect x="-6" y="-4" width="104" height="54" rx="10" fill="rgba(30,93,155,0.06)" stroke="#5996C9" stroke-width="1.4" stroke-dasharray="4 3"/>` : ''}
           ${rightMarkup}
         </g>
       </g>
       <!-- Center pointer status dot -->
-      <circle cx="160" cy="112" r="4" fill="${isBal ? '#2A7D56' : '#C75645'}"/>
+      <circle cx="160" cy="112" r="4" fill="${isBal ? '#27966D' : '#E46B4D'}"/>
     </svg>
   `;
 }
@@ -697,7 +697,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
             <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
               <svg viewBox="0 0 108 32" width="104" height="28" aria-hidden="true">
                 ${svgSmallBox(4, 11)}${svgSmallBox(25, 11)}
-                <text x="55" y="23" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1A2B45">=</text>
+                <text x="55" y="23" text-anchor="middle" font-size="13.5" font-weight="800" fill="#26374E">=</text>
                 ${svgBigBox(68, 4)}
               </svg>
               <span style="font-size:11px;font-weight:700;color:#5D4C32;">2 个小 = 1 个大</span>
@@ -705,7 +705,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
             <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
               <svg viewBox="0 0 182 48" width="160" height="40" aria-hidden="true">
                 ${svgBigBox(2, 16)}${svgBigBox(32, 16)}${svgBigBox(62, 16)}
-                <text x="101" y="32" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1A2B45">=</text>
+                <text x="101" y="32" text-anchor="middle" font-size="13.5" font-weight="800" fill="#26374E">=</text>
                 ${svgCrate(112, 2)}
               </svg>
               <span style="font-size:11px;font-weight:700;color:#5D4C32;">3 个大 = 1 个货箱</span>
@@ -723,7 +723,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
               <!-- Live Tilting Beam -->
               <g id="s0-beam" class="duo-beam-group" style="transform-origin:160px 102px;transform:rotate(${prevTilt}deg);">
                 <rect x="40" y="98" width="240" height="6" rx="3" fill="#6F8094"/>
-                <circle cx="160" cy="101" r="4.5" fill="#FFFDF7" stroke="#4D5E73" stroke-width="2"/>
+                <circle cx="160" cy="101" r="4.5" fill="#FAF1DD" stroke="#4D5E73" stroke-width="2"/>
                 <!-- Left Pan (fixed 1 货箱) -->
                 <g transform="translate(36, 50)">
                   ${leftMarkup}
@@ -734,7 +734,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
                   ${rightMarkup}
                 </g>
               </g>
-              <circle cx="160" cy="116" r="4.2" fill="${isBalanced ? '#2A7D56' : '#C75645'}"/>
+              <circle cx="160" cy="116" r="4.2" fill="${isBalanced ? '#27966D' : '#E46B4D'}"/>
             </svg>
             ${items.length > 0 ? `<button class="duo-pan-clear-btn ${rightMass > 6 ? 'is-pulse' : ''}" id="btn-s0-clear" type="button">清空右盘</button>` : ''}
           </div>
@@ -952,14 +952,14 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
           <div style="width:100%;display:flex;flex-direction:column;gap:1px;padding-left:2px;">
             <svg viewBox="0 0 218 22" width="196" height="19" aria-label="1个西瓜等于4个苹果加4个橘子">
               ${svgWatermelon(2, 2, 0.52)}
-              <text x="30" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#1A2B45">=</text>
+              <text x="30" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#26374E">=</text>
               ${svgApple(39, 3, '', false, 0.88)}${svgApple(55, 3, '', false, 0.88)}${svgApple(71, 3, '', false, 0.88)}${svgApple(87, 3, '', false, 0.88)}
-              <text x="110" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#1A2B45">+</text>
+              <text x="110" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#26374E">+</text>
               ${svgOrange(120, 4, '', false, 0.92)}${svgOrange(135, 4, '', false, 0.92)}${svgOrange(150, 4, '', false, 0.92)}${svgOrange(165, 4, '', false, 0.92)}
             </svg>
             <svg viewBox="0 0 218 20" width="196" height="17" aria-label="1个苹果等于2个橘子">
               ${svgApple(5, 2, '', false, 0.88)}
-              <text x="30" y="15" text-anchor="middle" font-size="13" font-weight="800" fill="#1A2B45">=</text>
+              <text x="30" y="15" text-anchor="middle" font-size="13" font-weight="800" fill="#26374E">=</text>
               ${svgOrange(40, 3, '', false, 0.92)}${svgOrange(56, 3, '', false, 0.92)}
             </svg>
           </div>
@@ -973,7 +973,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
               <!-- Live Tilting Beam -->
               <g id="s1-beam" class="duo-beam-group" style="transform-origin:160px 102px;transform:rotate(${prevTilt}deg);">
                 <rect x="30" y="98" width="260" height="6" rx="3" fill="#6F8094"/>
-                <circle cx="160" cy="101" r="4.5" fill="#FFFDF7" stroke="#4D5E73" stroke-width="2"/>
+                <circle cx="160" cy="101" r="4.5" fill="#FAF1DD" stroke="#4D5E73" stroke-width="2"/>
                 <!-- Left Pan (fixed 1 watermelon) -->
                 <g transform="translate(34, 50)">
                   ${leftMarkup}
@@ -983,7 +983,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
                   ${rightMarkup}
                 </g>
               </g>
-              <circle cx="160" cy="116" r="4.2" fill="${isBalanced ? '#2A7D56' : '#C75645'}"/>
+              <circle cx="160" cy="116" r="4.2" fill="${isBalanced ? '#27966D' : '#E46B4D'}"/>
             </svg>
             ${items.length > 0 ? `<button class="duo-pan-clear-btn" id="btn-s1-clear" type="button">清空右盘</button>` : ''}
           </div>
@@ -1180,7 +1180,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
               <path d="M88,104 L88,116 L252,116 L252,104" fill="none" stroke="#8595A8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
               <rect x="18" y="99" width="136" height="8.5" rx="4.25" fill="#7B8B9E"/>
               <rect x="186" y="99" width="136" height="8.5" rx="4.25" fill="#7B8B9E"/>
-              <circle cx="170" cy="116" r="7" fill="#FFFDF8" stroke="#5D6E82" stroke-width="3.2"/>
+              <circle cx="170" cy="116" r="7" fill="#FAF1DD" stroke="#5D6E82" stroke-width="3.2"/>
               ${leftMarkup}
               ${rightMarkup}
             </g>
@@ -1350,7 +1350,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         <!-- Glass beaker body -->
         <path d="M31,15 L27,12 L81,12 L75,65 Q56,70 37,65 Z" fill="#F2F6FA" stroke="#B0C0D2" stroke-width="1.5" stroke-linejoin="round"/>
         <!-- White flour inside cup -->
-        <path d="M34.5,38 Q44,34 55,37 Q66,34 77.2,38 L74.2,64.2 Q56,68.8 37.8,64.2 Z" fill="#FFFDF8" stroke="#E4DAC7" stroke-width="0.9"/>
+        <path d="M34.5,38 Q44,34 55,37 Q66,34 77.2,38 L74.2,64.2 Q56,68.8 37.8,64.2 Z" fill="#FAF1DD" stroke="#E4DAC7" stroke-width="0.9"/>
         <ellipse cx="56" cy="38" rx="20.5" ry="3.5" fill="#F7F1E5"/>
         <!-- Rim ellipse -->
         <ellipse cx="55.5" cy="13" rx="25" ry="3.6" fill="rgba(255,255,255,0.55)" stroke="#B0C0D2" stroke-width="1.2"/>
@@ -1391,10 +1391,10 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         <ellipse cx="56" cy="35" rx="36" ry="13.5" fill="url(#cakeTopGrad)" stroke="#BC721C" stroke-width="1.2"/>
         <ellipse cx="50" cy="31.5" rx="18" ry="5.2" fill="rgba(255,244,210,0.28)"/>
         <!-- Subtle sponge texture dots -->
-        <circle cx="34" cy="49" r="1" fill="#C98A22" opacity="0.5"/>
-        <circle cx="52" cy="54" r="1.1" fill="#C98A22" opacity="0.45"/>
-        <circle cx="71" cy="50" r="1" fill="#C98A22" opacity="0.5"/>
-        <circle cx="80" cy="46" r="0.9" fill="#C98A22" opacity="0.45"/>
+        <circle cx="34" cy="49" r="1" fill="#F1BD49" opacity="0.5"/>
+        <circle cx="52" cy="54" r="1.1" fill="#F1BD49" opacity="0.45"/>
+        <circle cx="71" cy="50" r="1" fill="#F1BD49" opacity="0.5"/>
+        <circle cx="80" cy="46" r="0.9" fill="#F1BD49" opacity="0.45"/>
       </svg>
     `;
 
@@ -1560,8 +1560,8 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
               <path d="M84,102 L84,114 L256,114 L256,102" fill="none" stroke="#8595A8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
               <rect x="14" y="96" width="142" height="9" rx="4.5" fill="#7B8B9E"/>
               <rect x="184" y="96" width="142" height="9" rx="4.5" fill="#7B8B9E"/>
-              <circle cx="170" cy="114" r="7.5" fill="#FFFDF8" stroke="#5D6E82" stroke-width="2.6"/>
-              <circle cx="170" cy="114" r="3.8" fill="${isBalanced ? '#2A7D56' : '#C75645'}"/>
+              <circle cx="170" cy="114" r="7.5" fill="#FAF1DD" stroke="#5D6E82" stroke-width="2.6"/>
+              <circle cx="170" cy="114" r="3.8" fill="${isBalanced ? '#27966D' : '#E46B4D'}"/>
               ${dumbbellMarkup}
             </g>
           </svg>
@@ -1735,7 +1735,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         <!-- Crisp cover title -->
         <rect x="44" y="18" width="30" height="7" rx="3.5" fill="rgba(255,244,210,0.22)"/>
         <text x="59" y="23.5" text-anchor="middle" font-size="5.2" font-weight="800" fill="#FFE6A8">XINHUA</text>
-        <text x="59" y="38.5" text-anchor="middle" font-size="10.2" font-weight="800" fill="#FFFDF8" letter-spacing="0.5">新华字典</text>
+        <text x="59" y="38.5" text-anchor="middle" font-size="10.2" font-weight="800" fill="#FAF1DD" letter-spacing="0.5">新华字典</text>
         <circle cx="59" cy="51" r="4.5" fill="none" stroke="rgba(255,232,174,0.65)" stroke-width="0.9"/>
       </svg>
     `;
@@ -1837,7 +1837,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
       <svg viewBox="0 0 112 78" style="width:100%;height:auto;display:block;" aria-hidden="true">
         <ellipse cx="56" cy="68" rx="25" ry="5.5" fill="rgba(26,45,70,0.10)"/>
         <!-- Cream cylindrical tin body -->
-        <path d="M33,20 L33,62 A23,6.5 0 0,0 79,62 L79,20 Z" fill="#FFFDF8" stroke="#D5C6AA" stroke-width="1.2"/>
+        <path d="M33,20 L33,62 A23,6.5 0 0,0 79,62 L79,20 Z" fill="#FAF1DD" stroke="#D5C6AA" stroke-width="1.2"/>
         <!-- Soft pastel gold lower accent -->
         <path d="M33.5,52 Q56,57 78.5,52 L78.5,62 A22.5,6 0 0,1 33.5,62 Z" fill="#F4E7CF"/>
         <!-- Golden snap-on lid -->
@@ -1859,7 +1859,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
         <path d="M33,24 Q56,19 79,26 L79,53 Q56,57 33,51 Z" fill="#C92228"/>
         <!-- Brand ribbon -->
         <rect x="37" y="18" width="28" height="9" rx="4.5" fill="#1C46B3" stroke="#F4D37B" stroke-width="0.9" transform="rotate(-8 51 22)"/>
-        <text x="50" y="25" text-anchor="middle" font-size="6.4" font-weight="800" fill="#FFFDF8" transform="rotate(-8 51 22)">饼干</text>
+        <text x="50" y="25" text-anchor="middle" font-size="6.4" font-weight="800" fill="#FAF1DD" transform="rotate(-8 51 22)">饼干</text>
         <!-- Golden round wheat biscuit -->
         <circle cx="64" cy="45" r="12.5" fill="#E39E3B" stroke="#A66516" stroke-width="1.15"/>
         <circle cx="64" cy="45" r="10" fill="none" stroke="#F6C873" stroke-width="0.9" stroke-dasharray="2 1.6"/>
@@ -2115,7 +2115,7 @@ export function mountUnit3Lesson1Tianping(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=225');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=226');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

@@ -2,15 +2,15 @@
 // V2.2 Upgrade: Zero mode-switch toolbars, bobbing target-anchored speech bubbles, auto-dismiss after drawing,
 // strong coral-red / cobalt-blue breathing cues, choices above canvas for 1-screen mobile visibility, 60fps glides!
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
-import { keypad } from '../keypad.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
+import { keypad } from '../keypad.js?v=226';
 import {
   createEmptyCRState,
   mountCompassRuler,
   buildRealisticCompassInnerSVG,
   hasArcCoveringAngles
-} from '../compass-ruler.js?v=225';
+} from '../compass-ruler.js?v=226';
 import {
   svgArc,
   renderFloatTip,
@@ -22,7 +22,7 @@ import {
   animateCompassGlide,
   animateCompassSweep,
   animateStraightedgeDraw
-} from '../u4-ui.js?v=225';
+} from '../u4-ui.js?v=226';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -33,7 +33,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=225';
+} from '../lesson-kit.js?v=226';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -441,8 +441,8 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
             <svg class="cr-svg" viewBox="0 0 320 170" role="img" aria-label="圆心到圆上各点等长验证">
               <circle cx="${O.x}" cy="${O.y}" r="${R}" fill="none" stroke="#CBD5E1" stroke-width="1.6" stroke-dasharray="4 3"/>
               <!-- Reference radius OP -->
-              <line x1="${O.x}" y1="${O.y}" x2="${P.x}" y2="${P.y}" stroke="#C88D2A" stroke-width="3.2" stroke-linecap="round"/>
-              <circle cx="${P.x}" cy="${P.y}" r="4.2" fill="#9A6212" stroke="#FFFDF8" stroke-width="1.4"/>
+              <line x1="${O.x}" y1="${O.y}" x2="${P.x}" y2="${P.y}" stroke="#F1BD49" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="${P.x}" cy="${P.y}" r="4.2" fill="#91613F" stroke="#FAF1DD" stroke-width="1.4"/>
               <text x="${P.x + 12}" y="${P.y + 4}" font-size="12" font-weight="900" fill="#8C5B12">P</text>
 
               <!-- Candidate segments OQ, OR, OT -->
@@ -450,18 +450,18 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
                 const pulse = !local.s1ComparedList.includes(s.id) && !locked;
                 return `
                   <g data-s1-seg="${s.id}" style="cursor:${locked ? 'default' : 'pointer'};">
-                    ${pulse ? `<line class="b2-blue-breathe" x1="${O.x}" y1="${O.y}" x2="${s.x2}" y2="${s.y2}" stroke="#2563EB" stroke-width="11" stroke-linecap="round"/>` : ''}
+                    ${pulse ? `<line class="b2-blue-breathe" x1="${O.x}" y1="${O.y}" x2="${s.x2}" y2="${s.y2}" stroke="#5996C9" stroke-width="11" stroke-linecap="round"/>` : ''}
                     <line x1="${O.x}" y1="${O.y}" x2="${s.x2}" y2="${s.y2}" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/>
                     <line x1="${O.x}" y1="${O.y}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
-                    <circle cx="${s.x2}" cy="${s.y2}" r="4" fill="#64748B" stroke="#FFFDF8" stroke-width="1.4"/>
-                    <text x="${s.lx}" y="${s.ly}" text-anchor="middle" font-size="12" font-weight="900" fill="#334155">${s.id[1]}</text>
+                    <circle cx="${s.x2}" cy="${s.y2}" r="4" fill="#64748B" stroke="#FAF1DD" stroke-width="1.4"/>
+                    <text x="${s.lx}" y="${s.ly}" text-anchor="middle" font-size="12" font-weight="900" fill="#26374E">${s.id[1]}</text>
                   </g>
                 `;
               }).join('')}
 
               ${tracesHtml}
-              <circle cx="${O.x}" cy="${O.y}" r="4.2" fill="#173257" stroke="#FFFDF8" stroke-width="1.4"/>
-              <text x="${O.x - 13}" y="${O.y + 4}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">O</text>
+              <circle cx="${O.x}" cy="${O.y}" r="4.2" fill="#26374E" stroke="#FAF1DD" stroke-width="1.4"/>
+              <text x="${O.x - 13}" y="${O.y + 4}" text-anchor="middle" font-size="12" font-weight="900" fill="#26374E">O</text>
 
               <g id="s1-compass-layer" pointer-events="none">${compSvg}</g>
 
@@ -473,8 +473,8 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
                   <g data-s1-seg="${s.id}" style="cursor:${locked ? 'default' : 'pointer'};">
                     <rect x="${s.px - 22}" y="${s.py - 14}" width="44" height="28" rx="14" fill="transparent"/>
                     <g class="${pulse ? 'b2-pill-breathe' : ''}">
-                      <rect x="${s.px - 17}" y="${s.py - 10}" width="34" height="20" rx="10" fill="${pulse ? '#EFF6FF' : '#FFFDF8'}" stroke="${pulse ? '#2563EB' : '#CBD5E1'}" stroke-width="${pulse ? 1.6 : 1.1}"/>
-                      <text x="${s.px}" y="${s.py + 3.8}" text-anchor="middle" font-size="10.5" font-weight="900" fill="${pulse ? '#1D4ED8' : '#475569'}">${s.id}</text>
+                      <rect x="${s.px - 17}" y="${s.py - 10}" width="34" height="20" rx="10" fill="${pulse ? '#EFF6FF' : '#FAF1DD'}" stroke="${pulse ? '#5996C9' : '#CBD5E1'}" stroke-width="${pulse ? 1.6 : 1.1}"/>
+                      <text x="${s.px}" y="${s.py + 3.8}" text-anchor="middle" font-size="10.5" font-weight="900" fill="${pulse ? '#5996C9' : '#475569'}">${s.id}</text>
                     </g>
                   </g>
                 `;
@@ -594,10 +594,10 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
               <rect x="16" y="${Y - 3}" width="${END_X - 16}" height="6" rx="3" fill="#E3DAC6"/>
               <line x1="20" y1="${Y}" x2="${END_X}" y2="${Y}" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round"/>
               <line x1="${END_X}" y1="${Y - 11}" x2="${END_X}" y2="${Y + 11}" stroke="#C93B2B" stroke-width="2.6" stroke-linecap="round"/>
-              <text x="${END_X}" y="${Y + 24}" text-anchor="middle" font-size="11" font-weight="900" fill="#B94133">路端</text>
+              <text x="${END_X}" y="${Y + 24}" text-anchor="middle" font-size="11" font-weight="900" fill="#E46B4D">路端</text>
 
               <!-- Measured interval highlight -->
-              ${local.s2Measured ? `<line x1="${BASE_X[0]}" y1="${Y}" x2="${BASE_X[1]}" y2="${Y}" stroke="#C88D2A" stroke-width="3.2" stroke-linecap="round"/>` : ''}
+              ${local.s2Measured ? `<line x1="${BASE_X[0]}" y1="${Y}" x2="${BASE_X[1]}" y2="${Y}" stroke="#F1BD49" stroke-width="3.2" stroke-linecap="round"/>` : ''}
 
               <!-- Compass arcs for planted trees -->
               ${NEW_X.slice(0, local.s2Planted).map((tx, idx) => {
@@ -610,9 +610,9 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
 
               <!-- Overflow arc after 3rd tree showing 4th tree exceeds 路端! -->
               ${allPlanted ? `
-                <path d="${svgArc(NEW_X[2], Y, GAP, -28, 22)}" fill="none" stroke="#E04638" stroke-width="1.8" stroke-dasharray="3.5 3"/>
-                <line x1="${END_X}" y1="${Y}" x2="${NEW_X[2] + GAP}" y2="${Y}" stroke="#E04638" stroke-width="2.4" stroke-dasharray="3 2.5"/>
-                <text x="310" y="24" text-anchor="end" font-size="10.5" font-weight="900" fill="#E04638">再种会超出路端</text>
+                <path d="${svgArc(NEW_X[2], Y, GAP, -28, 22)}" fill="none" stroke="#E46B4D" stroke-width="1.8" stroke-dasharray="3.5 3"/>
+                <line x1="${END_X}" y1="${Y}" x2="${NEW_X[2] + GAP}" y2="${Y}" stroke="#E46B4D" stroke-width="2.4" stroke-dasharray="3 2.5"/>
+                <text x="310" y="24" text-anchor="end" font-size="10.5" font-weight="900" fill="#E46B4D">再种会超出路端</text>
               ` : ''}
 
               <!-- Live sweep arc -->
@@ -1016,14 +1016,14 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
                 const pulse = !used && !local.s5Holding && !locked;
                 return `
                   <g data-s5-pick-seg="${s.id}" style="cursor:${!used && !locked ? 'pointer' : 'default'};">
-                    ${pulse ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#2563EB" stroke-width="12" stroke-linecap="round"/>` : ''}
-                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${used ? '#237A4B' : s.col}" stroke-width="3.6" stroke-linecap="round"/>
+                    ${pulse ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#5996C9" stroke-width="12" stroke-linecap="round"/>` : ''}
+                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${used ? '#27966D' : s.col}" stroke-width="3.6" stroke-linecap="round"/>
                     <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="26" stroke-linecap="round"/>
-                    <circle cx="${s.x1}" cy="${s.y1}" r="3.8" fill="${s.col}" stroke="#FFFDF8" stroke-width="1.3"/>
-                    <circle cx="${s.x2}" cy="${s.y2}" r="3.8" fill="${s.col}" stroke="#FFFDF8" stroke-width="1.3"/>
+                    <circle cx="${s.x1}" cy="${s.y1}" r="3.8" fill="${s.col}" stroke="#FAF1DD" stroke-width="1.3"/>
+                    <circle cx="${s.x2}" cy="${s.y2}" r="3.8" fill="${s.col}" stroke="#FAF1DD" stroke-width="1.3"/>
                     <g class="${pulse ? 'b2-pill-breathe' : ''}">
-                      <rect x="${s.px - 20}" y="${s.py - 11}" width="40" height="22" rx="11" fill="${used ? '#EFFAF3' : (pulse ? '#EFF6FF' : '#FFFDF8')}" stroke="${used ? '#237A4B' : (pulse ? '#2563EB' : s.col)}" stroke-width="1.6"/>
-                      <text x="${s.px}" y="${s.py + 4}" text-anchor="middle" font-size="11" font-weight="900" fill="${used ? '#237A4B' : (pulse ? '#1D4ED8' : s.col)}">${used ? '✓' : s.id}</text>
+                      <rect x="${s.px - 20}" y="${s.py - 11}" width="40" height="22" rx="11" fill="${used ? '#EFFAF3' : (pulse ? '#EFF6FF' : '#FAF1DD')}" stroke="${used ? '#27966D' : (pulse ? '#5996C9' : s.col)}" stroke-width="1.6"/>
+                      <text x="${s.px}" y="${s.py + 4}" text-anchor="middle" font-size="11" font-weight="900" fill="${used ? '#27966D' : (pulse ? '#5996C9' : s.col)}">${used ? '✓' : s.id}</text>
                     </g>
                   </g>
                 `;
@@ -1038,17 +1038,17 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
               ${placed.map((seg) => `
                 <path d="${svgArc(seg.x1, E.y, seg.len, -32, 26)}" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-dasharray="3.5 3"/>
                 <line x1="${seg.x1}" y1="${E.y}" x2="${seg.x2}" y2="${E.y}" stroke="${seg.col}" stroke-width="4" stroke-linecap="round"/>
-                <circle cx="${seg.x2}" cy="${E.y}" r="4.2" fill="${seg.col}" stroke="#FFFDF8" stroke-width="1.4"/>
+                <circle cx="${seg.x2}" cy="${E.y}" r="4.2" fill="${seg.col}" stroke="#FAF1DD" stroke-width="1.4"/>
                 <text x="${(seg.x1 + seg.x2) / 2}" y="${E.y - 10}" text-anchor="middle" font-size="11" font-weight="900" fill="${seg.col}">${seg.id}</text>
               `).join('')}
 
               ${allDone ? `
-                <circle cx="${curEndX}" cy="${E.y}" r="5" fill="#237A4B" stroke="#FFFDF8" stroke-width="1.6"/>
-                <text x="${curEndX}" y="${E.y + 19}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#237A4B">F</text>
+                <circle cx="${curEndX}" cy="${E.y}" r="5" fill="#27966D" stroke="#FAF1DD" stroke-width="1.6"/>
+                <text x="${curEndX}" y="${E.y + 19}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#27966D">F</text>
               ` : ''}
 
-              <circle cx="${E.x}" cy="${E.y}" r="4.4" fill="#173257" stroke="#FFFDF8" stroke-width="1.4"/>
-              <text x="${E.x}" y="${E.y + 19}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">E</text>
+              <circle cx="${E.x}" cy="${E.y}" r="4.4" fill="#26374E" stroke="#FAF1DD" stroke-width="1.4"/>
+              <text x="${E.x}" y="${E.y + 19}" text-anchor="middle" font-size="12" font-weight="900" fill="#26374E">E</text>
 
               <path id="s5-live-arc" d="" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="3.5 3"/>
               <g id="s5-compass-layer" pointer-events="none">${compSvg}</g>
@@ -1166,12 +1166,12 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
           <div class="cr-canvas-plain">
             ${canvasTip}
             <svg class="cr-svg" viewBox="0 0 320 162" role="img" aria-label="尺规连续截取三倍长度 CD">
-              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#2C6AA0" stroke-width="3.6" stroke-linecap="round"/>
-              <circle cx="${A.x}" cy="${A.y}" r="3.8" fill="#173257" stroke="#FFFDF8" stroke-width="1.3"/>
-              <circle cx="${B.x}" cy="${B.y}" r="3.8" fill="#173257" stroke="#FFFDF8" stroke-width="1.3"/>
-              <text x="${A.x}" y="${A.y - 9}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#172B46">A</text>
-              <text x="${B.x}" y="${B.y - 9}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#172B46">B</text>
-              <text x="${B.x + 14}" y="${B.y + 4}" font-size="11.5" font-weight="800" fill="#2C6AA0">样条 AB</text>
+              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#5996C9" stroke-width="3.6" stroke-linecap="round"/>
+              <circle cx="${A.x}" cy="${A.y}" r="3.8" fill="#26374E" stroke="#FAF1DD" stroke-width="1.3"/>
+              <circle cx="${B.x}" cy="${B.y}" r="3.8" fill="#26374E" stroke="#FAF1DD" stroke-width="1.3"/>
+              <text x="${A.x}" y="${A.y - 9}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#26374E">A</text>
+              <text x="${B.x}" y="${B.y - 9}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#26374E">B</text>
+              <text x="${B.x + 14}" y="${B.y + 4}" font-size="11.5" font-weight="800" fill="#5996C9">样条 AB</text>
               <line x1="16" y1="62" x2="304" y2="62" stroke="#E4D7BE" stroke-width="1.1"/>
 
               <!-- Ray C -->
@@ -1183,15 +1183,15 @@ export function mountUnit5Lesson3Dengchang(container, { state, onBack, onComplet
                 const sx = C.x + i * L, ex = sx + L;
                 return `
                   <path d="${svgArc(sx, C.y, L, -32, 24)}" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="3.5 3"/>
-                  <line x1="${sx}" y1="${C.y}" x2="${ex}" y2="${C.y}" stroke="#C88D2A" stroke-width="4" stroke-linecap="round"/>
-                  <circle cx="${ex}" cy="${C.y}" r="4.2" fill="${i === 2 ? '#237A4B' : '#C88D2A'}" stroke="#FFFDF8" stroke-width="1.4"/>
+                  <line x1="${sx}" y1="${C.y}" x2="${ex}" y2="${C.y}" stroke="#F1BD49" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="${ex}" cy="${C.y}" r="4.2" fill="${i === 2 ? '#27966D' : '#F1BD49'}" stroke="#FAF1DD" stroke-width="1.4"/>
                   <text x="${(sx + ex) / 2}" y="${C.y - 10}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#8C5B12">第${i + 1}段</text>
                 `;
               }).join('')}
 
-              ${allDone ? `<text x="${C.x + 3 * L}" y="${C.y + 19}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#237A4B">D</text>` : ''}
-              <circle cx="${C.x}" cy="${C.y}" r="4.4" fill="#173257" stroke="#FFFDF8" stroke-width="1.4"/>
-              <text x="${C.x}" y="${C.y + 19}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">C</text>
+              ${allDone ? `<text x="${C.x + 3 * L}" y="${C.y + 19}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#27966D">D</text>` : ''}
+              <circle cx="${C.x}" cy="${C.y}" r="4.4" fill="#26374E" stroke="#FAF1DD" stroke-width="1.4"/>
+              <text x="${C.x}" y="${C.y + 19}" text-anchor="middle" font-size="12" font-weight="900" fill="#26374E">C</text>
 
               <path id="s6-live-arc" d="" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="3.5 3"/>
               <g id="s6-compass-layer" pointer-events="none">${compSvg}</g>

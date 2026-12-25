@@ -12503,14 +12503,14 @@ body.keypad-is-open .duo-main {
 .f2-ratio-slot {
   height: 22px;
   border-radius: 5px;
-  background: #E8D7B6;
-  border: 1px solid #C5AC7C;
+  background: #FAF1DD;
+  border: 1px solid #E5B477;
   transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
 }
 
 .f2-ratio-slot.is-water {
-  background: #3B82F6;
-  border-color: #1D4ED8;
+  background: #5996C9;
+  border-color: #26374E;
   transform: scaleY(1.06);
 }
 
@@ -12521,7 +12521,7 @@ body.keypad-is-open .duo-main {
   margin-top: 8px;
   font-size: 12px;
   font-weight: 800;
-  color: #1E3A5F;
+  color: #26374E;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -12537,8 +12537,8 @@ body.keypad-is-open .duo-main {
   vertical-align: middle;
 }
 
-.f2-dot-water { background: #3B82F6; }
-.f2-dot-land { background: #D9C08F; }
+.f2-dot-water { background: #5996C9; }
+.f2-dot-land { background: #E5B477; }
 
 .f2-ratio-note {
   margin-top: 4px;

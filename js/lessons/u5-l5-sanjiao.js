@@ -5,15 +5,15 @@
 // - Directional curved arrow hints + preserved real drawn arcs + no stray straightedge overlay
 // - 5-stage 60fps rigid-body post-check proof animation (edge light-trails -> unfolded true-length horizontal comparison!)
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
 import {
   createEmptyCRState,
   mountCompassRuler,
   hasArcCoveringAngles,
   hasArcCoveringSpan,
   buildRealisticCompassInnerSVG
-} from '../compass-ruler.js?v=225';
+} from '../compass-ruler.js?v=226';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=225';
+} from '../lesson-kit.js?v=226';
 import {
   svgArc,
   renderFloatTip,
@@ -31,7 +31,7 @@ import {
   animateStraightedgeDraw,
   renderTriangleProofFrameSVG,
   animateTriangleProof
-} from '../u4-ui.js?v=225';
+} from '../u4-ui.js?v=226';
 
 const TOTAL_STEPS = 11;
 const SCHEMA_VER = 5;
@@ -515,21 +515,21 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
         <div class="cr-shell is-minimal">
           <div class="cr-canvas-plain">
             <svg class="cr-svg" viewBox="0 0 320 162" role="img" aria-label="双弧交点与单弧上的点对比">
-              <path d="${svgArc(115, 136, 80, -110, -35)}" fill="none" stroke="#C88D2A" stroke-width="2.3" stroke-linecap="round"/>
-              <path d="${svgArc(195, 136, 80, -145, -70)}" fill="none" stroke="#2C6AA0" stroke-width="2.3" stroke-linecap="round"/>
-              ${locked ? `<polygon points="115,136 195,136 155,${pY.toFixed(1)}" fill="rgba(35,122,75,0.13)" stroke="#237A4B" stroke-width="2.6" stroke-linejoin="round"/>` : ''}
-              <line x1="115" y1="136" x2="195" y2="136" stroke="#173257" stroke-width="2.8" stroke-linecap="round"/>
-              <circle cx="115" cy="136" r="4" fill="#173257" stroke="#FFF" stroke-width="1.5"/>
-              <text x="106" y="153" font-size="12" font-weight="800" fill="#172B46">A</text>
-              <circle cx="195" cy="136" r="4" fill="#173257" stroke="#FFF" stroke-width="1.5"/>
-              <text x="198" y="153" font-size="12" font-weight="800" fill="#172B46">B</text>
+              <path d="${svgArc(115, 136, 80, -110, -35)}" fill="none" stroke="#F1BD49" stroke-width="2.3" stroke-linecap="round"/>
+              <path d="${svgArc(195, 136, 80, -145, -70)}" fill="none" stroke="#5996C9" stroke-width="2.3" stroke-linecap="round"/>
+              ${locked ? `<polygon points="115,136 195,136 155,${pY.toFixed(1)}" fill="rgba(35,122,75,0.13)" stroke="#27966D" stroke-width="2.6" stroke-linejoin="round"/>` : ''}
+              <line x1="115" y1="136" x2="195" y2="136" stroke="#26374E" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="115" cy="136" r="4" fill="#26374E" stroke="#FFF" stroke-width="1.5"/>
+              <text x="106" y="153" font-size="12" font-weight="800" fill="#26374E">A</text>
+              <circle cx="195" cy="136" r="4" fill="#26374E" stroke="#FFF" stroke-width="1.5"/>
+              <text x="198" y="153" font-size="12" font-weight="800" fill="#26374E">B</text>
               ${pts.map((pt) => {
                 const sel = local.s1Pick === pt.id;
-                const col = checked && sel ? (pt.id === 'P' ? '#237A4B' : '#C93B2B') : (sel ? '#C88D2A' : '#2563EB');
+                const col = checked && sel ? (pt.id === 'P' ? '#27966D' : '#C93B2B') : (sel ? '#F1BD49' : '#5996C9');
                 return `
                   <g data-s1="${pt.id}" style="cursor:${locked ? 'default' : 'pointer'};">
                     <circle cx="${pt.x}" cy="${pt.y.toFixed(1)}" r="18" fill="transparent"/>
-                    ${!local.s1Pick && !locked ? `<circle class="b2-blue-breathe" cx="${pt.x}" cy="${pt.y.toFixed(1)}" r="10.5" fill="rgba(37,99,235,0.16)" stroke="#2563EB" stroke-width="1.5"/>` : ''}
+                    ${!local.s1Pick && !locked ? `<circle class="b2-blue-breathe" cx="${pt.x}" cy="${pt.y.toFixed(1)}" r="10.5" fill="rgba(37,99,235,0.16)" stroke="#5996C9" stroke-width="1.5"/>` : ''}
                     ${sel ? `<circle cx="${pt.x}" cy="${pt.y.toFixed(1)}" r="10.5" fill="rgba(200,141,42,0.2)" stroke="${col}" stroke-width="1.8"/>` : ''}
                     <circle cx="${pt.x}" cy="${pt.y.toFixed(1)}" r="5" fill="${col}" stroke="#FFF" stroke-width="1.6"/>
                     <text x="${pt.x + pt.dx}" y="${(pt.y + pt.dy).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="900" fill="${col}">${pt.id}</text>
@@ -661,9 +661,9 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
               <!-- Top Reference Segments -->
               <g id="s2-tap-long" style="${p === 0 && !locked ? 'cursor:pointer;' : ''}">
                 ${p === 0 && !locked ? `<line x1="${refLong.x1}" y1="${refLong.y}" x2="${refLong.x2}" y2="${refLong.y}" stroke="rgba(224,70,56,0.22)" stroke-width="14" stroke-linecap="round" class="cr-pt-pulse"/>` : ''}
-                <line x1="${refLong.x1}" y1="${refLong.y}" x2="${refLong.x2}" y2="${refLong.y}" stroke="#C88D2A" stroke-width="3.6" stroke-linecap="round"/>
-                <circle cx="${refLong.x1}" cy="${refLong.y}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
-                <circle cx="${refLong.x2}" cy="${refLong.y}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+                <line x1="${refLong.x1}" y1="${refLong.y}" x2="${refLong.x2}" y2="${refLong.y}" stroke="#F1BD49" stroke-width="3.6" stroke-linecap="round"/>
+                <circle cx="${refLong.x1}" cy="${refLong.y}" r="3.4" fill="#F1BD49" stroke="#FFF" stroke-width="1.2"/>
+                <circle cx="${refLong.x2}" cy="${refLong.y}" r="3.4" fill="#F1BD49" stroke="#FFF" stroke-width="1.2"/>
                 <text x="${refLong.x2 + 12}" y="${refLong.y + 4}" font-size="11" font-weight="800" fill="#9A6B19">长线段</text>
                 ${p === 0 && !locked ? svgRedPulseTarget((refLong.x1 + refLong.x2) / 2, refLong.y, { hitR: 26 }) : ''}
                 ${p === 0 && !locked ? `<rect x="${refLong.x1 - 8}" y="${refLong.y - 14}" width="${L_LONG + 56}" height="26" fill="transparent"/>` : ''}
@@ -671,10 +671,10 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
 
               <g id="s2-tap-short" style="${p === 1 && !locked ? 'cursor:pointer;' : ''}">
                 ${p === 1 && !locked ? `<line x1="${refShort.x1}" y1="${refShort.y}" x2="${refShort.x2}" y2="${refShort.y}" stroke="rgba(224,70,56,0.22)" stroke-width="14" stroke-linecap="round" class="cr-pt-pulse"/>` : ''}
-                <line x1="${refShort.x1}" y1="${refShort.y}" x2="${refShort.x2}" y2="${refShort.y}" stroke="#2C6AA0" stroke-width="3.6" stroke-linecap="round"/>
-                <circle cx="${refShort.x1}" cy="${refShort.y}" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
-                <circle cx="${refShort.x2}" cy="${refShort.y}" r="3.4" fill="#2C6AA0" stroke="#FFF" stroke-width="1.2"/>
-                <text x="${refShort.x2 + 12}" y="${refShort.y + 4}" font-size="11" font-weight="800" fill="#2C6AA0">短线段</text>
+                <line x1="${refShort.x1}" y1="${refShort.y}" x2="${refShort.x2}" y2="${refShort.y}" stroke="#5996C9" stroke-width="3.6" stroke-linecap="round"/>
+                <circle cx="${refShort.x1}" cy="${refShort.y}" r="3.4" fill="#5996C9" stroke="#FFF" stroke-width="1.2"/>
+                <circle cx="${refShort.x2}" cy="${refShort.y}" r="3.4" fill="#5996C9" stroke="#FFF" stroke-width="1.2"/>
+                <text x="${refShort.x2 + 12}" y="${refShort.y + 4}" font-size="11" font-weight="800" fill="#5996C9">短线段</text>
                 ${p === 1 && !locked ? svgRedPulseTarget((refShort.x1 + refShort.x2) / 2, refShort.y, { hitR: 24 }) : ''}
                 ${p === 1 && !locked ? `<rect x="${refShort.x1 - 8}" y="${refShort.y - 12}" width="${L_SHORT + 56}" height="24" fill="transparent"/>` : ''}
               </g>
@@ -683,13 +683,13 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
 
               <!-- Static Area Labels: 甲 (top) & 乙 (bottom), NOT switcher buttons -->
               <rect x="16" y="72" width="26" height="20" rx="6" fill="#F4EFE2" stroke="#DECFA8" stroke-width="1.1"/>
-              <text x="29" y="86" text-anchor="middle" font-size="11.5" font-weight="900" fill="#172B46">甲</text>
+              <text x="29" y="86" text-anchor="middle" font-size="11.5" font-weight="900" fill="#26374E">甲</text>
               ${p === 0 ? `<text x="160" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#94A3B8">两根长线段 + 一根短线段</text>` : ''}
 
               <line x1="16" y1="164" x2="304" y2="164" stroke="#EFE6D2" stroke-width="1.1" stroke-dasharray="4 3"/>
 
               <rect x="16" y="172" width="26" height="20" rx="6" fill="#F4EFE2" stroke="#DECFA8" stroke-width="1.1"/>
-              <text x="29" y="186" text-anchor="middle" font-size="11.5" font-weight="900" fill="#172B46">乙</text>
+              <text x="29" y="186" text-anchor="middle" font-size="11.5" font-weight="900" fill="#26374E">乙</text>
               ${p < 2 ? `<text x="160" y="198" text-anchor="middle" font-size="11" font-weight="700" fill="#94A3B8">两根短线段 + 一根长线段</text>` : ''}
 
               <!-- Preserved Experiment Layers -->
@@ -1224,11 +1224,11 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
             ${played && !locked ? `<button id="k1-replay" type="button" style="position:absolute;top:8px;right:8px;z-index:4;background:rgba(255,253,248,0.92);border:1px solid #DECFA8;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#6D5420;cursor:pointer;">↺ 重播</button>` : ''}
             <svg class="cr-svg" viewBox="0 0 320 176" role="img" aria-label="画两段弧找第三个顶点动画">
               <!-- Base AB -->
-              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#173257" stroke-width="3.2" stroke-linecap="round"/>
-              <circle cx="${A.x}" cy="${A.y}" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
-              <text x="${A.x - 10}" y="${A.y + 16}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">A</text>
-              <circle cx="${B.x}" cy="${B.y}" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
-              <text x="${B.x + 10}" y="${B.y + 16}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">B</text>
+              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#26374E" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="${A.x}" cy="${A.y}" r="4" fill="#26374E" stroke="#FFF" stroke-width="1.4"/>
+              <text x="${A.x - 10}" y="${A.y + 16}" text-anchor="middle" font-size="12" font-weight="900" fill="#26374E">A</text>
+              <circle cx="${B.x}" cy="${B.y}" r="4" fill="#26374E" stroke="#FFF" stroke-width="1.4"/>
+              <text x="${B.x + 10}" y="${B.y + 16}" text-anchor="middle" font-size="12" font-weight="900" fill="#26374E">B</text>
               <g id="k1-arc-layer">${staticArcs}</g>
               <g id="k1-play" style="${!played && !locked ? 'cursor:pointer;' : ''}">
                 ${restingCompass}
@@ -1409,18 +1409,18 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
             ${played && !locked ? `<button id="k2-replay" type="button" style="position:absolute;top:8px;right:8px;z-index:4;background:rgba(255,253,248,0.92);border:1px solid #DECFA8;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#6D5420;cursor:pointer;">↺ 重播</button>` : ''}
             <svg class="cr-svg" viewBox="0 0 320 188" role="img" aria-label="等腰三角形画双弧圆规开口观察动画">
               <!-- Top 5cm waist reference -->
-              <line x1="${refX1}" y1="${refY}" x2="${refX1 + L_WAIST}" y2="${refY}" stroke="#C88D2A" stroke-width="3.4" stroke-linecap="round"/>
-              <circle cx="${refX1}" cy="${refY}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
-              <circle cx="${refX1 + L_WAIST}" cy="${refY}" r="3.4" fill="#C88D2A" stroke="#FFF" stroke-width="1.2"/>
+              <line x1="${refX1}" y1="${refY}" x2="${refX1 + L_WAIST}" y2="${refY}" stroke="#F1BD49" stroke-width="3.4" stroke-linecap="round"/>
+              <circle cx="${refX1}" cy="${refY}" r="3.4" fill="#F1BD49" stroke="#FFF" stroke-width="1.2"/>
+              <circle cx="${refX1 + L_WAIST}" cy="${refY}" r="3.4" fill="#F1BD49" stroke="#FFF" stroke-width="1.2"/>
               <text x="${refX1 + L_WAIST + 10}" y="${refY + 4}" font-size="11" font-weight="800" fill="#9A6B19">腰长 5厘米</text>
               <line x1="16" y1="54" x2="304" y2="54" stroke="#E8DEC6" stroke-width="1.2"/>
 
               <!-- Base AB -->
-              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#2C6AA0" stroke-width="3.2" stroke-linecap="round"/>
-              <circle cx="${A.x}" cy="${A.y}" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
-              <text x="${A.x - 10}" y="${A.y + 15}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">A</text>
-              <circle cx="${B.x}" cy="${B.y}" r="4" fill="#173257" stroke="#FFF" stroke-width="1.4"/>
-              <text x="${B.x + 10}" y="${B.y + 15}" text-anchor="middle" font-size="12" font-weight="900" fill="#172B46">B</text>
+              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#5996C9" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="${A.x}" cy="${A.y}" r="4" fill="#26374E" stroke="#FFF" stroke-width="1.4"/>
+              <text x="${A.x - 10}" y="${A.y + 15}" text-anchor="middle" font-size="12" font-weight="900" fill="#26374E">A</text>
+              <circle cx="${B.x}" cy="${B.y}" r="4" fill="#26374E" stroke="#FFF" stroke-width="1.4"/>
+              <text x="${B.x + 10}" y="${B.y + 15}" text-anchor="middle" font-size="12" font-weight="900" fill="#26374E">B</text>
 
               <g id="k2-arc-layer">${staticArcs}</g>
               <g id="k2-play" style="${!played && !locked ? 'cursor:pointer;' : ''}">
@@ -1634,8 +1634,8 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
             ${played && !locked ? `<button id="k3-replay" type="button" style="position:absolute;top:8px;right:8px;z-index:4;background:rgba(255,253,248,0.92);border:1px solid #DECFA8;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#6D5420;cursor:pointer;">↺ 重播</button>` : ''}
             <svg class="cr-svg" viewBox="0 0 320 166" role="img" aria-label="3厘米、4厘米、7厘米三根杆合拢动画">
               <!-- Fixed 7cm blue base rod -->
-              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#2C6AA0" stroke-width="5.5" stroke-linecap="round"/>
-              <text x="${(A.x + B.x) / 2}" y="${A.y + 20}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#2C6AA0">7厘米</text>
+              <line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#5996C9" stroke-width="5.5" stroke-linecap="round"/>
+              <text x="${(A.x + B.x) / 2}" y="${A.y + 20}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#5996C9">7厘米</text>
 
               <g id="k3-rods" style="${!played && !locked ? 'cursor:pointer;' : ''}">
                 ${renderRods(played ? 1 : 0)}
@@ -1643,8 +1643,8 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
               </g>
 
               <!-- Pivot joints A & B -->
-              <circle cx="${A.x}" cy="${A.y}" r="4.5" fill="#173257" stroke="#FFF" stroke-width="1.5"/>
-              <circle cx="${B.x}" cy="${B.y}" r="4.5" fill="#173257" stroke="#FFF" stroke-width="1.5"/>
+              <circle cx="${A.x}" cy="${A.y}" r="4.5" fill="#26374E" stroke="#FFF" stroke-width="1.5"/>
+              <circle cx="${B.x}" cy="${B.y}" r="4.5" fill="#26374E" stroke="#FFF" stroke-width="1.5"/>
             </svg>
           </div>
         </div>
@@ -1857,14 +1857,14 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
               <!-- Top 7cm reference bar (blue 3cm known) -->
               <text x="${leftX - 8}" y="30" text-anchor="end" font-size="10" font-weight="800" fill="#475569">参照</text>
               <line x1="${leftX}" y1="26" x2="${x7}" y2="26" stroke="#CBD5E1" stroke-width="4.6" stroke-linecap="round"/>
-              <line x1="${leftX}" y1="26" x2="${x3}" y2="26" stroke="#2C6AA0" stroke-width="4.6" stroke-linecap="round"/>
-              <text x="${(leftX + x3) / 2}" y="16" text-anchor="middle" font-size="9.5" font-weight="900" fill="#2C6AA0">已知 3厘米</text>
-              <text x="${x7}" y="16" text-anchor="middle" font-size="9.5" font-weight="900" fill="#237A4B">周长 7厘米</text>
+              <line x1="${leftX}" y1="26" x2="${x3}" y2="26" stroke="#5996C9" stroke-width="4.6" stroke-linecap="round"/>
+              <text x="${(leftX + x3) / 2}" y="16" text-anchor="middle" font-size="9.5" font-weight="900" fill="#5996C9">已知 3厘米</text>
+              <text x="${x7}" y="16" text-anchor="middle" font-size="9.5" font-weight="900" fill="#27966D">周长 7厘米</text>
               <text x="272" y="16" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748B">试拼图形</text>
 
               <!-- Vertical alignment guides (0cm start & 7cm target!) -->
               <line x1="${leftX}" y1="34" x2="${leftX}" y2="152" stroke="#CBD5E1" stroke-width="1.2" stroke-dasharray="3 3"/>
-              <line x1="${x7}" y1="32" x2="${x7}" y2="152" stroke="#237A4B" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <line x1="${x7}" y1="32" x2="${x7}" y2="152" stroke="#27966D" stroke-width="1.4" stroke-dasharray="4 3"/>
               <line x1="12" y1="42" x2="308" y2="42" stroke="#EDE3CE" stroke-width="1.1"/>
 
               <!-- Persistent comparison rows A / B / C with right-side dynamic triangles -->
@@ -2846,10 +2846,10 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
               <!-- Deep Olympic navy sanctuary card -->
               <rect x="6" y="6" width="308" height="${svgH - 12}" rx="14" fill="url(#oly-bg)"/>
               <!-- Subtle twinkling starfield -->
-              <circle cx="38" cy="34" r="1.1" fill="#FDE68A" opacity="0.55"/>
-              <circle cx="282" cy="48" r="1.2" fill="#FDE68A" opacity="0.45"/>
+              <circle cx="38" cy="34" r="1.1" fill="#E5B477" opacity="0.55"/>
+              <circle cx="282" cy="48" r="1.2" fill="#E5B477" opacity="0.45"/>
               <circle cx="48" cy="148" r="0.9" fill="#93C5FD" opacity="0.45"/>
-              <circle cx="274" cy="156" r="1" fill="#FDE68A" opacity="0.4"/>
+              <circle cx="274" cy="156" r="1" fill="#E5B477" opacity="0.4"/>
 
               <!-- Outer metallic beveled Olympic triangle badge △ABC -->
               <polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y.toFixed(1)}"
@@ -2858,18 +2858,18 @@ export function mountUnit5Lesson5Sanjiao(container, { state, onBack, onComplete,
                 fill="none" stroke="rgba(253,230,138,0.45)" stroke-width="1.2" stroke-linejoin="miter"/>
 
               <!-- Outer vertices A, B, C (clear reference for AD and AB options!) -->
-              <circle cx="${A.x}" cy="${A.y}" r="3.4" fill="#FDE68A" stroke="#10233E" stroke-width="1"/>
+              <circle cx="${A.x}" cy="${A.y}" r="3.4" fill="#E5B477" stroke="#10233E" stroke-width="1"/>
               <text x="${A.x - 13}" y="${A.y + 15}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#CBD5E1">A</text>
-              <circle cx="${B.x}" cy="${B.y}" r="3.4" fill="#FDE68A" stroke="#10233E" stroke-width="1"/>
+              <circle cx="${B.x}" cy="${B.y}" r="3.4" fill="#E5B477" stroke="#10233E" stroke-width="1"/>
               <text x="${B.x + 13}" y="${B.y + 15}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#CBD5E1">B</text>
               <text x="${C.x}" y="${(C.y - 10).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#94A3B8" opacity="${pick === 'AB' && arcsDone ? 0.35 : 0.85}">C</text>
 
               <!-- Highlighted base DE on bottom rim -->
               <line x1="${D.x}" y1="${D.y}" x2="${E.x}" y2="${E.y}" stroke="#FFF2B8" stroke-width="4.2" stroke-linecap="round"/>
               <circle cx="${D.x}" cy="${D.y}" r="4.4" fill="#FFF3C4" stroke="#8A5612" stroke-width="1.3"/>
-              <text x="${D.x}" y="${D.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FDE68A">D</text>
+              <text x="${D.x}" y="${D.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#E5B477">D</text>
               <circle cx="${E.x}" cy="${E.y}" r="4.4" fill="#FFF3C4" stroke="#8A5612" stroke-width="1.3"/>
-              <text x="${E.x}" y="${E.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FDE68A">E</text>
+              <text x="${E.x}" y="${E.y + 18}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#E5B477">E</text>
 
               <!-- Dynamic compass / arc animation layer -->
               <g id="s7-live-arcs">${renderStaticArcsResult()}</g>

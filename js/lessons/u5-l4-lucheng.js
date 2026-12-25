@@ -2,9 +2,9 @@
 // V2.2 Upgrade: 1-tap auto-gliding compass edge transfer (zero 3-mode toolbar friction!), bobbing floating bubbles
 // that auto-dismiss when done, choices above canvas for 1-screen mobile visibility, 60fps alignment proof animations!
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
-import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
+import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=226';
 import {
   svgArc,
   renderFloatTip,
@@ -13,7 +13,7 @@ import {
   animateCompassSweep,
   renderAlignedFrameSVG,
   animateSegmentsAlign
-} from '../u4-ui.js?v=225';
+} from '../u4-ui.js?v=226';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=225';
+} from '../lesson-kit.js?v=226';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
@@ -249,10 +249,10 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 const pulse = canTapEdges && !used;
                 return `
                   <g data-edge="tri:${e.id}" style="cursor:${pulse ? 'pointer' : 'default'};">
-                    ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#2563EB" stroke-width="11" stroke-linecap="round"/>` : ''}
-                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${used ? '#237A4B' : '#2C6AA0'}" stroke-width="3.2" stroke-linecap="round"/>
+                    ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#5996C9" stroke-width="11" stroke-linecap="round"/>` : ''}
+                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${used ? '#27966D' : '#5996C9'}" stroke-width="3.2" stroke-linecap="round"/>
                     <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
-                    ${used ? `<text x="${e.lx}" y="${e.ly}" text-anchor="middle" font-size="11" font-weight="900" fill="#237A4B">✓</text>` : ''}
+                    ${used ? `<text x="${e.lx}" y="${e.ly}" text-anchor="middle" font-size="11" font-weight="900" fill="#27966D">✓</text>` : ''}
                   </g>
                 `;
               }).join('')}
@@ -261,17 +261,17 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 const pulse = canTapEdges && !used;
                 return `
                   <g data-edge="sq:${e.id}" style="cursor:${pulse ? 'pointer' : 'default'};">
-                    ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#2563EB" stroke-width="11" stroke-linecap="round"/>` : ''}
-                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${used ? '#237A4B' : '#C88D2A'}" stroke-width="3.2" stroke-linecap="round"/>
+                    ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#5996C9" stroke-width="11" stroke-linecap="round"/>` : ''}
+                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${used ? '#27966D' : '#F1BD49'}" stroke-width="3.2" stroke-linecap="round"/>
                     <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
-                    ${used ? `<text x="${e.lx}" y="${e.ly}" text-anchor="middle" font-size="11" font-weight="900" fill="#237A4B">✓</text>` : ''}
+                    ${used ? `<text x="${e.lx}" y="${e.ly}" text-anchor="middle" font-size="11" font-weight="900" fill="#27966D">✓</text>` : ''}
                   </g>
                 `;
               }).join('')}
 
               ${[...triPts, ...sqPts].map((p) => `
-                <circle cx="${p.x}" cy="${p.y}" r="3.4" fill="#173257" stroke="#FFFDF8" stroke-width="1.2" pointer-events="none"/>
-                <text x="${p.x + (p.dx || 0)}" y="${p.y + (p.dy || 0)}" text-anchor="middle" font-size="11" font-weight="800" fill="#334155" pointer-events="none">${p.lbl}</text>
+                <circle cx="${p.x}" cy="${p.y}" r="3.4" fill="#26374E" stroke="#FAF1DD" stroke-width="1.2" pointer-events="none"/>
+                <text x="${p.x + (p.dx || 0)}" y="${p.y + (p.dy || 0)}" text-anchor="middle" font-size="11" font-weight="800" fill="#26374E" pointer-events="none">${p.lbl}</text>
               `).join('')}
 
               <line x1="16" y1="112" x2="304" y2="112" stroke="#E4D7BE" stroke-width="1.1"/>
@@ -281,22 +281,22 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
               <text x="${BASE_X}" y="122" text-anchor="middle" font-size="10" font-weight="800" fill="#64748B">起点对齐</text>
 
               <!-- Two comparison baselines -->
-              <text x="${BASE_X + 6}" y="${Y_TRI - 10}" font-size="10.5" font-weight="800" fill="#2C6AA0">${triLabel}（${triDoneArr.length}/${triEdges.length}）</text>
+              <text x="${BASE_X + 6}" y="${Y_TRI - 10}" font-size="10.5" font-weight="800" fill="#5996C9">${triLabel}（${triDoneArr.length}/${triEdges.length}）</text>
               <line x1="${BASE_X}" y1="${Y_TRI}" x2="294" y2="${Y_TRI}" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
-              ${buildSegments(triEdges, triDoneArr, Y_TRI, '#2C6AA0')}
+              ${buildSegments(triEdges, triDoneArr, Y_TRI, '#5996C9')}
 
               <text x="${BASE_X + 6}" y="${Y_SQ - 10}" font-size="10.5" font-weight="800" fill="#9A6312">${sqLabel}（${sqDoneArr.length}/${sqEdges.length}）</text>
               <line x1="${BASE_X}" y1="${Y_SQ}" x2="294" y2="${Y_SQ}" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
-              ${buildSegments(sqEdges, sqDoneArr, Y_SQ, '#C88D2A')}
+              ${buildSegments(sqEdges, sqDoneArr, Y_SQ, '#F1BD49')}
 
               <!-- Clear endpoint alignment proof once all 7 edges transferred -->
               ${allDone ? (equalHighlight ? `
-                <line x1="${triEndX}" y1="${Y_TRI - 10}" x2="${triEndX}" y2="${Y_SQ + 10}" stroke="#237A4B" stroke-width="2" stroke-dasharray="3.5 2.5"/>
-                <text x="${triEndX + 8}" y="${(Y_TRI + Y_SQ) / 2 + 4}" font-size="11" font-weight="900" fill="#237A4B">终点重合</text>
+                <line x1="${triEndX}" y1="${Y_TRI - 10}" x2="${triEndX}" y2="${Y_SQ + 10}" stroke="#27966D" stroke-width="2" stroke-dasharray="3.5 2.5"/>
+                <text x="${triEndX + 8}" y="${(Y_TRI + Y_SQ) / 2 + 4}" font-size="11" font-weight="900" fill="#27966D">终点重合</text>
               ` : `
                 <line x1="${triEndX}" y1="${Y_TRI - 8}" x2="${triEndX}" y2="${Y_SQ + 8}" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3.5 2.5"/>
-                <line x1="${triEndX}" y1="${Y_SQ}" x2="${sqEndX}" y2="${Y_SQ}" stroke="#E04638" stroke-width="4.4" stroke-linecap="round"/>
-                <text x="${sqEndX + 8}" y="${Y_SQ + 4}" font-size="10.5" font-weight="900" fill="#E04638">多出一段</text>
+                <line x1="${triEndX}" y1="${Y_SQ}" x2="${sqEndX}" y2="${Y_SQ}" stroke="#E46B4D" stroke-width="4.4" stroke-linecap="round"/>
+                <text x="${sqEndX + 8}" y="${Y_SQ + 4}" font-size="10.5" font-weight="900" fill="#E46B4D">多出一段</text>
               `) : ''}
 
               <path id="p-live-arc" d="" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-dasharray="3.5 3"/>
@@ -515,8 +515,8 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
               <g pointer-events="none">
                 <!-- S 教室 crisp classroom icon -->
                 <g transform="translate(31, 57)">
-                  <polygon points="0,-10 -10,-2 10,-2" fill="#D97706" stroke="#92400E" stroke-width="1" stroke-linejoin="round"/>
-                  <rect x="-8" y="-2" width="16" height="11" rx="1" fill="#FFFDF8" stroke="#1E4E8C" stroke-width="1.2"/>
+                  <polygon points="0,-10 -10,-2 10,-2" fill="#D97706" stroke="#91613F" stroke-width="1" stroke-linejoin="round"/>
+                  <rect x="-8" y="-2" width="16" height="11" rx="1" fill="#FAF1DD" stroke="#1E4E8C" stroke-width="1.2"/>
                   <rect x="-5" y="1" width="10" height="5.5" rx="0.8" fill="#1E5F47"/>
                   <line x1="-3" y1="3.5" x2="3" y2="3.5" stroke="#FEF3C7" stroke-width="1" stroke-linecap="round"/>
                 </g>
@@ -526,7 +526,7 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 <g transform="translate(254, 57)">
                   <rect x="-3.2" y="-9.5" width="6.4" height="3.2" rx="0.8" fill="#0F766E"/>
                   <path d="M -2.6 -6.5 L -2.6 -2 L -8.2 7.5 Q -8.8 9 -7 9 L 7 9 Q 8.8 9 8.2 7.5 L 2.6 -2 L 2.6 -6.5 Z" fill="#E0F2FE" stroke="#0F766E" stroke-width="1.2" stroke-linejoin="round"/>
-                  <path d="M -5.4 3.5 L 5.4 3.5 L 7.6 7.8 Q 8 8.6 6.8 8.6 L -6.8 8.6 Q -8 8.6 -7.6 7.8 Z" fill="#10B981"/>
+                  <path d="M -5.4 3.5 L 5.4 3.5 L 7.6 7.8 Q 8 8.6 6.8 8.6 L -6.8 8.6 Q -8 8.6 -7.6 7.8 Z" fill="#27966D"/>
                   <circle cx="-1.5" cy="5.8" r="1.1" fill="#ECFDF5"/>
                   <circle cx="2" cy="1" r="1.2" fill="#34D399"/>
                 </g>
@@ -539,8 +539,8 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 const isNext = i === local.s2BlueIdx && !locked;
                 return `
                   <g data-s2-seg="b:${i}" style="cursor:${isNext ? 'pointer' : 'default'};" pointer-events="${isNext ? 'all' : 'none'}">
-                    ${isNext ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#2563EB" stroke-width="12" stroke-linecap="round"/>` : ''}
-                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${done ? '#237A4B' : '#2563EB'}" stroke-width="3" stroke-linecap="round"/>
+                    ${isNext ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#5996C9" stroke-width="12" stroke-linecap="round"/>` : ''}
+                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${done ? '#27966D' : '#5996C9'}" stroke-width="3" stroke-linecap="round"/>
                     ${isNext ? `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="30" stroke-linecap="round"/>` : ''}
                   </g>
                 `;
@@ -553,8 +553,8 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 const isShortVert = s.id === 'g1' || s.id === 'g3';
                 return `
                   <g data-s2-seg="g:${i}" style="cursor:${isNext ? 'pointer' : 'default'};" pointer-events="${isNext ? 'all' : 'none'}">
-                    ${isNext ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#C88D2A" stroke-width="13" stroke-linecap="round"/>` : ''}
-                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${done ? '#237A4B' : '#C88D2A'}" stroke-width="3" stroke-dasharray="5 3" stroke-linecap="round"/>
+                    ${isNext ? `<line class="b2-blue-breathe" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#F1BD49" stroke-width="13" stroke-linecap="round"/>` : ''}
+                    <line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="${done ? '#27966D' : '#F1BD49'}" stroke-width="3" stroke-dasharray="5 3" stroke-linecap="round"/>
                     ${isNext ? (isShortVert
                       ? `<rect x="${s.x1 - 26}" y="64" width="52" height="54" rx="12" fill="transparent"/>`
                       : `<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="transparent" stroke-width="32" stroke-linecap="round"/>`
@@ -572,26 +572,26 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 { x: 58, y: 100, lbl: 'U', dx: -11, dy: 10 },
                 { x: 228, y: 100, lbl: 'V', dx: 11, dy: 10 }
               ].map((p) => `
-                <circle cx="${p.x}" cy="${p.y}" r="${p.lbl ? 3.6 : 4.4}" fill="${p.lbl ? '#173257' : '#C93B2B'}" stroke="#FFFDF8" stroke-width="1.4" pointer-events="none"/>
-                ${p.lbl ? `<text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#172B46" pointer-events="none">${p.lbl}</text>` : ''}
+                <circle cx="${p.x}" cy="${p.y}" r="${p.lbl ? 3.6 : 4.4}" fill="${p.lbl ? '#26374E' : '#C93B2B'}" stroke="#FAF1DD" stroke-width="1.4" pointer-events="none"/>
+                ${p.lbl ? `<text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#26374E" pointer-events="none">${p.lbl}</text>` : ''}
               `).join('')}
 
               <line x1="16" y1="118" x2="304" y2="118" stroke="#E4D7BE" stroke-width="1.1"/>
               <line x1="${BASE_X}" y1="130" x2="${BASE_X}" y2="206" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3.5 3"/>
 
-              <text x="${BASE_X + 6}" y="${Y_B - 10}" font-size="10.5" font-weight="800" fill="#2563EB">蓝线（${local.s2BlueIdx}/3）</text>
+              <text x="${BASE_X + 6}" y="${Y_B - 10}" font-size="10.5" font-weight="800" fill="#5996C9">蓝线（${local.s2BlueIdx}/3）</text>
               <line x1="${BASE_X}" y1="${Y_B}" x2="296" y2="${Y_B}" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
-              ${buildRoute(BLUE, local.s2BlueIdx, Y_B, '#2563EB')}
+              ${buildRoute(BLUE, local.s2BlueIdx, Y_B, '#5996C9')}
 
               <text x="${BASE_X + 6}" y="${Y_G - 10}" font-size="10.5" font-weight="800" fill="#9A6312">金线（${local.s2GoldIdx}/3）</text>
               <line x1="${BASE_X}" y1="${Y_G}" x2="296" y2="${Y_G}" stroke="#CBD5E1" stroke-width="2" stroke-linecap="round"/>
-              ${buildRoute(GOLD, local.s2GoldIdx, Y_G, '#C88D2A')}
+              ${buildRoute(GOLD, local.s2GoldIdx, Y_G, '#F1BD49')}
 
               ${allDone ? `
                 <line x1="${gEndX}" y1="${Y_B - 8}" x2="${gEndX}" y2="${Y_G + 8}" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3.5 2.5"/>
-                <line x1="${gEndX}" y1="${Y_B}" x2="${bEndX}" y2="${Y_B}" stroke="#E04638" stroke-width="4.4" stroke-linecap="round"/>
-                <text x="${bEndX + 6}" y="${Y_B + 4}" font-size="10" font-weight="900" fill="#E04638">多出一段</text>
-                <text x="${gEndX + 8}" y="${Y_G + 4}" font-size="10" font-weight="900" fill="#237A4B">终点更靠左</text>
+                <line x1="${gEndX}" y1="${Y_B}" x2="${bEndX}" y2="${Y_B}" stroke="#E46B4D" stroke-width="4.4" stroke-linecap="round"/>
+                <text x="${bEndX + 6}" y="${Y_B + 4}" font-size="10" font-weight="900" fill="#E46B4D">多出一段</text>
+                <text x="${gEndX + 8}" y="${Y_G + 4}" font-size="10" font-weight="900" fill="#27966D">终点更靠左</text>
               ` : ''}
 
               <path id="s2-live-arc" d="" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-dasharray="3.5 3"/>
@@ -699,19 +699,19 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
             <svg class="cr-svg" viewBox="0 0 320 112" role="img" aria-label="甲乙路线尺规比较结果示意">
               <line x1="42" y1="22" x2="42" y2="98" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3.5 3"/>
               <text x="42" y="15" text-anchor="middle" font-size="10" font-weight="800" fill="#64748B">起点对齐</text>
-              <text x="20" y="45" font-size="12" font-weight="900" fill="#2C6AA0">甲</text>
-              <line x1="42" y1="41" x2="196" y2="41" stroke="#2C6AA0" stroke-width="4.2" stroke-linecap="round"/>
-              <circle cx="42" cy="41" r="3.8" fill="#173257"/><circle cx="196" cy="41" r="4" fill="#2C6AA0"/>
-              <text x="206" y="45" font-size="11" font-weight="800" fill="#2C6AA0">12 秒</text>
+              <text x="20" y="45" font-size="12" font-weight="900" fill="#5996C9">甲</text>
+              <line x1="42" y1="41" x2="196" y2="41" stroke="#5996C9" stroke-width="4.2" stroke-linecap="round"/>
+              <circle cx="42" cy="41" r="3.8" fill="#26374E"/><circle cx="196" cy="41" r="4" fill="#5996C9"/>
+              <text x="206" y="45" font-size="11" font-weight="800" fill="#5996C9">12 秒</text>
 
-              <text x="20" y="86" font-size="12" font-weight="900" fill="#C88D2A">乙</text>
-              <line x1="42" y1="82" x2="236" y2="82" stroke="#C88D2A" stroke-width="4.2" stroke-linecap="round"/>
+              <text x="20" y="86" font-size="12" font-weight="900" fill="#F1BD49">乙</text>
+              <line x1="42" y1="82" x2="236" y2="82" stroke="#F1BD49" stroke-width="4.2" stroke-linecap="round"/>
               ${locked ? `
                 <line x1="196" y1="32" x2="196" y2="92" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="3.5 3"/>
-                <line x1="196" y1="82" x2="236" y2="82" stroke="#E04638" stroke-width="4.6" stroke-linecap="round"/>
-                <text x="244" y="86" font-size="11" font-weight="900" fill="#E04638">更长</text>
+                <line x1="196" y1="82" x2="236" y2="82" stroke="#E46B4D" stroke-width="4.6" stroke-linecap="round"/>
+                <text x="244" y="86" font-size="11" font-weight="900" fill="#E46B4D">更长</text>
               ` : ''}
-              <circle cx="42" cy="82" r="3.8" fill="#173257"/><circle cx="236" cy="82" r="4" fill="#C88D2A"/>
+              <circle cx="42" cy="82" r="3.8" fill="#26374E"/><circle cx="236" cy="82" r="4" fill="#F1BD49"/>
             </svg>
           </div>
         </div>
@@ -847,8 +847,8 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 const pulse = !used && !locked;
                 return `
                   <g data-s5-edge="${e.id}" style="cursor:${pulse ? 'pointer' : 'default'};">
-                    ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#2563EB" stroke-width="11" stroke-linecap="round"/>` : ''}
-                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${used ? '#237A4B' : e.col}" stroke-width="3.2" stroke-linecap="round"/>
+                    ${pulse ? `<line class="b2-blue-breathe" x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="#5996C9" stroke-width="11" stroke-linecap="round"/>` : ''}
+                    <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${used ? '#27966D' : e.col}" stroke-width="3.2" stroke-linecap="round"/>
                     <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="transparent" stroke-width="24" stroke-linecap="round"/>
                   </g>
                 `;
@@ -860,8 +860,8 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 { x: 182, y: 66, lbl: 'C', dx: 11, dy: 9 },
                 { x: 116, y: 66, lbl: 'D', dx: -11, dy: 9 }
               ].map((p) => `
-                <circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#173257" stroke="#FFFDF8" stroke-width="1.3" pointer-events="none"/>
-                <text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="11" font-weight="800" fill="#334155" pointer-events="none">${p.lbl}</text>
+                <circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#26374E" stroke="#FAF1DD" stroke-width="1.3" pointer-events="none"/>
+                <text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="11" font-weight="800" fill="#26374E" pointer-events="none">${p.lbl}</text>
               `).join('')}
 
               <!-- Clickable edge pills -->
@@ -872,8 +872,8 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                   <g data-s5-edge="${e.id}" style="cursor:${pulse ? 'pointer' : 'default'};">
                     <rect x="${e.mx - 20}" y="${e.my - 12}" width="40" height="24" rx="12" fill="transparent"/>
                     <g class="${pulse ? 'b2-pill-breathe' : ''}">
-                      <rect x="${e.mx - 15}" y="${e.my - 9}" width="30" height="18" rx="9" fill="${used ? '#EFFAF3' : '#EFF6FF'}" stroke="${used ? '#237A4B' : '#2563EB'}" stroke-width="1.4"/>
-                      <text x="${e.mx}" y="${e.my + 3.5}" text-anchor="middle" font-size="10" font-weight="900" fill="${used ? '#237A4B' : '#1D4ED8'}">${used ? '✓' : e.id}</text>
+                      <rect x="${e.mx - 15}" y="${e.my - 9}" width="30" height="18" rx="9" fill="${used ? '#EFFAF3' : '#EFF6FF'}" stroke="${used ? '#27966D' : '#5996C9'}" stroke-width="1.4"/>
+                      <text x="${e.mx}" y="${e.my + 3.5}" text-anchor="middle" font-size="10" font-weight="900" fill="${used ? '#27966D' : '#5996C9'}">${used ? '✓' : e.id}</text>
                     </g>
                   </g>
                 `;
@@ -882,11 +882,11 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
               <line x1="16" y1="100" x2="304" y2="100" stroke="#E4D7BE" stroke-width="1.1"/>
               <line x1="${E.x}" y1="${E.y}" x2="294" y2="${E.y}" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round"/>
               ${placedHtml}
-              <circle cx="${E.x}" cy="${E.y}" r="4.2" fill="#173257" stroke="#FFFDF8" stroke-width="1.4"/>
-              <text x="${E.x}" y="${E.y + 18}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#172B46">E</text>
+              <circle cx="${E.x}" cy="${E.y}" r="4.2" fill="#26374E" stroke="#FAF1DD" stroke-width="1.4"/>
+              <text x="${E.x}" y="${E.y + 18}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#26374E">E</text>
               ${allDone ? `
-                <circle cx="${curX}" cy="${E.y}" r="4.8" fill="#237A4B" stroke="#FFFDF8" stroke-width="1.5"/>
-                <text x="${curX}" y="${E.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#237A4B">F</text>
+                <circle cx="${curX}" cy="${E.y}" r="4.8" fill="#27966D" stroke="#FAF1DD" stroke-width="1.5"/>
+                <text x="${curX}" y="${E.y + 18}" text-anchor="middle" font-size="12" font-weight="900" fill="#27966D">F</text>
               ` : ''}
 
               <path id="s5-live-arc" d="" fill="none" stroke="#94A3B8" stroke-width="1.7" stroke-dasharray="3.5 3"/>
@@ -1020,20 +1020,20 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 { x: 140, y: 28, lbl: 'C', dx: -10, dy: -6 },
                 { x: 200, y: 28, lbl: 'D', dx: 11, dy: 4 }
               ].map((p) => `
-                <circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#173257" stroke="#FFFDF8" stroke-width="1.3" pointer-events="none"/>
-                <text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="11" font-weight="800" fill="#334155" pointer-events="none">${p.lbl}</text>
+                <circle cx="${p.x}" cy="${p.y}" r="3.6" fill="#26374E" stroke="#FAF1DD" stroke-width="1.3" pointer-events="none"/>
+                <text x="${p.x + p.dx}" y="${p.y + p.dy}" text-anchor="middle" font-size="11" font-weight="800" fill="#26374E" pointer-events="none">${p.lbl}</text>
               `).join('')}
 
               <!-- Crisp red mini car positioned at start point A facing right along A->B -->
               <g transform="translate(45, 47)" pointer-events="none">
                 <ellipse cx="0" cy="11.5" rx="13" ry="2.2" fill="rgba(23,43,70,0.14)"/>
-                <path d="M -11 5 L -9.5 0.5 Q -8.5 -3 -5 -3 L 3 -3 Q 6.5 -3 8.2 0.8 L 11.5 2.5 Q 13 3.2 13 5.5 L 13 8.5 Q 13 10 11.5 10 L -11 10 Q -12.5 10 -12.5 8.5 L -12.5 6.2 Q -12.5 5 -11 5 Z" fill="#E04638" stroke="#9F241A" stroke-width="1.1" stroke-linejoin="round"/>
+                <path d="M -11 5 L -9.5 0.5 Q -8.5 -3 -5 -3 L 3 -3 Q 6.5 -3 8.2 0.8 L 11.5 2.5 Q 13 3.2 13 5.5 L 13 8.5 Q 13 10 11.5 10 L -11 10 Q -12.5 10 -12.5 8.5 L -12.5 6.2 Q -12.5 5 -11 5 Z" fill="#E46B4D" stroke="#9F241A" stroke-width="1.1" stroke-linejoin="round"/>
                 <path d="M -7 2 L -5.5 -1.4 L 2.5 -1.4 L 5.8 2 Z" fill="#DBEAFE" stroke="#9F241A" stroke-width="0.8" stroke-linejoin="round"/>
                 <line x1="-1.2" y1="-1.4" x2="-1.2" y2="2" stroke="#9F241A" stroke-width="0.8"/>
                 <circle cx="11.5" cy="5.5" r="1.4" fill="#FDE047"/>
-                <circle cx="-6.8" cy="10" r="3.1" fill="#1E293B" stroke="#FFFDF8" stroke-width="0.9"/>
+                <circle cx="-6.8" cy="10" r="3.1" fill="#26374E" stroke="#FAF1DD" stroke-width="0.9"/>
                 <circle cx="-6.8" cy="10" r="1.2" fill="#CBD5E1"/>
-                <circle cx="6.8" cy="10" r="3.1" fill="#1E293B" stroke="#FFFDF8" stroke-width="0.9"/>
+                <circle cx="6.8" cy="10" r="3.1" fill="#26374E" stroke="#FAF1DD" stroke-width="0.9"/>
                 <circle cx="6.8" cy="10" r="1.2" fill="#CBD5E1"/>
               </g>
 
@@ -1043,7 +1043,7 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
               ${CANDS.map((c) => {
                 const hi = local.s6Pick === c.id;
                 const isWinnerLocked = locked && c.id === '乙';
-                const grayCol = isWinnerLocked ? '#237A4B' : (hi ? '#475569' : '#94A3B8');
+                const grayCol = isWinnerLocked ? '#27966D' : (hi ? '#475569' : '#94A3B8');
                 const tickLabels = ['A', 'B', 'C', 'D'];
                 // Prevent visual collision on 丙 where blue AB (len 50) extends 10px past B(106) into gold BC (106..146)
                 const abOverflowsB = shown.has('AB') && (c.ticks[0] + 50 > c.ticks[1] + 1);
@@ -1053,9 +1053,9 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                 return `
                   <g pointer-events="none">
                     <!-- Subtle highlight pill behind winning row after check -->
-                    ${isWinnerLocked ? `<rect x="20" y="${c.y - 16}" width="286" height="34" rx="8" fill="rgba(35,122,75,0.08)" stroke="#237A4B" stroke-width="1" stroke-dasharray="3 2.5"/>` : ''}
+                    ${isWinnerLocked ? `<rect x="20" y="${c.y - 16}" width="286" height="34" rx="8" fill="rgba(35,122,75,0.08)" stroke="#27966D" stroke-width="1" stroke-dasharray="3 2.5"/>` : ''}
                     <!-- Row label 甲/乙/丙 -->
-                    <text x="44" y="${c.y + 4}" text-anchor="end" font-size="12.5" font-weight="900" fill="${isWinnerLocked ? '#237A4B' : (hi ? '#1E4E8C' : '#475569')}">${c.id}</text>
+                    <text x="44" y="${c.y + 4}" text-anchor="end" font-size="12.5" font-weight="900" fill="${isWinnerLocked ? '#27966D' : (hi ? '#1E4E8C' : '#475569')}">${c.id}</text>
                     <!-- Vertical dashed drop-lines at each dot A/B/C/D for instant alignment check -->
                     ${c.ticks.map((tx, ti) => `
                       <line x1="${tx}" y1="${c.y - 2}" x2="${tx}" y2="${guideBot}" stroke="#CBD5E1" stroke-width="1.1" stroke-dasharray="2.5 2.5"/>
@@ -1063,23 +1063,23 @@ export function mountUnit5Lesson4Lucheng(container, { state, onBack, onComplete,
                     `).join('')}
                     <!-- Candidate gray segmented line -->
                     <line x1="${c.ticks[0]}" y1="${c.y}" x2="${c.ticks[3]}" y2="${c.y}" stroke="${grayCol}" stroke-width="3" stroke-linecap="round"/>
-                    ${c.ticks.map((tx) => `<circle cx="${tx}" cy="${c.y}" r="3.4" fill="${grayCol}" stroke="#FFFDF8" stroke-width="1.2"/>`).join('')}
+                    ${c.ticks.map((tx) => `<circle cx="${tx}" cy="${c.y}" r="3.4" fill="${grayCol}" stroke="#FAF1DD" stroke-width="1.2"/>`).join('')}
 
                     <!-- True-length colored comparison bars underneath: AB=50 (blue), BC=40 (gold), CD=60 (green) -->
                     ${shown.has('AB') ? `
-                      <line x1="${c.ticks[0]}" y1="${c.y + 9}" x2="${c.ticks[0] + 50}" y2="${c.y + 9}" stroke="#2C6AA0" stroke-width="3.6" stroke-linecap="butt"/>
-                      <circle cx="${c.ticks[0] + 50}" cy="${c.y + 9}" r="2.2" fill="#2C6AA0"/>
+                      <line x1="${c.ticks[0]}" y1="${c.y + 9}" x2="${c.ticks[0] + 50}" y2="${c.y + 9}" stroke="#5996C9" stroke-width="3.6" stroke-linecap="butt"/>
+                      <circle cx="${c.ticks[0] + 50}" cy="${c.y + 9}" r="2.2" fill="#5996C9"/>
                     ` : ''}
                     ${shown.has('BC') ? `
-                      <line x1="${c.ticks[1]}" y1="${bcBarY}" x2="${c.ticks[1] + 40}" y2="${bcBarY}" stroke="#C88D2A" stroke-width="3.6" stroke-linecap="butt"/>
-                      <circle cx="${c.ticks[1] + 40}" cy="${bcBarY}" r="2.2" fill="#C88D2A"/>
+                      <line x1="${c.ticks[1]}" y1="${bcBarY}" x2="${c.ticks[1] + 40}" y2="${bcBarY}" stroke="#F1BD49" stroke-width="3.6" stroke-linecap="butt"/>
+                      <circle cx="${c.ticks[1] + 40}" cy="${bcBarY}" r="2.2" fill="#F1BD49"/>
                     ` : ''}
                     ${shown.has('CD') ? `
                       <line x1="${c.ticks[2]}" y1="${c.y + 9}" x2="${c.ticks[2] + 60}" y2="${c.y + 9}" stroke="#1F9D63" stroke-width="3.6" stroke-linecap="butt"/>
                       <circle cx="${c.ticks[2] + 60}" cy="${c.y + 9}" r="2.2" fill="#1F9D63"/>
                     ` : ''}
 
-                    ${isWinnerLocked ? `<text x="230" y="${c.y + 4}" font-size="10.5" font-weight="900" fill="#237A4B">✓ 全对齐</text>` : ''}
+                    ${isWinnerLocked ? `<text x="230" y="${c.y + 4}" font-size="10.5" font-weight="900" fill="#27966D">✓ 全对齐</text>` : ''}
                   </g>
                 `;
               }).join('')}

@@ -11,22 +11,22 @@
 // - Step 6 (PR2): Mini Audio Editor ★★ (50s waveform, NO reserved anim height before check, inline horizontal "占原录音的 [2/5]", on-demand trim merge "共剪去20秒", NO duplicate 2/5 or extra "回答正确" row)
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=225';
-import { keypad } from '../keypad.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=226';
+import { keypad } from '../keypad.js?v=226';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=225';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=225';
-import { narrationSync } from '../narration-sync.js?v=225';
-import { mountFraction2Outro } from '../lesson-outro.js?v=225';
-import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=225';
-import { renderEditorialMooncakeSVG, renderEditorialEarthSVG } from '../editorial-art.js?v=225';
+} from '../lesson-kit.js?v=226';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=226';
+import { narrationSync } from '../narration-sync.js?v=226';
+import { mountFraction2Outro } from '../lesson-outro.js?v=226';
+import { T07_L2_AUDIO } from '../t07-l2-audio-manifest.js?v=226';
+import { renderEditorialMooncakeSVG, renderEditorialEarthSVG } from '../editorial-art.js?v=226';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 1;
@@ -721,36 +721,36 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         <div class="f2-safe-canvas">
           <svg class="f1-svg" id="ex2-svg" viewBox="0 0 320 186" role="img" aria-label="两张大小不同、底边对齐的彩纸，各涂了左上角四分之一">
             <!-- Small square paper: 76x76 at (36, 70) -->
-            <rect x="36" y="70" width="76" height="76" rx="3" fill="#F2E4C8" stroke="#8C744A" stroke-width="1.6"/>
-            <rect id="ex2-q-sm" x="36" y="70" width="38" height="38" fill="#3B82F6" stroke="${hlQ === 'sm' ? '#F59E0B' : '#1E40AF'}" stroke-width="${hlQ === 'sm' ? 2.6 : 1.3}"/>
-            <line x1="74" y1="70" x2="74" y2="146" stroke="#8C744A" stroke-width="1.4"/>
-            <line x1="36" y1="108" x2="112" y2="108" stroke="#8C744A" stroke-width="1.4"/>
-            <rect id="ex2-wh-sm" x="33" y="67" width="82" height="82" rx="5" fill="none" stroke="#F59E0B" stroke-width="3" style="opacity:${hlW === 'sm' || hlW === 'both' ? 1 : 0};transition:opacity 0.28s ease;"/>
+            <rect x="36" y="70" width="76" height="76" rx="3" fill="#E5B477" stroke="#91613F" stroke-width="1.6"/>
+            <rect id="ex2-q-sm" x="36" y="70" width="38" height="38" fill="#5996C9" stroke="${hlQ === 'sm' ? '#F1BD49' : '#5996C9'}" stroke-width="${hlQ === 'sm' ? 2.6 : 1.3}"/>
+            <line x1="74" y1="70" x2="74" y2="146" stroke="#91613F" stroke-width="1.4"/>
+            <line x1="36" y1="108" x2="112" y2="108" stroke="#91613F" stroke-width="1.4"/>
+            <rect id="ex2-wh-sm" x="33" y="67" width="82" height="82" rx="5" fill="none" stroke="#F1BD49" stroke-width="3" style="opacity:${hlW === 'sm' || hlW === 'both' ? 1 : 0};transition:opacity 0.28s ease;"/>
 
             <!-- 1/4 label under small paper (10px below bottom y=146 -> y=166) -->
             <g transform="translate(74, 168)">
-              <text x="0" y="-7" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#3B82F6">1</text>
-              <line x1="-8" y1="0" x2="8" y2="0" stroke="#1E3A5F" stroke-width="1.8" stroke-linecap="round"/>
-              <text x="0" y="9" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#1E3A5F">4</text>
+              <text x="0" y="-7" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#5996C9">1</text>
+              <line x1="-8" y1="0" x2="8" y2="0" stroke="#26374E" stroke-width="1.8" stroke-linecap="round"/>
+              <text x="0" y="9" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#26374E">4</text>
             </g>
 
             <!-- Large square paper: 124x124 at (144, 22), bottom y=146 aligned! -->
-            <rect x="144" y="22" width="124" height="124" rx="3" fill="#F2E4C8" stroke="#8C744A" stroke-width="1.6"/>
-            <rect id="ex2-q-lg" x="144" y="22" width="62" height="62" fill="#3B82F6" stroke="${hlQ === 'lg' ? '#F59E0B' : '#1E40AF'}" stroke-width="${hlQ === 'lg' ? 2.6 : 1.3}"/>
-            <line x1="206" y1="22" x2="206" y2="146" stroke="#8C744A" stroke-width="1.4"/>
-            <line x1="144" y1="84" x2="268" y2="84" stroke="#8C744A" stroke-width="1.4"/>
-            <rect id="ex2-wh-lg" x="141" y="19" width="130" height="130" rx="5" fill="none" stroke="#F59E0B" stroke-width="3" style="opacity:${hlW === 'lg' || hlW === 'both' ? 1 : 0};transition:opacity 0.28s ease;"/>
+            <rect x="144" y="22" width="124" height="124" rx="3" fill="#E5B477" stroke="#91613F" stroke-width="1.6"/>
+            <rect id="ex2-q-lg" x="144" y="22" width="62" height="62" fill="#5996C9" stroke="${hlQ === 'lg' ? '#F1BD49' : '#5996C9'}" stroke-width="${hlQ === 'lg' ? 2.6 : 1.3}"/>
+            <line x1="206" y1="22" x2="206" y2="146" stroke="#91613F" stroke-width="1.4"/>
+            <line x1="144" y1="84" x2="268" y2="84" stroke="#91613F" stroke-width="1.4"/>
+            <rect id="ex2-wh-lg" x="141" y="19" width="130" height="130" rx="5" fill="none" stroke="#F1BD49" stroke-width="3" style="opacity:${hlW === 'lg' || hlW === 'both' ? 1 : 0};transition:opacity 0.28s ease;"/>
 
             <!-- 1/4 label under large paper -->
             <g transform="translate(206, 168)">
-              <text x="0" y="-7" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#3B82F6">1</text>
-              <line x1="-8" y1="0" x2="8" y2="0" stroke="#1E3A5F" stroke-width="1.8" stroke-linecap="round"/>
-              <text x="0" y="9" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#1E3A5F">4</text>
+              <text x="0" y="-7" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#5996C9">1</text>
+              <line x1="-8" y1="0" x2="8" y2="0" stroke="#26374E" stroke-width="1.8" stroke-linecap="round"/>
+              <text x="0" y="9" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="900" fill="#26374E">4</text>
             </g>
 
             <!-- Exact unscaled translucent copy of small 1/4 gliding onto top-left of large 1/4 (dx=+108, dy=-48) -->
             <g id="ex2-copy" style="opacity:${copyShow ? 1 : 0};transform:translate(${copyMoved ? '108px,-48px' : '0px,0px'});transition:transform 0.95s cubic-bezier(0.22,1,0.36,1),opacity 0.28s ease;" pointer-events="none">
-              <rect x="36" y="70" width="38" height="38" fill="rgba(254,240,138,0.52)" stroke="#F59E0B" stroke-width="2.4" stroke-dasharray="4 2.5"/>
+              <rect x="36" y="70" width="38" height="38" fill="rgba(254,240,138,0.52)" stroke="#F1BD49" stroke-width="2.4" stroke-dasharray="4 2.5"/>
             </g>
           </svg>
         </div>
@@ -779,8 +779,8 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
       const wl = container.querySelector('#ex2-wh-lg');
       const cp = container.querySelector('#ex2-copy');
       const cc = container.querySelector('#ex2-concl');
-      if (qs) { qs.setAttribute('stroke', local.ex2HlQuarter === 'sm' ? '#F59E0B' : '#1E40AF'); qs.setAttribute('stroke-width', local.ex2HlQuarter === 'sm' ? '2.8' : '1.3'); }
-      if (ql) { ql.setAttribute('stroke', local.ex2HlQuarter === 'lg' ? '#F59E0B' : '#1E40AF'); ql.setAttribute('stroke-width', local.ex2HlQuarter === 'lg' ? '2.8' : '1.3'); }
+      if (qs) { qs.setAttribute('stroke', local.ex2HlQuarter === 'sm' ? '#F1BD49' : '#26374E'); qs.setAttribute('stroke-width', local.ex2HlQuarter === 'sm' ? '2.8' : '1.3'); }
+      if (ql) { ql.setAttribute('stroke', local.ex2HlQuarter === 'lg' ? '#F1BD49' : '#26374E'); ql.setAttribute('stroke-width', local.ex2HlQuarter === 'lg' ? '2.8' : '1.3'); }
       if (ws) ws.style.opacity = (local.ex2HlWhole === 'sm' || local.ex2HlWhole === 'both') ? '1' : '0';
       if (wl) wl.style.opacity = (local.ex2HlWhole === 'lg' || local.ex2HlWhole === 'both') ? '1' : '0';
       if (cp) {
@@ -920,32 +920,32 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         <div class="f2-safe-canvas is-tight">
           <svg class="f1-svg" id="ex3-svg" viewBox="0 0 320 ${overlapOn ? 102 : 84}" role="img" aria-label="两条左端对齐、蓝色部分等长的彩带A和彩带B">
             <!-- Ribbon A: 2 units (x=64..176, y=6..34) -->
-            <text x="52" y="20" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="800" fill="#1E3A5F">彩带A</text>
+            <text x="52" y="20" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="800" fill="#26374E">彩带A</text>
             ${[0, 1].map((i) => `
               <rect id="ex3-a-${i}" x="${x0 + i * u}" y="6" width="${u}" height="28"
-                fill="${i === 0 ? '#3B82F6' : (hlA === i ? '#FDE68A' : '#EFE2C5')}"
-                stroke="${hlA === i ? '#F59E0B' : '#1E3A5F'}" stroke-width="${hlA === i ? 2.4 : 1.5}"/>
+                fill="${i === 0 ? '#5996C9' : (hlA === i ? '#E5B477' : '#E5B477')}"
+                stroke="${hlA === i ? '#F1BD49' : '#26374E'}" stroke-width="${hlA === i ? 2.4 : 1.5}"/>
             `).join('')}
-            <rect id="ex3-wh-a" x="${x0 - 2}" y="4" width="${2 * u + 4}" height="32" rx="4" fill="none" stroke="#F59E0B" stroke-width="2.8" style="opacity:${hlWhole === 'a' ? 1 : 0};transition:opacity 0.25s ease;"/>
+            <rect id="ex3-wh-a" x="${x0 - 2}" y="4" width="${2 * u + 4}" height="32" rx="4" fill="none" stroke="#F1BD49" stroke-width="2.8" style="opacity:${hlWhole === 'a' ? 1 : 0};transition:opacity 0.25s ease;"/>
 
             <!-- Ribbon B: 4 units (x=64..288, y=48..76) -->
-            <text x="52" y="62" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="800" fill="#1E3A5F">彩带B</text>
+            <text x="52" y="62" text-anchor="end" dominant-baseline="central" font-size="13" font-weight="800" fill="#26374E">彩带B</text>
             ${[0, 1, 2, 3].map((i) => `
               <rect id="ex3-b-${i}" x="${x0 + i * u}" y="48" width="${u}" height="28"
-                fill="${i === 0 ? '#3B82F6' : (hlB === i ? '#FDE68A' : '#EFE2C5')}"
-                stroke="${hlB === i ? '#F59E0B' : '#1E3A5F'}" stroke-width="${hlB === i ? 2.4 : 1.5}"/>
+                fill="${i === 0 ? '#5996C9' : (hlB === i ? '#E5B477' : '#E5B477')}"
+                stroke="${hlB === i ? '#F1BD49' : '#26374E'}" stroke-width="${hlB === i ? 2.4 : 1.5}"/>
             `).join('')}
-            <rect id="ex3-wh-b" x="${x0 - 2}" y="46" width="${4 * u + 4}" height="32" rx="4" fill="none" stroke="#F59E0B" stroke-width="2.8" style="opacity:${hlWhole === 'b' ? 1 : 0};transition:opacity 0.25s ease;"/>
+            <rect id="ex3-wh-b" x="${x0 - 2}" y="46" width="${4 * u + 4}" height="32" rx="4" fill="none" stroke="#F1BD49" stroke-width="2.8" style="opacity:${hlWhole === 'b' ? 1 : 0};transition:opacity 0.25s ease;"/>
 
             <!-- Animated equal-length overlap copy of Ribbon A's blue segment gliding down onto Ribbon B's blue segment (dy=+42) -->
             <g id="ex3-overlap-copy" style="opacity:${overlapOn ? 1 : 0};transform:translateY(${overlapOn ? '42px' : '0px'});transition:transform 0.85s cubic-bezier(0.22,1,0.36,1),opacity 0.28s ease;" pointer-events="none">
-              <rect x="${x0}" y="6" width="${u}" height="28" fill="rgba(254,240,138,0.45)" stroke="#F59E0B" stroke-width="2.4" stroke-dasharray="4 2.5"/>
+              <rect x="${x0}" y="6" width="${u}" height="28" fill="rgba(254,240,138,0.45)" stroke="#F1BD49" stroke-width="2.4" stroke-dasharray="4 2.5"/>
             </g>
             <!-- Subtle vertical alignment guide when overlapped (crisp text outside dashed stroke!) -->
             <g id="ex3-align-guides" style="opacity:${overlapOn ? 1 : 0};transition:opacity 0.35s ease;" pointer-events="none">
-              <line x1="${x0}" y1="2" x2="${x0}" y2="82" stroke="#2563EB" stroke-width="1.2" stroke-dasharray="3 3"/>
-              <line x1="${x0 + u}" y1="2" x2="${x0 + u}" y2="82" stroke="#2563EB" stroke-width="1.2" stroke-dasharray="3 3"/>
-              <text x="${x0 + u / 2}" y="95" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1D4ED8" stroke="none">蓝色部分一样长</text>
+              <line x1="${x0}" y1="2" x2="${x0}" y2="82" stroke="#5996C9" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="${x0 + u}" y1="2" x2="${x0 + u}" y2="82" stroke="#5996C9" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <text x="${x0 + u / 2}" y="95" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5996C9" stroke="none">蓝色部分一样长</text>
             </g>
           </svg>
         </div>
@@ -985,16 +985,16 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         const el = container.querySelector(`#ex3-a-${i}`);
         if (!el) return;
         const on = local.ex3HlPartA === i;
-        el.setAttribute('fill', i === 0 ? '#3B82F6' : (on ? '#FDE68A' : '#EFE2C5'));
-        el.setAttribute('stroke', on ? '#F59E0B' : '#1E3A5F');
+        el.setAttribute('fill', i === 0 ? '#5996C9' : (on ? '#F1BD49' : '#E5B477'));
+        el.setAttribute('stroke', on ? '#F1BD49' : '#26374E');
         el.setAttribute('stroke-width', on ? '2.4' : '1.5');
       });
       [0, 1, 2, 3].forEach((i) => {
         const el = container.querySelector(`#ex3-b-${i}`);
         if (!el) return;
         const on = local.ex3HlPartB === i;
-        el.setAttribute('fill', i === 0 ? '#3B82F6' : (on ? '#FDE68A' : '#EFE2C5'));
-        el.setAttribute('stroke', on ? '#F59E0B' : '#1E3A5F');
+        el.setAttribute('fill', i === 0 ? '#5996C9' : (on ? '#F1BD49' : '#E5B477'));
+        el.setAttribute('stroke', on ? '#F1BD49' : '#26374E');
         el.setAttribute('stroke-width', on ? '2.4' : '1.5');
       });
       if (cc) {
@@ -1155,26 +1155,26 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         <div class="f2-tl-expand ${showTL ? 'is-open' : ''}" id="ex4-tl-wrap">
           <svg class="f1-svg" viewBox="0 0 320 100" role="img" aria-label="1秒时间轴及其局部放大中的1份八百分之一秒">
             <!-- Full 1-second bar -->
-            <text x="12" y="13" font-size="11" font-weight="800" fill="#1E3A5F">完整的 1 秒</text>
+            <text x="12" y="13" font-size="11" font-weight="800" fill="#26374E">完整的 1 秒</text>
             <text x="308" y="13" text-anchor="end" font-size="10.5" font-weight="700" fill="#64748B">平均分成 800 份</text>
-            <rect x="12" y="20" width="296" height="12" rx="6" fill="#E6EEF9" stroke="#1E3A5F" stroke-width="1.3"/>
+            <rect x="12" y="20" width="296" height="12" rx="6" fill="#E6EEF9" stroke="#26374E" stroke-width="1.3"/>
             <!-- Tiny highlighted sliver representing local zoomed neighborhood -->
-            <rect x="74" y="20" width="8" height="12" fill="#3B82F6"/>
+            <rect x="74" y="20" width="8" height="12" fill="#5996C9"/>
 
             <!-- Zoomed loupe connectors + box (strictly labeled 局部放大!) -->
             <g id="ex4-zoom-box" style="opacity:${showZoom ? 1 : 0};transition:opacity 0.35s ease;">
-              <line x1="74" y1="32" x2="46" y2="52" stroke="#3B82F6" stroke-width="1.2" stroke-dasharray="3 2"/>
-              <line x1="82" y1="32" x2="274" y2="52" stroke="#3B82F6" stroke-width="1.2" stroke-dasharray="3 2"/>
-              <rect x="46" y="52" width="228" height="24" rx="5" fill="#F8FAFC" stroke="#2563EB" stroke-width="1.5"/>
+              <line x1="74" y1="32" x2="46" y2="52" stroke="#5996C9" stroke-width="1.2" stroke-dasharray="3 2"/>
+              <line x1="82" y1="32" x2="274" y2="52" stroke="#5996C9" stroke-width="1.2" stroke-dasharray="3 2"/>
+              <rect x="46" y="52" width="228" height="24" rx="5" fill="#FAF1DD" stroke="#5996C9" stroke-width="1.5"/>
               <!-- Show 6 adjacent magnified ticks out of 800 (NEVER claim these 6 are all 800!) -->
               ${[0, 1, 2, 3, 4, 5].map((i) => {
                 const sx = 54 + i * 34;
                 const isFirst = i === 0;
                 return `<rect id="ex4-ztick-${i}" x="${sx}" y="55" width="32" height="18" rx="2.5"
-                  fill="${isFirst && zoomLit ? '#3B82F6' : '#E2E8F0'}"
-                  stroke="${isFirst && zoomLit ? '#1D4ED8' : '#94A3B8'}" stroke-width="${isFirst && zoomLit ? 1.8 : 1}"/>`;
+                  fill="${isFirst && zoomLit ? '#5996C9' : '#E2E8F0'}"
+                  stroke="${isFirst && zoomLit ? '#5996C9' : '#94A3B8'}" stroke-width="${isFirst && zoomLit ? 1.8 : 1}"/>`;
               }).join('')}
-              <text x="160" y="90" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1D4ED8">局部放大（相邻的几个等份 · 亮起其中 1 份 = 1/800 秒）</text>
+              <text x="160" y="90" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5996C9">局部放大（相邻的几个等份 · 亮起其中 1 份 = 1/800 秒）</text>
             </g>
           </svg>
         </div>
@@ -1200,8 +1200,8 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
       if (zb) zb.style.opacity = local.ex4ShowZoom ? '1' : '0';
       const t0 = container.querySelector('#ex4-ztick-0');
       if (t0) {
-        t0.setAttribute('fill', local.ex4ZoomLit ? '#3B82F6' : '#E2E8F0');
-        t0.setAttribute('stroke', local.ex4ZoomLit ? '#1D4ED8' : '#94A3B8');
+        t0.setAttribute('fill', local.ex4ZoomLit ? '#5996C9' : '#E2E8F0');
+        t0.setAttribute('stroke', local.ex4ZoomLit ? '#5996C9' : '#94A3B8');
       }
     };
 
@@ -1330,7 +1330,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
 
         <div class="f2-safe-canvas">
           <svg class="f1-svg" id="kn-svg" viewBox="0 0 320 184" role="img" aria-label="一张正方形彩纸分成形状不同但面积相等的4块">
-            <rect x="${x0}" y="${y0}" width="${4 * u}" height="${4 * u}" rx="3" fill="#F2DFBA" stroke="#1E3A5F" stroke-width="2.2"/>
+            <rect x="${x0}" y="${y0}" width="${4 * u}" height="${4 * u}" rx="3" fill="#F2DFBA" stroke="#26374E" stroke-width="2.2"/>
 
             <!-- 16 individual small cells lit sequentially (ZERO center label blocking the white grid lines!) -->
             ${orderedCells.map((cell, idx) => {
@@ -1346,7 +1346,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
               const active = isPieceHl(p.id);
               return `<rect id="kn-p-${p.id}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"
                 fill="${active && litCells === 0 ? 'rgba(59,130,246,0.24)' : 'transparent'}"
-                stroke="${active ? '#2563EB' : 'none'}" stroke-width="${active ? 2.8 : 0}"
+                stroke="${active ? '#5996C9' : 'none'}" stroke-width="${active ? 2.8 : 0}"
                 style="transition:fill 0.22s ease,stroke 0.22s ease;"/>`;
             }).join('')}
 
@@ -1359,7 +1359,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
             </g>
 
             <!-- Original dark-navy outer & 4-piece borders crisp on top -->
-            <g stroke="#1E3A5F" stroke-width="2.3" fill="none" pointer-events="none">
+            <g stroke="#26374E" stroke-width="2.3" fill="none" pointer-events="none">
               <rect x="${x0}" y="${y0}" width="${4 * u}" height="${4 * u}" rx="3"/>
               <line x1="${x0 + 2 * u}" y1="${y0}" x2="${x0 + 2 * u}" y2="${y0 + 4 * u}"/>
               <line x1="${x0}" y1="${y0 + 2 * u}" x2="${x0 + 2 * u}" y2="${y0 + 2 * u}"/>
@@ -1396,7 +1396,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         if (r) {
           const on = activeFn(id);
           r.setAttribute('fill', on && !(local.knLitCells > 0) ? 'rgba(59,130,246,0.24)' : 'transparent');
-          r.setAttribute('stroke', on ? '#2563EB' : 'none');
+          r.setAttribute('stroke', on ? '#5996C9' : 'none');
           r.setAttribute('stroke-width', on ? '2.8' : '0');
         }
       });
@@ -1735,7 +1735,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         <div class="f2-audio-head is-centered">原录音 · 50秒</div>
         <svg class="f1-svg" id="pr2-svg" viewBox="0 0 320 92" role="img" aria-label="50秒录音波形时间轴，开头和结尾各10秒为剪去部分">
           <!-- Full 50s outer highlight bracket -->
-          <rect id="pr2-hl-full" x="${x0 - 2}" y="4" width="${5 * segW + 4}" height="64" rx="2" fill="none" stroke="#F59E0B" stroke-width="2.6"
+          <rect id="pr2-hl-full" x="${x0 - 2}" y="4" width="${5 * segW + 4}" height="64" rx="2" fill="none" stroke="#F1BD49" stroke-width="2.6"
             style="opacity:${hlFull ? 1 : 0};transition:opacity 0.28s ease;"/>
 
           ${[0, 1, 2, 3, 4].map((i) => {
@@ -1746,8 +1746,8 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
             return `
               <g id="pr2-seg-${i}">
                 <rect x="${sx}" y="6" width="${segW}" height="60"
-                  fill="${isTrim ? (isHi ? '#FDE68A' : '#EFE4CC') : (isHi ? '#DBEAFE' : '#EDF3F9')}"
-                  stroke="${isHi ? '#F59E0B' : '#94A3B8'}" stroke-width="${isHi ? 2 : 1.1}"/>
+                  fill="${isTrim ? (isHi ? '#E5B477' : '#EFE4CC') : (isHi ? '#DBEAFE' : '#EDF3F9')}"
+                  stroke="${isHi ? '#F1BD49' : '#94A3B8'}" stroke-width="${isHi ? 2 : 1.1}"/>
                 ${isTrim ? `
                   <!-- 9 crisp centered vertical golden pill dots (exact GPT style!) -->
                   ${Array.from({ length: 9 }, (_, di) => {
@@ -1782,7 +1782,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
             <g id="pr2-tr-r" style="transform:translateX(${trimMerged ? '-84px' : '0px'});transition:transform 0.85s cubic-bezier(0.22,1,0.36,1);">
               <rect x="247" y="4" width="58" height="30" rx="3.5" fill="#D5B06B" stroke="#B3893C" stroke-width="1.4"/>
             </g>
-            <text id="pr2-trim-lbl" x="160" y="53" text-anchor="middle" font-size="14.5" font-weight="900" fill="#1E3A5F"
+            <text id="pr2-trim-lbl" x="160" y="53" text-anchor="middle" font-size="14.5" font-weight="900" fill="#26374E"
               style="opacity:${trimMerged ? 1 : 0};transition:opacity 0.3s ease;">共剪去20秒</text>
           </svg>
         </div>
@@ -1805,8 +1805,8 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
         if (!g) return;
         const isTrim = i === 0 || i === 4;
         const on = local.pr2HlSeg === i;
-        g.setAttribute('fill', isTrim ? (on ? '#FDE68A' : '#EFE4CC') : (on ? '#DBEAFE' : '#EDF3F9'));
-        g.setAttribute('stroke', on ? '#F59E0B' : '#94A3B8');
+        g.setAttribute('fill', isTrim ? (on ? '#F1BD49' : '#E5B477') : (on ? '#DBEAFE' : '#EDF3F9'));
+        g.setAttribute('stroke', on ? '#F1BD49' : '#94A3B8');
         g.setAttribute('stroke-width', on ? '2' : '1.1');
       });
       container.querySelector('#pr2-trim-wrap')?.classList.toggle('is-open', local.pr2ShowTrim);
@@ -1960,11 +1960,11 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
           <rect x="${mx}" y="${my}" width="${3 * qW}" height="${mh}" rx="3" fill="url(#pr3mDiamond)" stroke="#C9963B" stroke-width="2.4"/>
 
           <!-- Outer highlight on existing mural -->
-          <rect id="pr3-hl-mural" x="${mx - 2}" y="${my - 2}" width="${3 * qW + 4}" height="${mh + 4}" rx="5" fill="none" stroke="#F59E0B" stroke-width="3"
+          <rect id="pr3-hl-mural" x="${mx - 2}" y="${my - 2}" width="${3 * qW + 4}" height="${mh + 4}" rx="5" fill="none" stroke="#F1BD49" stroke-width="3"
             style="opacity:${hlMural ? 1 : 0};transition:opacity 0.28s ease;"/>
 
           <!-- 2 internal vertical division lines (ONLY shown after checking or hint!) -->
-          <g stroke="#FFFDF8" stroke-width="2.2" stroke-dasharray="5 3">
+          <g stroke="#FAF1DD" stroke-width="2.2" stroke-dasharray="5 3">
             <line id="pr3-sp-1" x1="${mx + qW}" y1="${my}" x2="${mx + qW}" y2="${my + mh}" style="opacity:${splits >= 1 ? 1 : 0};transition:opacity 0.3s ease;"/>
             <line id="pr3-sp-2" x1="${mx + 2 * qW}" y1="${my}" x2="${mx + 2 * qW}" y2="${my + mh}" style="opacity:${splits >= 2 ? 1 : 0};transition:opacity 0.3s ease;"/>
           </g>
@@ -1972,15 +1972,15 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
           <!-- Animated comparison / snapping copy of Fragment 乙 (exact 60x84 = 40x60u!) -->
           <g id="pr3-frag-copy"
             style="opacity:${cmpShow || snapped ? 1 : 0};transform:translate(${snapped ? '180px,0px' : (cmpAligned ? '120px,0px' : '120px,18px')});transition:transform 0.85s cubic-bezier(0.22,1,0.36,1),opacity 0.3s ease;">
-            <rect x="${mx}" y="${my}" width="${qW}" height="${mh}" rx="2" fill="url(#pr3mDiamond)" stroke="${snapped ? '#38BDF8' : '#F59E0B'}" stroke-width="2.6"/>
-            <rect id="pr3-match-ring" x="${mx - 2}" y="${my - 2}" width="${qW + 4}" height="${mh + 4}" rx="4" fill="none" stroke="#16A34A" stroke-width="3.2"
+            <rect x="${mx}" y="${my}" width="${qW}" height="${mh}" rx="2" fill="url(#pr3mDiamond)" stroke="${snapped ? '#38BDF8' : '#F1BD49'}" stroke-width="2.6"/>
+            <rect id="pr3-match-ring" x="${mx - 2}" y="${my - 2}" width="${qW + 4}" height="${mh + 4}" rx="4" fill="none" stroke="#27966D" stroke-width="3.2"
               style="opacity:${matchGlow ? 1 : 0};transition:opacity 0.25s ease;"/>
           </g>
 
           <!-- Sequential 4-quarter golden glow overlay -->
           ${[0, 1, 2, 3].map((i) => `
             <rect id="pr3-qglow-${i}" x="${mx + i * qW + 2}" y="${my + 2}" width="${qW - 4}" height="${mh - 4}" rx="2"
-              fill="rgba(252,211,77,0.28)" stroke="#FDE68A" stroke-width="2"
+              fill="rgba(252,211,77,0.28)" stroke="#E5B477" stroke-width="2"
               style="opacity:${litQ > i ? 1 : 0};transition:opacity 0.25s ease;" pointer-events="none"/>
           `).join('')}
 
@@ -2035,7 +2035,7 @@ export function mountUnit7Lesson2Fenyifen2(container, { state, onBack, onComplet
           ? 'translate(180px,0px)'
           : (local.pr3CompareAligned ? 'translate(120px,0px)' : 'translate(120px,18px)');
         const r = fc.querySelector('rect');
-        if (r) r.setAttribute('stroke', local.pr3Snapped ? '#38BDF8' : '#F59E0B');
+        if (r) r.setAttribute('stroke', local.pr3Snapped ? '#38BDF8' : '#F1BD49');
       }
       if (mr) mr.style.opacity = local.pr3MatchGlow ? '1' : '0';
       if (mt) {

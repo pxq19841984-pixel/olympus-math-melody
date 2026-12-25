@@ -2,23 +2,23 @@
 // Strictly implements 《奥林匹斯数学冒险_第六单元第1课_分一分（一）_最终制作稿V1.0.md》
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
-import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=225';
-import { keypad } from '../keypad.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=226';
+import { keypad } from '../keypad.js?v=226';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=225';
-import { renderCanvasTip } from '../u4-ui.js?v=225';
-import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=225';
-import { narrationSync } from '../narration-sync.js?v=225';
-import { mountLessonOutro } from '../lesson-outro.js?v=225';
-import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=225';
-import { renderEditorialRoverGroup } from '../editorial-art.js?v=225';
+} from '../lesson-kit.js?v=226';
+import { renderCanvasTip } from '../u4-ui.js?v=226';
+import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=226';
+import { narrationSync } from '../narration-sync.js?v=226';
+import { mountLessonOutro } from '../lesson-outro.js?v=226';
+import { T07_L1_AUDIO } from '../t07-l1-audio-manifest.js?v=226';
+import { renderEditorialRoverGroup } from '../editorial-art.js?v=226';
 
 const TOTAL_STEPS = 8; // 4 学例题 + 1 理知识 + 3 做练习
 const SCHEMA_VER = 2;
@@ -1263,15 +1263,15 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               <rect x="3" y="4" width="126" height="84" rx="3" fill="rgba(184,158,116,0.08)" stroke="rgba(148,163,184,0.4)" stroke-width="1" stroke-dasharray="3 3"/>
               <!-- Piece 2 (widest, w=63, x=66) rendered behind so Piece 1 & Piece 0 sit cleanly on top when overlapped -->
               <g id="ex2-a-p2" class="f1-ex2-piece" style="transform:translateX(${aStage >= 2 ? -63 : 0}px);">
-                <rect x="66" y="4" width="63" height="84" fill="${aStage >= 2 ? 'rgba(186,214,247,0.68)' : '#D9E9FA'}" stroke="#2C4F7C" stroke-width="1.6"/>
+                <rect x="66" y="4" width="63" height="84" fill="${aStage >= 2 ? 'rgba(186,214,247,0.68)' : '#D9E9FA'}" stroke="#26374E" stroke-width="1.6"/>
               </g>
               <!-- Piece 1 (medium, w=42, x=24) -->
               <g id="ex2-a-p1" class="f1-ex2-piece" style="transform:translateX(${aStage >= 1 ? -21 : 0}px);">
-                <rect x="24" y="4" width="42" height="84" fill="${aStage >= 1 ? 'rgba(147,197,253,0.68)' : '#D9E9FA'}" stroke="#2C4F7C" stroke-width="1.6"/>
+                <rect x="24" y="4" width="42" height="84" fill="${aStage >= 1 ? 'rgba(147,197,253,0.68)' : '#D9E9FA'}" stroke="#26374E" stroke-width="1.6"/>
               </g>
               <!-- Piece 0 (narrowest, w=21, x=3) stays anchored at left edge -->
               <g id="ex2-a-p0" class="f1-ex2-piece">
-                <rect x="3" y="4" width="21" height="84" fill="${aStage >= 1 ? 'rgba(96,165,250,0.72)' : '#D9E9FA'}" stroke="#2C4F7C" stroke-width="1.6"/>
+                <rect x="3" y="4" width="21" height="84" fill="${aStage >= 1 ? 'rgba(96,165,250,0.72)' : '#D9E9FA'}" stroke="#26374E" stroke-width="1.6"/>
               </g>
               <!-- Crisp red staggered right-edge indicators when overlapped (x=24, 45, 66) -->
               <g id="ex2-a-edges" style="opacity:${aStage >= 2 ? 1 : 0};transition:opacity 0.25s ease;">
@@ -1294,21 +1294,21 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               <rect x="3" y="4" width="126" height="84" rx="3" fill="rgba(184,158,116,0.08)" stroke="rgba(148,163,184,0.4)" stroke-width="1" stroke-dasharray="3 3"/>
               <!-- Piece 2 (w=42, x=87, dx=-84 when overlapped) -->
               <g id="ex2-b-p2" class="f1-ex2-piece" style="transform:translateX(${bStage === 2 ? -84 : 0}px);">
-                <rect x="87" y="4" width="42" height="84" fill="#D9E9FA" stroke="#2C4F7C" stroke-width="1.6"/>
+                <rect x="87" y="4" width="42" height="84" fill="#D9E9FA" stroke="#26374E" stroke-width="1.6"/>
               </g>
               <!-- Piece 1 (w=42, x=45, dx=-42 when overlapped) -->
               <g id="ex2-b-p1" class="f1-ex2-piece" style="transform:translateX(${bStage === 1 || bStage === 2 ? -42 : 0}px);">
-                <rect x="45" y="4" width="42" height="84" fill="#D9E9FA" stroke="#2C4F7C" stroke-width="1.6"/>
+                <rect x="45" y="4" width="42" height="84" fill="#D9E9FA" stroke="#26374E" stroke-width="1.6"/>
               </g>
               <!-- Piece 0 (w=42, x=3) stays anchored; highlights sky-blue on stage 4 -->
               <g id="ex2-b-p0" class="f1-ex2-piece">
                 <rect id="ex2-b-p0-rect" x="3" y="4" width="42" height="84"
-                  fill="${bStage === 4 ? '#60A5FA' : (bStage === 2 ? 'rgba(59,130,246,0.42)' : '#D9E9FA')}"
-                  stroke="${bStage === 4 ? '#1D4ED8' : (bStage === 2 ? '#16A34A' : '#2C4F7C')}"
+                  fill="${bStage === 4 ? '#5996C9' : (bStage === 2 ? 'rgba(59,130,246,0.42)' : '#D9E9FA')}"
+                  stroke="${bStage === 4 ? '#5996C9' : (bStage === 2 ? '#27966D' : '#26374E')}"
                   stroke-width="${bStage === 4 || bStage === 2 ? 2.4 : 1.6}"/>
               </g>
               <!-- Green exact-overlap highlight frame on stage 2 -->
-              <rect id="ex2-b-match-ring" x="2" y="3" width="44" height="86" rx="3" fill="none" stroke="#16A34A" stroke-width="2.6" style="opacity:${bStage === 2 ? 1 : 0};transition:opacity 0.25s ease;"/>
+              <rect id="ex2-b-match-ring" x="2" y="3" width="44" height="86" rx="3" fill="none" stroke="#27966D" stroke-width="2.6" style="opacity:${bStage === 2 ? 1 : 0};transition:opacity 0.25s ease;"/>
             </svg>
             <div class="f1-ex2-status-slot" id="ex2-slot-b">
               ${bStage === 2
@@ -1376,8 +1376,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       if (bp1) bp1.style.transform = `translateX(${bS === 1 || bS === 2 ? -42 : 0}px)`;
       if (bp2) bp2.style.transform = `translateX(${bS === 2 ? -84 : 0}px)`;
       if (bp0r) {
-        bp0r.setAttribute('fill', bS === 4 ? '#60A5FA' : (bS === 2 ? 'rgba(59,130,246,0.42)' : '#D9E9FA'));
-        bp0r.setAttribute('stroke', bS === 4 ? '#1D4ED8' : (bS === 2 ? '#16A34A' : '#2C4F7C'));
+        bp0r.setAttribute('fill', bS === 4 ? '#5996C9' : (bS === 2 ? 'rgba(59,130,246,0.42)' : '#D9E9FA'));
+        bp0r.setAttribute('stroke', bS === 4 ? '#5996C9' : (bS === 2 ? '#27966D' : '#26374E'));
         bp0r.setAttribute('stroke-width', bS === 4 || bS === 2 ? '2.4' : '1.6');
       }
       if (bRing) bRing.style.opacity = bS === 2 ? '1' : '0';
@@ -1611,8 +1611,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
 
         <!-- Matte editorial warm honey-amber wooden window frame (exact Turn 7 Master Style!) -->
         <rect x="44" y="14" width="232" height="142" rx="6" fill="#E5B477" opacity="0.34"/>
-        <rect x="48" y="16" width="224" height="138" rx="6" fill="#EAA33D"/>
-        <rect x="57" y="25" width="206" height="122" rx="3" fill="#DF952E"/>
+        <rect x="48" y="16" width="224" height="138" rx="6" fill="#F1BD49"/>
+        <rect x="57" y="25" width="206" height="122" rx="3" fill="#E5B477"/>
 
         <!-- Layer 3: 4 Strictly Equal Vertical Panes (48 x 112 each, ZERO horizontal crossbars!) -->
         ${[0, 1, 2, 3].map((i) => {
@@ -1627,7 +1627,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               <!-- Empty matte cream pane base -->
               <rect x="${px}" y="${paneY}" width="${paneW}" height="${paneH}"
                 fill="#FAF1DD"
-                stroke="${isBreathe ? '#E46B4D' : '#DF952E'}"
+                stroke="${isBreathe ? '#E46B4D' : '#E5B477'}"
                 stroke-width="${isBreathe ? 2.4 : 1.1}"
                 class="${isBreathe ? 'f1-temple-pane-breathe' : ''}"/>
 
@@ -1654,11 +1654,11 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         <!-- Crisp vertical honey-amber mullions strictly between the 4 panes -->
         ${[1, 2, 3].map((k) => {
           const mx = paneX0 + k * paneW;
-          return `<line x1="${mx}" y1="${paneY}" x2="${mx}" y2="${paneY + paneH}" stroke="#EAA33D" stroke-width="4" pointer-events="none"/>`;
+          return `<line x1="${mx}" y1="${paneY}" x2="${mx}" y2="${paneY + paneH}" stroke="#F1BD49" stroke-width="4" pointer-events="none"/>`;
         }).join('')}
 
         <!-- Clean editorial wooden window sill -->
-        <rect x="40" y="148" width="240" height="12" rx="4" fill="#DF952E" pointer-events="none"/>
+        <rect x="40" y="148" width="240" height="12" rx="4" fill="#E5B477" pointer-events="none"/>
 
         <!-- Full-window soft completion sheen (only when 4th glass completes the whole window!) -->
         ${windowGleam ? `
@@ -2248,7 +2248,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           const isHl = hlSegSet.has(i);
           return `
             <line data-hl-seg="${i}" x1="${x1 + 2}" y1="60" x2="${x2 - 2}" y2="60"
-              stroke="#F59E0B" stroke-width="12" stroke-linecap="round"
+              stroke="#F1BD49" stroke-width="12" stroke-linecap="round"
               style="opacity:${isHl ? 0.42 : 0};transition:opacity 0.2s ease;" pointer-events="none"/>
           `;
         }).join('')}
@@ -2257,17 +2257,17 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         <line x1="36" y1="60" x2="284" y2="60" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
 
         <!-- Continuous walked blue trail synced to robot rx -->
-        <line id="ex4-trail" x1="36" y1="60" x2="${rx.toFixed(1)}" y2="60" stroke="#2563EB" stroke-width="6.4" stroke-linecap="round"/>
+        <line id="ex4-trail" x1="36" y1="60" x2="${rx.toFixed(1)}" y2="60" stroke="#5996C9" stroke-width="6.4" stroke-linecap="round"/>
 
         <!-- 5 crisp equal-spacing nodes (NO numbers 0..4!) -->
         ${NODES.map((bx, i) => `
-          <line x1="${bx}" y1="53" x2="${bx}" y2="67" stroke="#334155" stroke-width="1.8"/>
-          <circle cx="${bx}" cy="60" r="3.4" fill="${bx <= rx + 0.5 && (walked || walking) ? '#EFF6FF' : '#FFFFFF'}" stroke="${bx <= rx + 0.5 && (walked || walking) ? '#1D4ED8' : '#334155'}" stroke-width="1.6"/>
+          <line x1="${bx}" y1="53" x2="${bx}" y2="67" stroke="#26374E" stroke-width="1.8"/>
+          <circle cx="${bx}" cy="60" r="3.4" fill="${bx <= rx + 0.5 && (walked || walking) ? '#EFF6FF' : '#FFFFFF'}" stroke="${bx <= rx + 0.5 && (walked || walking) ? '#5996C9' : '#26374E'}" stroke-width="1.6"/>
         `).join('')}
 
         <!-- Start / End labels only -->
-        <text x="36" y="88" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">起点</text>
-        <text x="284" y="88" text-anchor="middle" font-size="10.5" font-weight="800" fill="#334155">终点</text>
+        <text x="36" y="88" text-anchor="middle" font-size="10.5" font-weight="800" fill="#26374E">起点</text>
+        <text x="284" y="88" text-anchor="middle" font-size="10.5" font-weight="800" fill="#26374E">终点</text>
 
         <!-- Clickable Editorial Inspection Rover Robot (exact Turn 7 Master Style!) -->
         <g id="ex4-bot" transform="translate(${rx.toFixed(1)}, 31)"
@@ -2714,7 +2714,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       visualHtml = `
         <svg class="f1-svg" id="kn0-svg" viewBox="0 0 320 182" role="img" aria-label="一张正方形彩纸分成形状不同但面积相等的4块">
           <!-- Base warm golden-tan square paper -->
-          <rect x="${x0}" y="${y0}" width="${4 * u}" height="${4 * u}" rx="3" fill="#F2DFBA" stroke="#1E3557" stroke-width="2.2"/>
+          <rect x="${x0}" y="${y0}" width="${4 * u}" height="${4 * u}" rx="3" fill="#F2DFBA" stroke="#26374E" stroke-width="2.2"/>
 
           <!-- 4 piece highlight fills -->
           ${pieces.map((p) => {
@@ -2722,7 +2722,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             return `
               <rect id="kn0-piece-${p.id}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}"
                 fill="${active ? 'rgba(59,130,246,0.28)' : 'transparent'}"
-                stroke="${active ? '#2563EB' : 'none'}"
+                stroke="${active ? '#5996C9' : 'none'}"
                 stroke-width="${active ? 2.6 : 0}"
                 style="transition:fill 0.25s ease, stroke 0.25s ease;"/>
             `;
@@ -2739,7 +2739,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           </g>
 
           <!-- Original thick dark-navy outer border & 4-piece partition lines ALWAYS crisp on top -->
-          <g stroke="#1E3557" stroke-width="2.3" fill="none" pointer-events="none">
+          <g stroke="#26374E" stroke-width="2.3" fill="none" pointer-events="none">
             <rect x="${x0}" y="${y0}" width="${4 * u}" height="${4 * u}" rx="3"/>
             <line x1="${x0 + 2 * u}" y1="${y0}" x2="${x0 + 2 * u}" y2="${y0 + 4 * u}"/>
             <line x1="${x0}" y1="${y0 + 2 * u}" x2="${x0 + 2 * u}" y2="${y0 + 2 * u}"/>
@@ -2750,10 +2750,10 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           <g id="kn0-quarters" style="opacity:${showQ ? 1 : 0};transition:opacity 0.35s ease;" pointer-events="none">
             ${pieces.map((p) => `
               <g transform="translate(${p.cx}, ${p.cy})">
-                <rect x="-14" y="-16" width="28" height="32" rx="7" fill="rgba(255,253,248,0.92)" stroke="#1E3A5F" stroke-width="1.3"/>
-                <text x="0" y="-7" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#3B82F6">1</text>
-                <line x1="-7" y1="0" x2="7" y2="0" stroke="#1E3A5F" stroke-width="1.6" stroke-linecap="round"/>
-                <text x="0" y="8" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#1E3A5F">4</text>
+                <rect x="-14" y="-16" width="28" height="32" rx="7" fill="rgba(255,253,248,0.92)" stroke="#26374E" stroke-width="1.3"/>
+                <text x="0" y="-7" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#5996C9">1</text>
+                <line x1="-7" y1="0" x2="7" y2="0" stroke="#26374E" stroke-width="1.6" stroke-linecap="round"/>
+                <text x="0" y="8" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#26374E">4</text>
               </g>
             `).join('')}
           </g>
@@ -2781,14 +2781,14 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             const blueOrder = blueSeq.indexOf(i);
             const isCountHl = countN > 0 && blueOrder >= 0 && blueOrder < countN;
             const isActiveGlow = (glowBlue && isBlue) || isCountHl;
-            const stroke = isSeqHl ? '#F59E0B' : (isActiveGlow ? '#F59E0B' : '#1E3557');
+            const stroke = isSeqHl ? '#F1BD49' : (isActiveGlow ? '#F1BD49' : '#26374E');
             const sw = (isSeqHl || isActiveGlow) ? 2.8 : 1.6;
             const fill = isBlue
-              ? (isActiveGlow ? '#2563EB' : '#3B82F6')
-              : (isSeqHl ? '#FEF3C7' : '#F8F3E6');
+              ? (isActiveGlow ? '#5996C9' : '#5996C9')
+              : (isSeqHl ? '#FEF3C7' : '#FAF1DD');
             const cx = 35 + i * 50 + 25;
-            const numColor = isBlue ? '#FFFFFF' : '#3B82F6';
-            const denColor = isBlue ? '#FFFFFF' : '#1E3A5F';
+            const numColor = isBlue ? '#FFFFFF' : '#5996C9';
+            const denColor = isBlue ? '#FFFFFF' : '#26374E';
             return `
               <g>
                 <rect id="kn1-cell-${i}" x="${35 + i * 50}" y="20" width="50" height="50"
@@ -2824,22 +2824,22 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       visualHtml = `
         <svg class="f1-svg" id="kn2-svg" viewBox="0 0 340 184" role="img" aria-label="两张大小不同的彩纸各涂四分之一面积对比">
           <!-- Left square 甲: 84x84 at (34, 64), bottom y=148 -->
-          <rect x="34" y="64" width="84" height="84" rx="2" fill="#F4EAD7" stroke="#B69B67" stroke-width="1.6"/>
-          <rect x="34" y="64" width="42" height="42" fill="#3B82F6" stroke="#1E40AF" stroke-width="1.5"/>
-          <line x1="76" y1="64" x2="76" y2="148" stroke="#B69B67" stroke-width="1.4"/>
-          <line x1="34" y1="106" x2="118" y2="106" stroke="#B69B67" stroke-width="1.4"/>
+          <rect x="34" y="64" width="84" height="84" rx="2" fill="#F4EAD7" stroke="#E5B477" stroke-width="1.6"/>
+          <rect x="34" y="64" width="42" height="42" fill="#5996C9" stroke="#5996C9" stroke-width="1.5"/>
+          <line x1="76" y1="64" x2="76" y2="148" stroke="#E5B477" stroke-width="1.4"/>
+          <line x1="34" y1="106" x2="118" y2="106" stroke="#E5B477" stroke-width="1.4"/>
           <rect id="kn2-hl-a" x="32.5" y="62.5" width="87" height="87" rx="3" fill="none" stroke="#D97706" stroke-width="2.8"
             style="opacity:${hlWhole === 'both' || hlWhole === 'a' ? 1 : 0};transition:opacity 0.28s ease;"/>
-          <text x="76" y="168" text-anchor="middle" font-size="13" font-weight="800" fill="#1E3557">甲 · 四分之一</text>
+          <text x="76" y="168" text-anchor="middle" font-size="13" font-weight="800" fill="#26374E">甲 · 四分之一</text>
 
           <!-- Right square 乙: 136x136 at (174, 12), bottom y=148 -->
-          <rect x="174" y="12" width="136" height="136" rx="2" fill="#F4EAD7" stroke="#B69B67" stroke-width="1.6"/>
-          <rect x="174" y="12" width="68" height="68" fill="#3B82F6" stroke="#1E40AF" stroke-width="1.5"/>
-          <line x1="242" y1="12" x2="242" y2="148" stroke="#B69B67" stroke-width="1.4"/>
-          <line x1="174" y1="80" x2="310" y2="80" stroke="#B69B67" stroke-width="1.4"/>
+          <rect x="174" y="12" width="136" height="136" rx="2" fill="#F4EAD7" stroke="#E5B477" stroke-width="1.6"/>
+          <rect x="174" y="12" width="68" height="68" fill="#5996C9" stroke="#5996C9" stroke-width="1.5"/>
+          <line x1="242" y1="12" x2="242" y2="148" stroke="#E5B477" stroke-width="1.4"/>
+          <line x1="174" y1="80" x2="310" y2="80" stroke="#E5B477" stroke-width="1.4"/>
           <rect id="kn2-hl-b" x="172.5" y="10.5" width="139" height="139" rx="3" fill="none" stroke="#D97706" stroke-width="2.8"
             style="opacity:${hlWhole === 'both' || hlWhole === 'b' ? 1 : 0};transition:opacity 0.28s ease;"/>
-          <text x="242" y="168" text-anchor="middle" font-size="13" font-weight="800" fill="#1E3557">乙 · 四分之一</text>
+          <text x="242" y="168" text-anchor="middle" font-size="13" font-weight="800" fill="#26374E">乙 · 四分之一</text>
 
           <!-- Translucent sliding copy of 甲's 42x42 blue quarter (glides to exact top-left (174, 12) without resizing!) -->
           <g id="kn2-copy" class="f1-kn2-copy" style="opacity:${copyShow ? 1 : 0};transform:translate(${copyMoved ? '140px, -52px' : '0px, 0px'});">
@@ -2900,7 +2900,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         if (!r) return;
         const active = isPieceHl(id);
         r.setAttribute('fill', active ? 'rgba(59,130,246,0.28)' : 'transparent');
-        r.setAttribute('stroke', active ? '#2563EB' : 'none');
+        r.setAttribute('stroke', active ? '#5996C9' : 'none');
         r.setAttribute('stroke-width', active ? '2.6' : '0');
       });
       container.querySelectorAll('#kn0-grid-lines [data-grid-dir="v"]').forEach((ln) => {
@@ -2936,8 +2936,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         const isCountHl = countN > 0 && blueOrder >= 0 && blueOrder < countN;
         const isActiveGlow = (glowBlue && isBlue) || isCountHl;
         if (rect) {
-          rect.setAttribute('fill', isBlue ? (isActiveGlow ? '#2563EB' : '#3B82F6') : (isSeqHl ? '#FEF3C7' : '#F8F3E6'));
-          rect.setAttribute('stroke', (isSeqHl || isActiveGlow) ? '#F59E0B' : '#1E3557');
+          rect.setAttribute('fill', isBlue ? (isActiveGlow ? '#5996C9' : '#5996C9') : (isSeqHl ? '#FAF1DD' : '#FAF1DD'));
+          rect.setAttribute('stroke', (isSeqHl || isActiveGlow) ? '#F1BD49' : '#26374E');
           rect.setAttribute('stroke-width', (isSeqHl || isActiveGlow) ? '2.8' : '1.6');
           rect.style.filter = glowBlue && isBlue ? 'drop-shadow(0 0 5px rgba(59,130,246,0.55))' : '';
         }
@@ -3342,8 +3342,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
                 const isHl = local.pr1AStripAnim === i || (local.pr1AStripAnim === 10 && isBlue);
                 return `
                   <rect id="pr1-a-s${i}" x="${6 + i * 28}" y="6" width="28" height="84"
-                    fill="${isBlue ? '#3B82F6' : (isHl ? '#FEF3C7' : '#F8F3E6')}"
-                    stroke="${isHl ? '#F59E0B' : '#1E3557'}"
+                    fill="${isBlue ? '#5996C9' : (isHl ? '#FEF3C7' : '#FAF1DD')}"
+                    stroke="${isHl ? '#F1BD49' : '#26374E'}"
                     stroke-width="${isHl ? 2.8 : 1.6}"/>
                 `;
               }).join('')}
@@ -3360,20 +3360,20 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           <!-- CARD 乙: Equilateral triangle (2 horizontal lines only before verify; 9-triangle subdivision drawn smoothly in verify) -->
           <div class="${cardCls('乙')}" id="pr1-card-乙" data-m="乙" role="checkbox" aria-checked="${picks.includes('乙')}" tabindex="0">
             <svg class="f1-pr1-svg" viewBox="0 0 96 96" role="img" aria-label="图乙：等边三角形横切3层，顶部小三角形涂蓝">
-              <polygon points="${poly([T, L, R])}" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.6"/>
+              <polygon points="${poly([T, L, R])}" fill="#FAF1DD" stroke="#26374E" stroke-width="1.6"/>
               <!-- 3 unequal band highlights (for pr1_v2a) -->
               ${triBands.map((pts, bIdx) => `
                 <polygon id="pr1-b-band-${bIdx}" points="${pts}"
-                  fill="${bIdx === 0 ? '#3B82F6' : (local.pr1BBandAnim === bIdx ? '#FEF3C7' : 'transparent')}"
-                  stroke="${local.pr1BBandAnim === bIdx ? '#F59E0B' : 'none'}"
+                  fill="${bIdx === 0 ? '#5996C9' : (local.pr1BBandAnim === bIdx ? '#FEF3C7' : 'transparent')}"
+                  stroke="${local.pr1BBandAnim === bIdx ? '#F1BD49' : 'none'}"
                   stroke-width="${local.pr1BBandAnim === bIdx ? 2.4 : 0}"/>
               `).join('')}
 
               <!-- 9 congruent small equilateral sub-triangles highlights (for pr1_v2c) -->
               ${subTris.map((pts, sIdx) => `
                 <polygon id="pr1-b-sub-${sIdx}" points="${pts}"
-                  fill="${sIdx === 0 ? '#3B82F6' : (local.pr1BSubTriAnim === sIdx ? '#FDE68A' : 'transparent')}"
-                  stroke="${local.pr1BSubTriAnim === sIdx || (local.pr1BTopHlAnim && sIdx === 0) ? '#F59E0B' : 'none'}"
+                  fill="${sIdx === 0 ? '#5996C9' : (local.pr1BSubTriAnim === sIdx ? '#E5B477' : 'transparent')}"
+                  stroke="${local.pr1BSubTriAnim === sIdx || (local.pr1BTopHlAnim && sIdx === 0) ? '#F1BD49' : 'none'}"
                   stroke-width="${local.pr1BSubTriAnim === sIdx || (local.pr1BTopHlAnim && sIdx === 0) ? 2.4 : 0}"/>
               `).join('')}
 
@@ -3390,11 +3390,11 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               </g>
 
               <!-- Original 2 horizontal lines & outer triangle border ALWAYS preserved -->
-              <line x1="${p10[0].toFixed(2)}" y1="${p10[1].toFixed(2)}" x2="${p01[0].toFixed(2)}" y2="${p01[1].toFixed(2)}" stroke="#1E3557" stroke-width="1.7"/>
-              <line x1="${p20[0].toFixed(2)}" y1="${p20[1].toFixed(2)}" x2="${p02[0].toFixed(2)}" y2="${p02[1].toFixed(2)}" stroke="#1E3557" stroke-width="1.7"/>
-              <polygon points="${poly([T, L, R])}" fill="none" stroke="#1E3557" stroke-width="1.7"/>
+              <line x1="${p10[0].toFixed(2)}" y1="${p10[1].toFixed(2)}" x2="${p01[0].toFixed(2)}" y2="${p01[1].toFixed(2)}" stroke="#26374E" stroke-width="1.7"/>
+              <line x1="${p20[0].toFixed(2)}" y1="${p20[1].toFixed(2)}" x2="${p02[0].toFixed(2)}" y2="${p02[1].toFixed(2)}" stroke="#26374E" stroke-width="1.7"/>
+              <polygon points="${poly([T, L, R])}" fill="none" stroke="#26374E" stroke-width="1.7"/>
               <!-- Top blue triangle gold highlight ring on pr1_v2d -->
-              <polygon id="pr1-b-top-ring" points="${poly([T, p10, p01])}" fill="none" stroke="#F59E0B" stroke-width="2.6" style="opacity:${local.pr1BTopHlAnim ? 1 : 0};transition:opacity 0.25s ease;"/>
+              <polygon id="pr1-b-top-ring" points="${poly([T, p10, p01])}" fill="none" stroke="#F1BD49" stroke-width="2.6" style="opacity:${local.pr1BTopHlAnim ? 1 : 0};transition:opacity 0.25s ease;"/>
             </svg>
             <div class="f1-pr1-check-row">
               <span class="f1-pr1-checkbox" aria-hidden="true">${picks.includes('乙') ? '✓' : ''}</span>
@@ -3408,12 +3408,12 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
           <!-- CARD 丙: Circle r=42 split into 3 exact 120° sectors + smooth rotating translucent overlay -->
           <div class="${cardCls('丙')}" id="pr1-card-丙" data-m="丙" role="checkbox" aria-checked="${picks.includes('丙')}" tabindex="0">
             <svg class="f1-pr1-svg" viewBox="0 0 96 96" role="img" aria-label="图丙：圆形平均分成3份，蓝色占1份">
-              <path id="pr1-c-s0" d="${svgSectorPath(48, 48, 42, -90, 30)}" fill="#3B82F6" stroke="${local.pr1CHlOrigAnim ? '#F59E0B' : '#1E3557'}" stroke-width="${local.pr1CHlOrigAnim ? 2.6 : 1.6}"/>
-              <path d="${svgSectorPath(48, 48, 42, 30, 150)}" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.6"/>
-              <path d="${svgSectorPath(48, 48, 42, 150, 270)}" fill="#F8F3E6" stroke="#1E3557" stroke-width="1.6"/>
+              <path id="pr1-c-s0" d="${svgSectorPath(48, 48, 42, -90, 30)}" fill="#5996C9" stroke="${local.pr1CHlOrigAnim ? '#F1BD49' : '#26374E'}" stroke-width="${local.pr1CHlOrigAnim ? 2.6 : 1.6}"/>
+              <path d="${svgSectorPath(48, 48, 42, 30, 150)}" fill="#FAF1DD" stroke="#26374E" stroke-width="1.6"/>
+              <path d="${svgSectorPath(48, 48, 42, 150, 270)}" fill="#FAF1DD" stroke="#26374E" stroke-width="1.6"/>
               <!-- Smoothly rotating translucent blue comparison sector (rotates +120° then +240° around (48,48)) -->
               <g id="pr1-c-rot" class="f1-pr1-rot-sector" style="opacity:${local.pr1CRotShowAnim ? 1 : 0};transform:rotate(${local.pr1CRotDegAnim}deg);">
-                <path d="${svgSectorPath(48, 48, 42, -90, 30)}" fill="rgba(59,130,246,0.55)" stroke="#1D4ED8" stroke-width="2.2"/>
+                <path d="${svgSectorPath(48, 48, 42, -90, 30)}" fill="rgba(59,130,246,0.55)" stroke="#5996C9" stroke-width="2.2"/>
               </g>
             </svg>
             <div class="f1-pr1-check-row">
@@ -3447,8 +3447,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         if (!r) return;
         const isBlue = i === 0;
         const isHl = local.pr1AStripAnim === i || (local.pr1AStripAnim === 10 && isBlue);
-        r.setAttribute('fill', isBlue ? '#3B82F6' : (isHl ? '#FEF3C7' : '#F8F3E6'));
-        r.setAttribute('stroke', isHl ? '#F59E0B' : '#1E3557');
+        r.setAttribute('fill', isBlue ? '#5996C9' : (isHl ? '#FAF1DD' : '#FAF1DD'));
+        r.setAttribute('stroke', isHl ? '#F1BD49' : '#26374E');
         r.setAttribute('stroke-width', isHl ? '2.8' : '1.6');
       });
       const badgeA = container.querySelector('#pr1-badge-甲');
@@ -3463,8 +3463,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         const el = container.querySelector(`#pr1-b-band-${bIdx}`);
         if (!el) return;
         const isHl = local.pr1BBandAnim === bIdx;
-        el.setAttribute('fill', bIdx === 0 ? '#3B82F6' : (isHl ? '#FEF3C7' : 'transparent'));
-        el.setAttribute('stroke', isHl ? '#F59E0B' : 'none');
+        el.setAttribute('fill', bIdx === 0 ? '#5996C9' : (isHl ? '#FAF1DD' : 'transparent'));
+        el.setAttribute('stroke', isHl ? '#F1BD49' : 'none');
         el.setAttribute('stroke-width', isHl ? '2.4' : '0');
       });
       const gridEl = container.querySelector('#pr1-b-grid');
@@ -3480,8 +3480,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         const el = container.querySelector(`#pr1-b-sub-${sIdx}`);
         if (!el) continue;
         const isHl = local.pr1BSubTriAnim === sIdx;
-        el.setAttribute('fill', sIdx === 0 ? '#3B82F6' : (isHl ? '#FDE68A' : 'transparent'));
-        el.setAttribute('stroke', isHl ? '#F59E0B' : 'none');
+        el.setAttribute('fill', sIdx === 0 ? '#5996C9' : (isHl ? '#F1BD49' : 'transparent'));
+        el.setAttribute('stroke', isHl ? '#F1BD49' : 'none');
         el.setAttribute('stroke-width', isHl ? '2.2' : '0');
       }
       const topRing = container.querySelector('#pr1-b-top-ring');
@@ -3501,7 +3501,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       }
       const cs0 = container.querySelector('#pr1-c-s0');
       if (cs0) {
-        cs0.setAttribute('stroke', local.pr1CHlOrigAnim ? '#F59E0B' : '#1E3557');
+        cs0.setAttribute('stroke', local.pr1CHlOrigAnim ? '#F1BD49' : '#26374E');
         cs0.setAttribute('stroke-width', local.pr1CHlOrigAnim ? '2.8' : '1.6');
       }
       const badgeC = container.querySelector('#pr1-badge-丙');
@@ -3784,7 +3784,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               </linearGradient>
               <radialGradient id="pr2BackdropAmbient" cx="50%" cy="48%" r="48%">
                 <stop offset="0%" stop-color="#38BDF8" stop-opacity="${(0.30 * glowIntensity).toFixed(2)}"/>
-                <stop offset="65%" stop-color="#1D4ED8" stop-opacity="${(0.12 * glowIntensity).toFixed(2)}"/>
+                <stop offset="65%" stop-color="#5996C9" stop-opacity="${(0.12 * glowIntensity).toFixed(2)}"/>
                 <stop offset="100%" stop-color="#0A1428" stop-opacity="0"/>
               </radialGradient>
               <radialGradient id="pr2FloorGlow" cx="50%" cy="50%" r="50%">
@@ -3792,9 +3792,9 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
                 <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0"/>
               </radialGradient>
               <linearGradient id="pr2MetalBezel" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#334155"/>
-                <stop offset="50%" stop-color="#1E293B"/>
-                <stop offset="100%" stop-color="#0F172A"/>
+                <stop offset="0%" stop-color="#26374E"/>
+                <stop offset="50%" stop-color="#26374E"/>
+                <stop offset="100%" stop-color="#26374E"/>
               </linearGradient>
               <radialGradient id="pr2DiffuserOff" cx="50%" cy="50%" r="55%">
                 <stop offset="0%" stop-color="#526076"/>
@@ -3826,7 +3826,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             <ellipse cx="${cx}" cy="248" rx="116" ry="12" fill="url(#pr2FloorGlow)"/>
 
             <!-- Layer 3: Overhead stage rig bar & 2 steel suspension cables -->
-            <rect x="24" y="6" width="272" height="7" rx="3" fill="#1E293B" stroke="#475569" stroke-width="1"/>
+            <rect x="24" y="6" width="272" height="7" rx="3" fill="#26374E" stroke="#475569" stroke-width="1"/>
             <line x1="116" y1="13" x2="116" y2="48" stroke="#64748B" stroke-width="1.6"/>
             <line x1="204" y1="13" x2="204" y2="48" stroke="#64748B" stroke-width="1.6"/>
             <circle cx="116" cy="48" r="2.6" fill="#94A3B8"/>
@@ -3878,10 +3878,10 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             </g>
 
             <!-- Outer/inner structural rims (glow gold during vStage 1 and 4!) -->
-            <circle id="pr2-rim-out" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${vStage === 1 || vStage === 4 ? '#F59E0B' : '#0B1324'}" stroke-width="${vStage === 1 || vStage === 4 ? 3 : 2.2}" pointer-events="none"/>
-            <circle id="pr2-rim-in" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${vStage === 1 || vStage === 4 ? '#F59E0B' : '#0B1324'}" stroke-width="${vStage === 1 || vStage === 4 ? 2.8 : 2.2}" pointer-events="none"/>
-            <circle cx="${cx}" cy="${cy}" r="${R + 7}" fill="none" stroke="#334155" stroke-width="1.2" pointer-events="none"/>
-            <circle cx="${cx}" cy="${cy}" r="${r - 6}" fill="none" stroke="#334155" stroke-width="1.2" pointer-events="none"/>
+            <circle id="pr2-rim-out" cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${vStage === 1 || vStage === 4 ? '#F1BD49' : '#0B1324'}" stroke-width="${vStage === 1 || vStage === 4 ? 3 : 2.2}" pointer-events="none"/>
+            <circle id="pr2-rim-in" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${vStage === 1 || vStage === 4 ? '#F1BD49' : '#0B1324'}" stroke-width="${vStage === 1 || vStage === 4 ? 2.8 : 2.2}" pointer-events="none"/>
+            <circle cx="${cx}" cy="${cy}" r="${R + 7}" fill="none" stroke="#26374E" stroke-width="1.2" pointer-events="none"/>
+            <circle cx="${cx}" cy="${cy}" r="${r - 6}" fill="none" stroke="#26374E" stroke-width="1.2" pointer-events="none"/>
           </svg>
         </div>
 
@@ -3910,11 +3910,11 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
       if (unlitHl) unlitHl.style.opacity = s === 2 ? '1' : '0';
       if (litHl) litHl.style.opacity = s === 3 ? '1' : '0';
       if (rimOut) {
-        rimOut.setAttribute('stroke', s === 1 || s === 4 ? '#F59E0B' : '#0B1324');
+        rimOut.setAttribute('stroke', s === 1 || s === 4 ? '#F1BD49' : '#26374E');
         rimOut.setAttribute('stroke-width', s === 1 || s === 4 ? '3' : '2.2');
       }
       if (rimIn) {
-        rimIn.setAttribute('stroke', s === 1 || s === 4 ? '#F59E0B' : '#0B1324');
+        rimIn.setAttribute('stroke', s === 1 || s === 4 ? '#F1BD49' : '#26374E');
         rimIn.setAttribute('stroke-width', s === 1 || s === 4 ? '2.8' : '2.2');
       }
       container.querySelectorAll('#pr2-halo-group [data-halo]').forEach((el) => {
@@ -4080,7 +4080,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         <div class="cr-canvas-plain">
           <svg class="f1-svg" id="pr3-svg" viewBox="0 0 320 132" role="img" aria-label="藏起来的分数：大长方形中蓝色小正方形占八分之一">
             <!-- Base whole rectangle -->
-            <rect x="${x0}" y="${y0}" width="${4 * u}" height="${2 * u}" fill="#F8F3E6" stroke="#1E3557" stroke-width="2"/>
+            <rect x="${x0}" y="${y0}" width="${4 * u}" height="${2 * u}" fill="#FAF1DD" stroke="#26374E" stroke-width="2"/>
 
             <!-- 8 equal cell highlight overlays (for sequential counting 1..8) -->
             ${[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => {
@@ -4089,8 +4089,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
               const isHl = hlCell === idx;
               return `
                 <rect id="pr3-cell-${idx}" x="${x0 + c * u}" y="${y0 + r * u}" width="${u}" height="${u}"
-                  fill="${isBlue ? '#3B82F6' : (isHl ? '#FEF3C7' : 'transparent')}"
-                  stroke="${isHl ? '#F59E0B' : 'none'}"
+                  fill="${isBlue ? '#5996C9' : (isHl ? '#FEF3C7' : 'transparent')}"
+                  stroke="${isHl ? '#F1BD49' : 'none'}"
                   stroke-width="${isHl ? 2.6 : 0}"/>
               `;
             }).join('')}
@@ -4101,7 +4101,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             <line id="pr3-ln-3" class="f1-pr3-sub-line ${lineStage >= 3 ? 'is-drawn' : ''}" x1="${x0 + 3 * u}" y1="${y0}" x2="${x0 + 3 * u}" y2="${y0 + u}" stroke="#1E4E8C" stroke-width="1.6"/>
 
             <!-- Original 3 solid lines ALWAYS thicker & preserved -->
-            <g id="pr3-orig-lines" stroke="${local.pr3VerifyAnimStage === 1 ? '#D97706' : '#1E3557'}" stroke-width="2.1">
+            <g id="pr3-orig-lines" stroke="${local.pr3VerifyAnimStage === 1 ? '#D97706' : '#26374E'}" stroke-width="2.1">
               <line x1="${x0 + 2 * u}" y1="${y0}" x2="${x0 + 2 * u}" y2="${y0 + 2 * u}"/>
               <line x1="${x0 + 2 * u}" y1="${y0 + u}" x2="${x0 + 4 * u}" y2="${y0 + u}"/>
               <line x1="${x0 + 3 * u}" y1="${y0 + u}" x2="${x0 + 3 * u}" y2="${y0 + 2 * u}"/>
@@ -4109,7 +4109,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
             </g>
 
             <!-- Blue unit-square golden highlight ring -->
-            <rect id="pr3-blue-ring" x="${x0 + 2 * u}" y="${y0 + u}" width="${u}" height="${u}" fill="none" stroke="#F59E0B" stroke-width="3"
+            <rect id="pr3-blue-ring" x="${x0 + 2 * u}" y="${y0 + u}" width="${u}" height="${u}" fill="none" stroke="#F1BD49" stroke-width="3"
               style="opacity:${blueGlow ? 1 : 0};transition:opacity 0.25s ease;"/>
           </svg>
         </div>
@@ -4139,7 +4139,7 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
     // Smooth IN-PLACE updater for PR3 (keeps SVG lines in DOM so stroke-dashoffset draws smoothly at 60fps!)
     const syncPr3InPlace = () => {
       const origG = container.querySelector('#pr3-orig-lines');
-      if (origG) origG.setAttribute('stroke', local.pr3VerifyAnimStage === 1 ? '#D97706' : '#1E3557');
+      if (origG) origG.setAttribute('stroke', local.pr3VerifyAnimStage === 1 ? '#F1BD49' : '#26374E');
       container.querySelector('#pr3-ln-1')?.classList.toggle('is-drawn', local.pr3LineStage >= 1);
       container.querySelector('#pr3-ln-2')?.classList.toggle('is-drawn', local.pr3LineStage >= 2);
       container.querySelector('#pr3-ln-3')?.classList.toggle('is-drawn', local.pr3LineStage >= 3);
@@ -4149,8 +4149,8 @@ export function mountUnit7Lesson1Fenyifen1(container, { state, onBack, onComplet
         const r = Math.floor(idx / 4), c = idx % 4;
         const isBlue = r === 1 && c === 2;
         const isHl = local.pr3HlCellAnim === idx;
-        el.setAttribute('fill', isBlue ? '#3B82F6' : (isHl ? '#FEF3C7' : 'transparent'));
-        el.setAttribute('stroke', isHl ? '#F59E0B' : 'none');
+        el.setAttribute('fill', isBlue ? '#5996C9' : (isHl ? '#FAF1DD' : 'transparent'));
+        el.setAttribute('stroke', isHl ? '#F1BD49' : 'none');
         el.setAttribute('stroke-width', isHl ? '2.6' : '0');
       }
       const ring = container.querySelector('#pr3-blue-ring');

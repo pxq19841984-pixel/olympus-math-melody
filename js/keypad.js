@@ -4,7 +4,7 @@
 // 2. Backdrop does NOT swallow taps on other math blanks or "检查": tapping directly on the numerator box
 //    or "检查" works in ONE single tap without closing & re-opening the keypad!
 
-import { audio } from './audio.js?v=225';
+import { audio } from './audio.js?v=226';
 
 const BLANK_SELECTOR =
   'button.duo-inline-blank:not(:disabled), button.duo-vdiv-blank:not(:disabled), button.f1-ex1-inline-box:not(:disabled), button.f1-frac-box:not(:disabled)';

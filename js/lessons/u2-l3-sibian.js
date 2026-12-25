@@ -2,9 +2,9 @@
 // 三步预习架构：① 学例题（按对边平行分平行四边形与梯形 · 拉动空间站折叠框架看包含关系 · 点亮四边形家族韦恩图 · 电动伸缩门不稳定性对比）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.21–22 及预习辅材 p.22–23，融入光伏/水坝/空间站/电动伸缩门/智能泊车/激光精密切割等科技与生活实景
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=226';
 
 const TOTAL_STEPS = 9;
 
@@ -162,9 +162,9 @@ function renderQuadCardSVG(item, showPar = false) {
   }
   return `
     <svg viewBox="0 0 100 68" width="70" height="48" aria-hidden="true">
-      <polygon points="${item.pts}" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2.2" stroke-linejoin="round"/>
+      <polygon points="${item.pts}" fill="#EEF5FC" stroke="#26374E" stroke-width="2.2" stroke-linejoin="round"/>
       ${parLines}
-      ${item.rightMark ? `<polyline points="${item.rightMark}" fill="none" stroke="#C48B28" stroke-width="1.8"/>` : ''}
+      ${item.rightMark ? `<polyline points="${item.rightMark}" fill="none" stroke="#F1BD49" stroke-width="1.8"/>` : ''}
     </svg>
   `;
 }
@@ -764,25 +764,25 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
             <span class="duo-stab-tag ${is90 ? 'is-good' : 'is-idle'}">两组对边始终平行 ✓</span>
           </div>
           <svg class="duo-svg-board" viewBox="0 0 320 140" aria-label="可拉动平行四边形支架">
-            <line x1="20" y1="118" x2="300" y2="118" stroke="#D5C5A6" stroke-width="2" stroke-dasharray="4 4"/>
+            <line x1="20" y1="118" x2="300" y2="118" stroke="#E5B477" stroke-width="2" stroke-dasharray="4 4"/>
             ${!is90 ? `<rect x="${bx}" y="${by - h}" width="${cx - bx}" height="${h}" fill="none" stroke="#B8C8DA" stroke-width="1.4" stroke-dasharray="4 4"/>` : ''}
             <polygon points="${ax},${ay} ${ddx},${ddy} ${cx},${cy} ${bx},${by}" fill="${is90 ? 'rgba(42,125,86,0.12)' : 'rgba(30,93,155,0.10)'}"/>
-            <line x1="${ax}" y1="${ay}" x2="${ddx}" y2="${ddy}" stroke="#1E5D9B" stroke-width="4" stroke-linecap="round"/>
-            <line x1="${bx}" y1="${by}" x2="${cx}" y2="${cy}" stroke="#1E5D9B" stroke-width="4" stroke-linecap="round"/>
-            <line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#C48B28" stroke-width="4" stroke-linecap="round"/>
-            <line x1="${ddx}" y1="${ddy}" x2="${cx}" y2="${cy}" stroke="#C48B28" stroke-width="4" stroke-linecap="round"/>
-            <text x="${topMx}" y="${ay - 7}" text-anchor="middle" font-size="11" font-weight="800" fill="#1E5D9B">▶ 平行</text>
-            <text x="${botMx}" y="${by + 16}" text-anchor="middle" font-size="11" font-weight="800" fill="#1E5D9B">▶ 平行</text>
+            <line x1="${ax}" y1="${ay}" x2="${ddx}" y2="${ddy}" stroke="#5996C9" stroke-width="4" stroke-linecap="round"/>
+            <line x1="${bx}" y1="${by}" x2="${cx}" y2="${cy}" stroke="#5996C9" stroke-width="4" stroke-linecap="round"/>
+            <line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#F1BD49" stroke-width="4" stroke-linecap="round"/>
+            <line x1="${ddx}" y1="${ddy}" x2="${cx}" y2="${cy}" stroke="#F1BD49" stroke-width="4" stroke-linecap="round"/>
+            <text x="${topMx}" y="${ay - 7}" text-anchor="middle" font-size="11" font-weight="800" fill="#5996C9">▶ 平行</text>
+            <text x="${botMx}" y="${by + 16}" text-anchor="middle" font-size="11" font-weight="800" fill="#5996C9">▶ 平行</text>
             ${is90 ? `
-              <polyline points="${bx},${by - 12} ${bx + 12},${by - 12} ${bx + 12},${by}" fill="none" stroke="#2A7D56" stroke-width="2.2"/>
-              <polyline points="${cx - 12},${cy} ${cx - 12},${cy - 12} ${cx},${cy - 12}" fill="none" stroke="#2A7D56" stroke-width="2.2"/>
-              <polyline points="${ax},${ay + 12} ${ax + 12},${ay + 12} ${ax + 12},${ay}" fill="none" stroke="#2A7D56" stroke-width="2.2"/>
-              <polyline points="${ddx - 12},${ddy} ${ddx - 12},${ddy + 12} ${ddx},${ddy + 12}" fill="none" stroke="#2A7D56" stroke-width="2.2"/>
-            ` : `<text x="${bx + 14}" y="${by - 8}" font-size="12" font-weight="800" fill="#1E5D9B">${local.s1Angle}°</text>`}
-            <circle cx="${ax}" cy="${ay}" r="5" fill="#FFFDF7" stroke="#1A2B45" stroke-width="2.2"/>
-            <circle cx="${ddx}" cy="${ddy}" r="5" fill="#FFFDF7" stroke="#1A2B45" stroke-width="2.2"/>
-            <circle cx="${bx}" cy="${by}" r="5" fill="#FFFDF7" stroke="#1A2B45" stroke-width="2.2"/>
-            <circle cx="${cx}" cy="${cy}" r="5" fill="#FFFDF7" stroke="#1A2B45" stroke-width="2.2"/>
+              <polyline points="${bx},${by - 12} ${bx + 12},${by - 12} ${bx + 12},${by}" fill="none" stroke="#27966D" stroke-width="2.2"/>
+              <polyline points="${cx - 12},${cy} ${cx - 12},${cy - 12} ${cx},${cy - 12}" fill="none" stroke="#27966D" stroke-width="2.2"/>
+              <polyline points="${ax},${ay + 12} ${ax + 12},${ay + 12} ${ax + 12},${ay}" fill="none" stroke="#27966D" stroke-width="2.2"/>
+              <polyline points="${ddx - 12},${ddy} ${ddx - 12},${ddy + 12} ${ddx},${ddy + 12}" fill="none" stroke="#27966D" stroke-width="2.2"/>
+            ` : `<text x="${bx + 14}" y="${by - 8}" font-size="12" font-weight="800" fill="#5996C9">${local.s1Angle}°</text>`}
+            <circle cx="${ax}" cy="${ay}" r="5" fill="#FAF1DD" stroke="#26374E" stroke-width="2.2"/>
+            <circle cx="${ddx}" cy="${ddy}" r="5" fill="#FAF1DD" stroke="#26374E" stroke-width="2.2"/>
+            <circle cx="${bx}" cy="${by}" r="5" fill="#FAF1DD" stroke="#26374E" stroke-width="2.2"/>
+            <circle cx="${cx}" cy="${cy}" r="5" fill="#FAF1DD" stroke="#26374E" stroke-width="2.2"/>
           </svg>
           <div class="duo-angle-pills">
             <button class="duo-angle-btn ${local.s1Angle === 55 ? 'is-active' : ''}" data-s1ang="55" type="button">左斜 55°</button>
@@ -1036,11 +1036,11 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
             <div class="duo-stab-box">
               <div class="duo-geo-label">电动伸缩门(平行四边形)</div>
               <svg viewBox="0 0 156 90" width="142" height="82" aria-label="电动伸缩门格架">
-                <line x1="12" y1="78" x2="144" y2="78" stroke="#D5C5A6" stroke-width="2"/>
-                <line id="s3-post-l" x1="${gx0.toFixed(1)}" y1="20" x2="${gx0.toFixed(1)}" y2="78" stroke="#1A2B45" stroke-width="4" stroke-linecap="round"/>
-                <line id="s3-post-r" x1="${(gx0 + gateW).toFixed(1)}" y1="20" x2="${(gx0 + gateW).toFixed(1)}" y2="78" stroke="#1A2B45" stroke-width="4" stroke-linecap="round"/>
+                <line x1="12" y1="78" x2="144" y2="78" stroke="#E5B477" stroke-width="2"/>
+                <line id="s3-post-l" x1="${gx0.toFixed(1)}" y1="20" x2="${gx0.toFixed(1)}" y2="78" stroke="#26374E" stroke-width="4" stroke-linecap="round"/>
+                <line id="s3-post-r" x1="${(gx0 + gateW).toFixed(1)}" y1="20" x2="${(gx0 + gateW).toFixed(1)}" y2="78" stroke="#26374E" stroke-width="4" stroke-linecap="round"/>
                 ${gateLines}
-                <text id="s3-gate-hint" x="78" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="#1E5D9B" opacity="${local.s3Toggled ? 1 : 0}" style="transition:opacity 0.25s ease;">→ 缓慢向中间收拢 ←</text>
+                <text id="s3-gate-hint" x="78" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="#5996C9" opacity="${local.s3Toggled ? 1 : 0}" style="transition:opacity 0.25s ease;">→ 缓慢向中间收拢 ←</text>
               </svg>
               <span id="s3-gate-tag" class="duo-stab-tag ${local.s3Toggled ? 'is-good' : 'is-idle'}">${local.s3Toggled ? '灵活折叠伸缩 ✓' : '待机中'}</span>
             </div>
@@ -1048,7 +1048,7 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
             <div class="duo-stab-box">
               <div class="duo-geo-label">高压铁塔架(三角形)</div>
               <svg viewBox="0 0 156 90" width="142" height="82" aria-label="三角形稳固支架与大风测试">
-                <line x1="12" y1="78" x2="144" y2="78" stroke="#D5C5A6" stroke-width="2"/>
+                <line x1="12" y1="78" x2="144" y2="78" stroke="#E5B477" stroke-width="2"/>
                 <!-- Continuous animated wind gusts blowing from left against the tower -->
                 <g id="s3-wind-layer" class="duo-wind-layer ${local.s3Toggled ? 'is-blowing' : ''}">
                   <g class="duo-wind-gust g1">
@@ -1066,11 +1066,11 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
                   </g>
                 </g>
                 <!-- Rock-solid Triangle Tower (never moves a single pixel!) -->
-                <polygon points="44,76 126,76 85,20" fill="rgba(42,125,86,0.12)" stroke="#2A7D56" stroke-width="3" stroke-linejoin="round"/>
-                <line x1="64.5" y1="48" x2="105.5" y2="48" stroke="#2A7D56" stroke-width="2.2"/>
-                <line x1="64.5" y1="48" x2="85" y2="76" stroke="#2A7D56" stroke-width="2.2"/>
-                <line x1="105.5" y1="48" x2="85" y2="76" stroke="#2A7D56" stroke-width="2.2"/>
-                <text id="s3-tower-hint" x="78" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="#2A7D56" opacity="${local.s3Toggled ? 1 : 0}" style="transition:opacity 0.25s ease;">大风吹过 · 纹丝不动</text>
+                <polygon points="44,76 126,76 85,20" fill="rgba(42,125,86,0.12)" stroke="#27966D" stroke-width="3" stroke-linejoin="round"/>
+                <line x1="64.5" y1="48" x2="105.5" y2="48" stroke="#27966D" stroke-width="2.2"/>
+                <line x1="64.5" y1="48" x2="85" y2="76" stroke="#27966D" stroke-width="2.2"/>
+                <line x1="105.5" y1="48" x2="85" y2="76" stroke="#27966D" stroke-width="2.2"/>
+                <text id="s3-tower-hint" x="78" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="#27966D" opacity="${local.s3Toggled ? 1 : 0}" style="transition:opacity 0.25s ease;">大风吹过 · 纹丝不动</text>
               </svg>
               <span id="s3-tower-tag" class="duo-stab-tag ${local.s3Toggled ? 'is-good' : 'is-idle'}">${local.s3Toggled ? '怎么吹都不动(稳定性)' : '待机中'}</span>
             </div>
@@ -1658,13 +1658,13 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
             <ellipse cx="165" cy="59" rx="154" ry="51" fill="rgba(255,252,246,0.6)" stroke="#B8A689" stroke-width="1.3" stroke-dasharray="4 3"/>
             <text x="165" y="20" text-anchor="middle" font-size="11" font-weight="800" fill="#7D6A4E">四边形</text>
             <ellipse cx="114" cy="65" rx="88" ry="36" fill="rgba(30,93,155,0.08)" stroke="#7EA5CC" stroke-width="1.4"/>
-            <text x="114" y="41" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1E5D9B">平行四边形</text>
+            <text x="114" y="41" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5996C9">平行四边形</text>
             <ellipse cx="114" cy="72" rx="60" ry="24" fill="rgba(196,139,40,0.10)" stroke="#C49A4B" stroke-width="1.3"/>
-            <text x="114" y="60" text-anchor="middle" font-size="10" font-weight="800" fill="#8D5B14">长方形</text>
+            <text x="114" y="60" text-anchor="middle" font-size="10" font-weight="800" fill="#91613F">长方形</text>
             <ellipse cx="114" cy="80" rx="34" ry="13" fill="rgba(42,125,86,0.12)" stroke="#4F9A76" stroke-width="1.3"/>
             <text x="114" y="84" text-anchor="middle" font-size="10" font-weight="800" fill="#1C6442">正方形</text>
             <ellipse cx="262" cy="65" rx="40" ry="24" fill="rgba(196,139,40,0.08)" stroke="#C49A4B" stroke-width="1.3"/>
-            <text x="262" y="69" text-anchor="middle" font-size="11" font-weight="800" fill="#8D5B14">梯形</text>
+            <text x="262" y="69" text-anchor="middle" font-size="11" font-weight="800" fill="#91613F">梯形</text>
           </svg>
         </div>
 
@@ -1760,7 +1760,7 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
       <svg class="duo-svg-board" viewBox="0 0 300 166" aria-label="激光切割画板">
         <rect x="6" y="6" width="288" height="154" rx="12" fill="#FAF6EC" stroke="#E2D6BE" stroke-width="1.2"/>
         ${splitOverlay}
-        <polygon points="${pStr}" fill="${splitOverlay ? 'none' : '#EEF5FC'}" stroke="#1E3F6B" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="${pStr}" fill="${splitOverlay ? 'none' : '#EEF5FC'}" stroke="#26374E" stroke-width="2.5" stroke-linejoin="round"/>
         ${laserLine}
         ${dots}
       </svg>
@@ -1913,7 +1913,7 @@ export function mountUnit2Lesson3Sibian(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 30 : 20;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=225');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=226');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">

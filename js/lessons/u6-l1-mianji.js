@@ -1,9 +1,9 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
-import { keypad } from '../keypad.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
+import { keypad } from '../keypad.js?v=226';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -14,8 +14,8 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=225';
-import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=225';
+} from '../lesson-kit.js?v=226';
+import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=226';
 
 const TOTAL_STEPS = 10;
 const SCHEMA_VER = 3;
@@ -325,7 +325,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
     const demeterBubbleHtml = locked ? `
       <div class="mj-demeter-bubble" role="status">
-        <img src="./assets/processed/god_06_demeter.webp?v=225" alt="德墨忒尔" class="mj-god-mini"/>
+        <img src="./assets/processed/god_06_demeter.webp?v=226" alt="德墨忒尔" class="mj-god-mini"/>
         <div class="mj-demeter-bubble-text">
           <strong style="color:#8C5B12;">德墨忒尔：</strong>物体表面或封闭平面图形的大小，就是它的<strong>面积</strong>！
         </div>
@@ -361,8 +361,8 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
             <svg class="cr-svg" viewBox="${locked ? '0 22 320 180' : '0 0 320 206'}" role="img" aria-label="美术课盖印章画布">
               <!-- Blank white drawing paper below -->
               <rect x="20" y="96" width="280" height="102" rx="10" fill="#FFFFFF" stroke="#DDD1B8" stroke-width="1.6"/>
-              <text x="96" y="191.5" text-anchor="middle" font-size="9" font-weight="700" fill="#172B46">甲印迹</text>
-              <text x="220" y="191.5" text-anchor="middle" font-size="9" font-weight="700" fill="#172B46">乙印迹</text>
+              <text x="96" y="191.5" text-anchor="middle" font-size="9" font-weight="700" fill="#26374E">甲印迹</text>
+              <text x="220" y="191.5" text-anchor="middle" font-size="9" font-weight="700" fill="#26374E">乙印迹</text>
 
               <!-- Exact proportional stamped shapes: 甲 solid circle d=56 (r=28), 乙 solid square 76x76 -->
               ${local.s0StampedA ? `
@@ -577,44 +577,44 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
                 <!-- Draggable full Blue Paper 乙 (5×3 = 120×72) -->
                 <text x="${BX0 + BW / 2}" y="160" text-anchor="middle" font-size="12.5" font-weight="900" fill="#1E4E8C">乙（蓝色彩纸）</text>
                 <g id="s1-drag-blue" style="cursor:grab;touch-action:none;">
-                  <rect class="mj-breathe-blue" x="${BX0}" y="${BY0}" width="${BW}" height="${BH}" rx="2" fill="rgba(59,130,246,0.88)" stroke="#1D4ED8" stroke-width="2"/>
+                  <rect class="mj-breathe-blue" x="${BX0}" y="${BY0}" width="${BW}" height="${BH}" rx="2" fill="rgba(59,130,246,0.88)" stroke="#5996C9" stroke-width="2"/>
                   <text x="${BX0 + BW / 2}" y="${BY0 + BH / 2 + 4}" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF" pointer-events="none">按住拖动</text>
                 </g>
               ` : ''}
 
               ${p >= 1 ? `
                 <!-- Main overlapping Blue 4×3 section (fixed at bottom-left of gold) -->
-                <rect x="${GX}" y="${GY + U}" width="${GW}" height="${3 * U}" fill="rgba(59,130,246,0.86)" stroke="#1D4ED8" stroke-width="1.6"/>
+                <rect x="${GX}" y="${GY + U}" width="${GW}" height="${3 * U}" fill="rgba(59,130,246,0.86)" stroke="#5996C9" stroke-width="1.6"/>
               ` : ''}
 
               ${p === 1 ? `
                 <!-- Protruding Blue 1×3 strip: press & hold 0.5s to auto-cut! -->
                 <g id="s1-hold-strip" style="cursor:pointer;touch-action:none;">
-                  <rect class="mj-breathe-blue" x="${GX + GW}" y="${GY + U}" width="${U}" height="${3 * U}" fill="rgba(59,130,246,0.92)" stroke="#1D4ED8" stroke-width="2"/>
+                  <rect class="mj-breathe-blue" x="${GX + GW}" y="${GY + U}" width="${U}" height="${3 * U}" fill="rgba(59,130,246,0.92)" stroke="#5996C9" stroke-width="2"/>
                   <!-- Extra generous hit pad -->
                   <rect x="${GX + GW - 8}" y="${GY + U - 8}" width="${U + 22}" height="${3 * U + 16}" fill="transparent"/>
                 </g>
                 <!-- Dashed cut boundary line + live hold progress line -->
-                <line x1="${GX + GW}" y1="${GY + U - 4}" x2="${GX + GW}" y2="${GY + GH + 4}" stroke="#E04638" stroke-width="2.2" stroke-dasharray="4 3" pointer-events="none"/>
+                <line x1="${GX + GW}" y1="${GY + U - 4}" x2="${GX + GW}" y2="${GY + GH + 4}" stroke="#E46B4D" stroke-width="2.2" stroke-dasharray="4 3" pointer-events="none"/>
                 <line id="s1-cut-prog" x1="${GX + GW}" y1="${GY + U}" x2="${GX + GW}" y2="${GY + U}" stroke="#FDE047" stroke-width="3.6" stroke-linecap="round" pointer-events="none"/>
               ` : ''}
 
               ${p === 2 ? `
                 <!-- Subtle dashed target zone on uncovered top of Gold (4×1) -->
-                <rect x="${GX}" y="${GY}" width="${GW}" height="${U}" fill="rgba(255,255,255,0.22)" stroke="#1D4ED8" stroke-width="1.8" stroke-dasharray="5 3.5" pointer-events="none"/>
+                <rect x="${GX}" y="${GY}" width="${GW}" height="${U}" fill="rgba(255,255,255,0.22)" stroke="#5996C9" stroke-width="1.8" stroke-dasharray="5 3.5" pointer-events="none"/>
                 <!-- Detached 1×3 strip ready to drag (auto-rotates 90° to 3×1 on drag!) -->
                 <g id="s1-drag-strip" style="cursor:grab;touch-action:none;">
-                  <rect id="s1-strip-rect" class="mj-breathe-blue" x="${GX + GW + 16}" y="${GY + U}" width="${U}" height="${3 * U}" rx="2" fill="rgba(59,130,246,0.92)" stroke="#1D4ED8" stroke-width="2"/>
+                  <rect id="s1-strip-rect" class="mj-breathe-blue" x="${GX + GW + 16}" y="${GY + U}" width="${U}" height="${3 * U}" rx="2" fill="rgba(59,130,246,0.92)" stroke="#5996C9" stroke-width="2"/>
                   <rect id="s1-strip-hit" x="${GX + GW + 4}" y="${GY + U - 10}" width="${U + 24}" height="${3 * U + 20}" fill="transparent"/>
                 </g>
               ` : ''}
 
               ${p >= 3 ? `
                 <!-- Snapped 3×1 rotated blue strip on top-left of Gold, leaving exact 1×1 Gold uncovered! -->
-                <rect x="${GX}" y="${GY}" width="${3 * U}" height="${U}" fill="rgba(59,130,246,0.88)" stroke="#1D4ED8" stroke-width="1.6"/>
+                <rect x="${GX}" y="${GY}" width="${3 * U}" height="${U}" fill="rgba(59,130,246,0.88)" stroke="#5996C9" stroke-width="1.6"/>
                 ${locked ? `
                   <rect x="${GX + 3 * U}" y="${GY}" width="${U}" height="${U}" fill="rgba(254,240,138,0.55)" stroke="#C93B2B" stroke-width="2.4"/>
-                  <text x="${GX + 3.5 * U + 24}" y="${GY + 15}" font-size="11.5" font-weight="900" fill="#B94133">← 甲多出这一块</text>
+                  <text x="${GX + 3.5 * U + 24}" y="${GY + 15}" font-size="11.5" font-weight="900" fill="#E46B4D">← 甲多出这一块</text>
                 ` : ''}
               ` : ''}
             </svg>
@@ -1080,7 +1080,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
               <!-- 6 Full spaceship cells (clickable only to show helpful reminder toast) -->
               ${FULLS.map(([c, r]) => `
-                <rect data-s3-full="1" x="${gx(c)}" y="${gy(r)}" width="${U}" height="${U}" fill="#3B82F6" stroke="#1E40AF" stroke-width="1.2" style="cursor:${!allPaired && !locked ? 'pointer' : 'default'};"/>
+                <rect data-s3-full="1" x="${gx(c)}" y="${gy(r)}" width="${U}" height="${U}" fill="#5996C9" stroke="#5996C9" stroke-width="1.2" style="cursor:${!allPaired && !locked ? 'pointer' : 'default'};"/>
               `).join('')}
 
               <!-- 4 Exact half-cells (unpaired halves pulse clearly in golden-amber with ½ tag so child immediately spots all 4!) -->
@@ -1093,8 +1093,8 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
                     <rect x="${gx(h.c) - 4}" y="${gy(h.r) - 4}" width="${U + 8}" height="${U + 8}" fill="transparent"/>
                     <polygon points="${h.pts}"
                       class="${canTap && !isSel ? 'mj-breathe-half' : ''}"
-                      fill="${isSel ? '#F59E0B' : (isPaired ? '#60A5FA' : '#2563EB')}"
-                      stroke="${isSel ? '#FFFBEB' : (canTap ? '#FBBF24' : '#1D4ED8')}"
+                      fill="${isSel ? '#F1BD49' : (isPaired ? '#5996C9' : '#5996C9')}"
+                      stroke="${isSel ? '#FFFBEB' : (canTap ? '#FBBF24' : '#5996C9')}"
                       stroke-width="${isSel ? 2.6 : (canTap ? 2.3 : 1.4)}"
                       ${canTap && !isSel ? 'stroke-dasharray="4 2.5"' : ''}/>
                     ${isPaired
@@ -1109,8 +1109,8 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
                 fill="none" stroke="#1E3A8A" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>
 
               <!-- Compact adjacent pairing showcase box (shows assembled copies without modifying original!) -->
-              <rect x="190" y="22" width="108" height="136" rx="10" fill="#FFFDF8" stroke="#E2D5BC" stroke-width="1.4"/>
-              <text x="244" y="40" text-anchor="middle" font-size="11.5" font-weight="900" fill="#172B46">半格拼整格</text>
+              <rect x="190" y="22" width="108" height="136" rx="10" fill="#FAF1DD" stroke="#E2D5BC" stroke-width="1.4"/>
+              <text x="244" y="40" text-anchor="middle" font-size="11.5" font-weight="900" fill="#26374E">半格拼整格</text>
               <text x="244" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748B">已拼 ${local.s3Pairs.length}/2 组</text>
 
               ${[0, 1].map((idx) => {
@@ -1119,14 +1119,14 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
                 const done = idx < local.s3Pairs.length;
                 return done ? `
                   <g class="mj-pop-in">
-                    <polygon points="${sx},${sy} ${sx + U},${sy} ${sx},${sy + U}" fill="#3B82F6" stroke="#1E40AF" stroke-width="1.2"/>
-                    <polygon points="${sx + U},${sy} ${sx + U},${sy + U} ${sx},${sy + U}" fill="#60A5FA" stroke="#1E40AF" stroke-width="1.2"/>
+                    <polygon points="${sx},${sy} ${sx + U},${sy} ${sx},${sy + U}" fill="#5996C9" stroke="#5996C9" stroke-width="1.2"/>
+                    <polygon points="${sx + U},${sy} ${sx + U},${sy + U} ${sx},${sy + U}" fill="#5996C9" stroke="#5996C9" stroke-width="1.2"/>
                     <line x1="${sx + U}" y1="${sy}" x2="${sx}" y2="${sy + U}" stroke="#FFFFFF" stroke-width="1.2" stroke-dasharray="3 2"/>
                     <rect x="${sx}" y="${sy}" width="${U}" height="${U}" fill="none" stroke="#1E3A8A" stroke-width="1.8"/>
-                    <text x="${sx + U + 8}" y="${sy + 21}" font-size="11" font-weight="900" fill="#237A4B">1格</text>
+                    <text x="${sx + U + 8}" y="${sy + 21}" font-size="11" font-weight="900" fill="#27966D">1格</text>
                   </g>
                 ` : `
-                  <rect x="${sx}" y="${sy}" width="${U}" height="${U}" rx="3" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 3"/>
+                  <rect x="${sx}" y="${sy}" width="${U}" height="${U}" rx="3" fill="#FAF1DD" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 3"/>
                 `;
               }).join('')}
             </svg>
@@ -1263,14 +1263,14 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
                 <line x1="86" y1="42" x2="86" y2="76"/>
               </g>
 
-              <!-- Right blue shape (uniform #5496BE): stationary middle 2 full cells + right half-cell -->
-              <path d="M192 42 H294 L260 76 H192 Z" fill="#5496BE" stroke="#377CA6" stroke-width="1.5" stroke-linejoin="round"/>
+              <!-- Right blue shape (uniform #5996C9): stationary middle 2 full cells + right half-cell -->
+              <path d="M192 42 H294 L260 76 H192 Z" fill="#5996C9" stroke="#5996C9" stroke-width="1.5" stroke-linejoin="round"/>
               <!-- Blue middle full-cell highlight overlays -->
               <rect id="k1-b0" x="192.8" y="42.8" width="32.4" height="32.4" fill="rgba(220,242,255,0.34)" opacity="0"/>
               <rect id="k1-b1" x="226.8" y="42.8" width="32.4" height="32.4" fill="rgba(220,242,255,0.34)" opacity="0"/>
 
               <!-- Seamless seam cover at x=192 before triangle detaches, so parallelogram starts as 1 solid shape -->
-              <line id="k1-para-seam" x1="192" y1="43" x2="192" y2="75" stroke="#5496BE" stroke-width="2.4" opacity="${alreadyDone ? 0 : 1}"/>
+              <line id="k1-para-seam" x1="192" y1="43" x2="192" y2="75" stroke="#5996C9" stroke-width="2.4" opacity="${alreadyDone ? 0 : 1}"/>
 
               <!-- Clean internal grid lines for blue shape -->
               <g id="k1-blue-grid" opacity="${alreadyDone ? 1 : 0}" stroke="#D6ECF7" stroke-width="1.5">
@@ -1281,19 +1281,19 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
               <!-- Left blue half-cell triangle: lifts smoothly over middle cells and translates dx: 0 -> +102px into 3rd square -->
               <g id="k1-tri-move" transform="translate(${alreadyDone ? 102 : 0},0)">
-                <polygon points="192,42 192,76 158,76" fill="#5496BE" stroke="#377CA6" stroke-width="1.4" stroke-linejoin="round"/>
+                <polygon points="192,42 192,76 158,76" fill="#5996C9" stroke="#5996C9" stroke-width="1.4" stroke-linejoin="round"/>
               </g>
 
               <!-- Crisp assembled outer frame + preserved white diagonal inside 3rd cell -->
               <g id="k1-assembled" opacity="${alreadyDone ? 1 : 0}">
-                <rect x="192" y="42" width="102" height="34" fill="none" stroke="#377CA6" stroke-width="1.6"/>
+                <rect x="192" y="42" width="102" height="34" fill="none" stroke="#5996C9" stroke-width="1.6"/>
                 <line x1="260" y1="76" x2="294" y2="42" stroke="#DCECF7" stroke-width="1.6"/>
               </g>
 
               <!-- Bottom comparison captions -->
-              <text id="k1-lbl-left" x="69" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="${alreadyDone ? 1 : 0}">3个整格</text>
-              <text id="k1-lbl-right-init" x="226" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="0">2个整格＋2个半格</text>
-              <text id="k1-lbl-right-done" x="243" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="${alreadyDone ? 1 : 0}">3个整格</text>
+              <text id="k1-lbl-left" x="69" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="#26374E" opacity="${alreadyDone ? 1 : 0}">3个整格</text>
+              <text id="k1-lbl-right-init" x="226" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="#26374E" opacity="0">2个整格＋2个半格</text>
+              <text id="k1-lbl-right-done" x="243" y="102" text-anchor="middle" font-size="12.5" font-weight="800" fill="#26374E" opacity="${alreadyDone ? 1 : 0}">3个整格</text>
             </svg>
           </div>
         </div>
@@ -1434,18 +1434,18 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
             <button id="k2-replay" type="button" style="position:absolute;top:7px;right:8px;z-index:4;background:rgba(255,253,248,0.92);border:1px solid #DECFA8;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;color:#6D5420;cursor:pointer;">↺ 重播</button>
             <svg class="cr-svg" viewBox="0 0 320 134" role="img" aria-label="正方形沿对角线剪开重拼成大三角形演示">
               <!-- Left original square (x=24..98, y=20..94, S=74) always kept on left -->
-              <rect x="24" y="20" width="74" height="74" fill="#D6AD55" stroke="#B88F38" stroke-width="1.5"/>
-              <path d="M24 20 L24 94 H98 Z" fill="#D6AD55" stroke="#B88F38" stroke-width="1.4" stroke-linejoin="round"/>
+              <rect x="24" y="20" width="74" height="74" fill="#F1BD49" stroke="#F1BD49" stroke-width="1.5"/>
+              <path d="M24 20 L24 94 H98 Z" fill="#F1BD49" stroke="#F1BD49" stroke-width="1.4" stroke-linejoin="round"/>
               <path id="k2-orig-blue" d="M24 20 H98 V94 Z" fill="#5293C2" stroke="#377B9F" stroke-width="1.4" stroke-linejoin="round" opacity="${alreadyDone ? 1 : 0}"/>
               <line id="k2-orig-cut" x1="24" y1="20" x2="${alreadyDone ? 98 : 24}" y2="${alreadyDone ? 94 : 20}" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="4 3" opacity="${alreadyDone ? 1 : 0}"/>
-              <text x="61" y="116" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46">原图</text>
+              <text x="61" y="116" text-anchor="middle" font-size="12.5" font-weight="800" fill="#26374E">原图</text>
 
               <!-- Middle transition arrow -->
               <path id="k2-arrow" d="M111 57 H132 M125 51 L132 57 L125 63" stroke="#9F8B67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="${alreadyDone ? 1 : 0}"/>
 
               <!-- Copied gold triangle: pure rigid translation dx: 0 -> +198px -> (222,20),(222,94),(296,94) -->
               <g id="k2-copy-gold" transform="translate(${alreadyDone ? 198 : 0},0)" opacity="${alreadyDone ? 1 : 0}">
-                <path d="M24 20 L24 94 H98 Z" fill="#D6AD55" stroke="#B88F38" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M24 20 L24 94 H98 Z" fill="#F1BD49" stroke="#F1BD49" stroke-width="1.5" stroke-linejoin="round"/>
               </g>
 
               <!-- Copied blue triangle: rigid rotation +90° around (98,20) + translate(+124,+74) -> exact (222,20),(222,94),(148,94) -->
@@ -1455,7 +1455,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
 
               <!-- Crisp center seam + final caption -->
               <line id="k2-seam" x1="222" y1="20" x2="222" y2="94" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 3" opacity="${alreadyDone ? 1 : 0}"/>
-              <text id="k2-lbl-new" x="222" y="116" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="${alreadyDone ? 1 : 0}">重新拼成的图形</text>
+              <text id="k2-lbl-new" x="222" y="116" text-anchor="middle" font-size="12.5" font-weight="800" fill="#26374E" opacity="${alreadyDone ? 1 : 0}">重新拼成的图形</text>
             </svg>
           </div>
         </div>
@@ -1591,7 +1591,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
             <svg class="cr-svg" viewBox="0 0 320 148" role="img" aria-label="不同大小方格重叠对比与统一方格演示">
               <!-- Left gold square (4u × 4u = 104×104, u=26: x=34..138, y=14..118); centers to x=108 during overlap -->
               <g id="k3-gold-sq" transform="translate(0,0)">
-                <rect x="34" y="14" width="104" height="104" fill="#D6AD55" stroke="#BA9038" stroke-width="1.6"/>
+                <rect x="34" y="14" width="104" height="104" fill="#F1BD49" stroke="#BA9038" stroke-width="1.6"/>
                 <!-- Initial 2×2 big-grid lines (always visible) -->
                 <path d="M86 14 V118 M34 66 H138" stroke="#FFF0CE" stroke-width="1.5"/>
                 <!-- Subdivided 4×4 fine-grid lines (emerge when unifying cell size!) -->
@@ -1605,9 +1605,9 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
               </g>
 
               <!-- Captions for each phase -->
-              <text id="k3-lbl-g-init" x="86" y="138" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="0">4个大方格</text>
-              <text id="k3-lbl-g-done" x="86" y="138" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="${alreadyDone ? 1 : 0}">16个小方格</text>
-              <text id="k3-lbl-b" x="237" y="138" text-anchor="middle" font-size="12.5" font-weight="800" fill="#172B46" opacity="${alreadyDone ? 1 : 0}">9个小方格</text>
+              <text id="k3-lbl-g-init" x="86" y="138" text-anchor="middle" font-size="12.5" font-weight="800" fill="#26374E" opacity="0">4个大方格</text>
+              <text id="k3-lbl-g-done" x="86" y="138" text-anchor="middle" font-size="12.5" font-weight="800" fill="#26374E" opacity="${alreadyDone ? 1 : 0}">16个小方格</text>
+              <text id="k3-lbl-b" x="237" y="138" text-anchor="middle" font-size="12.5" font-weight="800" fill="#26374E" opacity="${alreadyDone ? 1 : 0}">9个小方格</text>
               <text id="k3-lbl-overlap" x="160" y="138" text-anchor="middle" font-size="12" font-weight="800" fill="#8C5B12" opacity="0">方格更多的蓝色图形，面积反而更小</text>
             </svg>
           </div>
@@ -2048,14 +2048,14 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
               <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
                 <polygon points="18,5 5,17 31,17" fill="#D97706"/>
                 <rect x="9" y="17" width="18" height="14" fill="#F5B841"/>
-                <rect x="15.5" y="22" width="5" height="9" fill="#92400E"/>
+                <rect x="15.5" y="22" width="5" height="9" fill="#91613F"/>
               </svg>
               <span>小房子</span>
             </div>
             <div class="mj-insp-item">
               <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
-                <polygon points="6,18 13,11 13,25" fill="#2563EB"/>
-                <ellipse cx="22" cy="18" rx="10" ry="7.5" fill="#3B82F6"/>
+                <polygon points="6,18 13,11 13,25" fill="#5996C9"/>
+                <ellipse cx="22" cy="18" rx="10" ry="7.5" fill="#5996C9"/>
                 <circle cx="27" cy="16.5" r="1.4" fill="#FFFFFF"/>
               </svg>
               <span>小鱼</span>
@@ -2066,7 +2066,7 @@ export function mountUnit6Lesson1Mianji(container, { state, onBack, onComplete, 
                 <polygon points="12,18 7,25 12,24" fill="#E8645B"/>
                 <polygon points="24,18 29,25 24,24" fill="#E8645B"/>
                 <circle cx="18" cy="14" r="2.6" fill="#E0F2FE"/>
-                <polygon points="15,24 21,24 18,31" fill="#F59E0B"/>
+                <polygon points="15,24 21,24 18,31" fill="#F1BD49"/>
               </svg>
               <span>火箭</span>
             </div>

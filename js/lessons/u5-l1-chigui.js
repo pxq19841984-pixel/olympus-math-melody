@@ -2,8 +2,8 @@
 // Redesigned per final curriculum plan:
 // 认识真实的尺规 → 亲手画直线、圆弧和圆 → 改变圆规开口观察变化 → 理解尺规作图规律 → 独立创作几何图案
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -12,7 +12,7 @@ import {
   hasArcCoveringSpan,
   hasLineThrough,
   intervalCoverage
-} from '../compass-ruler.js?v=225';
+} from '../compass-ruler.js?v=226';
 import {
   renderLessonShell,
   renderFooterBar,
@@ -20,7 +20,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=225';
+} from '../lesson-kit.js?v=226';
 
 const TOTAL_STEPS = 8;
 
@@ -98,26 +98,26 @@ function renderCreativeIdeasSVG() {
     <div class="cr-ideas-grid">
       <div class="cr-idea-card">
         <svg viewBox="0 0 90 90" width="100%" height="auto" aria-label="参考图案：小人">
-          <circle cx="45" cy="23" r="13" fill="none" stroke="#B68A35" stroke-width="2.4"/>
-          <line x1="45" y1="36" x2="45" y2="62" stroke="#2C5E8A" stroke-width="2.4" stroke-linecap="round"/>
-          <line x1="45" y1="43" x2="25" y2="51" stroke="#2C5E8A" stroke-width="2.4" stroke-linecap="round"/>
-          <line x1="45" y1="43" x2="65" y2="51" stroke="#2C5E8A" stroke-width="2.4" stroke-linecap="round"/>
-          <line x1="45" y1="62" x2="31" y2="81" stroke="#2C5E8A" stroke-width="2.4" stroke-linecap="round"/>
-          <line x1="45" y1="62" x2="59" y2="81" stroke="#2C5E8A" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="45" cy="23" r="13" fill="none" stroke="#F1BD49" stroke-width="2.4"/>
+          <line x1="45" y1="36" x2="45" y2="62" stroke="#5996C9" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="45" y1="43" x2="25" y2="51" stroke="#5996C9" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="45" y1="43" x2="65" y2="51" stroke="#5996C9" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="45" y1="62" x2="31" y2="81" stroke="#5996C9" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="45" y1="62" x2="59" y2="81" stroke="#5996C9" stroke-width="2.4" stroke-linecap="round"/>
         </svg>
       </div>
       <div class="cr-idea-card">
         <svg viewBox="0 0 90 90" width="100%" height="auto" aria-label="参考图案：圆内菱形">
-          <circle cx="45" cy="45" r="32" fill="none" stroke="#B68A35" stroke-width="2.4"/>
-          <polygon points="45,13 77,45 45,77 13,45" fill="none" stroke="#2C5E8A" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="45" cy="45" r="32" fill="none" stroke="#F1BD49" stroke-width="2.4"/>
+          <polygon points="45,13 77,45 45,77 13,45" fill="none" stroke="#5996C9" stroke-width="2.4" stroke-linejoin="round"/>
         </svg>
       </div>
       <div class="cr-idea-card">
         <svg viewBox="0 0 90 90" width="100%" height="auto" aria-label="参考图案：同心圆十字">
-          <circle cx="45" cy="45" r="32" fill="none" stroke="#B68A35" stroke-width="2.4"/>
-          <circle cx="45" cy="45" r="19" fill="none" stroke="#B68A35" stroke-width="2.4"/>
-          <line x1="45" y1="13" x2="45" y2="77" stroke="#2C5E8A" stroke-width="2.4" stroke-linecap="round"/>
-          <line x1="13" y1="45" x2="77" y2="45" stroke="#2C5E8A" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="45" cy="45" r="32" fill="none" stroke="#F1BD49" stroke-width="2.4"/>
+          <circle cx="45" cy="45" r="19" fill="none" stroke="#F1BD49" stroke-width="2.4"/>
+          <line x1="45" y1="13" x2="45" y2="77" stroke="#5996C9" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="13" y1="45" x2="77" y2="45" stroke="#5996C9" stroke-width="2.4" stroke-linecap="round"/>
         </svg>
       </div>
     </div>

@@ -2,9 +2,9 @@
 // 三步复习架构：① 梳理图谱（单元知识总图 · 导航/外卖三层叠圈 · 快递防滚分拣）→ ② 综合应用（基站三角定位 · 外卖商圈网格 · 菜园篱笆与手机支架 · 扫地机器人画等腰）→ ③ 雅典娜压轴推理（红绿灯地磁线圈三连猜 · 3D 游戏建模拆解与数图）
 // 100% 覆盖 2027 春北师大版四下教材 p.24–25 全部整理与复习题目，融入日常生活背后的隐藏数学逻辑
 
-import { audio } from '../audio.js?v=225';
-import { createLessonSession } from '../lesson-session.js?v=225';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=225';
+import { audio } from '../audio.js?v=226';
+import { createLessonSession } from '../lesson-session.js?v=226';
+import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=226';
 
 const TOTAL_STEPS = 9;
 
@@ -113,9 +113,9 @@ function renderSolidSVG(kind) {
   if (kind === 'cube') {
     return `
       <svg viewBox="0 0 90 66" width="76" height="56" aria-hidden="true">
-        <rect x="20" y="22" width="32" height="32" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2"/>
-        <polygon points="20,22 34,12 66,12 52,22" fill="#DCEAF9" stroke="#1E3F6B" stroke-width="2" stroke-linejoin="round"/>
-        <polygon points="52,22 66,12 66,44 52,54" fill="#C7DDF5" stroke="#1E3F6B" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="20" y="22" width="32" height="32" fill="#EEF5FC" stroke="#26374E" stroke-width="2"/>
+        <polygon points="20,22 34,12 66,12 52,22" fill="#DCEAF9" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="52,22 66,12 66,44 52,54" fill="#C7DDF5" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
         <line x1="34" y1="12" x2="34" y2="44" stroke="#6E89AA" stroke-width="1.4" stroke-dasharray="3 3"/>
         <line x1="20" y1="54" x2="34" y2="44" stroke="#6E89AA" stroke-width="1.4" stroke-dasharray="3 3"/>
         <line x1="34" y1="44" x2="66" y2="44" stroke="#6E89AA" stroke-width="1.4" stroke-dasharray="3 3"/>
@@ -124,9 +124,9 @@ function renderSolidSVG(kind) {
   if (kind === 'box') {
     return `
       <svg viewBox="0 0 90 66" width="76" height="56" aria-hidden="true">
-        <rect x="14" y="24" width="44" height="28" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2"/>
-        <polygon points="14,24 28,14 72,14 58,24" fill="#DCEAF9" stroke="#1E3F6B" stroke-width="2" stroke-linejoin="round"/>
-        <polygon points="58,24 72,14 72,42 58,52" fill="#C7DDF5" stroke="#1E3F6B" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="14" y="24" width="44" height="28" fill="#EEF5FC" stroke="#26374E" stroke-width="2"/>
+        <polygon points="14,24 28,14 72,14 58,24" fill="#DCEAF9" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="58,24 72,14 72,42 58,52" fill="#C7DDF5" stroke="#26374E" stroke-width="2" stroke-linejoin="round"/>
         <line x1="28" y1="14" x2="28" y2="42" stroke="#6E89AA" stroke-width="1.4" stroke-dasharray="3 3"/>
         <line x1="14" y1="52" x2="28" y2="42" stroke="#6E89AA" stroke-width="1.4" stroke-dasharray="3 3"/>
         <line x1="28" y1="42" x2="72" y2="42" stroke="#6E89AA" stroke-width="1.4" stroke-dasharray="3 3"/>
@@ -135,15 +135,15 @@ function renderSolidSVG(kind) {
   if (kind === 'cyl') {
     return `
       <svg viewBox="0 0 90 66" width="76" height="56" aria-hidden="true">
-        <path d="M26,18 V48 A19,7 0 0 0 64,48 V18 Z" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2"/>
-        <ellipse cx="45" cy="18" rx="19" ry="7" fill="#DCEAF9" stroke="#1E3F6B" stroke-width="2"/>
+        <path d="M26,18 V48 A19,7 0 0 0 64,48 V18 Z" fill="#EEF5FC" stroke="#26374E" stroke-width="2"/>
+        <ellipse cx="45" cy="18" rx="19" ry="7" fill="#DCEAF9" stroke="#26374E" stroke-width="2"/>
         <path d="M26,48 A19,7 0 0 1 64,48" fill="none" stroke="#6E89AA" stroke-width="1.4" stroke-dasharray="3 3"/>
       </svg>`;
   }
   return `
     <svg viewBox="0 0 90 66" width="76" height="56" aria-hidden="true">
-      <circle cx="45" cy="34" r="22" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2"/>
-      <ellipse cx="45" cy="34" rx="22" ry="7.5" fill="none" stroke="#1E3F6B" stroke-width="1.5" stroke-dasharray="3 2.5"/>
+      <circle cx="45" cy="34" r="22" fill="#EEF5FC" stroke="#26374E" stroke-width="2"/>
+      <ellipse cx="45" cy="34" rx="22" ry="7.5" fill="none" stroke="#26374E" stroke-width="1.5" stroke-dasharray="3 2.5"/>
       <ellipse cx="45" cy="34" rx="9" ry="22" fill="none" stroke="#6E89AA" stroke-width="1.5"/>
     </svg>`;
 }
@@ -668,7 +668,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
                     </g>
                     <!-- Clean polygon with NO pre-marked right angles so the child truly finds them! -->
                     <g transform="translate(26, 17) scale(0.68)">
-                      <polygon points="${s.pts}" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2.8" stroke-linejoin="round"/>
+                      <polygon points="${s.pts}" fill="#EEF5FC" stroke="#26374E" stroke-width="2.8" stroke-linejoin="round"/>
                     </g>
                   </svg>
                   <span class="duo-geo-label" style="color:${ringCount === 3 && layer === 3 ? '#1C6442' : '#4E5E74'};">
@@ -968,10 +968,10 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
               </div>
               <div style="display:flex;align-items:center;gap:10px;">
                 <svg viewBox="0 0 100 76" width="74" height="56" style="flex-shrink:0;background:#FAF6EC;border:1px solid #E2D6BE;border-radius:10px;" aria-hidden="true">
-                  <polygon points="${t.pts}" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2.2" stroke-linejoin="round"/>
-                  ${t.rightMark ? `<polyline points="${t.rightMark}" fill="none" stroke="#C48B28" stroke-width="1.9"/>` : ''}
-                  ${t.obtuseArc ? `<path d="${t.obtuseArc}" fill="none" stroke="#C75645" stroke-width="2.1"/>` : ''}
-                  ${t.sideLabels.map((lb) => `<text x="${lb.x}" y="${lb.y}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E3F6B">${lb.v}</text>`).join('')}
+                  <polygon points="${t.pts}" fill="#EEF5FC" stroke="#26374E" stroke-width="2.2" stroke-linejoin="round"/>
+                  ${t.rightMark ? `<polyline points="${t.rightMark}" fill="none" stroke="#F1BD49" stroke-width="1.9"/>` : ''}
+                  ${t.obtuseArc ? `<path d="${t.obtuseArc}" fill="none" stroke="#E46B4D" stroke-width="2.1"/>` : ''}
+                  ${t.sideLabels.map((lb) => `<text x="${lb.x}" y="${lb.y}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#26374E">${lb.v}</text>`).join('')}
                 </svg>
                 <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;">
                   <div style="display:flex;align-items:center;gap:5px;">
@@ -1108,8 +1108,8 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
               const sel = phase === 0 ? local.s4SelPara.includes(z.id) : local.s4SelTrap.includes(z.id);
               const done = isParaLocked || isTrapDone;
 
-              const fillBg = done ? '#E5F5EC' : (sel ? '#DCECFB' : '#FFFDF8');
-              const strokeCol = done ? '#2A7D56' : (sel ? '#1E5D9B' : '#D9CCB3');
+              const fillBg = done ? '#E5F5EC' : (sel ? '#DCECFB' : '#FAF1DD');
+              const strokeCol = done ? '#27966D' : (sel ? '#5996C9' : '#D9CCB3');
               const strokeW = done || sel ? 2.2 : 1.2;
 
               return `
@@ -1117,10 +1117,10 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
                   <rect x="0" y="0" width="96" height="82" rx="11" fill="${fillBg}" stroke="${strokeCol}" stroke-width="${strokeW}"/>
                   ${miniDotStr}
                   <text x="9" y="16" font-size="10.5" font-weight="800" fill="#7D6C52">${z.num}</text>
-                  ${done ? `<text x="86" y="16" text-anchor="end" font-size="9.5" font-weight="800" fill="#2A7D56">✓ 已派单</text>` : ''}
+                  ${done ? `<text x="86" y="16" text-anchor="end" font-size="9.5" font-weight="800" fill="#27966D">✓ 已派单</text>` : ''}
                   <g transform="translate(15, 11) scale(0.66)">
-                    <polygon points="${z.pts}" fill="${done ? 'rgba(42,125,86,0.18)' : '#EAF2FB'}" stroke="#1E3F6B" stroke-width="2.9" stroke-linejoin="round"/>
-                    ${z.rightMark ? `<polyline points="${z.rightMark}" fill="none" stroke="#C48B28" stroke-width="2.5"/>` : ''}
+                    <polygon points="${z.pts}" fill="${done ? 'rgba(42,125,86,0.18)' : '#EAF2FB'}" stroke="#26374E" stroke-width="2.9" stroke-linejoin="round"/>
+                    ${z.rightMark ? `<polyline points="${z.rightMark}" fill="none" stroke="#F1BD49" stroke-width="2.5"/>` : ''}
                   </g>
                   ${(done || (locked && z.kind === 'other')) ? `
                     <text x="48" y="75" text-anchor="middle" font-size="10" font-weight="800" fill="${done ? '#1C6442' : '#7D6C52'}">${z.name}</text>
@@ -1139,12 +1139,12 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
                   <line x1="-25" y1="-2" x2="-19" y2="-2" stroke="#89B4DE" stroke-width="1.5" stroke-linecap="round"/>
                   <line x1="-28" y1="3" x2="-20" y2="3" stroke="#C8A25A" stroke-width="1.4" stroke-linecap="round"/>
                   <!-- Rear & Front Wheels -->
-                  <circle cx="-10" cy="7.5" r="4.5" fill="#1D2E46"/>
+                  <circle cx="-10" cy="7.5" r="4.5" fill="#26374E"/>
                   <circle cx="-10" cy="7.5" r="1.8" fill="#E8DFCE"/>
-                  <circle cx="11" cy="7.5" r="4.5" fill="#1D2E46"/>
+                  <circle cx="11" cy="7.5" r="4.5" fill="#26374E"/>
                   <circle cx="11" cy="7.5" r="1.8" fill="#E8DFCE"/>
                   <!-- Scooter Body Frame (Aegean Blue) -->
-                  <path d="M-12,6 L-4,6 L4,6 L9,-4 L13,-4 L11,7" fill="none" stroke="#1E5D9B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M-12,6 L-4,6 L4,6 L9,-4 L13,-4 L11,7" fill="none" stroke="#5996C9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
                   <path d="M-13,4 Q-6,1 2,5 L10,5" fill="#2A6FB0"/>
                   <!-- Front Headlight glow -->
                   <circle cx="13.5" cy="-3" r="2.2" fill="#FFE082"/>
@@ -1157,7 +1157,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
                   <!-- Rider Head + Warm Golden Helmet + Visor -->
                   <circle cx="3" cy="-12.5" r="4.6" fill="#FFE0C2"/>
                   <path d="M-1.8,-13 A5,5 0 0 1 8,-13 Z" fill="#E0A132" stroke="#8C5E14" stroke-width="0.9"/>
-                  <line x1="5.5" y1="-13" x2="9.2" y2="-13" stroke="#1D2E46" stroke-width="1.4" stroke-linecap="round"/>
+                  <line x1="5.5" y1="-13" x2="9.2" y2="-13" stroke="#26374E" stroke-width="1.4" stroke-linecap="round"/>
                 </g>
               </g>
             </g>
@@ -1268,7 +1268,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
           <div class="duo-geo-grid cols-2">
             <button class="duo-geo-card ${local.s5Fence === 'tri' ? 'correct' : ''}" data-s5f="tri" type="button" ${local.s5Fence === 'tri' ? 'disabled' : ''}>
               <svg viewBox="0 0 116 74" width="106" height="66" aria-hidden="true">
-                <rect x="10" y="60" width="96" height="8" rx="4" fill="#E5A23E"/>
+                <rect x="10" y="60" width="96" height="8" rx="4" fill="#F1BD49"/>
                 <g stroke="#27966D" stroke-width="4" stroke-linecap="round">
                   <line x1="12" y1="22" x2="104" y2="22"/>
                   <line x1="12" y1="46" x2="104" y2="46"/>
@@ -1283,7 +1283,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
 
             <button class="duo-geo-card ${local.s5Fence === 'grid' ? 'wrong' : ''}" data-s5f="grid" type="button" ${local.s5Fence === 'tri' ? 'disabled' : ''}>
               <svg viewBox="0 0 116 74" width="106" height="66" aria-hidden="true">
-                <rect x="10" y="60" width="96" height="8" rx="4" fill="#E5A23E"/>
+                <rect x="10" y="60" width="96" height="8" rx="4" fill="#F1BD49"/>
                 <g stroke="#27966D" stroke-width="4" stroke-linecap="round">
                   <line x1="14" y1="22" x2="102" y2="22"/>
                   <line x1="14" y1="44" x2="102" y2="44"/>
@@ -1599,14 +1599,14 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
               <polygon points="140,14 68,54 96,112" fill="rgba(30,93,155,0.16)"/>
               <polygon points="140,14 96,112 184,112" fill="rgba(196,139,40,0.20)"/>
               <polygon points="140,14 184,112 212,54" fill="rgba(42,125,86,0.16)"/>
-              <line x1="140" y1="14" x2="96" y2="112" stroke="#C48B28" stroke-width="2.4" stroke-dasharray="5 3"/>
-              <line x1="140" y1="14" x2="184" y2="112" stroke="#C48B28" stroke-width="2.4" stroke-dasharray="5 3"/>
-              <text x="104" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="#1B4E84">①</text>
-              <text x="140" y="84" text-anchor="middle" font-size="13" font-weight="800" fill="#8D5B14">②</text>
+              <line x1="140" y1="14" x2="96" y2="112" stroke="#F1BD49" stroke-width="2.4" stroke-dasharray="5 3"/>
+              <line x1="140" y1="14" x2="184" y2="112" stroke="#F1BD49" stroke-width="2.4" stroke-dasharray="5 3"/>
+              <text x="104" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="#5996C9">①</text>
+              <text x="140" y="84" text-anchor="middle" font-size="13" font-weight="800" fill="#91613F">②</text>
               <text x="176" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="#1C6442">③</text>
             ` : ''}
-            <polygon points="140,14 212,54 184,112 96,112 68,54" fill="${local.s8CutDone ? 'none' : '#EEF5FC'}" stroke="#1E3F6B" stroke-width="2.5" stroke-linejoin="round"/>
-            <circle cx="140" cy="14" r="5" fill="#C48B28" stroke="#FFFDF7" stroke-width="2"/>
+            <polygon points="140,14 212,54 184,112 96,112 68,54" fill="${local.s8CutDone ? 'none' : '#EEF5FC'}" stroke="#26374E" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="140" cy="14" r="5" fill="#F1BD49" stroke="#FAF1DD" stroke-width="2"/>
           </svg>
           <div class="duo-trial-btns cols-3" style="margin-top:2px;gap:6px;">
             ${['2', '3', '4'].map((n) => {
@@ -1627,14 +1627,14 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
                 <svg class="duo-svg-board" viewBox="0 0 280 128" aria-label="雅典娜智慧棱镜数三角形">
                   <!-- Big outer triangle (140,14) - (62,116) - (218,116) -->
                   <!-- Midpoints: L=(101,65), R=(179,65), B=(140,116) -->
-                  <polygon points="140,14 62,116 218,116" fill="#EEF5FC" stroke="#1E3F6B" stroke-width="2.6" stroke-linejoin="round"/>
-                  <polygon points="101,65 179,65 140,116" fill="rgba(196,139,40,0.16)" stroke="#1E3F6B" stroke-width="2.2" stroke-linejoin="round"/>
+                  <polygon points="140,14 62,116 218,116" fill="#EEF5FC" stroke="#26374E" stroke-width="2.6" stroke-linejoin="round"/>
+                  <polygon points="101,65 179,65 140,116" fill="rgba(196,139,40,0.16)" stroke="#26374E" stroke-width="2.2" stroke-linejoin="round"/>
                   ${local.s8PrismHighlight || locked ? `
-                    <text x="140" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#1B4E84">1</text>
-                    <text x="102" y="101" text-anchor="middle" font-size="13" font-weight="800" fill="#1B4E84">2</text>
-                    <text x="140" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#8D5B14">3</text>
-                    <text x="178" y="101" text-anchor="middle" font-size="13" font-weight="800" fill="#1B4E84">4</text>
-                    <text x="234" y="68" text-anchor="middle" font-size="11.5" font-weight="800" fill="#2A7D56">+ 最外大△</text>
+                    <text x="140" y="48" text-anchor="middle" font-size="13" font-weight="800" fill="#5996C9">1</text>
+                    <text x="102" y="101" text-anchor="middle" font-size="13" font-weight="800" fill="#5996C9">2</text>
+                    <text x="140" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#91613F">3</text>
+                    <text x="178" y="101" text-anchor="middle" font-size="13" font-weight="800" fill="#5996C9">4</text>
+                    <text x="234" y="68" text-anchor="middle" font-size="11.5" font-weight="800" fill="#27966D">+ 最外大△</text>
                   ` : ''}
                 </svg>
                 <div class="duo-trial-btns cols-3" style="margin-top:2px;gap:6px;">
@@ -1731,7 +1731,7 @@ export function mountUnit2Lesson4Fuxi(container, ctx) {
     const earnedEnergy = local.challengeSolved ? 40 : 30;
 
     container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=225');background-size:cover;background-position:center;overflow:hidden;">
+      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=226');background-size:cover;background-position:center;overflow:hidden;">
         <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">
