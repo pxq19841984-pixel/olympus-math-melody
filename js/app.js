@@ -96,7 +96,7 @@ const PLAYABLE_LESSONS = {
 if (!document.querySelector('link[href*="olympus-map.css"]')) {
   const link = document.createElement('link');
   link.rel = 'stylesheet';
-  link.href = './css/olympus-map.css?v=230';
+  link.href = './css/olympus-map.css?v=231';
   document.head.appendChild(link);
 }
 document.body.classList.add('olympus-dark-body');
@@ -116,7 +116,6 @@ let state = loadState();
 audio.setEnabled(state.soundEnabled);
 
 let userHasScrolled = false;
-let resumeModalDismissedThisVisit = false;
 // Testing-phase switch: always show the God opening modal when opening any lesson from Home
 // (flip to false for production release so it plays only on first entry & never replays mid-lesson).
 const INTRO_TEST_ALWAYS_SHOW = true;
@@ -334,52 +333,6 @@ function scrollToFocusSection(targetTempleId, targetLessonId = null, smooth = fa
   window.scrollTo({ top: maxY, behavior });
 }
 
-function openResumeDraftModal(draft) {
-  openModal(`
-    <div class="modal-head">
-      <div>
-        <div style="font-size:11.5px;color:#B88940;font-weight:700;">${escapeHtml(draft.unitLabel)} · ${escapeHtml(draft.unitTitle)}</div>
-        <h3 style="margin:2px 0 0;font-size:18px;">继续上次的冒险？</h3>
-      </div>
-      <button class="modal-close" type="button" aria-label="关闭">✕</button>
-    </div>
-
-    <div style="padding:11px 13px;border-radius:12px;background:#F6F0E3;border:1px solid #DFD2BA;font-size:13.5px;color:#273447;line-height:1.6;margin-bottom:15px;">
-      你上次学到 <strong>《${escapeHtml(draft.lessonTitle)}》</strong> 第 <strong>${draft.step + 1}/${draft.totalSteps}</strong> 题（已完成 ${draft.doneRequired}/${draft.totalRequired} 题），之前的答题与操作进度都已保存好啦！
-    </div>
-
-    <div style="display:flex;flex-direction:column;gap:9px;">
-      <button class="duo-cta-btn is-ready" id="btn-resume-now" type="button" style="width:100%;">接着上次做</button>
-      <button class="duo-gate-later" id="btn-resume-map" type="button">先看地图</button>
-    </div>
-  `, (root, close) => {
-    const dismissAndFocus = () => {
-      resumeModalDismissedThisVisit = true;
-      close();
-      requestAnimationFrame(() => {
-        drawSPathSVG();
-        scrollToFocusSection(draft.templeId, draft.lessonId, false);
-      });
-    };
-    root.querySelector('.modal-close')?.addEventListener('click', () => {
-      resumeModalDismissedThisVisit = true;
-      requestAnimationFrame(() => {
-        drawSPathSVG();
-        scrollToFocusSection(draft.templeId, draft.lessonId, false);
-      });
-    });
-    root.querySelector('#btn-resume-map')?.addEventListener('click', () => {
-      audio.tap();
-      dismissAndFocus();
-    });
-    root.querySelector('#btn-resume-now')?.addEventListener('click', () => {
-      audio.tap();
-      close();
-      openFullScreenLesson(draft.lessonId, { skipIntro: true });
-    });
-  });
-}
-
 function syncTempleStatuses() {
   let foundCurrent = false;
   TEMPLES.forEach((t) => {
@@ -397,7 +350,7 @@ function syncTempleStatuses() {
   });
 }
 
-function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
+function renderHome(autoFocus = false) {
   syncTempleStatuses();
   audio.enterHome();
 
@@ -551,11 +504,11 @@ function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
       </div>
     </main>
 
-    <!-- Persistent Continue-Learning Floating Pill (always reachable even after clicking 「先看地图」) -->
+    <!-- Lightweight Bottom-Left Continue-Learning Floating Pill (hidden when no unfinished lesson) -->
     ${recentDraft ? `
       <button class="home-resume-fab" id="btn-home-resume" type="button">
-        <span class="home-resume-dot">▶</span>
-        <span class="home-resume-text">继续：${escapeHtml(recentDraft.lessonTitle)}（${recentDraft.step + 1}/${recentDraft.totalSteps}）</span>
+        <span class="home-resume-dot" aria-hidden="true">▸</span>
+        <span class="home-resume-text">继续：${escapeHtml(recentDraft.lessonTitle)} ${recentDraft.step + 1}/${recentDraft.totalSteps}</span>
       </button>
     ` : ''}
 
@@ -644,7 +597,7 @@ function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
 
   appEl.querySelector('#btn-home-resume')?.addEventListener('click', () => {
     audio.tap();
-    if (recentDraft) openFullScreenLesson(recentDraft.lessonId);
+    if (recentDraft) openFullScreenLesson(recentDraft.lessonId, { skipIntro: true });
   });
 
   const alignAfterLayout = () => {
@@ -664,15 +617,6 @@ function renderHome(autoFocus = false, { checkResumeModal = false } = {}) {
   appEl.querySelectorAll('img').forEach((img) => {
     img.addEventListener('load', alignAfterLayout, { once: true });
   });
-
-  if (checkResumeModal && recentDraft && draftIsRelevant && !resumeModalDismissedThisVisit) {
-    setTimeout(() => {
-      if (!resumeModalDismissedThisVisit && !document.getElementById('modal-root')?.classList.contains('hidden')) return;
-      if (!resumeModalDismissedThisVisit && document.body.classList.contains('olympus-dark-body')) {
-        openResumeDraftModal(recentDraft);
-      }
-    }, 360);
-  }
 
   // Note: Do NOT eagerly preload 20+ intro MP3s on Home load — on mainland 5G / GitHub Pages
   // that saturates the browser connection pool and stalls lesson JS & active narration.
@@ -740,8 +684,7 @@ async function openFullScreenLesson(lessonId, opts = {}) {
           }
           document.body.classList.add('olympus-dark-body');
           userHasScrolled = false;
-          resumeModalDismissedThisVisit = true;
-          renderHome(true, { checkResumeModal: false });
+          renderHome(true);
         },
         onToggleSound: () => {
           state.soundEnabled = !state.soundEnabled;
@@ -794,7 +737,7 @@ async function openFullScreenLesson(lessonId, opts = {}) {
       onBack: () => {
         clearActiveLessonId();
         document.body.classList.add('olympus-dark-body');
-        renderHome(true, { checkResumeModal: false });
+        renderHome(true);
       }
     });
     return;
@@ -1182,8 +1125,8 @@ function openMedalShowcaseGallery() {
       </div>
     `;
     appEl.querySelector('#btn-gal-home')?.addEventListener('click', () => {
-      window.history.replaceState({}, '', window.location.pathname + '?v=230');
-      renderHome(true, { checkResumeModal: false });
+      window.history.replaceState({}, '', window.location.pathname + '?v=231');
+      renderHome(true);
     });
     appEl.querySelectorAll('[data-gal-idx]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -1249,7 +1192,7 @@ if (bootParams.get('medals') === '1') {
 } else if (previewIntroLesson && PLAYABLE_LESSONS[previewIntroLesson]) {
   // Render the live Mount Olympus Home page underneath the frosted-glass intro modal!
   const targetTemple = TEMPLES.find((t) => t.lessons.some((l) => l.id === previewIntroLesson));
-  renderHome(false, { checkResumeModal: false });
+  renderHome(false);
   if (targetTemple) {
     requestAnimationFrame(() => {
       drawSPathSVG();
@@ -1260,7 +1203,7 @@ if (bootParams.get('medals') === '1') {
 } else if (previewVictoryLesson && PLAYABLE_LESSONS[previewVictoryLesson]) {
   openFullScreenLesson(previewVictoryLesson, { previewVictory: true });
 } else {
-  renderHome(true, { checkResumeModal: true });
+  renderHome(true);
 }
 
 window.addEventListener('hashchange', () => {
