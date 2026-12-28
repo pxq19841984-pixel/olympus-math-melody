@@ -485,7 +485,7 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v250）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code>、<code>js/lesson-kit.js</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v251）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code>、<code>js/lesson-kit.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
@@ -540,7 +540,7 @@
   <script type="module">
     import { keypad } from './js/keypad.js?v=244';
     import { renderLongDivision } from './js/long-division.js?v=246';
-    import { startVictoryConfetti } from './js/lesson-kit.js?v=248';
+    import { startVictoryConfetti, stopAnimState } from './js/lesson-kit.js?v=251';
     import { renderOrnateVictoryMedalSVG } from './js/olympus-svgs.js?v=235';
     import {
       EDITORIAL_PALETTE,
@@ -1205,7 +1205,10 @@
           <article class="art-card is-wide">
             <div class="art-meta">
               <span class="art-title">体验 09 · 课程进度 3 态 & 奖励获得动效（星星 / 能量 / 真实 3D 徽章）</span>
-              <button type="button" class="ds-pill is-on" id="pg-reward-play">▶ 触发通关奖励动效</button>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <button type="button" class="ds-pill is-on" id="pg-reward-play">▶ 触发通关奖励动效</button>
+                <button type="button" class="ds-pill" id="pg-reward-stop" style="display:none;">⏹ 停止烟花</button>
+              </div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;">
               <!-- Progress 3 states -->
@@ -1226,7 +1229,7 @@
               </div>
 
               <!-- Reward feedback -->
-              <div class="ds-live-box" style="position:relative;overflow:hidden;min-height:190px;background:#10223A;border-color:#26374E;align-items:center;justify-content:center;color:#FAF1DD;">
+              <div class="ds-live-box" style="position:relative;overflow:hidden;min-height:215px;background:#10223A;border-color:#26374E;align-items:center;justify-content:center;color:#FAF1DD;">
                 <canvas id="pg-fw-canvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;" aria-hidden="true"></canvas>
                 <div id="pg-medal-slot" style="position:relative;z-index:2;transform:scale(0.68);margin:-14px 0 -18px;">${renderOrnateVictoryMedalSVG('tree')}</div>
                 <div style="position:relative;z-index:2;display:flex;align-items:center;gap:8px;">
@@ -1238,8 +1241,8 @@
               </div>
             </div>
             <div class="ds-rule-list">
-              <div class="ds-rule-ok">✓ 使用规则：全站通关烟花统一采用 4 阶段扁平几何矢量烟花（竖直线升空 → 实心圆+四向短芒 → 8 芒长短交替放射 → 尾端收束消散），同步配轻快升空口哨 + 清脆空心爆破音；未学习灰态、学习中轻量胶囊、已完成金色三星。</div>
-              <div class="ds-rule-no">✕ 禁止事项：禁止旧式散落矩形纸屑彩带；禁止每次进首页强弹“继续上次冒险”全屏弹窗，统一使用左下角轻量胶囊。</div>
+              <div class="ds-rule-ok">✓ 使用规则：通关先播轻灵开场音点亮星星与 3D 徽章，衔接左右错峰小巧 4 阶段几何烟花（零遮挡徽章），配近/中/远三层空间声场烟花音持续伴随不中断；点击「停止烟花」可随时静默。</div>
+              <div class="ds-rule-no">✕ 禁止事项：禁止旧式散落矩形纸屑彩带；禁止烟花遮挡徽章或播一半静音；禁止每次进首页强弹全屏弹窗。</div>
             </div>
           </article>
         </div>
@@ -2224,7 +2227,21 @@
       });
     });
     const pgFwAnimState = { rafId: null, timers: [] };
+    let pgEnergyIv = null;
+    const pgStopBtn = document.getElementById('pg-reward-stop');
+    function stopPgFireworks() {
+      stopAnimState(pgFwAnimState);
+      if (pgEnergyIv) { clearInterval(pgEnergyIv); pgEnergyIv = null; }
+      const fwCanvas = document.getElementById('pg-fw-canvas');
+      if (fwCanvas) {
+        const ctx2 = fwCanvas.getContext('2d');
+        if (ctx2) ctx2.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+      }
+      if (pgStopBtn) pgStopBtn.style.display = 'none';
+    }
+    pgStopBtn?.addEventListener('click', stopPgFireworks);
     document.getElementById('pg-reward-play').addEventListener('click', () => {
+      stopPgFireworks();
       const stars = [document.getElementById('pg-st-1'), document.getElementById('pg-st-2'), document.getElementById('pg-st-3')];
       const eVal = document.getElementById('pg-energy-val');
       const mSlot = document.getElementById('pg-medal-slot');
@@ -2232,13 +2249,24 @@
       stars.forEach((s) => s.classList.remove('is-lit'));
       eVal.textContent = '0';
       mSlot.innerHTML = renderOrnateVictoryMedalSVG('tree');
-      if (fwCanvas) startVictoryConfetti(fwCanvas, pgFwAnimState, { embedded: true, loop: false, withSound: true });
-      stars.forEach((s, i) => setTimeout(() => s.classList.add('is-lit'), 180 + i * 240));
+      if (pgStopBtn) pgStopBtn.style.display = '';
+      if (fwCanvas) {
+        startVictoryConfetti(fwCanvas, pgFwAnimState, {
+          embedded: true,
+          preset: 'compact-lively',
+          loop: true,
+          withSound: true,
+          continuousSound: true,
+          chimeIntro: true,
+          chimeDelayMs: 1550
+        });
+      }
+      stars.forEach((s, i) => pgFwAnimState.timers.push(setTimeout(() => s.classList.add('is-lit'), 180 + i * 260)));
       let cur = 0;
-      const iv = setInterval(() => {
+      pgEnergyIv = setInterval(() => {
         cur += 5;
         eVal.textContent = String(cur);
-        if (cur >= 30) clearInterval(iv);
+        if (cur >= 30) { clearInterval(pgEnergyIv); pgEnergyIv = null; }
       }, 65);
     });
 

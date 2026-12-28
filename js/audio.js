@@ -88,6 +88,8 @@ class OlympusAudio {
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
       this.reverbNode = this._buildHallReverb(this.ctx, 2.7, 2.4);
+      this.fwReverbNode = this._buildHallReverb(this.ctx, 1.85, 2.9);
+      this.fwReverbNode.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
@@ -420,9 +422,14 @@ class OlympusAudio {
   preloadFireworkSfx() {
     if (this._fwLoading) return this._fwLoading;
     const files = {
-      launch: './assets/audio/sfx/fw_launch.m4a?v=248',
-      burstBig: './assets/audio/sfx/fw_burst_big.m4a?v=248',
-      burstSoft: './assets/audio/sfx/fw_burst_soft.m4a?v=248'
+      chime: './assets/audio/confetti_celebrate.m4a?v=43',
+      launch: './assets/audio/sfx/fw_launch.m4a?v=251',
+      launchFar: './assets/audio/sfx/fw_launch_far.m4a?v=251',
+      burstNear1: './assets/audio/sfx/fw_burst_near1.m4a?v=251',
+      burstBig: './assets/audio/sfx/fw_burst_big.m4a?v=251',
+      burstMid: './assets/audio/sfx/fw_burst_mid.m4a?v=251',
+      burstSoft: './assets/audio/sfx/fw_burst_soft.m4a?v=251',
+      burstFar: './assets/audio/sfx/fw_burst_far.m4a?v=251'
     };
     this._fwLoading = Promise.all(
       Object.entries(files).map(([key, url]) =>
@@ -440,9 +447,8 @@ class OlympusAudio {
   _decodeFireworkSfx(ctx) {
     if (!ctx) return Promise.resolve();
     if (this._fwDecodePromise) return this._fwDecodePromise;
-    const missing = ['launch', 'burstBig', 'burstSoft'].filter(
-      (k) => this._fwRaw[k] && !this._fwBuffers[k]
-    );
+    const keys = ['chime', 'launch', 'launchFar', 'burstNear1', 'burstBig', 'burstMid', 'burstSoft', 'burstFar'];
+    const missing = keys.filter((k) => this._fwRaw[k] && !this._fwBuffers[k]);
     if (missing.length === 0) return Promise.resolve();
     this._fwDecodePromise = Promise.all(
       missing.map((k) =>
@@ -456,41 +462,91 @@ class OlympusAudio {
     return this._fwDecodePromise;
   }
 
-  _playFwSample(buf, { gain = 0.85, playbackRate = 1 } = {}) {
+  _playFwSample(buf, { gain = 0.85, playbackRate = 1, depth = 'near', pan = 0, rawDirect = false } = {}) {
     const ctx = this._ensureContext();
     if (!ctx || !buf) return false;
+    const now = ctx.currentTime;
     const src = ctx.createBufferSource();
     src.buffer = buf;
-    src.playbackRate.setValueAtTime(Math.max(0.86, Math.min(1.16, playbackRate)), ctx.currentTime);
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(gain, ctx.currentTime);
-    src.connect(g);
-    g.connect(ctx.destination);
+    src.playbackRate.setValueAtTime(Math.max(0.84, Math.min(1.18, playbackRate)), now);
+
+    let lastNode = src;
+    if (!rawDirect) {
+      // Distance air-absorption filter: near=bright, mid=open air, far=warm distant muffled sky
+      const lpf = ctx.createBiquadFilter();
+      lpf.type = 'lowpass';
+      const cutoff = depth === 'far' ? 2450 : (depth === 'mid' ? 6400 : 18000);
+      lpf.frequency.setValueAtTime(cutoff, now);
+      lastNode.connect(lpf);
+      lastNode = lpf;
+
+      if (typeof ctx.createStereoPanner === 'function') {
+        const panner = ctx.createStereoPanner();
+        panner.pan.setValueAtTime(Math.max(-0.7, Math.min(0.7, pan)), now);
+        lastNode.connect(panner);
+        lastNode = panner;
+      }
+    }
+
+    const dryGain = ctx.createGain();
+    const dryMul = rawDirect ? 1 : (depth === 'far' ? 0.72 : (depth === 'mid' ? 0.90 : 1.0));
+    dryGain.gain.setValueAtTime(gain * dryMul, now);
+    lastNode.connect(dryGain);
+    dryGain.connect(ctx.destination);
+
+    // Subtle open-sky stereo reverb send proportional to distance (farther fireworks carry more sky echo!)
+    if (!rawDirect && this.fwReverbNode) {
+      const wetAmt = depth === 'far' ? 0.62 : (depth === 'mid' ? 0.32 : 0.14);
+      const wetGain = ctx.createGain();
+      wetGain.gain.setValueAtTime(gain * wetAmt, now);
+      lastNode.connect(wetGain);
+      wetGain.connect(this.fwReverbNode);
+    }
+
     this._activeFwNodes.add(src);
     src.onended = () => { this._activeFwNodes.delete(src); };
-    src.start(ctx.currentTime);
+    src.start(now);
     return true;
   }
 
-  // Authentic skyrocket whistle ("咻——") matching reference firework video
-  fireworkLaunch(pitchMul = 1, intensity = 1) {
+  // Short ethereal chime arpeggio ("轻灵开场音") played right before continuous fireworks launch
+  playConfettiChime(gain = 0.88) {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
-    if (this._fwBuffers.launch) {
-      this._playFwSample(this._fwBuffers.launch, {
-        gain: 0.62 * intensity,
-        playbackRate: pitchMul
-      });
+    if (this._fwBuffers.chime) {
+      this._playFwSample(this._fwBuffers.chime, { gain, rawDirect: true });
       return;
     }
-    if (this._fwRaw.launch || this._fwDecodePromise) {
+    this.preloadFireworkSfx().then(() => this._decodeFireworkSfx(ctx)).then(() => {
+      if (this.enabled && this._fwBuffers.chime) {
+        this._playFwSample(this._fwBuffers.chime, { gain, rawDirect: true });
+      }
+    });
+  }
+
+  // Authentic skyrocket whistle ("咻——") with near/mid/far spatial depth
+  fireworkLaunch(pitchMul = 1, intensity = 1, opts = {}) {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const depth = opts.depth || 'near';
+    const pan = typeof opts.pan === 'number' ? opts.pan : 0;
+    const depthGain = depth === 'far' ? 0.36 : (depth === 'mid' ? 0.48 : 0.62);
+    const pickBuf = () => (depth === 'far'
+      ? (this._fwBuffers.launchFar || this._fwBuffers.launch)
+      : (this._fwBuffers.launch || this._fwBuffers.launchFar));
+
+    const buf = pickBuf();
+    if (buf) {
+      this._playFwSample(buf, { gain: depthGain * intensity, playbackRate: pitchMul, depth, pan });
+      return;
+    }
+    if (this._fwRaw.launch || this._fwRaw.launchFar || this._fwDecodePromise) {
       this._decodeFireworkSfx(ctx).then(() => {
-        if (this.enabled && this._fwBuffers.launch) {
-          this._playFwSample(this._fwBuffers.launch, {
-            gain: 0.62 * intensity,
-            playbackRate: pitchMul
-          });
+        const b = pickBuf();
+        if (this.enabled && b) {
+          this._playFwSample(b, { gain: depthGain * intensity, playbackRate: pitchMul, depth, pan });
         }
       });
       return;
@@ -530,19 +586,42 @@ class OlympusAudio {
     nSrc.start(now, Math.random() * 0.15, dur + 0.03);
   }
 
-  // Authentic festival firework boom + reverberant tail ("嘭——沙") matching reference video
-  fireworkBurst(intensity = 1, pitchMul = 1) {
+  // Authentic festival firework boom + reverberant tail with rich near/mid/far depth layering
+  fireworkBurst(intensity = 1, pitchMul = 1, opts = {}) {
     if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
-    const useBig = (this._fwBurstIdx++ % 2 === 0);
-    const buf = useBig
-      ? (this._fwBuffers.burstBig || this._fwBuffers.burstSoft)
-      : (this._fwBuffers.burstSoft || this._fwBuffers.burstBig);
+    const depth = opts.depth || 'near';
+    const pan = typeof opts.pan === 'number' ? opts.pan : 0;
+    const idx = this._fwBurstIdx++;
+    const pickBuf = () => {
+      if (depth === 'far') {
+        return idx % 2 === 0
+          ? (this._fwBuffers.burstFar || this._fwBuffers.burstSoft)
+          : (this._fwBuffers.burstSoft || this._fwBuffers.burstFar);
+      }
+      if (depth === 'mid') {
+        return idx % 2 === 0
+          ? (this._fwBuffers.burstMid || this._fwBuffers.burstSoft)
+          : (this._fwBuffers.burstSoft || this._fwBuffers.burstMid);
+      }
+      return idx % 2 === 0
+        ? (this._fwBuffers.burstNear1 || this._fwBuffers.burstBig)
+        : (this._fwBuffers.burstBig || this._fwBuffers.burstNear1);
+    };
+    const depthGain = depth === 'far' ? 0.50 : (depth === 'mid' ? 0.72 : 0.94);
+
+    const buf = pickBuf();
     if (buf) {
-      this._playFwSample(buf, {
-        gain: (useBig ? 0.90 : 0.82) * intensity,
-        playbackRate: pitchMul
+      this._playFwSample(buf, { gain: depthGain * intensity, playbackRate: pitchMul, depth, pan });
+      return;
+    }
+    if (this._fwRaw.burstNear1 || this._fwRaw.burstBig || this._fwDecodePromise) {
+      this._decodeFireworkSfx(ctx).then(() => {
+        const b = pickBuf();
+        if (this.enabled && b) {
+          this._playFwSample(b, { gain: depthGain * intensity, playbackRate: pitchMul, depth, pan });
+        }
       });
       return;
     }

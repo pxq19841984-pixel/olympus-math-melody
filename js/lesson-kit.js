@@ -2,7 +2,7 @@
 // Keeps topbar, phase strip, keypad blank auto-advance, collapsible hints, notes modal,
 // and unflattened 3D victory medal celebration 100% consistent across all lessons.
 
-import { audio } from './audio.js?v=248';
+import { audio } from './audio.js?v=251';
 import { keypad } from './keypad.js?v=233';
 import { renderOrnateVictoryMedalSVG } from './olympus-svgs.js?v=230';
 
@@ -19,7 +19,13 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
   const compact = opts.preset === 'compact-lively';
   const loop = opts.loop !== undefined ? Boolean(opts.loop) : !embedded;
   const withSound = opts.withSound !== false;
-  if (withSound) audio.preloadFireworkSfx();
+  const continuousSound = Boolean(opts.continuousSound);
+  const chimeIntro = Boolean(opts.chimeIntro);
+  const startDelayMs = chimeIntro ? (opts.chimeDelayMs ?? 1550) : 0;
+  if (withSound) {
+    audio.preloadFireworkSfx();
+    if (chimeIntro) audio.playConfettiChime(0.88);
+  }
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   const getSize = () => {
@@ -49,16 +55,21 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
     yRatio,
     color = null,
     scale = embedded ? 0.68 : 1,
+    depth = 'near',
     playSfx = false,
     pitchMul = 1,
     soundGain = 0.92
   }) => {
     if (!running || !canvas.isConnected) return;
+    const depthScaleMul = depth === 'far' ? 0.72 : (depth === 'mid' ? 0.88 : 1.04);
+    const depthAlphaMul = depth === 'far' ? 0.78 : (depth === 'mid' ? 0.92 : 1.0);
+    const effScale = scale * depthScaleMul;
+    const pan = (xRatio - 0.5) * 1.15;
     const tx = W * xRatio;
     const ty = H * yRatio;
     const riseDist = compact
-      ? Math.min(H * 0.28, 165 * scale)
-      : Math.min(H * (embedded ? 0.56 : 0.42), (embedded ? 118 : 265) * scale);
+      ? Math.min(H * (embedded ? 0.44 : 0.28), (embedded ? 86 : 165) * effScale)
+      : Math.min(H * (embedded ? 0.56 : 0.42), (embedded ? 118 : 265) * effScale);
     const startY = Math.min(H + 10, ty + riseDist);
     const chosenColor = color || GEOMETRIC_FW_COLORS[colorCursor++ % GEOMETRIC_FW_COLORS.length];
     const riseDur = compact ? (300 + Math.random() * 55) : (360 + Math.random() * 65);
@@ -69,14 +80,17 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
       ty,
       startY,
       color: chosenColor,
-      scale,
+      scale: effScale,
+      depth,
+      pan,
+      alphaMul: depthAlphaMul,
       compact,
       t0: performance.now(),
       riseDur,
       burstDur,
-      streakLen: (compact ? (17 + Math.random() * 5) : (26 + Math.random() * 8)) * scale,
-      popR: (compact ? (8.2 + Math.random() * 1.8) : (14.5 + Math.random() * 2.5)) * scale,
-      maxR: (compact ? (25 + Math.random() * 6.5) : (46 + Math.random() * 9)) * scale,
+      streakLen: (compact ? (16 + Math.random() * 4.5) : (26 + Math.random() * 8)) * effScale,
+      popR: (compact ? (8.0 + Math.random() * 1.6) : (14.5 + Math.random() * 2.5)) * effScale,
+      maxR: (compact ? (24 + Math.random() * 6) : (46 + Math.random() * 9)) * effScale,
       playSfx: withSound && playSfx,
       pitchMul,
       soundGain,
@@ -84,40 +98,51 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
     });
 
     if (withSound && playSfx) {
-      audio.fireworkLaunch(pitchMul, soundGain);
+      audio.fireworkLaunch(pitchMul, soundGain, { depth, pan });
     }
   };
 
-  // Opening choreographed celebratory wave
+  // Opening choreographed celebratory wave (with near/mid/far spatial depth layering!)
   const openingWave = compact
-    ? [
-        // Strictly framed in left/right sky margins (NEVER over the center 3D medal!), overlapping lively cadence
-        { delay: 0,    xRatio: 0.15, yRatio: 0.14, color: '#3FE87F', scale: 0.96, pitchMul: 1.05 },
-        { delay: 200,  xRatio: 0.85, yRatio: 0.17, color: '#59C8FF', scale: 1.02, pitchMul: 0.95 },
-        { delay: 420,  xRatio: 0.12, yRatio: 0.30, color: '#F9CA4B', scale: 0.90, pitchMul: 1.10 },
-        { delay: 590,  xRatio: 0.88, yRatio: 0.32, color: '#FF5AC8', scale: 0.94, pitchMul: 0.99 },
-        { delay: 840,  xRatio: 0.19, yRatio: 0.09, color: '#C47AFF', scale: 0.88, pitchMul: 1.06 },
-        { delay: 1020, xRatio: 0.81, yRatio: 0.10, color: '#FF8566', scale: 0.92, pitchMul: 0.93 },
-        { delay: 1280, xRatio: 0.13, yRatio: 0.22, color: '#59C8FF', scale: 0.98, pitchMul: 1.02 },
-        { delay: 1460, xRatio: 0.87, yRatio: 0.25, color: '#3FE87F', scale: 0.95, pitchMul: 1.08 },
-        { delay: 1740, xRatio: 0.16, yRatio: 0.37, color: '#F9CA4B', scale: 0.86, pitchMul: 0.97 }
-      ]
+    ? (embedded
+      ? [
+          // Side-framed around centered 3D medal in embedded preview (ZERO medal overlap!)
+          { delay: 0,    xRatio: 0.14, yRatio: 0.26, color: '#3FE87F', scale: 0.92, depth: 'near', pitchMul: 1.04 },
+          { delay: 230,  xRatio: 0.86, yRatio: 0.24, color: '#59C8FF', scale: 0.90, depth: 'far',  pitchMul: 0.94 },
+          { delay: 470,  xRatio: 0.21, yRatio: 0.60, color: '#F9CA4B', scale: 0.90, depth: 'mid',  pitchMul: 1.09 },
+          { delay: 680,  xRatio: 0.81, yRatio: 0.56, color: '#FF5AC8', scale: 0.96, depth: 'near', pitchMul: 0.98 },
+          { delay: 960,  xRatio: 0.11, yRatio: 0.44, color: '#C47AFF', scale: 0.88, depth: 'far',  pitchMul: 1.06 },
+          { delay: 1180, xRatio: 0.89, yRatio: 0.40, color: '#FF8566', scale: 0.92, depth: 'mid',  pitchMul: 0.93 },
+          { delay: 1460, xRatio: 0.18, yRatio: 0.20, color: '#59C8FF', scale: 0.96, depth: 'near', pitchMul: 1.02 }
+        ]
+      : [
+          // Strictly framed in left/right sky margins (NEVER over the center 3D medal!), overlapping lively cadence
+          { delay: 0,    xRatio: 0.15, yRatio: 0.14, color: '#3FE87F', scale: 0.96, depth: 'near', pitchMul: 1.05 },
+          { delay: 200,  xRatio: 0.85, yRatio: 0.17, color: '#59C8FF', scale: 1.00, depth: 'far',  pitchMul: 0.95 },
+          { delay: 420,  xRatio: 0.12, yRatio: 0.30, color: '#F9CA4B', scale: 0.90, depth: 'mid',  pitchMul: 1.10 },
+          { delay: 590,  xRatio: 0.88, yRatio: 0.32, color: '#FF5AC8', scale: 0.96, depth: 'near', pitchMul: 0.99 },
+          { delay: 840,  xRatio: 0.19, yRatio: 0.09, color: '#C47AFF', scale: 0.88, depth: 'far',  pitchMul: 1.06 },
+          { delay: 1020, xRatio: 0.81, yRatio: 0.10, color: '#FF8566', scale: 0.92, depth: 'mid',  pitchMul: 0.93 },
+          { delay: 1280, xRatio: 0.13, yRatio: 0.22, color: '#59C8FF', scale: 0.98, depth: 'near', pitchMul: 1.02 },
+          { delay: 1460, xRatio: 0.87, yRatio: 0.25, color: '#3FE87F', scale: 0.95, depth: 'far',  pitchMul: 1.08 },
+          { delay: 1740, xRatio: 0.16, yRatio: 0.37, color: '#F9CA4B', scale: 0.88, depth: 'mid',  pitchMul: 0.97 }
+        ])
     : embedded
     ? [
-        { delay: 0, xRatio: 0.16, yRatio: 0.28, color: '#3FE87F', scale: 0.66, pitchMul: 1.05 },
-        { delay: 290, xRatio: 0.84, yRatio: 0.26, color: '#59C8FF', scale: 0.70, pitchMul: 0.95 },
-        { delay: 600, xRatio: 0.50, yRatio: 0.19, color: '#F9CA4B', scale: 0.74, pitchMul: 1.12 },
-        { delay: 940, xRatio: 0.22, yRatio: 0.58, color: '#C47AFF', scale: 0.60, pitchMul: 0.98 },
-        { delay: 1260, xRatio: 0.80, yRatio: 0.55, color: '#FF5AC8', scale: 0.62, pitchMul: 1.07 },
-        { delay: 1620, xRatio: 0.35, yRatio: 0.22, color: '#FF8566', scale: 0.64, pitchMul: 1.01 }
+        { delay: 0, xRatio: 0.16, yRatio: 0.28, color: '#3FE87F', scale: 0.66, depth: 'near', pitchMul: 1.05 },
+        { delay: 290, xRatio: 0.84, yRatio: 0.26, color: '#59C8FF', scale: 0.70, depth: 'mid', pitchMul: 0.95 },
+        { delay: 600, xRatio: 0.50, yRatio: 0.19, color: '#F9CA4B', scale: 0.74, depth: 'near', pitchMul: 1.12 },
+        { delay: 940, xRatio: 0.22, yRatio: 0.58, color: '#C47AFF', scale: 0.60, depth: 'far', pitchMul: 0.98 },
+        { delay: 1260, xRatio: 0.80, yRatio: 0.55, color: '#FF5AC8', scale: 0.62, depth: 'mid', pitchMul: 1.07 },
+        { delay: 1620, xRatio: 0.35, yRatio: 0.22, color: '#FF8566', scale: 0.64, depth: 'far', pitchMul: 1.01 }
       ]
     : [
-        { delay: 0, xRatio: 0.18, yRatio: 0.16, color: '#3FE87F', scale: 1.00, pitchMul: 1.04 },
-        { delay: 340, xRatio: 0.82, yRatio: 0.20, color: '#59C8FF', scale: 1.06, pitchMul: 0.94 },
-        { delay: 700, xRatio: 0.50, yRatio: 0.11, color: '#F9CA4B', scale: 1.12, pitchMul: 1.11 },
-        { delay: 1100, xRatio: 0.13, yRatio: 0.38, color: '#C47AFF', scale: 0.92, pitchMul: 0.97 },
-        { delay: 1480, xRatio: 0.87, yRatio: 0.35, color: '#FF5AC8', scale: 0.95, pitchMul: 1.06 },
-        { delay: 1920, xRatio: 0.27, yRatio: 0.14, color: '#FF8566', scale: 0.96, pitchMul: 1.00 }
+        { delay: 0, xRatio: 0.18, yRatio: 0.16, color: '#3FE87F', scale: 1.00, depth: 'near', pitchMul: 1.04 },
+        { delay: 340, xRatio: 0.82, yRatio: 0.20, color: '#59C8FF', scale: 1.06, depth: 'mid', pitchMul: 0.94 },
+        { delay: 700, xRatio: 0.50, yRatio: 0.11, color: '#F9CA4B', scale: 1.12, depth: 'near', pitchMul: 1.11 },
+        { delay: 1100, xRatio: 0.13, yRatio: 0.38, color: '#C47AFF', scale: 0.92, depth: 'far', pitchMul: 0.97 },
+        { delay: 1480, xRatio: 0.87, yRatio: 0.35, color: '#FF5AC8', scale: 0.95, depth: 'mid', pitchMul: 1.06 },
+        { delay: 1920, xRatio: 0.27, yRatio: 0.14, color: '#FF8566', scale: 0.96, depth: 'far', pitchMul: 1.00 }
       ];
 
   pendingSpawns = openingWave.length;
@@ -129,25 +154,33 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
         yRatio: w.yRatio,
         color: w.color,
         scale: w.scale,
+        depth: w.depth || 'near',
         playSfx: true,
         pitchMul: w.pitchMul,
-        soundGain: embedded ? 0.85 : 0.95
+        soundGain: embedded ? 0.92 : 0.96
       });
-    }, w.delay));
+    }, startDelayMs + w.delay));
   });
 
-  // Gentle ambient silent loop framing the victory card so the sky stays alive without noisy repetition
+  // Continuous ambient loop (with near/mid/far depth audio whenever continuousSound is enabled!)
   if (loop) {
     const ambientZones = compact
-      ? [
-          // Strictly outer left & right margins — zero overlap with center medal!
-          { xMin: 0.09, xMax: 0.21, yMin: 0.09, yMax: 0.22 },
-          { xMin: 0.79, xMax: 0.91, yMin: 0.09, yMax: 0.22 },
-          { xMin: 0.09, xMax: 0.19, yMin: 0.24, yMax: 0.39 },
-          { xMin: 0.81, xMax: 0.91, yMin: 0.24, yMax: 0.39 },
-          { xMin: 0.10, xMax: 0.22, yMin: 0.86, yMax: 0.94 },
-          { xMin: 0.78, xMax: 0.90, yMin: 0.86, yMax: 0.94 }
-        ]
+      ? (embedded
+        ? [
+            { xMin: 0.08, xMax: 0.23, yMin: 0.16, yMax: 0.42 },
+            { xMin: 0.77, xMax: 0.92, yMin: 0.16, yMax: 0.42 },
+            { xMin: 0.09, xMax: 0.24, yMin: 0.45, yMax: 0.72 },
+            { xMin: 0.76, xMax: 0.91, yMin: 0.45, yMax: 0.72 }
+          ]
+        : [
+            // Strictly outer left & right margins — zero overlap with center medal!
+            { xMin: 0.09, xMax: 0.21, yMin: 0.09, yMax: 0.22 },
+            { xMin: 0.79, xMax: 0.91, yMin: 0.09, yMax: 0.22 },
+            { xMin: 0.09, xMax: 0.19, yMin: 0.24, yMax: 0.39 },
+            { xMin: 0.81, xMax: 0.91, yMin: 0.24, yMax: 0.39 },
+            { xMin: 0.10, xMax: 0.22, yMin: 0.86, yMax: 0.94 },
+            { xMin: 0.78, xMax: 0.90, yMin: 0.86, yMax: 0.94 }
+          ])
       : [
           { xMin: 0.12, xMax: 0.32, yMin: 0.10, yMax: 0.24 },
           { xMin: 0.68, xMax: 0.88, yMin: 0.10, yMax: 0.26 },
@@ -157,32 +190,42 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
           { xMin: 0.12, xMax: 0.30, yMin: 0.78, yMax: 0.90 },
           { xMin: 0.70, xMax: 0.88, yMin: 0.78, yMax: 0.90 }
         ];
+    const depthCycle = ['near', 'far', 'mid', 'far', 'near', 'mid'];
     let zoneIdx = 0;
+    let depthIdx = 0;
     const scheduleAmbient = () => {
       if (!running || !canvas.isConnected) return;
       const z = ambientZones[zoneIdx++ % ambientZones.length];
+      const depth1 = depthCycle[depthIdx++ % depthCycle.length];
       spawnFirework({
         xRatio: z.xMin + Math.random() * (z.xMax - z.xMin),
         yRatio: z.yMin + Math.random() * (z.yMax - z.yMin),
-        scale: (compact ? 0.84 : (embedded ? 0.58 : 0.84)) + Math.random() * 0.18,
-        playSfx: false
+        scale: (compact ? 0.88 : (embedded ? 0.58 : 0.84)) + Math.random() * 0.14,
+        depth: depth1,
+        pitchMul: 0.92 + Math.random() * 0.20,
+        soundGain: 0.90,
+        playSfx: continuousSound
       });
-      if (compact && Math.random() < 0.48) {
-        // Lively overlapping companion on the opposite flank while current firework is still blooming
+      if (compact && Math.random() < 0.52) {
+        // Lively overlapping companion on the opposite flank with contrasting depth (near <-> far!)
         const z2 = ambientZones[zoneIdx++ % ambientZones.length];
+        const depth2 = depth1 === 'near' ? 'far' : (depth1 === 'far' ? 'mid' : 'far');
         state.timers.push(setTimeout(() => {
           spawnFirework({
             xRatio: z2.xMin + Math.random() * (z2.xMax - z2.xMin),
             yRatio: z2.yMin + Math.random() * (z2.yMax - z2.yMin),
-            scale: 0.78 + Math.random() * 0.18,
-            playSfx: false
+            scale: 0.84 + Math.random() * 0.14,
+            depth: depth2,
+            pitchMul: 0.90 + Math.random() * 0.22,
+            soundGain: 0.85,
+            playSfx: continuousSound
           });
-        }, 160 + Math.random() * 110));
+        }, 170 + Math.random() * 120));
       }
-      const nextWait = compact ? (420 + Math.random() * 210) : (860 + Math.random() * 440);
+      const nextWait = compact ? (440 + Math.random() * 240) : (860 + Math.random() * 440);
       state.timers.push(setTimeout(scheduleAmbient, nextWait));
     };
-    state.timers.push(setTimeout(scheduleAmbient, compact ? 2050 : 2800));
+    state.timers.push(setTimeout(scheduleAmbient, startDelayMs + (compact ? (embedded ? 1750 : 2050) : 2800)));
   }
 
   const drawFirework = (fw, now) => {
@@ -198,7 +241,7 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
       const alpha = Math.min(1, u * 4.5);
 
       ctx.save();
-      ctx.globalAlpha = alpha;
+      ctx.globalAlpha = alpha * (fw.alphaMul ?? 1);
       ctx.strokeStyle = fw.color;
       ctx.lineWidth = (fw.compact ? 2.4 : 3.0) * fw.scale;
       ctx.lineCap = 'round';
@@ -213,7 +256,7 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
     if (!fw.burstFired) {
       fw.burstFired = true;
       if (fw.playSfx) {
-        audio.fireworkBurst(fw.soundGain, fw.pitchMul);
+        audio.fireworkBurst(fw.soundGain, fw.pitchMul, { depth: fw.depth || 'near', pan: fw.pan || 0 });
       }
     }
 
@@ -230,6 +273,7 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
       const k = p / 0.16;
       const popEase = Math.sin(Math.min(1, k) * Math.PI * 0.66) / Math.sin(Math.PI * 0.66);
       const r = fw.popR * (0.3 + 0.7 * popEase);
+      ctx.globalAlpha = fw.alphaMul ?? 1;
 
       ctx.beginPath();
       ctx.arc(fw.tx, fw.ty, r, 0, Math.PI * 2);
@@ -256,7 +300,7 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
     const alpha = q > 0.78 ? Math.max(0, 1 - (q - 0.78) / 0.22) : 1;
     const lw = ((fw.compact ? 2.75 : 3.6) - (fw.compact ? 0.85 : 1.15) * Math.max(0, (q - 0.62) / 0.38)) * fw.scale;
 
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = alpha * (fw.alphaMul ?? 1);
     ctx.lineWidth = Math.max(1.2, lw);
 
     for (let i = 0; i < 8; i++) {
@@ -307,6 +351,7 @@ export function stopAnimState(animState) {
   }
   animState.timers.forEach((t) => clearTimeout(t));
   animState.timers = [];
+  audio.stopVictoryAudio();
 }
 
 export function openNotesDialog(title, sectionsHtml) {
