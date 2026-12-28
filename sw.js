@@ -1,4 +1,4 @@
-const CODE_CACHE = 'olympus-code-v242';
+const CODE_CACHE = 'olympus-code-v243';
 // Permanent static asset cache (images, WebP, audio) — NEVER wipe on routine code bumps!
 const ASSETS_CACHE = 'olympus-static-assets-v10';
 

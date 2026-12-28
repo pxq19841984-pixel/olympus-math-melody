@@ -1320,7 +1320,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
                   <span style="font-size:11.5px;opacity:0.92;">琵琶结</span>
                   <span style="font-size:13.5px;">560 cm</span>
                 </div>
-                <div id="pr2-arr-80" class="u1v-pr2-arrow u1v-tok"><span>↓</span><span>÷80</span></div>
+                <div id="pr2-arr-80" class="u1v-pr2-arrow u1v-tok"><span>↓</span><span>÷80cm</span></div>
                 <div style="display:flex;align-items:center;gap:5px;font-size:14px;font-weight:900;color:#26374E;">
                   <button type="button" class="f2-int-box ${clsP}" data-blank="pr2Pipa" style="min-width:48px;height:40px;font-size:18px;" ${locked ? 'disabled' : ''}>${local.pr2Pipa || '?'}</button>
                   <span>个</span>
@@ -1331,7 +1331,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
                   <span style="font-size:11.5px;opacity:0.88;">团锦结</span>
                   <span style="font-size:13.5px;">780 cm</span>
                 </div>
-                <div id="pr2-arr-60" class="u1v-pr2-arrow u1v-tok"><span>↓</span><span>÷60</span></div>
+                <div id="pr2-arr-60" class="u1v-pr2-arrow u1v-tok"><span>↓</span><span>÷60cm</span></div>
                 <div style="display:flex;align-items:center;gap:5px;font-size:14px;font-weight:900;color:#26374E;">
                   <button type="button" class="f2-int-box ${clsT}" data-blank="pr2Tuan" style="min-width:48px;height:40px;font-size:18px;" ${locked ? 'disabled' : ''}>${local.pr2Tuan || '?'}</button>
                   <span>个</span>
