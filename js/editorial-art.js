@@ -1127,3 +1127,58 @@ export function renderEditorialSolarCellGroup({ x = 0, y = 0, u = 26, glint = fa
     </g>
   `;
 }
+
+// 10-Book Bundle (Version 2 Finalized — 10 hardcover books, 3 palette colors, cream pages, malt-gold binding strap, transparent SVG, zero glow/shadow; "10本" label stays outside SVG!)
+export function renderEditorialBookBundleSVG({ size = 56, cls = '', id = '' } = {}) {
+  const w = Math.round(size * 1.18);
+  const h = size;
+  const covers = [
+    '#5996C9', '#27966D', '#E5B477',
+    '#5996C9', '#27966D', '#E5B477',
+    '#5996C9', '#27966D', '#E5B477',
+    '#5996C9'
+  ];
+  const booksHtml = [];
+  for (let i = 9; i >= 0; i--) {
+    const y = 22 + i * 7;
+    const col = covers[i];
+    const topFace = i === 0
+      ? `<path d="M 16 ${y} L 30 ${y - 9} L 106 ${y - 9} L 92 ${y} Z" fill="${col}"/>`
+      : '';
+    booksHtml.push(`
+      <g>
+        ${topFace}
+        <path d="M 91 ${y} L 106 ${y - 8.5} L 106 ${y - 1.5} L 91 ${y + 7} Z" fill="${col}"/>
+        <path d="M 91.5 ${y + 1.3} L 104.5 ${y - 6.3} L 104.5 ${y - 2.3} L 91.5 ${y + 5.3} Z" fill="#FAF1DD"/>
+        <line x1="92" y1="${y + 3.3}" x2="104" y2="${y - 4.2}" stroke="#E5B477" stroke-width="0.6" opacity="0.65"/>
+        <rect x="14" y="${y}" width="78" height="7" rx="3" fill="${col}"/>
+        <rect x="20.5" y="${y + 0.5}" width="3.2" height="6" rx="0.8" fill="#26374E"/>
+      </g>
+    `);
+  }
+  return `
+    <svg viewBox="0 0 120 100" width="${w}" height="${h}" ${id ? `id="${id}"` : ''} class="${cls}" style="display:block;flex-shrink:0;" role="img" aria-label="一捆10本书">
+      ${booksHtml.join('')}
+      <!-- Vertical warm-gold binding strap wrapping cleanly around all 10 books -->
+      <path d="M 50.5 22 L 63.5 13 L 72 13 L 59 22 Z" fill="#F1BD49"/>
+      <rect x="50.5" y="21.5" width="8.5" height="71.5" rx="2.4" fill="#F1BD49"/>
+    </svg>
+  `;
+}
+
+// Flat Matte Kraft Cardboard Box (Approved U1L2 Warehouse & Transport Box — transparent SVG, zero glow/shadow)
+export function renderEditorialCardboardBoxSVG({ size = 72, cls = '', id = '' } = {}) {
+  const w = Math.round(size * 1.18);
+  const h = size;
+  return `
+    <svg viewBox="0 0 110 92" width="${w}" height="${h}" ${id ? `id="${id}"` : ''} class="${cls}" style="display:block;flex-shrink:0;" role="img" aria-label="装书纸箱">
+      <path d="M 22 18 L 88 18 L 98 32 L 12 32 Z" fill="#E5B477"/>
+      <rect x="12" y="32" width="86" height="48" rx="3" fill="#CA975B"/>
+      <line x1="12" y1="32" x2="98" y2="32" stroke="#91613F" stroke-width="1.4" opacity="0.45"/>
+      <path d="M 49 18 L 61 18 L 63 32 L 47 32 Z" fill="#FAF1DD"/>
+      <rect x="47" y="32" width="16" height="22" rx="1.5" fill="#FAF1DD" opacity="0.92"/>
+      <rect x="70" y="67" width="18" height="4.2" rx="2.1" fill="#91613F"/>
+      <line x1="12" y1="80" x2="98" y2="80" stroke="#91613F" stroke-width="1.6" opacity="0.5"/>
+    </svg>
+  `;
+}

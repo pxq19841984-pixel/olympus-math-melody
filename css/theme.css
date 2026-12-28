@@ -14203,3 +14203,294 @@ body.keypad-is-open .duo-main {
   background: #FCEEEB !important;
   color: #A6331D !important;
 }
+
+/* ==========================================================================
+   v244: Vertical Long Division (.u1v-vdiv), Book Page Blanks, Pack Boxes,
+   and Dark-Navy Structured Lesson Summary Cards (.d1s-*)
+   ========================================================================== */
+.u1v-vdiv {
+  display: inline-grid;
+  grid-template-columns: auto 10px 30px 30px 30px;
+  align-items: center;
+  justify-items: center;
+  row-gap: 4px;
+  font-size: 21px;
+  font-weight: 900;
+  color: #26374E;
+  position: relative;
+  margin: 4px auto 2px;
+}
+.u1v-vdiv-hdr {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7D6D57;
+  line-height: 1.1;
+}
+.u1v-vdiv-bar {
+  grid-column: 3 / 6;
+  width: 100%;
+  height: 2.5px;
+  background: #26374E;
+  border-radius: 2px;
+  align-self: stretch;
+}
+.u1v-vdiv-divisor {
+  grid-column: 1;
+  padding-right: 4px;
+  color: #26374E;
+}
+.u1v-vdiv-arc {
+  grid-column: 2;
+  width: 10px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.u1v-vdiv-subline {
+  height: 2px;
+  background: #26374E;
+  width: 100%;
+  border-radius: 1px;
+}
+.u1v-vdiv-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 7px;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+.u1v-vdiv-pill.is-blue { background: #E3F0FB; color: #2463A6; }
+.u1v-vdiv-pill.is-tan { background: #FBF1DF; color: #8A5828; }
+.u1v-vdiv-pill.is-green { background: #E6F5EE; color: #1B6D4E; }
+.u1v-vdiv-note {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #5996C9;
+  white-space: nowrap;
+  justify-self: start;
+  padding-left: 4px;
+}
+.u1v-vdiv-cand {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 2px dashed #5996C9;
+  background: #F4F9FE;
+  color: #5996C9;
+  font-size: 17px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+.u1v-vdiv-cand.is-selected {
+  border-style: solid;
+  border-color: #2463A6;
+  background: #DFEEFC;
+  color: #1A4E8A;
+}
+.u1v-vdiv-cand.is-correct {
+  border-style: solid;
+  border-color: #27966D;
+  background: #E6F5EE;
+  color: #1B6D4E;
+}
+.u1v-vdiv-cand.is-wrong {
+  border-style: solid;
+  border-color: #E46B4D;
+  background: #FCEEEB;
+  color: #A6331D;
+}
+.u1v-vdiv-blank {
+  min-width: 30px;
+  height: 32px;
+  padding: 0 5px;
+  border-radius: 8px;
+  border: 2px solid #D5C5A6;
+  background: #FFFDF8;
+  color: #26374E;
+  font-size: 17px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.u1v-vdiv-blank.is-wide { width: 100%; min-width: 58px; }
+.u1v-vdiv-blank.is-wide3 { width: 100%; min-width: 86px; }
+.u1v-vdiv-blank.is-active {
+  border-color: #5996C9;
+  background: #EBF4FC;
+  color: #1B4E84;
+}
+.u1v-vdiv-blank.is-frac-pulse {
+  border-color: #5996C9;
+  background: #EBF4FC;
+  color: #5996C9;
+  animation: f1FracPulse 1.55s ease-in-out infinite;
+}
+.u1v-vdiv-blank.is-correct {
+  border-color: #27966D;
+  background: #E6F5EE;
+  color: #1B6D4E;
+}
+.u1v-vdiv-blank.is-wrong {
+  border-color: #E46B4D;
+  background: #FCEEEB;
+  color: #A6331D;
+}
+
+/* PR3 Interactive Book Page Blanks (overlay inside open book card) */
+.u1v-book-stage {
+  position: relative;
+  width: 248px;
+  margin: 0 auto;
+}
+.u1v-book-pg-input {
+  position: absolute;
+  top: 40px;
+  width: 44px;
+  height: 26px;
+  border-radius: 6px;
+  border: 2px solid #D5C5A6;
+  background: #FAF1DD;
+  color: #26374E;
+  font-size: 13.5px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.u1v-book-pg-input.is-left { left: 55px; }
+.u1v-book-pg-input.is-right { left: 149px; }
+.u1v-book-pg-input.is-active { border-color: #5996C9; background: #EBF4FC; color: #1B4E84; }
+.u1v-book-pg-input.is-frac-pulse { border-color: #5996C9; background: #EBF4FC; color: #5996C9; animation: f1FracPulse 1.55s ease-in-out infinite; }
+.u1v-book-pg-input.is-correct { border-color: #27966D; background: #E6F5EE; color: #1B6D4E; }
+.u1v-book-pg-input.is-wrong { border-color: #E46B4D; background: #FCEEEB; color: #A6331D; }
+
+/* Inline option tag + subtle tint for U1L2 KN */
+.u1v-radio-opt.is-soft-tan {
+  background: #FBF1DF !important;
+  border-color: #E5B477 !important;
+}
+.u1v-opt-tag {
+  margin-left: auto;
+  font-size: 12.5px;
+  font-weight: 900;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.u1v-opt-tag.is-one { color: #8A5828; background: #F4E2C1; }
+.u1v-opt-tag.is-two { color: #1B6D4E; background: #D7F0E4; }
+
+/* Box packing slots for U1L2 PR2 & PR3 */
+.u1v-box-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  width: 100%;
+  justify-content: center;
+}
+.u1v-box-cell {
+  flex: 1;
+  min-width: 0;
+  border: 1.5px solid #D5C5A6;
+  border-radius: 8px;
+  padding: 3px;
+  background: #FAF6EE;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.u1v-box-fill {
+  width: 100%;
+  height: 24px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.u1v-box-fill.is-blue { background: #5996C9; color: #FAF1DD; }
+.u1v-box-fill.is-tan { background: #E5B477; color: #26374E; }
+
+/* Warehouse book bundle fly-out animation (U1L2 EX4) */
+.u1v-bundle-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+.u1v-bundle-item.is-packed {
+  transform: translateX(-64px) scale(0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Dark-Navy Structured Lesson Summary Cards (U1L1 & U1L2 Outro) */
+.outro-micro-main.is-d1s {
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  padding: 64px 14px 12px !important;
+  overflow-y: auto;
+}
+.d1s-stack {
+  width: 100%;
+  max-width: 344px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.d1s-head {
+  text-align: center;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(241, 189, 73, 0.22);
+}
+.d1s-head-sub {
+  font-size: 15px;
+  font-weight: 900;
+  color: #FAF1DD;
+}
+.d1s-card {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1.4px solid rgba(191, 214, 242, 0.18);
+  border-radius: 12px;
+  padding: 7px 11px;
+  opacity: 0.16;
+  transform: translateY(6px);
+  transition: opacity 0.36s ease, transform 0.36s ease, border-color 0.25s ease;
+}
+.d1s-card.is-on {
+  opacity: 1;
+  transform: translateY(0);
+}
+.d1s-card.is-hl {
+  border-color: #F1BD49;
+}
+.d1s-card.is-next {
+  border-color: rgba(241, 189, 73, 0.72);
+  background: rgba(241, 189, 73, 0.08);
+}
+.d1s-lbl {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #F1BD49;
+  margin-bottom: 5px;
+}
+.d1s-body {
+  text-align: center;
+  color: #FAF1DD;
+}

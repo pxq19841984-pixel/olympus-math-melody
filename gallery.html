@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <title>奥林匹斯数学冒险 · 样式规范（V1.3）</title>
+  <title>奥林匹斯数学冒险 · 样式规范（V1.4）</title>
   <!-- Direct single-source production stylesheet: ZERO duplicated component CSS! -->
-  <link rel="stylesheet" href="./css/theme.css?v=240"/>
+  <link rel="stylesheet" href="./css/theme.css?v=244"/>
   <style>
     :root {
       --ds-bg: #FAF6EE;
@@ -485,11 +485,11 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互体验组件库（V1.3 · v243）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.4 · v244）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
-          <a class="back-link" href="./index.html?v=243">返回课程首页 →</a>
+          <a class="back-link" href="./index.html?v=244">返回课程首页 →</a>
         </div>
       </div>
 
@@ -579,8 +579,10 @@
       renderEditorialFlowerGroup,
       renderEditorialWoodStampGroup,
       renderEditorialPuppyGroup,
-      renderEditorialSolarCellGroup
-    } from './js/editorial-art.js?v=238';
+      renderEditorialSolarCellGroup,
+      renderEditorialBookBundleSVG,
+      renderEditorialCardboardBoxSVG
+    } from './js/editorial-art.js?v=244';
 
     const PALETTE_LIST = [
       { name: '森林绿', hex: EDITORIAL_PALETTE.forestGreen, role: '插画树冠 / 正确与继续' },
@@ -888,14 +890,14 @@
         </div>
 
         <div class="ds-two-col">
-          <!-- Multi-Solution Auto-Tour Component (EX4 V1.3) -->
+          <!-- Multi-Solution Auto-Tour Component (EX4 V1.4) -->
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">多解法自动导览组件（换单位 / 想乘法 / 拆分法）</span><span class="art-tag is-ok">U1L1 例4 · .u1v-ex4-stage</span></div>
+            <div class="art-meta"><span class="art-title">多解法自动导览组件（换单位 / 拆分法 / 想乘法）</span><span class="art-tag is-ok">U1L1 例4 · .u1v-ex4-stage</span></div>
             <section class="u1v-card is-white" style="margin:0;">
               <div class="u1v-method-tabs" style="margin:0 0 8px;">
                 <button type="button" class="u1v-mtab" disabled>换单位</button>
-                <button type="button" class="u1v-mtab" disabled>想乘法</button>
                 <button type="button" class="u1v-mtab is-active" disabled>拆分法</button>
+                <button type="button" class="u1v-mtab" disabled>想乘法</button>
               </div>
               <div class="u1v-ex4-stage" style="min-height:142px;">
                 <div class="u1v-split-node is-tan num-font">780 元</div>
@@ -917,7 +919,7 @@
                 <div class="num-font" style="font-size:16px;font-weight:900;color:#26374E;">10 + 3 = <span style="color:#27966D;">13</span></div>
               </div>
             </section>
-            <p class="art-note">脱实物进入简洁数学树图，按「换单位 → 想乘法 → 拆分法」顺序自动切换 3 个 Tab，拆分法箭头直标「÷60元」，讲到哪步亮哪步。</p>
+            <p class="art-note">脱实物进入简洁数学树图，按「换单位 → 拆分法 → 想乘法」顺序自动切换 3 个 Tab，拆分法箭头直标「÷60元」，讲到哪步亮哪步。</p>
           </article>
 
           <!-- Voice-Visual Word-Level Sync Flash Demo (PR1 V1.2) -->
@@ -1260,6 +1262,21 @@
             </tbody>
           </table>
         </div>
+
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead>
+              <tr><th>全站单位标注场景</th><th>标准表达（有实际数量意义的数字必带单位；正式竖式与算式循教材规范）</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>金额色块 / 箭头</strong></td><td><code>600元</code> / <code>÷60元</code></td></tr>
+              <tr><td><strong>长度色块 / 箭头</strong></td><td><code>780 cm</code> / <code>÷80cm</code> / <code>÷60cm</code></td></tr>
+              <tr><td><strong>图书数量与分组</strong></td><td><code>480本</code> / <code>10本</code>（与 BookBundle 插画分离标注）</td></tr>
+              <tr><td><strong>阅读分组与页码</strong></td><td><code>20页</code> / <code>第41页</code></td></tr>
+              <tr><td><strong>包装数量与用时</strong></td><td><code>10箱</code> / <code>6天</code></td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <!-- ==================================================================
@@ -1315,6 +1332,21 @@
                   ${renderEditorialTreeSVG({ kind: 'poplar', size: 70 })}
                 </div>
                 <p class="art-note">哑光森林绿树冠 + 可可棕树干，纯平零渐变（支持 <code>soft:true</code> 淡绿区分余数树）。复用：<code>renderEditorialTreeSVG</code></p>
+              </article>
+
+              <article class="art-card">
+                <div class="art-meta"><span class="art-title">书捆 BookBundle（10层 · 第二版）与装书纸箱</span><span class="art-tag is-ok">U1L2 图书包装</span></div>
+                <div class="art-stage" style="gap:24px;">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    ${renderEditorialBookBundleSVG({ size: 68 })}
+                    <span class="num-font" style="font-size:13px;font-weight:900;color:#26374E;">10本</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    ${renderEditorialCardboardBoxSVG({ size: 68 })}
+                    <span class="num-font" style="font-size:13px;font-weight:900;color:#26374E;">装书纸箱</span>
+                  </div>
+                </div>
+                <p class="art-note">透明背景纯平 SVG（零阴影/光晕）：10 层三色封面 + 奶油纸张 + 麦芽捆扎带，下方「10本」与插画分离。复用：<code>renderEditorialBookBundleSVG</code> / <code>renderEditorialCardboardBoxSVG</code></p>
               </article>
 
               <article class="art-card">
@@ -1707,8 +1739,8 @@
               <tr><td><code>DS-09</code></td><td>多解法自动导览组件</td><td><code>css/theme.css</code> + <code>narrationSync</code></td><td><code>.u1v-ex4-stage</code> / <code>.u1v-method-tabs</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 例4</td></tr>
               <tr><td><code>DS-10</code></td><td>语音逐词同步单次闪烁</td><td><code>css/theme.css</code></td><td><code>.u1v-tok</code> + <code>.u1v-sync-flash</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站所有解说算式/图形</td></tr>
               <tr><td><code>DS-11</code></td><td>学习进度纯数字题号弹窗</td><td><code>js/lesson-session.js</code></td><td><code>.duo-step-chips</code> / <code>.duo-step-chip</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站 24 课</td></tr>
-              <tr><td><code>DS-12</code></td><td>课后 3 幕总结</td><td><code>js/lesson-outro.js</code></td><td><code>mountDivision1Outro</code> / <code>mountFraction3Outro</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U6L1–L3</td></tr>
-              <tr><td><code>DS-13</code></td><td>竖式交互与动态数位</td><td><code>css/theme.css</code> (U1L2–L6)</td><td><code>.duo-vdiv-grid</code></td><td><span class="art-tag is-warn">待统一</span></td><td>U1L2 起逐步重构</td></tr>
+              <tr><td><code>DS-12</code></td><td>课后深蓝结构化总结</td><td><code>js/lesson-outro.js</code></td><td><code>mountDivision1Outro</code> / <code>mountDivision2Outro</code> / <code>mountFraction3Outro</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1–L2 / U6L1–L3</td></tr>
+              <tr><td><code>DS-13</code></td><td>竖式除法教学与笔算组件</td><td><code>css/theme.css</code> + <code>u1-l2-tushu.js</code></td><td><code>.u1v-vdiv</code> / <code>.u1v-vdiv-cand</code> / <code>.u1v-vdiv-blank</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L2 图书包装起全站复用</td></tr>
             </tbody>
           </table>
         </div>

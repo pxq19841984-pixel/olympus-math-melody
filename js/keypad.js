@@ -74,6 +74,9 @@ class ClassicalKeypad {
     const allBlanks = Array.from(document.querySelectorAll(BLANK_SELECTOR))
       .filter((el) => el.offsetParent !== null);
     if (allBlanks.length <= 1) return null;
+    if (allBlanks.some((el) => el.dataset?.stepOrder)) {
+      allBlanks.sort((a, b) => (Number(a.dataset?.stepOrder) || 999) - (Number(b.dataset?.stepOrder) || 999));
+    }
 
     const curIdx = allBlanks.findIndex((el) => this._isCurrentAnchor(el));
     const curEl = curIdx >= 0 ? allBlanks[curIdx] : this.anchorEl;

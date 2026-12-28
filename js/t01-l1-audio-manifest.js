@@ -29,4 +29,9 @@ export const T01_L1_AUDIO = {
   'ex4_m2_v2': { url: './assets/audio/t01-l1/ex4_m2_v2.mp3?ar=6', dur: 6.43 },
   'ex4_m3_v2': { url: './assets/audio/t01-l1/ex4_m3_v2.mp3?ar=6', dur: 8.66 },
   'ex4_m1_v2': { url: './assets/audio/t01-l1/ex4_m1_v2.mp3?ar=6', dur: 12.91 },
+  'ex3_ok': { url: './assets/audio/t01-l1/ex3_ok.mp3?ar=7', dur: 6.02 },
+  'kn_ok': { url: './assets/audio/t01-l1/kn_ok.mp3?ar=7', dur: 8.64 },
+  'pr3_book_ok': { url: './assets/audio/t01-l1/pr3_book_ok.mp3?ar=7', dur: 7.90 },
+  'pr3_book_err': { url: './assets/audio/t01-l1/pr3_book_err.mp3?ar=7', dur: 6.19 },
+  'outro_full_v2': { url: './assets/audio/t01-l1/outro_full_v2.mp3?ar=7', dur: 21.02 },
 };

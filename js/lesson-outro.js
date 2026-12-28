@@ -1485,9 +1485,9 @@ export function mountDivision1Outro(container, cfg) {
     narrationSync.preload([cfg.fullCue.audioUrl]);
   }
 
+  // 4-Card Dark-Navy Structured Summary for Unit 1 Lesson 1 (Turn 3 Finalized!)
   const vis = {
-    act: unlocked ? 3 : 1,
-    nextPillOn: unlocked
+    step: unlocked ? 4 : 0 // 0=header, 1=换计数单位, 2=拆分法, 3=想乘法, 4=下一课
   };
 
   let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
@@ -1511,74 +1511,55 @@ export function mountDivision1Outro(container, cfg) {
         </div>
       </header>
 
-      <main class="outro-micro-main" id="outro-main">
-        <div class="outro-micro-stage" id="outro-micro-stage">
-
-          <!-- ACT 1 & ACT 2: Vertically aligned 图6 Core Comparison (8÷2=4 -> 80÷20=4) -->
-          <div class="outro-act-pane ${vis.act === 1 || vis.act === 2 ? 'is-active' : ''}" id="d1o-pane-12">
-            <svg class="outro-micro-svg" viewBox="0 0 320 264" role="img" aria-label="从8除以2到80除以20：换计数单位，份数不变">
-              <!-- Upper block: 以前学过的除法 -->
-              <text x="16" y="14" text-anchor="start" font-size="11.5" font-weight="700" fill="rgba(250,241,221,0.78)">以前学过的除法</text>
-              ${[0, 1, 2, 3].map((g) => {
-                const gx = 16 + g * 74;
-                return `
-                  <rect x="${gx}" y="24" width="66" height="44" rx="10" fill="rgba(241,189,73,0.08)" stroke="#F1BD49" stroke-width="1.5"/>
-                  <circle cx="${gx + 21}" cy="46" r="8.5" fill="#F1BD49"/>
-                  <circle cx="${gx + 45}" cy="46" r="8.5" fill="#F1BD49"/>
-                `;
-              }).join('')}
-              <text x="160" y="90" text-anchor="middle" font-size="18" font-weight="900" fill="#FAF1DD">8 ÷ 2 = 4</text>
-
-              <!-- Lower block (Act 2): 今天发现的新方法 — strictly aligned vertically! -->
-              <g id="d1o-act2-grp" class="outro-fade-el ${vis.act >= 2 ? 'is-on' : ''}">
-                <text x="160" y="114" text-anchor="middle" font-size="14" font-weight="900" fill="#F1BD49">↓</text>
-                <text x="16" y="132" text-anchor="start" font-size="11.5" font-weight="700" fill="rgba(250,241,221,0.78)">今天发现的新方法</text>
-                ${[0, 1, 2, 3].map((g) => {
-                  const gx = 16 + g * 74;
-                  return `
-                    <rect x="${gx}" y="142" width="66" height="48" rx="10" fill="rgba(241,189,73,0.08)" stroke="#F1BD49" stroke-width="1.5"/>
-                    <rect x="${gx + 7}" y="152" width="23" height="28" rx="5" fill="#5996C9"/>
-                    <text x="${gx + 18.5}" y="167" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#FAF1DD">10</text>
-                    <rect x="${gx + 36}" y="152" width="23" height="28" rx="5" fill="#5996C9"/>
-                    <text x="${gx + 47.5}" y="167" text-anchor="middle" dominant-baseline="central" font-size="10.5" font-weight="900" fill="#FAF1DD">10</text>
-                  `;
-                }).join('')}
-                <text x="160" y="214" text-anchor="middle" font-size="18" font-weight="900" fill="#FAF1DD">80 ÷ 20 = 4</text>
-                <text x="160" y="242" text-anchor="middle" font-size="13.5" font-weight="800" fill="#F1BD49">换计数单位，份数不变</text>
-              </g>
-            </svg>
+      <main class="outro-micro-main is-d1s" id="outro-main">
+        <div class="d1s-stack">
+          <div class="d1s-head">
+            <div class="d1s-head-sub">除数是整十数的口算</div>
           </div>
 
-          <!-- ACT 3: 数字更大，还可以拆开算 (5:1 300/60 bar + 下一课衔接框) -->
-          <div class="outro-act-pane ${vis.act === 3 ? 'is-active' : ''}" id="d1o-pane-3">
-            <div class="outro-act-heading">数字更大，还可以拆开算</div>
-            <svg class="outro-micro-svg" viewBox="0 0 320 156" role="img" aria-label="300和60按5比1拆分，10份加2份等于12">
-              <!-- Exact 5:1 proportional split bar (240px : 48px) -->
-              <rect x="14" y="26" width="240" height="38" rx="9" fill="#5996C9"/>
-              <text x="134" y="46" text-anchor="middle" dominant-baseline="central" font-size="16" font-weight="900" fill="#FAF1DD">300</text>
-              <rect x="258" y="26" width="48" height="38" rx="9" fill="#E5B477"/>
-              <text x="282" y="46" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="900" fill="#26374E">60</text>
-              <!-- Group counts aligned below each segment -->
-              <text x="134" y="84" text-anchor="middle" font-size="14" font-weight="800" fill="#FAF1DD">10 份</text>
-              <text x="282" y="84" text-anchor="middle" font-size="14" font-weight="800" fill="#FAF1DD">2 份</text>
-              <!-- Sum -->
-              <text x="160" y="128" text-anchor="middle" font-size="20" font-weight="900" fill="#F1BD49">10 + 2 = 12</text>
-            </svg>
-
-            <div class="outro-takeaway-pill ${vis.nextPillOn ? 'is-on' : ''}" id="d1o-next-pill">
-              下一课：图书包装 · 除法竖式
+          <!-- Card 1: 换计数单位 -->
+          <div id="d1s-c1" class="d1s-card ${vis.step >= 1 ? 'is-on' : ''}">
+            <div class="d1s-lbl">换计数单位</div>
+            <div class="d1s-body num-font" style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+              <div style="font-size:18px;font-weight:900;">80 ÷ 20</div>
+              <div style="font-size:12px;font-weight:900;color:#F1BD49;">↓</div>
+              <div style="font-size:19px;font-weight:900;color:#F1BD49;">8 ÷ 2 = 4</div>
             </div>
           </div>
 
+          <!-- Card 2: 拆分法 -->
+          <div id="d1s-c2" class="d1s-card ${vis.step >= 2 ? 'is-on' : ''}">
+            <div class="d1s-lbl">拆分法</div>
+            <div class="d1s-body num-font" style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;gap:4px;width:100%;height:26px;">
+                <div style="flex:10;border-radius:6px;background:#5996C9;color:#FAF1DD;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;">600元</div>
+                <div style="flex:3;border-radius:6px;background:#E5B477;color:#26374E;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;">180元</div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;padding:0 2px;">
+                <span style="color:#FAF1DD;">600 ÷ 60 = 10</span>
+                <span style="color:#F1BD49;">180 ÷ 60 = 3</span>
+              </div>
+              <div style="font-size:16px;font-weight:900;color:#F1BD49;">10 + 3 = 13</div>
+            </div>
+          </div>
+
+          <!-- Card 3: 想乘法 -->
+          <div id="d1s-c3" class="d1s-card ${vis.step >= 3 ? 'is-on' : ''}">
+            <div class="d1s-lbl">想乘法</div>
+            <div class="d1s-body num-font" style="display:flex;flex-direction:column;gap:2px;">
+              <div style="font-size:14.5px;font-weight:800;color:rgba(250,241,221,0.9);">60 × 13 = 780</div>
+              <div style="font-size:17px;font-weight:900;color:#F1BD49;">780 ÷ 60 = 13</div>
+            </div>
+          </div>
+
+          <!-- Card 4: Next Lesson Bridge -->
+          <div id="d1s-c4" class="d1s-card is-next ${vis.step >= 4 ? 'is-on' : ''}">
+            <div class="d1s-lbl">下一课 · 图书包装</div>
+            <div class="d1s-body" style="font-size:15px;font-weight:900;">从口算走向竖式</div>
+          </div>
         </div>
 
-        <div class="outro-act-dots" id="outro-act-dots" aria-hidden="true">
-          <span class="outro-act-dot" data-dot="1"></span>
-          <span class="outro-act-dot" data-dot="2"></span>
-          <span class="outro-act-dot" data-dot="3"></span>
-        </div>
-
-        <div class="outro-fallback-bar" id="outro-fallback-bar" style="display:none;" aria-live="polite">
+        <div class="outro-fallback-bar" id="outro-fallback-bar" style="display:none;margin-top:8px;" aria-live="polite">
           <div class="outro-fallback-notice" id="outro-fallback-notice"></div>
           <div id="outro-fallback-text"></div>
         </div>
@@ -1604,11 +1585,6 @@ export function mountDivision1Outro(container, cfg) {
   const fbBar = container.querySelector('#outro-fallback-bar');
   const fbNotice = container.querySelector('#outro-fallback-notice');
   const fbText = container.querySelector('#outro-fallback-text');
-
-  const setCls = (id, cls, on) => {
-    const el = container.querySelector(`#${id}`);
-    if (el) el.classList.toggle(cls, Boolean(on));
-  };
 
   function syncFallbackBar() {
     if (!fbBar) return;
@@ -1657,34 +1633,31 @@ export function mountDivision1Outro(container, cfg) {
 
   function applyVis() {
     if (destroyed) return;
-    setCls('d1o-pane-12', 'is-active', vis.act === 1 || vis.act === 2);
-    setCls('d1o-act2-grp', 'is-on', vis.act >= 2);
-    setCls('d1o-pane-3', 'is-active', vis.act === 3);
-    setCls('d1o-next-pill', 'is-on', vis.nextPillOn);
-    container.querySelectorAll('.outro-act-dot').forEach((d) => {
-      const idx = Number(d.dataset.dot);
-      d.classList.toggle('is-cur', idx === vis.act);
-      d.classList.toggle('is-done', idx < vis.act);
+    [1, 2, 3, 4].forEach((n) => {
+      const el = container.querySelector(`#d1s-c${n}`);
+      if (!el) return;
+      el.classList.toggle('is-on', vis.step >= n);
+      el.classList.toggle('is-hl', vis.step === n && voiceMode === 'playing');
     });
   }
 
   function startSequence() {
     if (destroyed) return;
-    vis.act = 1;
-    vis.nextPillOn = false;
-    fallbackLine = '八里面有四个二。';
+    vis.step = 0;
+    fallbackLine = '今天，我们学习了除数是整十数的口算方法。';
     applyVis();
 
     const fullCue = {
-      id: cfg.fullCue?.id || 'outro_full',
+      id: cfg.fullCue?.id || 'outro_full_v2',
       audioUrl: cfg.fullCue?.audioUrl || '',
-      dur: cfg.fullCue?.dur || 14.16,
+      dur: cfg.fullCue?.dur || 21.02,
       text: cfg.fullCue?.text || '',
       postHoldMs: 300,
       subCues: [
-        { atSec: 2.00, fn: () => { vis.act = 2; fallbackLine = '换成十来数，八个十每两个十分成一组，还是四组。'; applyVis(); syncFallbackBar(); } },
-        { atSec: 6.80, fn: () => { vis.act = 3; fallbackLine = '还可以先算十份，再算剩下的几份。'; applyVis(); syncFallbackBar(); } },
-        { atSec: 10.60, fn: () => { vis.nextPillOn = true; fallbackLine = '下一课，我们把这个过程写成竖式。'; applyVis(); syncFallbackBar(); } }
+        { atSec: 4.65, fn: () => { vis.step = 1; fallbackLine = '换计数单位：把 80 ÷ 20 转化为 8 ÷ 2 = 4。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 11.10, fn: () => { vis.step = 2; fallbackLine = '拆分法：把 780 拆成 600 和 180 分别计算。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 13.90, fn: () => { vis.step = 3; fallbackLine = '想乘法：60 × 13 = 780，所以 780 ÷ 60 = 13。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 15.85, fn: () => { vis.step = 4; fallbackLine = '下一课《图书包装》，我们学习用竖式记录计算过程。'; applyVis(); syncFallbackBar(); } }
       ]
     };
 
@@ -1695,6 +1668,7 @@ export function mountDivision1Outro(container, cfg) {
         if (destroyed) return;
         voiceMode = mode;
         voiceNotice = notice || '';
+        applyVis();
         syncVoicePill();
         syncFinishBtn();
       },
@@ -1702,8 +1676,7 @@ export function mountDivision1Outro(container, cfg) {
         if (destroyed) return;
         voiceMode = 'ended';
         unlocked = true;
-        vis.act = 3;
-        vis.nextPillOn = true;
+        vis.step = 4;
         applyVis();
         syncVoicePill();
         syncFinishBtn();
@@ -1723,8 +1696,281 @@ export function mountDivision1Outro(container, cfg) {
     narrationSync.stop();
     voiceMode = 'ended';
     unlocked = true;
-    vis.act = 3;
-    vis.nextPillOn = true;
+    vis.step = 4;
+    applyVis();
+    syncVoicePill();
+    syncFinishBtn();
+    cfg.onCompletedOnce?.();
+  });
+
+  container.querySelector('#btn-outro-back')?.addEventListener('click', () => {
+    audio.tap();
+    destroyed = true;
+    narrationSync.stop();
+    cfg.onBack?.();
+  });
+
+  finishBtn.addEventListener('click', () => {
+    if (!unlocked && voiceMode === 'blocked') {
+      audio.tap();
+      narrationSync.retryBlockedPlay();
+      return;
+    }
+    if (!unlocked) return;
+    audio.tap();
+    destroyed = true;
+    narrationSync.stop();
+    cfg.onFinish?.();
+  });
+
+  if (restartBtn && typeof cfg.onRestart === 'function') {
+    restartBtn.addEventListener('click', () => {
+      audio.tap();
+      destroyed = true;
+      narrationSync.stop();
+      cfg.onRestart();
+    });
+  }
+
+  applyVis();
+  syncVoicePill();
+  syncFinishBtn();
+  startSequence();
+
+  return {
+    destroy() {
+      destroyed = true;
+      narrationSync.stop();
+    }
+  };
+}
+
+// ============================================================================
+// UNIT 1 LESSON 2 OUTRO — 《图书包装》 Dark-Navy 4-Card Progressive Summary
+// ============================================================================
+export function mountDivision2Outro(container, cfg) {
+  const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.zeus;
+  const sceneTitle = cfg.sceneTitle || '今天的数学发现';
+  const finishLabel = cfg.finishLabel || '完成本课';
+
+  let unlocked = Boolean(cfg.alreadyCompletedOnce);
+  let destroyed = false;
+
+  if (cfg.soundEnabled && cfg.fullCue?.audioUrl) {
+    narrationSync.preload([cfg.fullCue.audioUrl]);
+  }
+
+  const vis = { step: unlocked ? 4 : 0 };
+  let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
+  let voiceNotice = '';
+  let fallbackLine = '';
+
+  container.innerHTML = `
+    <div class="duo-shell outro-shell" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">
+      <header class="outro-topbar">
+        <button class="intro-close-btn" id="btn-outro-back" type="button" aria-label="返回">✕</button>
+        <div class="outro-top-titles">
+          <div class="outro-top-kicker">${cfg.unitLabel} · 《${cfg.lessonTitle}》</div>
+          <div class="outro-top-title">${sceneTitle}</div>
+        </div>
+        <div class="u1v-voice-inline">
+          <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
+            <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
+            <span id="outro-voice-lbl">正在解说</span>
+          </button>
+          <button class="u1v-skip-btn is-dark" id="btn-outro-skip" type="button" style="display:none;">跳过</button>
+        </div>
+      </header>
+
+      <main class="outro-micro-main is-d1s" id="outro-main">
+        <div class="d1s-stack">
+          <div class="d1s-head">
+            <div class="d1s-head-sub">用竖式计算除数是整十数的除法</div>
+          </div>
+
+          <!-- Card 1: 商的数位 -->
+          <div id="d2s-c1" class="d1s-card ${vis.step >= 1 ? 'is-on' : ''}">
+            <div class="d1s-lbl">商的数位</div>
+            <div class="d1s-body num-font" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div style="display:flex;align-items:center;gap:14px;">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+                  <span style="padding:3px 10px;border-radius:7px;background:#5996C9;color:#FAF1DD;font-size:12.5px;font-weight:900;">10箱</span>
+                  <span style="font-size:12px;color:#F1BD49;font-weight:900;">↘</span>
+                  <span style="font-size:20px;font-weight:900;color:#7CC0FA;">1</span>
+                </div>
+                <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+                  <span style="padding:3px 10px;border-radius:7px;background:#E5B477;color:#26374E;font-size:12.5px;font-weight:900;">2箱</span>
+                  <span style="font-size:12px;color:#F1BD49;font-weight:900;">↙</span>
+                  <span style="font-size:20px;font-weight:900;color:#F1BD49;">2</span>
+                </div>
+              </div>
+              <div style="font-size:12px;color:rgba(250,241,221,0.82);font-weight:700;">十位的 1 表示 10 箱，个位的 2 表示 2 箱。</div>
+            </div>
+          </div>
+
+          <!-- Card 2: 换计数单位 -->
+          <div id="d2s-c2" class="d1s-card ${vis.step >= 2 ? 'is-on' : ''}">
+            <div class="d1s-lbl">换计数单位</div>
+            <div class="d1s-body num-font" style="font-size:18px;font-weight:900;">12 个十 <span style="color:#F1BD49;">→</span> 120 个一</div>
+          </div>
+
+          <!-- Card 3: 理解余数 -->
+          <div id="d2s-c3" class="d1s-card ${vis.step >= 3 ? 'is-on' : ''}">
+            <div class="d1s-lbl">理解余数</div>
+            <div class="d1s-body num-font">
+              <div style="font-size:19px;font-weight:900;color:#6AE6B4;">20 &lt; 40</div>
+              <div style="font-size:12px;color:rgba(250,241,221,0.82);font-weight:700;margin-top:2px;">余数必须比除数小。</div>
+            </div>
+          </div>
+
+          <!-- Card 4: Next Lesson Bridge -->
+          <div id="d2s-c4" class="d1s-card is-next ${vis.step >= 4 ? 'is-on' : ''}">
+            <div class="d1s-lbl">下一课 · 读书计划</div>
+            <div class="d1s-body">
+              <div style="font-size:15.5px;font-weight:900;">学习怎样试商</div>
+              <div style="font-size:12px;color:rgba(250,241,221,0.78);margin-top:2px;">如果除数不是 40，而是 42 呢？</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="outro-fallback-bar" id="outro-fallback-bar" style="display:none;margin-top:8px;" aria-live="polite">
+          <div class="outro-fallback-notice" id="outro-fallback-notice"></div>
+          <div id="outro-fallback-text"></div>
+        </div>
+      </main>
+
+      <footer class="duo-footer outro-footer">
+        <div class="duo-footer-inner outro-footer-row">
+          ${typeof cfg.onRestart === 'function' ? `<button class="outro-restart-btn" id="btn-outro-restart" type="button" ${unlocked ? '' : 'style="display:none;"'}>↺ 重做本节</button>` : ''}
+          <button class="duo-cta-btn ${unlocked ? 'is-ok' : 'is-disabled'}" id="btn-outro-finish" type="button" ${unlocked ? '' : 'disabled'}>
+            ${unlocked ? finishLabel : '正在讲解，请观察动画…'}
+          </button>
+        </div>
+      </footer>
+    </div>
+  `;
+
+  const voiceBtn = container.querySelector('#btn-outro-voice');
+  const skipBtn = container.querySelector('#btn-outro-skip');
+  const voiceIco = container.querySelector('#outro-voice-ico');
+  const voiceLbl = container.querySelector('#outro-voice-lbl');
+  const finishBtn = container.querySelector('#btn-outro-finish');
+  const restartBtn = container.querySelector('#btn-outro-restart');
+  const fbBar = container.querySelector('#outro-fallback-bar');
+  const fbNotice = container.querySelector('#outro-fallback-notice');
+  const fbText = container.querySelector('#outro-fallback-text');
+
+  function syncFallbackBar() {
+    if (!fbBar) return;
+    const needBar = voiceMode === 'fallback' || voiceMode === 'silent';
+    fbBar.style.display = needBar && (fallbackLine || voiceNotice) ? 'block' : 'none';
+    if (fbNotice) fbNotice.textContent = voiceNotice || '';
+    if (fbText) fbText.textContent = fallbackLine || '';
+  }
+
+  function syncVoicePill() {
+    voiceBtn.classList.toggle('is-playing', voiceMode === 'playing');
+    voiceBtn.classList.toggle('is-needs-tap', voiceMode === 'blocked');
+    if (skipBtn) skipBtn.style.display = (voiceMode === 'playing' || voiceMode === 'silent' || voiceMode === 'fallback') ? '' : 'none';
+    if (voiceMode === 'playing') {
+      voiceIco.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
+      voiceLbl.textContent = '正在解说';
+    } else if (voiceMode === 'blocked') {
+      voiceIco.textContent = '▶';
+      voiceLbl.textContent = '点击播放讲解';
+    } else if (voiceMode === 'fallback' || voiceMode === 'silent') {
+      voiceIco.textContent = '✦';
+      voiceLbl.textContent = '图示回顾中';
+    } else {
+      voiceIco.textContent = '↺';
+      voiceLbl.textContent = '重听';
+    }
+    syncFallbackBar();
+  }
+
+  function syncFinishBtn() {
+    if (restartBtn) restartBtn.style.display = unlocked ? '' : 'none';
+    if (unlocked) {
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ok';
+      finishBtn.textContent = finishLabel;
+    } else if (voiceMode === 'blocked') {
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ready';
+      finishBtn.textContent = '▶ 点击播放讲解';
+    } else {
+      finishBtn.disabled = true;
+      finishBtn.className = 'duo-cta-btn is-disabled';
+      finishBtn.textContent = '正在讲解，请观察动画…';
+    }
+  }
+
+  function applyVis() {
+    if (destroyed) return;
+    [1, 2, 3, 4].forEach((n) => {
+      const el = container.querySelector(`#d2s-c${n}`);
+      if (!el) return;
+      el.classList.toggle('is-on', vis.step >= n);
+      el.classList.toggle('is-hl', vis.step === n && voiceMode === 'playing');
+    });
+  }
+
+  function startSequence() {
+    if (destroyed) return;
+    vis.step = 0;
+    fallbackLine = '今天，我们学习了怎样用竖式计算除数是整十数的除法。';
+    applyVis();
+
+    const fullCue = {
+      id: cfg.fullCue?.id || 'outro_full',
+      audioUrl: cfg.fullCue?.audioUrl || '',
+      dur: cfg.fullCue?.dur || 21.84,
+      text: cfg.fullCue?.text || '',
+      postHoldMs: 300,
+      subCues: [
+        { atSec: 5.55, fn: () => { vis.step = 1; fallbackLine = '竖式能够记录每个数位的计算过程。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 8.45, fn: () => { vis.step = 2; fallbackLine = '剩下的数可以换成更小的计数单位继续除。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 12.10, fn: () => { vis.step = 3; fallbackLine = '最后的余数必须比除数小。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 14.90, fn: () => { vis.step = 4; fallbackLine = '下一课《读书计划》，我们来学习试商。'; applyVis(); syncFallbackBar(); } }
+      ]
+    };
+
+    narrationSync.run({
+      cues: [fullCue],
+      soundEnabled: Boolean(cfg.soundEnabled),
+      onStateChange: ({ mode, notice }) => {
+        if (destroyed) return;
+        voiceMode = mode;
+        voiceNotice = notice || '';
+        applyVis();
+        syncVoicePill();
+        syncFinishBtn();
+      },
+      onComplete: () => {
+        if (destroyed) return;
+        voiceMode = 'ended';
+        unlocked = true;
+        vis.step = 4;
+        applyVis();
+        syncVoicePill();
+        syncFinishBtn();
+        cfg.onCompletedOnce?.();
+      }
+    });
+  }
+
+  voiceBtn.addEventListener('click', () => {
+    audio.tap();
+    if (voiceMode === 'blocked') narrationSync.retryBlockedPlay();
+    else startSequence();
+  });
+
+  skipBtn?.addEventListener('click', () => {
+    audio.tap();
+    narrationSync.stop();
+    voiceMode = 'ended';
+    unlocked = true;
+    vis.step = 4;
     applyVis();
     syncVoicePill();
     syncFinishBtn();

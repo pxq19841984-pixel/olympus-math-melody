@@ -17,12 +17,12 @@ import {
   stopAnimState
 } from '../lesson-kit.js?v=235';
 import { narrationSync } from '../narration-sync.js?v=235';
-import { mountDivision1Outro } from '../lesson-outro.js?v=239';
-import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=242';
-import { renderEditorialTreeSVG } from '../editorial-art.js?v=238';
+import { mountDivision1Outro } from '../lesson-outro.js?v=244';
+import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=244';
+import { renderEditorialTreeSVG } from '../editorial-art.js?v=244';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 7;
+const SCHEMA_VER = 8;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">整十数除法（80 ÷ 20）</span>',
@@ -37,10 +37,12 @@ const STEP_KP_BANNERS = [
 
 const CUE_TEXT = {
   ex2_compare_v2: '为什么八十除以二十可以变成八除以二呢？看上面，八个一，每两个分一组，一共四组。如果把每个一换成十，总数变成八十，每组变成二十，但还是四组。所以，八十除以二十可以用八除以二来算。',
+  ex3_ok: '三百六十和三十都用十来数，变成三十六除以三，等于十二。',
   ex4_wrong: '试试刚才学过的方法，都用十来数。七十八除以六等于多少呢？',
   ex4_m2_v2: '用十来数，七百八十除以六十，就变成七十八除以六，等于十三。',
   ex4_m3_v2: '反过来想，六十乘几等于七百八十？六十乘十三正好等于七百八十，所以商是十三。',
   ex4_m1_v2: '把七百八十元拆成六百元和一百八十元，六百正好是六十的十倍。每棵六十元，分别除以六十，得到十棵和三棵，合起来就是十三棵。',
+  kn_ok: '四百二十是四十二个十，七十是七个十，都用十来数，就是四十二除以七。计算结果不变。',
   kn_wrong: '被除数和除数都要用相同的计数单位来数，不能只改变其中一个数。',
   pr1_cmp: '填五，得到三百五十，比三百六十小；填六，得到四百二十，超过三百六十。所以最大只能填五。',
   pr2_err_tuan_s1: '再算一算，七百八十除以六十等于多少？',
@@ -48,10 +50,12 @@ const CUE_TEXT = {
   pr2_err1_pipa: '琵琶结再算一算：用五百六十厘米编琵琶结，每个用八十厘米，五百六十除以八十等于几呢？',
   pr2_ok: '五百六十厘米，每八十厘米编一个琵琶结，可以编七个。用一千三百四十减去五百六十，还剩七百八十厘米。每六十厘米编一个团锦结，可以编十三个。',
   pr3_err1: '相邻两页相差一，它们加起来是八十一，想想是哪两页？',
+  pr3_book_ok: '太棒了！已经读完第四十一页，用一百六十一减去四十一，再除以每天读的二十页。',
+  pr3_book_err: '相邻两页相差一，八十一减一再除以二，想想这两页分别是多少？',
   pr3_err2: '八十一减一再除以二，得到四十，下一页就是四十一。已经读完四十一页，还剩多少页呢？',
   pr3_err3: '一百六十一减四十一，还剩一百二十页。每天读二十页，一百二十除以二十等于多少天？',
   pr3_reason_v2: '相邻两页相差一。八十一减一再除以二，得到四十。所以这两页是四十和四十一。已经读到四十一页，还剩一百二十页。每天读二十页，正好还要六天。',
-  outro_full: '八里面有四个二。换成十来数，八个十每两个十分成一组，还是四组。还可以先算十份，再算剩下的几份。下一课，我们把这个过程写成竖式。'
+  outro_full_v2: '今天，我们学习了除数是整十数的口算方法。我们可以换计数单位，把八十除以二十转化为熟悉的八除以二。遇到较大的数，还可以拆成容易计算的两部分，或者借助乘法来求商。下一课，我们将学习怎样用竖式记录这些计算过程。'
 };
 
 function cueObj(id, extra = {}) {
@@ -119,11 +123,16 @@ function makeInitialLocal() {
     pr2TuanWrongCount: 0,
     pr2ErrCue: '',
 
-    // Step 7 (PR3: 161页故事书)
+    // Step 7 (PR3: 161页故事书, interactive book blanks on wrong answer + progressive bar)
     pr3Ans: '',
     pr3WrongCount: 0,
     pr3ErrCue: '',
-    pr3Stage: 0 // 0=init, 1=formula+40, 2=41+sum, 2.5=41+剩?页, 3=progress bar 120, 4=6x20 aligned under 120
+    pr3Stage: 0, // 0=init, 1=formula+40, 2=41+sum, 2.5=41+剩?页, 3=progress bar 120, 4=6x20 aligned under 120
+    pr3BookActive: false,
+    pr3BookSolved: false,
+    pr3BookWrong: false,
+    pr3PageL: '',
+    pr3PageR: ''
   };
 }
 
@@ -359,11 +368,16 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       local.explained[1] = true;
       local.feedback = { ok: true };
       recordResult(1, true);
+    } else if (stepIdx === 2 && local.feedback?.ok) {
+      local.explained[2] = true;
     } else if (stepIdx === 3 && local.feedback?.ok) {
       local.ex4M1Step = 6;
       local.ex4M2Step = 2;
       local.ex4M3Step = 2;
       local.explained[3] = true;
+    } else if (stepIdx === 4 && local.feedback?.ok) {
+      local.knFrame = 3;
+      local.explained[4] = true;
     } else if (stepIdx === 5) {
       local.pr1Stage = 3;
       local.explained[5] = true;
@@ -559,6 +573,25 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       return;
     }
 
+    if (stepIdx === 2) {
+      runVoice([cueObj('ex3_ok', {
+        subCues: [
+          { atSec: 0.10, fn: () => flashEl('#ex3-360') },
+          { atSec: 1.04, fn: () => flashEl('#ex3-30') },
+          { atSec: 1.83, fn: () => flashEl('#ex3-u10') },
+          { atSec: 3.28, fn: () => flashEl('#ex3-36') },
+          { atSec: 4.19, fn: () => flashEl('#ex3-3') },
+          { atSec: 5.00, fn: () => flashEl('#ex3-12') }
+        ]
+      })], {
+        onDone: () => {
+          local.explained[2] = true;
+          session.persist();
+        }
+      });
+      return;
+    }
+
     if (stepIdx === 3) {
       if (extra === 'wrong' || !local.feedback?.ok) {
         runVoice([cueObj('ex4_wrong', {
@@ -581,8 +614,8 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         });
       } else {
         local.ex4Tab = 'unit';
-        local.ex4M2Step = 1; local.ex4M3Step = 0; local.ex4M1Step = 0;
-        runVoice([buildEx4Cue('unit'), buildEx4Cue('mul'), buildEx4Cue('split')], {
+        local.ex4M2Step = 1; local.ex4M1Step = 0; local.ex4M3Step = 0;
+        runVoice([buildEx4Cue('unit'), buildEx4Cue('split'), buildEx4Cue('mul')], {
           onDone: () => {
             local.ex4M1Step = 6; local.ex4M2Step = 2; local.ex4M3Step = 2;
             local.explained[3] = true;
@@ -594,7 +627,26 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     }
 
     if (stepIdx === 4) {
-      runVoice([cueObj('kn_wrong')]);
+      if (local.feedback?.ok) {
+        local.knFrame = 1;
+        runVoice([cueObj('kn_ok', {
+          subCues: [
+            { atSec: 0.10, fn: () => { local.knFrame = 1; render(); flashEl('#kn-f1-a'); } },
+            { atSec: 2.11, fn: () => { flashEl('#kn-f1-b'); } },
+            { atSec: 2.80, fn: () => { local.knFrame = 2; render(); flashEl('#kn-f2-wrap'); } },
+            { atSec: 5.18, fn: () => { local.knFrame = 3; render(); flashEl('#kn-f3-chip'); } },
+            { atSec: 6.90, fn: () => { flashEl('#kn-f3-concl'); } }
+          ]
+        })], {
+          onDone: () => {
+            local.knFrame = 3;
+            local.explained[4] = true;
+            session.persist();
+          }
+        });
+      } else {
+        runVoice([cueObj('kn_wrong')]);
+      }
       return;
     }
 
@@ -670,8 +722,21 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         if (cueId === 'pr3_err1') {
           runVoice([cueObj('pr3_err1', {
             subCues: [
-              { atSec: 0.12, fn: () => flashEl('#pr3-pg-box-l, #pr3-pg-box-r') },
+              { atSec: 0.12, fn: () => flashEl('[data-blank="pr3PageL"], [data-blank="pr3PageR"], #pr3-pg-box-l, #pr3-pg-box-r') },
               { atSec: 2.55, fn: () => flashEl('#pr3-book-sum') }
+            ]
+          })]);
+        } else if (cueId === 'pr3_book_ok') {
+          runVoice([cueObj('pr3_book_ok', {
+            subCues: [
+              { atSec: 2.12, fn: () => flashEl('[data-blank="pr3PageR"], #pr3-pg-box-r') },
+              { atSec: 5.72, fn: () => flashEl('[data-blank="pr3Ans"]') }
+            ]
+          })]);
+        } else if (cueId === 'pr3_book_err') {
+          runVoice([cueObj('pr3_book_err', {
+            subCues: [
+              { atSec: 1.76, fn: () => flashEl('#pr3-book-sum') }
             ]
           })]);
         } else if (cueId === 'pr3_err2') {
@@ -785,6 +850,10 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         }
         local.activeBlankKey = null;
         keypad.close();
+        if (local.step === 7 && (key === 'pr3PageL' || key === 'pr3PageR') && local.pr3PageL.trim() && local.pr3PageR.trim()) {
+          checkPr3BookPair();
+          return;
+        }
         render();
       },
       onClose: () => {
@@ -806,6 +875,26 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       case 6: return Boolean(local.pr2Pipa.trim() && local.pr2Tuan.trim());
       case 7: return Boolean(local.pr3Ans.trim());
       default: return false;
+    }
+  }
+
+  function checkPr3BookPair() {
+    const l = local.pr3PageL.trim();
+    const r = local.pr3PageR.trim();
+    if ((l === '40' && r === '41') || (l === '41' && r === '40')) {
+      local.pr3PageL = '40';
+      local.pr3PageR = '41';
+      local.pr3BookSolved = true;
+      local.pr3BookWrong = false;
+      local.pr3Stage = Math.max(local.pr3Stage, 2);
+      audio.correct();
+      session.persist();
+      playStepVoice(7, 'pr3_book_ok');
+    } else {
+      local.pr3BookWrong = true;
+      audio.gentleWrong();
+      session.persist();
+      playStepVoice(7, 'pr3_book_err');
     }
   }
 
@@ -833,12 +922,14 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         recordResult(2, true);
         audio.correct();
         local.feedback = { ok: true };
+        session.persist();
+        playStepVoice(2);
       } else {
         audio.gentleWrong();
         local.feedback = { ok: false, msg: '试试用上一题的方法：36 个十 ÷ 3 个十 = ？' };
+        session.persist();
+        render();
       }
-      session.persist();
-      render();
       return;
     }
 
@@ -867,7 +958,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         audio.correct();
         local.feedback = { ok: true };
         session.persist();
-        runKnEquationAnim();
+        playStepVoice(4);
       } else {
         audio.gentleWrong();
         local.feedback = { ok: false, msg: '被除数和除数都要用相同的计数单位来数，不能只改变其中一个数。' };
@@ -939,8 +1030,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         audio.correct();
         local.feedback = { ok: true };
         local.pr3ErrCue = '';
-        if (local.pr3WrongCount >= 2) {
-          // Already stepped through 40/41 & remaining-page error guidance -> don't repeat full lecture!
+        if (local.pr3WrongCount >= 2 || local.pr3BookSolved) {
           local.pr3Stage = 4;
           local.explained[7] = true;
           session.persist();
@@ -953,9 +1043,21 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         audio.gentleWrong();
         local.pr3WrongCount = (local.pr3WrongCount || 0) + 1;
         local.feedback = { ok: false, msg: '' };
-        const cueId = local.pr3WrongCount === 1
-          ? 'pr3_err1'
-          : (local.pr3WrongCount === 2 ? 'pr3_err2' : 'pr3_err3');
+        local.pr3BookActive = true;
+        let cueId = 'pr3_err1';
+        if (local.pr3WrongCount === 1) {
+          cueId = 'pr3_err1';
+        } else if (local.pr3BookSolved || local.pr3WrongCount >= 3) {
+          local.pr3BookSolved = true;
+          local.pr3PageL = '40';
+          local.pr3PageR = '41';
+          cueId = 'pr3_err3';
+        } else {
+          local.pr3BookSolved = true;
+          local.pr3PageL = '40';
+          local.pr3PageR = '41';
+          cueId = 'pr3_err2';
+        }
         session.persist();
         playStepVoice(7, cueId);
       }
@@ -1060,6 +1162,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       return `
         <h2 class="duo-prompt-stem">杨树每棵 30 元，360 元可以买多少棵？</h2>
         <section class="u1v-card is-white" style="padding:16px 12px;">
+          ${locked ? renderVoicePillHtml(2) : ''}
           ${!locked ? `
             <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
               ${renderEditorialTreeSVG({ kind: 'poplar', size: 64 })}
@@ -1068,11 +1171,11 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
           ` : `
             <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;" class="num-font">
               <div style="font-size:21px;font-weight:900;color:#26374E;">
-                36<span style="color:#5996C9;">0</span> ÷ 3<span style="color:#5996C9;">0</span>
+                <span id="ex3-360" class="u1v-tok">36<span style="color:#5996C9;">0</span></span> ÷ <span id="ex3-30" class="u1v-tok">3<span style="color:#5996C9;">0</span></span>
               </div>
-              <div style="font-size:12.5px;font-weight:900;color:#5996C9;">↓ 用 10 来数</div>
+              <div id="ex3-u10" class="u1v-tok" style="font-size:12.5px;font-weight:900;color:#5996C9;">↓ 用 10 来数</div>
               <div style="font-size:22px;font-weight:900;color:#26374E;">
-                36 ÷ 3 = <span style="color:#27966D;">12</span>
+                <span id="ex3-36" class="u1v-tok">36</span> ÷ <span id="ex3-3" class="u1v-tok">3</span> = <span id="ex3-12" class="u1v-tok" style="color:#27966D;">12</span>
               </div>
             </div>
           `}
@@ -1123,8 +1226,8 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
             <div class="u1v-eq-line num-font" style="font-size:19px;margin-top:0;">780 ÷ 60 = <span style="color:#27966D;">13</span>（棵）</div>
             <div class="u1v-method-tabs" role="tablist">
               <button type="button" class="u1v-mtab ${tab === 'unit' ? 'is-active' : ''}" data-ex4-tab="unit">换单位</button>
-              <button type="button" class="u1v-mtab ${tab === 'mul' ? 'is-active' : ''}" data-ex4-tab="mul">想乘法</button>
               <button type="button" class="u1v-mtab ${tab === 'split' ? 'is-active' : ''}" data-ex4-tab="split">拆分法</button>
+              <button type="button" class="u1v-mtab ${tab === 'mul' ? 'is-active' : ''}" data-ex4-tab="mul">想乘法</button>
             </div>
 
             <div class="u1v-ex4-stage">
@@ -1229,7 +1332,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
             ${f >= 3 ? `
               <div style="font-size:13.5px;font-weight:800;color:#6C5D49;">420 ÷ 70 → 42 个十 ÷ 7 个十</div>
               <span id="kn-f3-chip" class="u1v-kn-chip is-green">42 ÷ 7</span>
-              <div style="font-size:13px;font-weight:900;color:#27966D;">计算结果不变</div>
+              <div id="kn-f3-concl" class="u1v-tok" style="font-size:13px;font-weight:900;color:#27966D;">计算结果不变</div>
             ` : ''}
           </div>
         ` : ''}
@@ -1346,36 +1449,51 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       `;
     }
 
-    // STEP 7 — 做练习3：161页故事书（补足 (81-1)÷2=40 关键推理 + 6个20严格只对齐蓝色剩120页 + 合并答案行）
+    // STEP 7 — 做练习3：161页故事书（答错后书本内两空转为可填写输入框 + 6个20严格只对齐蓝色剩120页）
     const isWrong = Boolean(local.feedback && !local.feedback.ok);
-    const pulse = !locked && !local.activeBlankKey && !local.pr3Ans ? 'is-frac-pulse' : '';
-    const cls = locked ? 'is-correct' : (isWrong ? 'is-wrong' : (local.activeBlankKey === 'pr3Ans' ? 'is-active' : pulse));
+    const bookEditable = Boolean(!locked && local.pr3BookActive && !local.pr3BookSolved);
+    const pulseAns = !locked && !bookEditable && !local.activeBlankKey && (!local.pr3Ans || local.pr3BookSolved) ? 'is-frac-pulse' : '';
+    const cls = locked ? 'is-correct' : (isWrong ? 'is-wrong' : (local.activeBlankKey === 'pr3Ans' ? 'is-active' : pulseAns));
     const st = local.explained[7] ? 4 : local.pr3Stage;
+    const bookLCls = local.pr3BookSolved
+      ? 'is-correct'
+      : (local.pr3BookWrong ? 'is-wrong' : (local.activeBlankKey === 'pr3PageL' ? 'is-active' : (bookEditable && !local.activeBlankKey && !local.pr3PageL ? 'is-frac-pulse' : '')));
+    const bookRCls = local.pr3BookSolved
+      ? 'is-correct'
+      : (local.pr3BookWrong ? 'is-wrong' : (local.activeBlankKey === 'pr3PageR' ? 'is-active' : (bookEditable && !local.activeBlankKey && local.pr3PageL && !local.pr3PageR ? 'is-frac-pulse' : '')));
 
     return `
       <h2 class="duo-prompt-stem">一本故事书有 161 页，从第 1 页按顺序阅读。刚读完相邻的两页，页码之和是 81。从下一页开始，每天读 20 页，还要几天读完？</h2>
       <section class="u1v-card is-white">
         ${renderVoicePillHtml(7)}
 
-        <svg viewBox="0 0 260 116" width="236" height="106" style="display:block;margin:0 auto;" role="img" aria-label="打开的故事书，相邻两页页码之和为81">
-          <rect x="26" y="14" width="208" height="64" rx="8" fill="#91613F"/>
-          <rect x="34" y="10" width="94" height="60" rx="5" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.5"/>
-          <rect x="132" y="10" width="94" height="60" rx="5" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.5"/>
-          <line x1="46" y1="23" x2="114" y2="23" stroke="#E5B477" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="46" y1="32" x2="104" y2="32" stroke="#E5B477" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="144" y1="23" x2="212" y2="23" stroke="#E5B477" stroke-width="2.2" stroke-linecap="round"/>
-          <line x1="144" y1="32" x2="202" y2="32" stroke="#E5B477" stroke-width="2.2" stroke-linecap="round"/>
-          <g id="pr3-pg-box-l">
-            <rect x="64" y="43" width="34" height="20" rx="5" fill="${st >= 1 ? '#5996C9' : '#E5B477'}"/>
-            <text id="pr3-pg-l" x="81" y="54" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="${st >= 1 ? '#FAF1DD' : '#26374E'}">${st >= 1 ? '40' : '?'}</text>
-          </g>
-          <g id="pr3-pg-box-r">
-            <rect x="162" y="43" width="34" height="20" rx="5" fill="${st >= 2 ? '#5996C9' : '#E5B477'}"/>
-            <text id="pr3-pg-r" x="179" y="54" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="${st >= 2 ? '#FAF1DD' : '#26374E'}">${st >= 2 ? '41' : '?'}</text>
-          </g>
-          <path d="M 81 82 L 81 89 L 179 89 L 179 82" fill="none" stroke="#91613F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <text id="pr3-book-sum" x="130" y="107" text-anchor="middle" font-size="12.5" font-weight="900" fill="#26374E">${st >= 2 ? '40 + 41 = 81' : '相邻两页之和 = 81'}</text>
-        </svg>
+        <div class="u1v-book-stage">
+          <svg viewBox="0 0 260 116" width="248" height="111" style="display:block;margin:0 auto;" role="img" aria-label="打开的故事书，相邻两页页码之和为81">
+            <rect x="26" y="14" width="208" height="64" rx="8" fill="#91613F"/>
+            <rect x="34" y="10" width="94" height="60" rx="5" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.5"/>
+            <rect x="132" y="10" width="94" height="60" rx="5" fill="#FAF1DD" stroke="#E5B477" stroke-width="1.5"/>
+            <line x1="46" y1="23" x2="114" y2="23" stroke="#E5B477" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="46" y1="32" x2="104" y2="32" stroke="#E5B477" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="144" y1="23" x2="212" y2="23" stroke="#E5B477" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="144" y1="32" x2="202" y2="32" stroke="#E5B477" stroke-width="2.2" stroke-linecap="round"/>
+            ${!bookEditable ? `
+              <g id="pr3-pg-box-l">
+                <rect x="64" y="43" width="34" height="20" rx="5" fill="${(st >= 1 || local.pr3BookSolved) ? '#27966D' : '#E5B477'}"/>
+                <text id="pr3-pg-l" x="81" y="54" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="${(st >= 1 || local.pr3BookSolved) ? '#FAF1DD' : '#26374E'}">${(st >= 1 || local.pr3BookSolved) ? '40' : '?'}</text>
+              </g>
+              <g id="pr3-pg-box-r">
+                <rect x="162" y="43" width="34" height="20" rx="5" fill="${(st >= 2 || local.pr3BookSolved) ? '#27966D' : '#E5B477'}"/>
+                <text id="pr3-pg-r" x="179" y="54" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="900" fill="${(st >= 2 || local.pr3BookSolved) ? '#FAF1DD' : '#26374E'}">${(st >= 2 || local.pr3BookSolved) ? '41' : '?'}</text>
+              </g>
+            ` : ''}
+            <path d="M 81 82 L 81 89 L 179 89 L 179 82" fill="none" stroke="#91613F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <text id="pr3-book-sum" x="130" y="107" text-anchor="middle" font-size="12.5" font-weight="900" fill="#26374E">${(st >= 2 || local.pr3BookSolved) ? '40 + 41 = 81' : '相邻两页之和 = 81'}</text>
+          </svg>
+          ${bookEditable ? `
+            <button type="button" class="u1v-book-pg-input is-left ${bookLCls} num-font" data-blank="pr3PageL" aria-label="左页码">${local.pr3PageL || '?'}</button>
+            <button type="button" class="u1v-book-pg-input is-right ${bookRCls} num-font" data-blank="pr3PageR" aria-label="右页码">${local.pr3PageR || '?'}</button>
+          ` : ''}
+        </div>
 
         <!-- Key reasoning step revealed right on "81减1再除以2得到40" -->
         <div id="pr3-calc-formula" class="num-font" style="display:${st >= 1 ? 'block' : 'none'};text-align:center;font-size:13px;font-weight:900;color:#5996C9;margin-top:4px;">
@@ -1417,7 +1535,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       finishLabel: '完成本课',
       soundEnabled: Boolean(state.soundEnabled),
       alreadyCompletedOnce: Boolean(local.outroCompletedOnce),
-      fullCue: cueObj('outro_full'),
+      fullCue: cueObj('outro_full_v2'),
       onCompletedOnce: () => {
         local.outroCompletedOnce = true;
         session.persist();
@@ -1585,6 +1703,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         audio.tap();
         const k = b.dataset.blank;
         if (step === 6) openSinglePad(k, { maxLen: 2, order: ['pr2Pipa', 'pr2Tuan'] });
+        else if (step === 7 && (k === 'pr3PageL' || k === 'pr3PageR')) openSinglePad(k, { maxLen: 2, order: ['pr3PageL', 'pr3PageR'] });
         else openSinglePad(k, { maxLen: 3 });
       });
     });
