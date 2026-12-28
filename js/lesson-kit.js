@@ -16,6 +16,7 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
   stopAnimState(state);
 
   const embedded = Boolean(opts.embedded);
+  const compact = opts.preset === 'compact-lively';
   const loop = opts.loop !== undefined ? Boolean(opts.loop) : !embedded;
   const withSound = opts.withSound !== false;
   if (withSound) audio.preloadFireworkSfx();
@@ -55,11 +56,13 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
     if (!running || !canvas.isConnected) return;
     const tx = W * xRatio;
     const ty = H * yRatio;
-    const riseDist = Math.min(H * (embedded ? 0.56 : 0.42), (embedded ? 118 : 265) * scale);
+    const riseDist = compact
+      ? Math.min(H * 0.28, 165 * scale)
+      : Math.min(H * (embedded ? 0.56 : 0.42), (embedded ? 118 : 265) * scale);
     const startY = Math.min(H + 10, ty + riseDist);
     const chosenColor = color || GEOMETRIC_FW_COLORS[colorCursor++ % GEOMETRIC_FW_COLORS.length];
-    const riseDur = 360 + Math.random() * 65;
-    const burstDur = 690 + Math.random() * 90;
+    const riseDur = compact ? (300 + Math.random() * 55) : (360 + Math.random() * 65);
+    const burstDur = compact ? (610 + Math.random() * 85) : (690 + Math.random() * 90);
 
     fireworks.push({
       tx,
@@ -67,12 +70,13 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
       startY,
       color: chosenColor,
       scale,
+      compact,
       t0: performance.now(),
       riseDur,
       burstDur,
-      streakLen: (26 + Math.random() * 8) * scale,
-      popR: (14.5 + Math.random() * 2.5) * scale,
-      maxR: (46 + Math.random() * 9) * scale,
+      streakLen: (compact ? (17 + Math.random() * 5) : (26 + Math.random() * 8)) * scale,
+      popR: (compact ? (8.2 + Math.random() * 1.8) : (14.5 + Math.random() * 2.5)) * scale,
+      maxR: (compact ? (25 + Math.random() * 6.5) : (46 + Math.random() * 9)) * scale,
       playSfx: withSound && playSfx,
       pitchMul,
       soundGain,
@@ -84,8 +88,21 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
     }
   };
 
-  // Opening choreographed 6-firework celebratory wave (matching Duolingo Super geometric vector rhythm)
-  const openingWave = embedded
+  // Opening choreographed celebratory wave
+  const openingWave = compact
+    ? [
+        // Strictly framed in left/right sky margins (NEVER over the center 3D medal!), overlapping lively cadence
+        { delay: 0,    xRatio: 0.15, yRatio: 0.14, color: '#3FE87F', scale: 0.96, pitchMul: 1.05 },
+        { delay: 200,  xRatio: 0.85, yRatio: 0.17, color: '#59C8FF', scale: 1.02, pitchMul: 0.95 },
+        { delay: 420,  xRatio: 0.12, yRatio: 0.30, color: '#F9CA4B', scale: 0.90, pitchMul: 1.10 },
+        { delay: 590,  xRatio: 0.88, yRatio: 0.32, color: '#FF5AC8', scale: 0.94, pitchMul: 0.99 },
+        { delay: 840,  xRatio: 0.19, yRatio: 0.09, color: '#C47AFF', scale: 0.88, pitchMul: 1.06 },
+        { delay: 1020, xRatio: 0.81, yRatio: 0.10, color: '#FF8566', scale: 0.92, pitchMul: 0.93 },
+        { delay: 1280, xRatio: 0.13, yRatio: 0.22, color: '#59C8FF', scale: 0.98, pitchMul: 1.02 },
+        { delay: 1460, xRatio: 0.87, yRatio: 0.25, color: '#3FE87F', scale: 0.95, pitchMul: 1.08 },
+        { delay: 1740, xRatio: 0.16, yRatio: 0.37, color: '#F9CA4B', scale: 0.86, pitchMul: 0.97 }
+      ]
+    : embedded
     ? [
         { delay: 0, xRatio: 0.16, yRatio: 0.28, color: '#3FE87F', scale: 0.66, pitchMul: 1.05 },
         { delay: 290, xRatio: 0.84, yRatio: 0.26, color: '#59C8FF', scale: 0.70, pitchMul: 0.95 },
@@ -121,15 +138,25 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
 
   // Gentle ambient silent loop framing the victory card so the sky stays alive without noisy repetition
   if (loop) {
-    const ambientZones = [
-      { xMin: 0.12, xMax: 0.32, yMin: 0.10, yMax: 0.24 },
-      { xMin: 0.68, xMax: 0.88, yMin: 0.10, yMax: 0.26 },
-      { xMin: 0.36, xMax: 0.64, yMin: 0.08, yMax: 0.16 },
-      { xMin: 0.09, xMax: 0.18, yMin: 0.30, yMax: 0.52 },
-      { xMin: 0.82, xMax: 0.91, yMin: 0.30, yMax: 0.52 },
-      { xMin: 0.12, xMax: 0.30, yMin: 0.78, yMax: 0.90 },
-      { xMin: 0.70, xMax: 0.88, yMin: 0.78, yMax: 0.90 }
-    ];
+    const ambientZones = compact
+      ? [
+          // Strictly outer left & right margins — zero overlap with center medal!
+          { xMin: 0.09, xMax: 0.21, yMin: 0.09, yMax: 0.22 },
+          { xMin: 0.79, xMax: 0.91, yMin: 0.09, yMax: 0.22 },
+          { xMin: 0.09, xMax: 0.19, yMin: 0.24, yMax: 0.39 },
+          { xMin: 0.81, xMax: 0.91, yMin: 0.24, yMax: 0.39 },
+          { xMin: 0.10, xMax: 0.22, yMin: 0.86, yMax: 0.94 },
+          { xMin: 0.78, xMax: 0.90, yMin: 0.86, yMax: 0.94 }
+        ]
+      : [
+          { xMin: 0.12, xMax: 0.32, yMin: 0.10, yMax: 0.24 },
+          { xMin: 0.68, xMax: 0.88, yMin: 0.10, yMax: 0.26 },
+          { xMin: 0.36, xMax: 0.64, yMin: 0.08, yMax: 0.16 },
+          { xMin: 0.09, xMax: 0.18, yMin: 0.30, yMax: 0.52 },
+          { xMin: 0.82, xMax: 0.91, yMin: 0.30, yMax: 0.52 },
+          { xMin: 0.12, xMax: 0.30, yMin: 0.78, yMax: 0.90 },
+          { xMin: 0.70, xMax: 0.88, yMin: 0.78, yMax: 0.90 }
+        ];
     let zoneIdx = 0;
     const scheduleAmbient = () => {
       if (!running || !canvas.isConnected) return;
@@ -137,12 +164,25 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
       spawnFirework({
         xRatio: z.xMin + Math.random() * (z.xMax - z.xMin),
         yRatio: z.yMin + Math.random() * (z.yMax - z.yMin),
-        scale: (embedded ? 0.58 : 0.84) + Math.random() * 0.2,
+        scale: (compact ? 0.84 : (embedded ? 0.58 : 0.84)) + Math.random() * 0.18,
         playSfx: false
       });
-      state.timers.push(setTimeout(scheduleAmbient, 860 + Math.random() * 440));
+      if (compact && Math.random() < 0.48) {
+        // Lively overlapping companion on the opposite flank while current firework is still blooming
+        const z2 = ambientZones[zoneIdx++ % ambientZones.length];
+        state.timers.push(setTimeout(() => {
+          spawnFirework({
+            xRatio: z2.xMin + Math.random() * (z2.xMax - z2.xMin),
+            yRatio: z2.yMin + Math.random() * (z2.yMax - z2.yMin),
+            scale: 0.78 + Math.random() * 0.18,
+            playSfx: false
+          });
+        }, 160 + Math.random() * 110));
+      }
+      const nextWait = compact ? (420 + Math.random() * 210) : (860 + Math.random() * 440);
+      state.timers.push(setTimeout(scheduleAmbient, nextWait));
     };
-    state.timers.push(setTimeout(scheduleAmbient, 2800));
+    state.timers.push(setTimeout(scheduleAmbient, compact ? 2050 : 2800));
   }
 
   const drawFirework = (fw, now) => {
@@ -160,7 +200,7 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.strokeStyle = fw.color;
-      ctx.lineWidth = 3.0 * fw.scale;
+      ctx.lineWidth = (fw.compact ? 2.4 : 3.0) * fw.scale;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(fw.tx, headY);
@@ -195,9 +235,9 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
       ctx.arc(fw.tx, fw.ty, r, 0, Math.PI * 2);
       ctx.fill();
 
-      const tickOut = r + 5.5 * fw.scale * k;
+      const tickOut = r + (fw.compact ? 3.8 : 5.5) * fw.scale * k;
       const tickIn = Math.max(0, r * 0.78);
-      ctx.lineWidth = 3.2 * fw.scale;
+      ctx.lineWidth = (fw.compact ? 2.4 : 3.2) * fw.scale;
       for (let i = 0; i < 4; i++) {
         const ang = (i * Math.PI) / 2;
         ctx.beginPath();
@@ -214,7 +254,7 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
     const outEase = 1 - Math.pow(1 - q, 3.0);
     const inEase = q < 0.1 ? 0 : Math.pow((q - 0.1) / 0.9, 1.85);
     const alpha = q > 0.78 ? Math.max(0, 1 - (q - 0.78) / 0.22) : 1;
-    const lw = (3.6 - 1.15 * Math.max(0, (q - 0.62) / 0.38)) * fw.scale;
+    const lw = ((fw.compact ? 2.75 : 3.6) - (fw.compact ? 0.85 : 1.15) * Math.max(0, (q - 0.62) / 0.38)) * fw.scale;
 
     ctx.globalAlpha = alpha;
     ctx.lineWidth = Math.max(1.2, lw);
@@ -461,6 +501,7 @@ export function renderVictoryScreen(container, {
   earnedStars = 3,
   earnedEnergy = 30,
   animState,
+  fireworkPreset = null,
   onHome,
   onRestart = null,
   onNotes
@@ -500,7 +541,11 @@ export function renderVictoryScreen(container, {
       </section>
     </div>
   `;
-  animState.timers.push(setTimeout(() => startVictoryConfetti(container.querySelector('#victory-confetti-canvas'), animState), 180));
+  animState.timers.push(setTimeout(() => startVictoryConfetti(
+    container.querySelector('#victory-confetti-canvas'),
+    animState,
+    fireworkPreset ? { preset: fireworkPreset } : {}
+  ), 180));
   container.querySelector('#btn-v-home')?.addEventListener('click', () => {
     audio.tap();
     onHome();

@@ -15,7 +15,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=248';
+} from '../lesson-kit.js?v=249';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision1Outro } from '../lesson-outro.js?v=247';
 import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=244';
@@ -1594,6 +1594,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         earnedStars: 3,
         earnedEnergy: local.challengeSolved ? 30 : 20,
         animState,
+        fireworkPreset: 'compact-lively',
         onHome: () => { cleanupActive(); document.body.classList.add('olympus-dark-body'); onBack(); },
         onRestart: restartLesson,
         onNotes: openNotes
