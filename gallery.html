@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>奥林匹斯数学冒险 · 样式规范（V1.4）</title>
   <!-- Direct single-source production stylesheet: ZERO duplicated component CSS! -->
-  <link rel="stylesheet" href="./css/theme.css?v=244"/>
+  <link rel="stylesheet" href="./css/theme.css?v=245"/>
   <style>
     :root {
       --ds-bg: #FAF6EE;
@@ -485,11 +485,11 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互体验组件库（V1.4 · v244）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.4 · v245）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
-          <a class="back-link" href="./index.html?v=244">返回课程首页 →</a>
+          <a class="back-link" href="./index.html?v=245">返回课程首页 →</a>
         </div>
       </div>
 
@@ -931,16 +931,16 @@
             <section class="u1v-card is-white" style="margin:0;display:flex;flex-direction:column;gap:8px;">
               <div class="u1v-pr1-cmp-row is-ok num-font">
                 <div>70 × <span id="ds-sf-5" class="u1v-tok" style="color:#27966D;">5</span> = <span id="ds-sf-350" class="u1v-tok">350</span> <span id="ds-sf-lt" class="u1v-tok" style="color:#27966D;">＜ 360</span></div>
-                <span style="color:#27966D;">✓</span>
+                <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 10.5 L8.3 14.3 L15.8 6.2" fill="none" stroke="#27966D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </div>
               <div class="u1v-pr1-cmp-row is-over num-font">
                 <div>70 × <span id="ds-sf-6" class="u1v-tok" style="color:#E46B4D;">6</span> = <span id="ds-sf-420" class="u1v-tok">420</span> <span id="ds-sf-gt" class="u1v-tok" style="color:#E46B4D;">＞ 360</span></div>
-                <span style="color:#E46B4D;">✕</span>
+                <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0;"><path d="M5.5 5.5 L14.5 14.5 M14.5 5.5 L5.5 14.5" fill="none" stroke="#E46B4D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </div>
               <div class="num-font" style="text-align:center;font-size:14.5px;font-weight:900;color:#27966D;">最大能填 <span id="ds-sf-win" class="u1v-tok">5</span></div>
             </section>
             <div class="ds-rule-list">
-              <div class="ds-rule-ok">✓ 区分两类动效：色块缓慢缩放（<code>.is-frac-pulse</code>）引导<strong>操作</strong>；单次柔和高亮（<code>.u1v-sync-flash</code>）引导<strong>听解说看重点</strong>。</div>
+              <div class="ds-rule-ok">✓ 区分两类动效与统一图标：对勾 / 叉号统一使用 <code>stroke-width: 2.6</code> 圆角端点 SVG（禁止混用粗细不一的 Unicode 符号）；色块呼吸引导<strong>操作</strong>，单次柔和高亮引导<strong>听解说看重点</strong>。</div>
               <div class="ds-rule-no">✕ 禁止事项：禁止整张卡片齐闪、禁止持续闪烁、禁止提前或滞后触发高亮。</div>
             </div>
           </article>

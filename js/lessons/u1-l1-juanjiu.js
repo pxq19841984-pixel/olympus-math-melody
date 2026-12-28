@@ -131,6 +131,7 @@ function makeInitialLocal() {
     pr3BookActive: false,
     pr3BookSolved: false,
     pr3BookWrong: false,
+    pr3AnsWrong: false,
     pr3PageL: '',
     pr3PageR: ''
   };
@@ -302,11 +303,15 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     const lbl = container.querySelector('#u1v-voice-lbl');
     const fbBar = container.querySelector('#u1v-fallback-bar');
     if (pill && ico && lbl) {
-      pill.classList.toggle('is-playing', local.narrationMode === 'playing');
+      const playingLike = local.narrationMode === 'playing' || (local.narrationActive && local.narrationMode !== 'blocked');
+      pill.classList.toggle('is-playing', playingLike);
       pill.classList.toggle('is-needs-tap', local.narrationMode === 'blocked');
       if (local.narrationMode === 'playing') {
         ico.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
         lbl.textContent = '正在解说';
+      } else if (playingLike) {
+        ico.textContent = '✦';
+        lbl.textContent = '图文讲解';
       } else if (local.narrationMode === 'blocked') {
         ico.textContent = '▶';
         lbl.textContent = '点击播讲解';
@@ -350,10 +355,6 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
           <span id="u1v-voice-lbl">${isPlaying ? '正在解说' : (isBlocked ? '点击播讲解' : '重听')}</span>
         </button>
         ${local.narrationActive ? `<button type="button" class="u1v-skip-btn" id="btn-u1v-skip">跳过</button>` : ''}
-      </div>
-      <div class="f2-fallback-bar" id="u1v-fallback-bar" style="display:none;margin-bottom:6px;">
-        <div class="f2-fb-notice"></div>
-        <div class="f2-fb-text"></div>
       </div>
     `;
   }
@@ -727,12 +728,19 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
             ]
           })]);
         } else if (cueId === 'pr3_book_ok') {
+          local.pr3Stage = Math.max(local.pr3Stage, 2.5);
           runVoice([cueObj('pr3_book_ok', {
             subCues: [
-              { atSec: 2.12, fn: () => flashEl('[data-blank="pr3PageR"], #pr3-pg-box-r') },
+              { atSec: 2.12, fn: () => { local.pr3Stage = Math.max(local.pr3Stage, 2.5); syncPr3Dom(); flashEl('#pr3-pg-box-r, #pr3-seg-41'); } },
+              { atSec: 3.37, fn: () => flashEl('#pr3-seg-120') },
               { atSec: 5.72, fn: () => flashEl('[data-blank="pr3Ans"]') }
             ]
-          })]);
+          })], {
+            onDone: () => {
+              local.pr3Stage = Math.max(local.pr3Stage, 2.5);
+              session.persist();
+            }
+          });
         } else if (cueId === 'pr3_book_err') {
           runVoice([cueObj('pr3_book_err', {
             subCues: [
@@ -821,7 +829,9 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       local.narrationMode = 'ended';
     }
     local.activeBlankKey = key;
-    if (local.feedback && !local.feedback.ok && local.step !== 6) local.feedback = null;
+    if (local.feedback && !local.feedback.ok && local.step !== 6 && !(local.step === 7 && (key === 'pr3PageL' || key === 'pr3PageR'))) {
+      local.feedback = null;
+    }
     render();
     const anchorEl = container.querySelector(`[data-blank="${key}"]`);
     keypad.open({
@@ -831,7 +841,11 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       anchorEl,
       onChange: (val) => {
         local[key] = val;
-        if (local.feedback && !local.feedback.ok && local.step !== 6) local.feedback = null;
+        if (local.feedback && !local.feedback.ok && local.step !== 6 && !(local.step === 7 && (key === 'pr3PageL' || key === 'pr3PageR'))) {
+          local.feedback = null;
+        }
+        if (local.step === 7 && key === 'pr3Ans') local.pr3AnsWrong = false;
+        if (local.step === 7 && (key === 'pr3PageL' || key === 'pr3PageR')) local.pr3BookWrong = false;
         if (local.step === 6) {
           if (key === 'pr2Pipa') local.pr2PipaOk = false;
           if (key === 'pr2Tuan') local.pr2TuanOk = false;
@@ -886,7 +900,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       local.pr3PageR = '41';
       local.pr3BookSolved = true;
       local.pr3BookWrong = false;
-      local.pr3Stage = Math.max(local.pr3Stage, 2);
+      local.pr3Stage = Math.max(local.pr3Stage, 2.5);
       audio.correct();
       session.persist();
       playStepVoice(7, 'pr3_book_ok');
@@ -1030,6 +1044,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         audio.correct();
         local.feedback = { ok: true };
         local.pr3ErrCue = '';
+        local.pr3AnsWrong = false;
         if (local.pr3WrongCount >= 2 || local.pr3BookSolved) {
           local.pr3Stage = 4;
           local.explained[7] = true;
@@ -1042,6 +1057,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       } else {
         audio.gentleWrong();
         local.pr3WrongCount = (local.pr3WrongCount || 0) + 1;
+        local.pr3AnsWrong = true;
         local.feedback = { ok: false, msg: '' };
         local.pr3BookActive = true;
         let cueId = 'pr3_err1';
@@ -1362,13 +1378,13 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
               <div>
                 70 × <span id="pr1-tok-5" class="u1v-tok" style="color:#27966D;">5</span> = <span id="pr1-tok-350" class="u1v-tok">350</span> <span id="pr1-tok-lt360" class="u1v-tok" style="color:#27966D;">＜ 360</span>
               </div>
-              <span style="color:#27966D;font-size:18px;">✓</span>
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 10.5 L8.3 14.3 L15.8 6.2" fill="none" stroke="#27966D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
             <div id="pr1-row-2" class="u1v-pr1-cmp-row is-over u1v-fade-step ${st >= 2 ? 'is-on' : ''} num-font">
               <div>
                 70 × <span id="pr1-tok-6" class="u1v-tok" style="color:#E46B4D;">6</span> = <span id="pr1-tok-420" class="u1v-tok">420</span> <span id="pr1-tok-gt360" class="u1v-tok" style="color:#E46B4D;">＞ 360</span>
               </div>
-              <span style="color:#E46B4D;font-size:18px;">✕</span>
+              <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0;"><path d="M5.5 5.5 L14.5 14.5 M14.5 5.5 L5.5 14.5" fill="none" stroke="#E46B4D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </div>
             <div id="pr1-concl" class="u1v-fade-step ${st >= 3 ? 'is-on' : ''} num-font" style="text-align:center;font-size:15px;font-weight:900;color:#27966D;margin-top:2px;">
               最大能填 <span id="pr1-tok-win5" class="u1v-tok">5</span>
@@ -1450,10 +1466,14 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     }
 
     // STEP 7 — 做练习3：161页故事书（答错后书本内两空转为可填写输入框 + 6个20严格只对齐蓝色剩120页）
-    const isWrong = Boolean(local.feedback && !local.feedback.ok);
+    const isWrong = Boolean((local.feedback && !local.feedback.ok) || local.pr3AnsWrong);
     const bookEditable = Boolean(!locked && local.pr3BookActive && !local.pr3BookSolved);
-    const pulseAns = !locked && !bookEditable && !local.activeBlankKey && (!local.pr3Ans || local.pr3BookSolved) ? 'is-frac-pulse' : '';
-    const cls = locked ? 'is-correct' : (isWrong ? 'is-wrong' : (local.activeBlankKey === 'pr3Ans' ? 'is-active' : pulseAns));
+    const needAnsPulse = !locked && !bookEditable && !local.activeBlankKey && (!local.pr3Ans || local.pr3BookSolved);
+    const cls = locked
+      ? 'is-correct'
+      : (local.activeBlankKey === 'pr3Ans'
+        ? 'is-active'
+        : `${isWrong ? 'is-wrong' : ''} ${needAnsPulse ? 'is-frac-pulse' : ''}`.trim());
     const st = local.explained[7] ? 4 : local.pr3Stage;
     const bookLCls = local.pr3BookSolved
       ? 'is-correct'
@@ -1631,6 +1651,10 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
 
     footerEl.innerHTML = `
       <div class="duo-footer-inner">
+        <div class="u1v-footer-fb" id="u1v-fallback-bar" style="display:none;">
+          <div class="f2-fb-notice"></div>
+          <div class="f2-fb-text"></div>
+        </div>
         <button type="button" class="duo-cta-btn ${ctaClass}" id="btn-u1v-cta" ${ctaDisabled ? 'disabled' : ''}>${ctaText}</button>
       </div>
     `;

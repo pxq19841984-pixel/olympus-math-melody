@@ -340,10 +340,6 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         </button>
         ${local.narrationActive ? `<button type="button" class="u1v-skip-btn" id="btn-u1v-skip">跳过</button>` : ''}
       </div>
-      <div class="f2-fallback-bar" id="u1v-fallback-bar" style="display:none;margin-bottom:6px;">
-        <div class="f2-fb-notice"></div>
-        <div class="f2-fb-text"></div>
-      </div>
     `;
   }
 
@@ -1552,6 +1548,10 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
 
     footerEl.innerHTML = `
       <div class="duo-footer-inner">
+        <div class="u1v-footer-fb" id="u1v-fallback-bar" style="display:none;">
+          <div class="f2-fb-notice"></div>
+          <div class="f2-fb-text"></div>
+        </div>
         <button type="button" class="duo-cta-btn ${ctaClass}" id="btn-u1v-cta" ${ctaDisabled ? 'disabled' : ''}>${ctaText}</button>
       </div>
     `;

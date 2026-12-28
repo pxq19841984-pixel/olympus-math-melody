@@ -14203,6 +14203,30 @@ body.keypad-is-open .duo-main {
   background: #FCEEEB !important;
   color: #A6331D !important;
 }
+.f2-int-box.is-wrong.is-frac-pulse {
+  animation: f1WrongPulse 1.55s ease-in-out infinite !important;
+}
+@keyframes f1WrongPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(228, 107, 77, 0.32); transform: scale(1); }
+  50% { box-shadow: 0 0 0 6px rgba(228, 107, 77, 0.08); transform: scale(1.045); }
+}
+.u1v-footer-fb {
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #7D6D57;
+  padding: 2px 6px 6px;
+}
+.u1v-footer-fb .f2-fb-notice {
+  font-size: 11px;
+  font-weight: 700;
+  color: #91613F;
+}
+.u1v-footer-fb .f2-fb-text {
+  font-size: 11px;
+  color: #6C5D49;
+  margin-top: 2px;
+}
 
 /* ==========================================================================
    v244: Vertical Long Division (.u1v-vdiv), Book Page Blanks, Pack Boxes,
