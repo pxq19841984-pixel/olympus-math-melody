@@ -2,7 +2,7 @@
 // Keeps topbar, phase strip, keypad blank auto-advance, collapsible hints, notes modal,
 // and unflattened 3D victory medal celebration 100% consistent across all lessons.
 
-import { audio } from './audio.js?v=251';
+import { audio } from './audio.js?v=252';
 import { keypad } from './keypad.js?v=233';
 import { renderOrnateVictoryMedalSVG } from './olympus-svgs.js?v=230';
 
@@ -16,11 +16,11 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
   stopAnimState(state);
 
   const embedded = Boolean(opts.embedded);
-  const compact = opts.preset === 'compact-lively';
+  const compact = opts.preset ? opts.preset === 'compact-lively' : true;
   const loop = opts.loop !== undefined ? Boolean(opts.loop) : !embedded;
   const withSound = opts.withSound !== false;
-  const continuousSound = Boolean(opts.continuousSound);
-  const chimeIntro = Boolean(opts.chimeIntro);
+  const continuousSound = opts.continuousSound !== undefined ? Boolean(opts.continuousSound) : true;
+  const chimeIntro = opts.chimeIntro !== undefined ? Boolean(opts.chimeIntro) : true;
   const startDelayMs = chimeIntro ? (opts.chimeDelayMs ?? 1550) : 0;
   if (withSound) {
     audio.preloadFireworkSfx();
@@ -592,11 +592,13 @@ export function renderVictoryScreen(container, {
     fireworkPreset ? { preset: fireworkPreset } : {}
   ), 180));
   container.querySelector('#btn-v-home')?.addEventListener('click', () => {
+    stopAnimState(animState);
     audio.tap();
     onHome();
   });
   if (typeof onRestart === 'function') {
     container.querySelector('#btn-v-restart')?.addEventListener('click', () => {
+      stopAnimState(animState);
       audio.tap();
       onRestart();
     });

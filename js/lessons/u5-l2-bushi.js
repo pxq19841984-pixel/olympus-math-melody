@@ -5,7 +5,7 @@
 // - Unified realistic 2D school drafting compass, single-frame canvas + bottom 撤销/重画 + pan-y smooth scrolling
 // - Real character art (chameleon, mosquitoes, garden sprinkler, flowers) strictly sharing math coordinates
 
-import { audio } from '../audio.js?v=248';
+import { audio } from '../audio.js?v=252';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import {
   createEmptyCRState,
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=248';
+} from '../lesson-kit.js?v=252';
 import {
   renderEditorialChameleonGroup,
   renderEditorialMosquitoGroup,

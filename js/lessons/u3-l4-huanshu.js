@@ -12,8 +12,8 @@
 // 9: ③ 做练习 2/3 — ★★☆ 运动会队列调整（2排、3排 + 答对后自动依次播放 60 名学生真实队列移动动画）
 // 10: ③ 做练习 3/3 — ★★★ 神秘算式挑战（179、32、3、99）
 
-import { audio } from '../audio.js?v=248';
-import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=248';
+import { audio } from '../audio.js?v=252';
+import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=252';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import { keypad } from '../keypad.js?v=233';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';

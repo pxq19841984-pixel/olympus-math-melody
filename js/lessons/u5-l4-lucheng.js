@@ -2,7 +2,7 @@
 // V2.2 Upgrade: 1-tap auto-gliding compass edge transfer (zero 3-mode toolbar friction!), bobbing floating bubbles
 // that auto-dismiss when done, choices above canvas for 1-screen mobile visibility, 60fps alignment proof animations!
 
-import { audio } from '../audio.js?v=248';
+import { audio } from '../audio.js?v=252';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import { buildRealisticCompassInnerSVG } from '../compass-ruler.js?v=230';
 import {
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=248';
+} from '../lesson-kit.js?v=252';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;
