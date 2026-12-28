@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <title>奥林匹斯数学冒险 · 样式规范（V1.4）</title>
+  <title>奥林匹斯数学冒险 · 样式规范（V1.5）</title>
   <!-- Direct single-source production stylesheet: ZERO duplicated component CSS! -->
-  <link rel="stylesheet" href="./css/theme.css?v=245"/>
+  <link rel="stylesheet" href="./css/theme.css?v=246"/>
   <style>
     :root {
       --ds-bg: #FAF6EE;
@@ -485,11 +485,11 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互体验组件库（V1.4 · v245）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v246）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
-          <a class="back-link" href="./index.html?v=245">返回课程首页 →</a>
+          <a class="back-link" href="./index.html?v=246">返回课程首页 →</a>
         </div>
       </div>
 
@@ -538,7 +538,8 @@
   </aside>
 
   <script type="module">
-    import { keypad } from './js/keypad.js?v=235';
+    import { keypad } from './js/keypad.js?v=244';
+    import { renderLongDivision } from './js/long-division.js?v=246';
     import { renderOrnateVictoryMedalSVG } from './js/olympus-svgs.js?v=235';
     import {
       EDITORIAL_PALETTE,
@@ -581,8 +582,9 @@
       renderEditorialPuppyGroup,
       renderEditorialSolarCellGroup,
       renderEditorialBookBundleSVG,
-      renderEditorialCardboardBoxSVG
-    } from './js/editorial-art.js?v=244';
+      renderEditorialCardboardBoxSVG,
+      renderEditorialTransparentBoxSVG
+    } from './js/editorial-art.js?v=246';
 
     const PALETTE_LIST = [
       { name: '森林绿', hex: EDITORIAL_PALETTE.forestGreen, role: '插画树冠 / 正确与继续' },
@@ -945,6 +947,28 @@
             </div>
           </article>
 
+          <!-- Universal LongDivision Component (V1.5 — 4 Live States + Strict Column Alignment!) -->
+          <article class="art-card is-wide">
+            <div class="art-meta">
+              <span class="art-title">通用竖式除法组件 LongDivision（4 态可切换 · 全站唯一调用入口）</span>
+              <span class="art-tag is-ok">js/long-division.js · DS-13</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;" id="demo-ld-bar">
+              <button type="button" class="ds-pill is-on" data-ld="fill">① 填写状态</button>
+              <button type="button" class="ds-pill" data-ld="demo">② 计算演示</button>
+              <button type="button" class="ds-pill" data-ld="err">③ 错误纠正</button>
+              <button type="button" class="ds-pill" data-ld="sync">④ 语音同步高亮</button>
+            </div>
+            <section class="u1v-card is-white" style="margin:0;display:flex;flex-direction:column;align-items:center;padding:12px;">
+              <div id="demo-ld-host"></div>
+              <div style="font-size:11px;color:#27966D;font-weight:700;margin-top:6px;">绿色虚线仅在规范页展示百/十/个位严格对齐，正式课程不显示</div>
+            </section>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 强制标准：除号撇横无缝相连、上下计算横线统一延伸至个位列右边缘、一格一数字、数字出现/落零/高亮零位移。</div>
+              <div class="ds-rule-no">✕ 禁止事项：禁止任何新课单独重画竖式、禁止单框填多位数、禁止横线半截截断、禁止出现无来源的预设商。</div>
+            </div>
+          </article>
+
           <!-- Unit Conversion Grouping -->
           <article class="art-card is-wide">
             <div class="art-meta"><span class="art-title">计数单位分组模型（8 个一 ↔ 8 个十，可点击配对体验）</span><span class="art-tag is-ok">U1L1 例2/理知识 · .u1v-group-row</span></div>
@@ -1277,6 +1301,21 @@
             </tbody>
           </table>
         </div>
+
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead>
+              <tr><th>全站交互与教学规范（V1.5 强制要求）</th><th>具体执行标准</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>数量真实插画</strong></td><td>10 箱必须画 10 个纸箱（已完成可简化为封口箱，正在变化的箱子用透明箱展示内部容量），绝不用 1 箱代表 10 箱</td></tr>
+              <tr><td><strong>来源必交代</strong></td><td>凡自动生成的计算结果（如竖式十位商 1、大箱总本数 720），都必须随解说逐步演示其计算来源</td></tr>
+              <tr><td><strong>统一引导气泡</strong></td><td>所有页面操作引导提示统一采用 <code>.b2-float-wrap &gt; .b2-float-tip</code> 无缝尖角气泡样式</td></tr>
+              <tr><td><strong>逐步错题辅导</strong></td><td>定位第一个错误步骤并让对应目标框呼吸，保留前面已对步骤，绝不全红让孩子自己找错</td></tr>
+              <tr><td><strong>动画优先于文字</strong></td><td>能通过移动、分组、比例容量（如 2/3 宽、1/3 宽）一眼看懂的关系，删除多余文字解释与冗余算式</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <!-- ==================================================================
@@ -1335,18 +1374,22 @@
               </article>
 
               <article class="art-card">
-                <div class="art-meta"><span class="art-title">书捆 BookBundle（10层 · 第二版）与装书纸箱</span><span class="art-tag is-ok">U1L2 图书包装</span></div>
-                <div class="art-stage" style="gap:24px;">
+                <div class="art-meta"><span class="art-title">书捆 BookBundle（10层）、封口纸箱与透明 4 格箱</span><span class="art-tag is-ok">U1L2 图书包装</span></div>
+                <div class="art-stage" style="gap:16px;flex-wrap:wrap;">
                   <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                    ${renderEditorialBookBundleSVG({ size: 68 })}
-                    <span class="num-font" style="font-size:13px;font-weight:900;color:#26374E;">10本</span>
+                    ${renderEditorialBookBundleSVG({ size: 60 })}
+                    <span class="num-font" style="font-size:12.5px;font-weight:900;color:#26374E;">10本</span>
                   </div>
                   <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                    ${renderEditorialCardboardBoxSVG({ size: 68 })}
-                    <span class="num-font" style="font-size:13px;font-weight:900;color:#26374E;">装书纸箱</span>
+                    ${renderEditorialCardboardBoxSVG({ size: 60 })}
+                    <span class="num-font" style="font-size:12.5px;font-weight:900;color:#26374E;">封口纸箱</span>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    ${renderEditorialTransparentBoxSVG({ filled: 2, size: 68, highlightEmpty: true })}
+                    <span class="num-font" style="font-size:12.5px;font-weight:900;color:#26374E;">透明箱（半满）</span>
                   </div>
                 </div>
-                <p class="art-note">透明背景纯平 SVG（零阴影/光晕）：10 层三色封面 + 奶油纸张 + 麦芽捆扎带，下方「10本」与插画分离。复用：<code>renderEditorialBookBundleSVG</code> / <code>renderEditorialCardboardBoxSVG</code></p>
+                <p class="art-note">透明背景纯平 SVG（零阴影/光晕）：10 层三色封面 + 麦芽捆扎带，透明箱支持 <code>filled: 0..4</code> 直观展示 40 本容量与未满状态。复用：<code>BookBundle</code> / <code>CardboardBox</code> / <code>TransparentBox</code></p>
               </article>
 
               <article class="art-card">
@@ -1740,7 +1783,7 @@
               <tr><td><code>DS-10</code></td><td>语音逐词同步单次闪烁</td><td><code>css/theme.css</code></td><td><code>.u1v-tok</code> + <code>.u1v-sync-flash</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站所有解说算式/图形</td></tr>
               <tr><td><code>DS-11</code></td><td>学习进度纯数字题号弹窗</td><td><code>js/lesson-session.js</code></td><td><code>.duo-step-chips</code> / <code>.duo-step-chip</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站 24 课</td></tr>
               <tr><td><code>DS-12</code></td><td>课后深蓝结构化总结</td><td><code>js/lesson-outro.js</code></td><td><code>mountDivision1Outro</code> / <code>mountDivision2Outro</code> / <code>mountFraction3Outro</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1–L2 / U6L1–L3</td></tr>
-              <tr><td><code>DS-13</code></td><td>竖式除法教学与笔算组件</td><td><code>css/theme.css</code> + <code>u1-l2-tushu.js</code></td><td><code>.u1v-vdiv</code> / <code>.u1v-vdiv-cand</code> / <code>.u1v-vdiv-blank</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L2 图书包装起全站复用</td></tr>
+              <tr><td><code>DS-13</code></td><td>通用竖式除法组件 LongDivision</td><td><code>js/long-division.js</code> + <code>css/theme.css</code></td><td><code>renderLongDivision</code> (<code>.ld-*</code>)</td><td><span class="art-tag is-ok">已验收</span></td><td>U1L2 起全站唯一调用</td></tr>
             </tbody>
           </table>
         </div>
@@ -2240,6 +2283,82 @@
       demoGrouped = 0; demoPicked = null; renderDemoGrouping();
     });
     renderDemoGrouping();
+
+    // 8b. Live 4-State LongDivision Component Demo
+    const ldHost = document.getElementById('demo-ld-host');
+    function renderDemoLD(mode) {
+      if (!ldHost) return;
+      if (mode === 'fill') {
+        ldHost.innerHTML = renderLongDivision({
+          showGuides: true,
+          divisor: '40',
+          dividend: [{ ch: '5' }, { ch: '2' }, { ch: '0', dropArrow: true }],
+          quotient: [null, { ch: '1', pill: 'blue' }, { type: 'blank', key: 'ldDemo', val: '', cls: 'is-frac-pulse', disabled: true }],
+          rows: [
+            { type: 'digits', cells: [{ ch: '4', color: '#5996C9' }, { ch: '0', color: '#5996C9' }, null] },
+            { type: 'line' },
+            { type: 'digits', cells: [{ ch: '1' }, { ch: '2' }, { ch: '0', color: '#5996C9' }] }
+          ]
+        });
+      } else if (mode === 'demo') {
+        ldHost.innerHTML = renderLongDivision({
+          showGuides: true,
+          divisor: '40',
+          dividend: [{ ch: '5' }, { ch: '2' }, { ch: '0' }],
+          quotient: [null, { ch: '1', pill: 'green' }, { ch: '3', pill: 'green' }],
+          rows: [
+            { type: 'digits', cells: [{ ch: '4', color: '#5996C9' }, { ch: '0', color: '#5996C9' }, null] },
+            { type: 'line' },
+            { type: 'digits', cells: [{ ch: '1' }, { ch: '2' }, { ch: '0' }] },
+            { type: 'digits', cells: [{ ch: '1', color: '#91613F' }, { ch: '2', color: '#91613F' }, { ch: '0', color: '#91613F' }] },
+            { type: 'line' },
+            { type: 'digits', cells: [null, null, { ch: '0', color: '#27966D' }] }
+          ]
+        });
+      } else if (mode === 'err') {
+        ldHost.innerHTML = renderLongDivision({
+          showGuides: true,
+          divisor: '20',
+          dividend: [{ ch: '3' }, { ch: '4' }, { ch: '0' }],
+          quotient: [null, { type: 'blank', key: 'e1', val: '1', cls: 'is-correct', disabled: true }, { type: 'blank', key: 'e2', val: '6', cls: 'is-wrong is-frac-pulse', disabled: true }],
+          rows: [
+            { type: 'digits', cells: [{ type: 'blank', key: 'e3', val: '2', cls: 'is-correct', disabled: true }, { type: 'blank', key: 'e4', val: '0', cls: 'is-correct', disabled: true }, null] },
+            { type: 'line' },
+            { type: 'digits', cells: [{ type: 'blank', key: 'e5', val: '1', cls: 'is-correct', disabled: true }, { type: 'blank', key: 'e6', val: '4', cls: 'is-correct', disabled: true }, { type: 'blank', key: 'e7', val: '0', cls: 'is-correct', disabled: true }] }
+          ]
+        });
+      } else {
+        ldHost.innerHTML = renderLongDivision({
+          showGuides: true,
+          divisor: '60',
+          divisorId: 'ld-s-div',
+          dividend: [{ ch: '3', id: 'ld-s-3' }, { ch: '1', id: 'ld-s-1' }, { ch: '0', id: 'ld-s-0' }],
+          quotient: [null, null, { ch: '5', id: 'ld-s-5', pill: 'green' }],
+          rows: [
+            { type: 'digits', cells: [{ ch: '3', id: 'ld-s-p3', color: '#5996C9' }, { ch: '0', id: 'ld-s-p0a', color: '#5996C9' }, { ch: '0', id: 'ld-s-p0b', color: '#5996C9' }] },
+            { type: 'line' },
+            { type: 'digits', cells: [null, { ch: '1', id: 'ld-s-r1' }, { ch: '0', id: 'ld-s-r0' }] }
+          ]
+        });
+        const seq = ['#ld-s-5', '#ld-s-div', '#ld-s-p3, #ld-s-p0a, #ld-s-p0b', '#ld-s-r1, #ld-s-r0'];
+        seq.forEach((sel, idx) => {
+          setTimeout(() => {
+            ldHost.querySelectorAll(sel).forEach((el) => {
+              el.classList.remove('u1v-sync-flash');
+              void el.offsetWidth;
+              el.classList.add('u1v-sync-flash');
+            });
+          }, idx * 520);
+        });
+      }
+    }
+    document.querySelectorAll('#demo-ld-bar .ds-pill').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#demo-ld-bar .ds-pill').forEach((x) => x.classList.toggle('is-on', x === b));
+        renderDemoLD(b.dataset.ld);
+      });
+    });
+    renderDemoLD('fill');
 
     // 9. Existing Illustration Chapter Filter & Large Toggle
     const artTabs = [...document.querySelectorAll('#art-filter-bar .tab-btn')];

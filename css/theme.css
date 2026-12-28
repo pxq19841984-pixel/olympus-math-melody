@@ -14518,3 +14518,251 @@ body.keypad-is-open .duo-main {
   text-align: center;
   color: #FAF1DD;
 }
+
+/* ==========================================================================
+   v246: Universal LongDivision Component (.ld-*) — Seamless Connected Bracket,
+   Full-Width Subtraction Lines, Strict Fixed-Column Alignment & 1-Digit Blanks
+   ========================================================================== */
+.ld-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-size: var(--ld-fs, 22px);
+  font-weight: 900;
+  color: #26374E;
+  position: relative;
+  margin: 2px auto;
+  user-select: none;
+}
+.ld-row {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.ld-hdr-row { margin-bottom: 2px; }
+.ld-q-row { min-height: 36px; margin-bottom: 3px; }
+.ld-wrap.is-compact .ld-q-row { min-height: 24px; margin-bottom: 2px; }
+.ld-calc-row { min-height: 34px; margin-top: 2px; }
+.ld-wrap.is-compact .ld-calc-row { min-height: 24px; }
+.ld-line-row { height: 6px; margin: 2px 0; }
+.ld-divisor,
+.ld-div-spacer {
+  width: 38px;
+  padding-right: var(--ld-gap, 6px);
+  text-align: right;
+  flex-shrink: 0;
+}
+.ld-wrap.is-compact .ld-divisor,
+.ld-wrap.is-compact .ld-div-spacer {
+  width: 28px;
+}
+.ld-arc-spacer {
+  width: var(--ld-arc, 14px);
+  flex-shrink: 0;
+}
+.ld-bracket-host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.ld-bracket-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.ld-dividend-cells {
+  display: flex;
+  align-items: center;
+  margin-left: var(--ld-arc, 14px);
+  padding-top: 4px;
+}
+.ld-cell {
+  width: var(--ld-col, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+.ld-wrap.is-guides .ld-cell::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  bottom: -12px;
+  left: 50%;
+  border-left: 1px dashed rgba(39, 150, 109, 0.45);
+  pointer-events: none;
+}
+.ld-hdr {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7D6D57;
+  line-height: 1.1;
+}
+.ld-digit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 28px;
+  border-radius: 7px;
+  line-height: 1;
+}
+.ld-wrap.is-compact .ld-digit {
+  min-width: 20px;
+  height: 22px;
+}
+.ld-drop-arrow {
+  position: absolute;
+  left: 50%;
+  top: 25px;
+  transform: translateX(-50%);
+  font-size: 14px;
+  font-weight: 900;
+  color: #5996C9;
+  line-height: 1;
+  pointer-events: none;
+}
+.ld-subline {
+  height: 2.4px;
+  background: #26374E;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.ld-row-note {
+  position: absolute;
+  left: calc(100% + 6px);
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #5996C9;
+  white-space: nowrap;
+}
+.ld-digit-blank {
+  width: 31px;
+  height: 32px;
+  border-radius: 8px;
+  border: 2px solid #D5C5A6;
+  background: #FFFDF8;
+  color: #26374E;
+  font-size: 18px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.ld-digit-blank.is-active {
+  border-color: #5996C9;
+  background: #EBF4FC;
+  color: #1B4E84;
+}
+.ld-digit-blank.is-frac-pulse {
+  border-color: #5996C9;
+  background: #EBF4FC;
+  color: #5996C9;
+  animation: f1FracPulse 1.55s ease-in-out infinite;
+}
+.ld-digit-blank.is-correct {
+  border-color: #27966D;
+  background: #E6F5EE;
+  color: #1B6D4E;
+}
+.ld-digit-blank.is-wrong {
+  border-color: #E46B4D;
+  background: #FCEEEB;
+  color: #A6331D;
+}
+.ld-digit-blank.is-wrong.is-frac-pulse {
+  animation: f1WrongPulse 1.55s ease-in-out infinite;
+}
+.ld-q-slot {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  display: inline-block;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.ld-q-slot.is-blue { background: #5996C9; }
+.ld-q-slot.is-green { background: #27966D; }
+.ld-q-slot.is-mint { background: #74C6A3; }
+
+/* PR2 & PR3 Partial Capacity Box (e.g. 2/3-width 20个 inside 30个 box, or 1/3-width 10本 inside 30本 box) */
+.u1v-cap-box {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  border: 1.5px dashed #91613F;
+  border-radius: 7px;
+  padding: 2px;
+  background: #FAF6EE;
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.u1v-cap-fill {
+  height: 100%;
+  border-radius: 5px;
+  background: #E5B477;
+}
+.u1v-cap-lbl {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 900;
+  color: #26374E;
+  pointer-events: none;
+}
+
+/* PR3 12-Box Green Dashed Bracket & Inline Gold Blank */
+.u1v-pr3-gold-blank {
+  width: 100%;
+  height: 32px;
+  border-radius: 8px;
+  border: 2px dashed #C79248;
+  background: #FBF1DF;
+  color: #8A5828;
+  font-size: 13.5px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.u1v-pr3-gold-blank.is-frac-pulse {
+  border-color: #5996C9;
+  background: #EBF4FC;
+  color: #2463A6;
+  animation: f1FracPulse 1.55s ease-in-out infinite;
+}
+.u1v-pr3-gold-blank.is-active {
+  border-style: solid;
+  border-color: #5996C9;
+  background: #EBF4FC;
+  color: #1B4E84;
+}
+.u1v-pr3-gold-blank.is-wrong {
+  border-style: solid;
+  border-color: #E46B4D;
+  background: #FCEEEB;
+  color: #A6331D;
+}
+
+/* EX4 Warehouse Shelf & Animated Bundle Flight */
+.u1v-wh-shelf {
+  background: #F6ECDC;
+  border-radius: 12px;
+  padding: 8px 8px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px 4px;
+  align-items: center;
+  justify-items: center;
+}

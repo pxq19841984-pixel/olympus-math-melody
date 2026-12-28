@@ -1,8 +1,10 @@
 // 第一单元《整数除法（二）》· 第 2 课《图书包装》（雷霆圣殿 · 宙斯守护，t01-l2）
-// 严格遵循 2026-12-28 逐题定稿教学母版 + 《奥林匹斯数学冒险 · 样式规范 V1.3》：
-// - 8 步递进：例1(480÷40纯动画认识竖式) → 例2(520÷40理解12即120本) → 例3(310÷60判断商的数位) → 例4(460÷40仓库质检理解余数<除数)
-//            → 理知识(399÷40 vs 401÷40原位判断商的位数) → 练1(340÷20独立竖式笔算) → 练2(200个机器人零件进一法) → 练3(850本书大箱+小箱综合应用)
-// - 全站统一：纯平哑光 8 色插画（BookBundle 第二版 / 纸箱 / RobotPart）、零梯度按钮、原位红绿反馈、逐词精准同步高亮、全站单位标注规范
+// 严格遵循 2026-12-28 16:14–17:07 全 13 轮定稿方案 + 《奥林匹斯数学冒险 · 样式规范 V1.5》：
+// - 全站复用公共竖式组件 LongDivision（无断缝连续除号、横线拉通至个位右边缘、一格一数字、零位移）
+// - 引导提示统一使用规范气泡组件（.b2-float-wrap > .b2-float-tip）
+// - 数量插画真实比例（10箱画10箱、透明纸箱装4捆/剩2捆半空、200个→6×30个+2/3宽20个、130本→4×30本+1/3宽10本）
+// - 凡自动生成计算结果必交代来源（例2前半段演示52÷40→12→120，后半段孩子在1旁填3）
+// - 错题辅导严格从第一个错误步骤开始逐步呼吸高亮引导，绝不全红丢给孩子自己找
 
 import { audio } from '../audio.js?v=235';
 import { createLessonSession } from '../lesson-session.js?v=240';
@@ -16,19 +18,21 @@ import {
 } from '../lesson-kit.js?v=235';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision2Outro } from '../lesson-outro.js?v=244';
-import { T01_L2_AUDIO } from '../t01-l2-audio-manifest.js?v=244';
+import { T01_L2_AUDIO } from '../t01-l2-audio-manifest.js?v=246';
+import { renderLongDivision } from '../long-division.js?v=246';
 import {
   renderEditorialBookBundleSVG,
   renderEditorialCardboardBoxSVG,
+  renderEditorialTransparentBoxSVG,
   renderEditorialRobotPartSVG
-} from '../editorial-art.js?v=244';
+} from '../editorial-art.js?v=246';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 2;
+const SCHEMA_VER = 3;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">认识竖式除法（480 ÷ 40）</span>',
-  '★ 知识点 1：<span class="kp-text-gold">理解竖式中的数位含义（520 ÷ 40）</span>',
+  '★ 知识点 1：<span class="kp-text-gold">竖式数位与落零（520 ÷ 40）</span>',
   '★ 知识点 2：<span class="kp-text-gold">商的第一位写在哪里？（310 ÷ 60）</span>',
   '★ 知识点 2：<span class="kp-text-gold">图书仓库质检（余数必须比除数小）</span>',
   '★ 理知识：<span class="kp-text-gold">判断商是几位数</span>',
@@ -39,30 +43,50 @@ const STEP_KP_BANNERS = [
 
 const CUE_TEXT = {
   ex1_vdiv: '四百八十本书，每箱装四十本，可以装满多少箱？我们来看看怎样用竖式计算。先看前两位四十八，里面有一个四十，商一写在十位，表示装满十箱。四十八减四十，剩下八个十。把个位的零落下来，就是八十本。八十除以四十等于二，商二写在个位，一共可以装满十二箱。',
-  ex2_ok: '这里的十二表示十二个十，也就是一百二十本。把个位的零落下来，一百二十除以四十等于三，商三写在个位。',
-  ex2_err1: '仔细看看，竖式中的十二表示十二个一，还是十二个十？',
-  ex2_err2: '十位上的十二表示十二个十，十二个十是多少本呢？',
-  ex3_ok: '前两位三十一不够除以六十，所以要看到三百一十，商从个位开始。三百一十本可以装满五箱，还剩十本。',
-  ex3_err: '装满十箱至少需要六百本。现在只有三百一十本，够不够装十箱呢？',
-  ex4_ok: '剩下六十本还够装满一箱。现在只剩二十本，不够再装满一箱。所以余数必须比除数小。',
-  ex4_err: '每箱需要四十本。你看看，剩下的六十本还能不能再装满一箱？',
+  ex2_intro: '先看被除数的前两位，五十二里面有一个四十。商一写在十位上。一乘四十等于四十。五十二减四十等于十二。把个位上的零落下来，组成一百二十。一百二十除以四十，商的个位应该填几？',
+  ex2_ok_v2: '三乘四十等于一百二十。一百二十减一百二十等于零。正好装满十三箱。',
+  ex2_err_v2: '再算一算，一百二十里面有几个四十呢？',
+  ex3_err_v2: '先看被除数的前两位，三十一比六十小，不够除。再看三百一十，商应该写在哪一位呢？',
+  ex3_ok_v2: '三十一不够除以六十，要看三百一十。三百一十里面有五个六十，商五写在个位。五乘六十等于三百。三百一十减三百，剩下十。',
+  ex4_ok_v2: '每箱装四十本。剩下六十本，还能装满一箱。现在装满了十一箱。剩下二十本，不够再装满一箱。所以余数必须比除数小。',
+  ex4_err_v2: '每箱装四十本。看看剩下的六十本，还能不能再装满一箱？',
   kn_ok: '先看被除数的前两位。三十九比四十小，商从个位写起。四十等于四十，商从十位写起。所以第二道的商是两位数。',
   kn_err: '比一比被除数的前两位和除数四十，哪一道的前两位够除以四十呢？',
-  pr1_err_q1: '先看前两位三十四，里面有几个二十呢？',
-  pr1_err_p1: '商的十位乘二十，把积写在三十四下面。',
-  pr1_err_r1: '三十四减二十剩十四个十，把个位的零落下来是多少？',
-  pr1_err_q2: '再算一算，一百四十除以二十等于几？',
-  pr1_err_p2: '七乘二十等于多少？再检查一下这一行。',
-  pr1_err_rem: '一百四十减一百四十，最后还剩多少呢？',
-  pr2_ok: '两百个零件能装满六箱，还剩二十个。剩下的二十个也要运走，所以至少需要七箱。',
+  pr1_g1: '三十四里面有几个二十呢？',
+  pr1_g2: '一乘二十等于多少？',
+  pr1_g3: '三十四减二十等于多少？',
+  pr1_g4: '一百四十里面有几个二十呢？',
+  pr1_g5: '七乘二十等于多少？',
+  pr1_g6: '一百四十减一百四十等于多少？',
+  pr2_ok_v2: '两百个零件，每三十个装一箱，可以装满六箱，还剩二十个。剩下的二十个也要运走，所以至少需要七箱。',
   pr2_err_66: '六个满箱已经算对了，但剩下的二十个零件怎么办？还需要再准备一个箱子吗？',
   pr2_err_full: '想一想，两百里面最多有几个三十呢？',
-  pr3_ok: '十二个大箱装了七百二十本，还剩一百三十本。一百三十本可以装满四个小箱，剩下十本也需要一个箱子，所以至少需要五个小箱。',
-  pr3_err1: '先算一算，十二个大箱一共装了多少本书？',
-  pr3_err2: '大箱装了七百二十本，用总数八百五十减去七百二十，还剩多少本？',
-  pr3_err3: '剩下一百三十本，每个小箱最多装三十本。没装满的书也要运走哦。',
+  pr3_g1: '十二个大箱，每箱六十本，一共装了多少本？',
+  pr3_g2: '八百五十本减去七百二十本，还剩多少本？',
+  pr3_g3: '剩下一百三十本，每个小箱最多装三十本，至少需要几个小箱？',
+  pr3_group_130: '一百三十本可以装满四个小箱，剩下的十本也需要一个小箱，所以至少需要五个小箱。',
+  pr3_ok_full: '十二个大箱，每箱六十本，十二乘六十等于七百二十本。一共有八百五十本，减去已经装好的七百二十本，还剩一百三十本。一百三十本可以装满四个小箱，剩下的十本也需要一个小箱，所以至少需要五个小箱。',
   outro_full: '今天，我们学习了怎样用竖式计算除数是整十数的除法。竖式能够记录每个数位的计算过程，剩下的数可以换成更小的计数单位继续除，最后的余数必须比除数小。如果除数不是整十数，怎样更快找到合适的商呢？下一课，我们来学习试商。'
 };
+
+// PR1 (340 ÷ 20): 11 single-digit boxes in exact pen-and-paper writing order
+const PR1_KEYS = ['pr1Q1', 'pr1P1a', 'pr1P1b', 'pr1R1a', 'pr1R1b', 'pr1R1c', 'pr1Q2', 'pr1P2a', 'pr1P2b', 'pr1P2c', 'pr1Rem'];
+const PR1_EXP = {
+  pr1Q1: '1',
+  pr1P1a: '2', pr1P1b: '0',
+  pr1R1a: '1', pr1R1b: '4', pr1R1c: '0',
+  pr1Q2: '7',
+  pr1P2a: '1', pr1P2b: '4', pr1P2c: '0',
+  pr1Rem: '0'
+};
+const PR1_STEPS = [
+  { id: 1, keys: ['pr1Q1'], cue: 'pr1_g1', hl: '#pr1-d3, #pr1-d4, #pr1-div20', tip: '填商的十位' },
+  { id: 2, keys: ['pr1P1a', 'pr1P1b'], cue: 'pr1_g2', hl: '[data-blank="pr1Q1"], #pr1-div20', tip: '算 1 × 20' },
+  { id: 3, keys: ['pr1R1a', 'pr1R1b', 'pr1R1c'], cue: 'pr1_g3', hl: '#pr1-d3, #pr1-d4, [data-blank="pr1P1a"], [data-blank="pr1P1b"]', tip: '算 34 − 20 再落 0' },
+  { id: 4, keys: ['pr1Q2'], cue: 'pr1_g4', hl: '[data-blank="pr1R1a"], [data-blank="pr1R1b"], [data-blank="pr1R1c"], #pr1-div20', tip: '填商的个位' },
+  { id: 5, keys: ['pr1P2a', 'pr1P2b', 'pr1P2c'], cue: 'pr1_g5', hl: '[data-blank="pr1Q2"], #pr1-div20', tip: '算 7 × 20' },
+  { id: 6, keys: ['pr1Rem'], cue: 'pr1_g6', hl: '[data-blank="pr1R1a"], [data-blank="pr1R1b"], [data-blank="pr1R1c"], [data-blank="pr1P2a"], [data-blank="pr1P2b"], [data-blank="pr1P2c"]', tip: '算最后余数' }
+];
 
 function cueObj(id, extra = {}) {
   const meta = T01_L2_AUDIO[id] || {};
@@ -94,37 +118,37 @@ function makeInitialLocal() {
     outroCompletedOnce: false,
 
     // Step 0 (EX1: 480 ÷ 40 pure animation)
-    ex1Stage: 0, // 0=init, 1=tens(1,40,400本/10箱), 2=rem 8个十, 3=drop 0 -> 80, 4=ones(2,80,0,2箱), 5=done green 12
+    ex1Stage: 0, // 0..5
 
-    // Step 1 (EX2: 520 ÷ 40 -> 第一步还剩 120 本)
-    ex2Ans: '',
-    ex2WrongCount: 0,
-    ex2Stage: 0, // 0=init, 1=drop 0 -> 120, 2=complete(3,120,0)
+    // Step 1 (EX2: 520 ÷ 40 — half auto-demo -> child fills ones digit 3 next to 1 -> auto-finish!)
+    ex2Stage: 0, // 0=empty, 1=q1(1), 2=40, 3=line+12, 4=drop 0 -> 120, 5=ask q2 blank, 6=120, 7=line+0, 8=done green 13
+    ex2IntroDone: false,
+    ex2Q2: '',
+    ex2Wrong: false,
 
-    // Step 2 (EX3: 310 ÷ 60 -> 商的第一位写在哪里)
+    // Step 2 (EX3: 310 ÷ 60 — clickable place candidates + bubble tip + synced 5×60=300)
     ex3Pick: '', // 'tens' | 'ones'
-    ex3Stage: 0, // 0=before, 1=show 5 & 300 & 10
+    ex3Stage: 0, // 0=init, 1=q5, 2=300, 3=line+10
 
-    // Step 3 (EX4: 460 ÷ 40 图书仓库质检)
+    // Step 3 (EX4: 460 ÷ 40 — 10 real sealed boxes + translucent 4-slot packing animation!)
     ex4Packed: false,
     ex4WrongStop: false,
+    ex4Anim: 0, // 0=before(10 boxes, 0 in tbox, 6 bundles), 1=hl tbox, 2a..2d=fill 1..4 bundles, 3=sealed 11th box moves up, 4=2 bundles in new half-empty box, 5=hl empty half
 
-    // Step 4 (KN: 哪一道算式的商是两位数？)
-    knPick: '', // '399/40' | '401/40'
-    knStage: 0, // 0=none, 1=q1 一位数, 2=q2 两位数, 3=conclusion
+    // Step 4 (KN: 哪一道算式的商是两位数？ + side-by-side LongDivision quotient slots)
+    knPick: '',
+    knStage: 0, // 0=none, 1=399/40 1-slot, 2=401/40 2-slots, 3=done
 
-    // Step 5 (PR1: 340 ÷ 20 独立竖式笔算)
-    pr1Q1: '',
-    pr1P1: '',
-    pr1R1: '',
-    pr1Q2: '',
-    pr1P2: '',
+    // Step 5 (PR1: 340 ÷ 20 — 11 single-digit boxes + step-by-step guided tutoring on error!)
+    pr1Q1: '', pr1P1a: '', pr1P1b: '',
+    pr1R1a: '', pr1R1b: '', pr1R1c: '',
+    pr1Q2: '', pr1P2a: '', pr1P2b: '', pr1P2c: '',
     pr1Rem: '',
     pr1Checked: false,
-    pr1Status: {}, // { pr1Q1: true|false, ... }
+    pr1TutorStep: 0, // 0=normal, 1..6=guided tutoring active on first wrong step
     pr1ErrCue: '',
 
-    // Step 6 (PR2: 创客工坊 200 ÷ 30)
+    // Step 6 (PR2: 创客工坊 200 ÷ 30 — 200个 bar -> 6×30个 + 2/3-width 20个 in dashed 7th box)
     pr2Full: '',
     pr2Need: '',
     pr2Checked: false,
@@ -132,12 +156,15 @@ function makeInitialLocal() {
     pr2NeedOk: false,
     pr2WrongCount: 0,
     pr2ErrCue: '',
-    pr2Stage: 0, // 0=init, 1=6 full boxes, 2=7th partial box
+    pr2Stage: 0, // 0=before, 1=200 bar, 2=6×30 boxes, 3=7th 2/3 box
 
-    // Step 7 (PR3: 社区图书运输 850本)
+    // Step 7 (PR3: 社区图书运输 850本 — 3-step user layout + in-place 130本 5-box finale!)
     pr3Ans: '',
+    pr3AnsWrong: false,
     pr3WrongCount: 0,
-    pr3Stage: 0, // 0=init, 1=ask bigTotal, 2=bar(720|剩?本)+ask rem, 3=bar(720|130)+5 small boxes
+    pr3Guided: false,
+    pr3Step: 0, // guided: 1=ask 720, 2=ask 130 in gold box, 3=show small box & ask 5, 4=in-place 130->5 boxes finale
+    pr3OkAnim: 0, // first-try correct auto-demo: 1=720, 2=130, 3=in-place 130->5 boxes
     pr3BigTotal: '',
     pr3BigSolved: false,
     pr3BigWrong: false,
@@ -147,8 +174,6 @@ function makeInitialLocal() {
     pr3ErrCue: ''
   };
 }
-
-const VDIV_ARC_SVG = `<svg width="10" height="28" viewBox="0 0 10 28" aria-hidden="true"><path d="M 1 27 Q 9 14 7 1" fill="none" stroke="#26374E" stroke-width="2.4" stroke-linecap="round"/></svg>`;
 
 export function mountUnit1Lesson2Tushu(container, ctx) {
   const { state, onBack, onComplete, directLessonStep = null } = ctx;
@@ -213,7 +238,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     totalSteps: TOTAL_STEPS,
     phaseCounts: [4, 1, 3],
     stepLabels: [
-      '认识竖式', '理解120本', '商的数位', '仓库质检',
+      '认识竖式', '竖式落零', '商的数位', '仓库质检',
       '商是几位数', '笔算340÷20', '创客装箱', '图书运输'
     ],
     local,
@@ -290,9 +315,12 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       const playingLike = local.narrationMode === 'playing' || (local.narrationActive && local.narrationMode !== 'blocked');
       pill.classList.toggle('is-playing', playingLike);
       pill.classList.toggle('is-needs-tap', local.narrationMode === 'blocked');
-      if (playingLike) {
+      if (local.narrationMode === 'playing') {
         ico.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
         lbl.textContent = '正在解说';
+      } else if (playingLike) {
+        ico.textContent = '✦';
+        lbl.textContent = '图文讲解';
       } else if (local.narrationMode === 'blocked') {
         ico.textContent = '▶';
         lbl.textContent = '点击播讲解';
@@ -322,21 +350,21 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
   function renderVoicePillHtml(stepIdx) {
     const show = local.narrationActive
       || Boolean(local.explained[stepIdx])
-      || (stepIdx === 1 && local.ex2WrongCount > 0)
+      || (stepIdx === 1 && local.ex2IntroDone)
       || (stepIdx === 2 && local.feedback && !local.feedback.ok)
       || (stepIdx === 3 && local.ex4WrongStop)
       || (stepIdx === 4 && local.feedback && !local.feedback.ok)
       || (stepIdx === 5 && Boolean(local.pr1ErrCue))
       || (stepIdx === 6 && (local.pr2Checked || Boolean(local.pr2ErrCue)))
-      || (stepIdx === 7 && (local.pr3WrongCount > 0 || Boolean(local.pr3ErrCue)));
+      || (stepIdx === 7 && (local.pr3Guided || local.pr3WrongCount > 0 || Boolean(local.pr3ErrCue)));
     if (!show) return '';
-    const isPlaying = local.narrationMode === 'playing' || (local.narrationActive && local.narrationMode !== 'blocked');
+    const playingLike = local.narrationMode === 'playing' || (local.narrationActive && local.narrationMode !== 'blocked');
     const isBlocked = local.narrationMode === 'blocked';
     return `
       <div class="u1v-voice-row">
-        <button type="button" class="mj-demeter-bubble-btn f1-voice-pill ${isPlaying ? 'is-playing' : ''} ${isBlocked ? 'is-needs-tap' : ''}" id="btn-u1v-voice">
-          <span id="u1v-voice-ico">${isPlaying ? '<span class="intro-eq-bars"><i></i><i></i><i></i></span>' : (isBlocked ? '▶' : '↺')}</span>
-          <span id="u1v-voice-lbl">${isPlaying ? '正在解说' : (isBlocked ? '点击播讲解' : '重听')}</span>
+        <button type="button" class="mj-demeter-bubble-btn f1-voice-pill ${playingLike ? 'is-playing' : ''} ${isBlocked ? 'is-needs-tap' : ''}" id="btn-u1v-voice">
+          <span id="u1v-voice-ico">${local.narrationMode === 'playing' ? '<span class="intro-eq-bars"><i></i><i></i><i></i></span>' : (playingLike ? '✦' : (isBlocked ? '▶' : '↺'))}</span>
+          <span id="u1v-voice-lbl">${local.narrationMode === 'playing' ? '正在解说' : (playingLike ? '图文讲解' : (isBlocked ? '点击播讲解' : '重听'))}</span>
         </button>
         ${local.narrationActive ? `<button type="button" class="u1v-skip-btn" id="btn-u1v-skip">跳过</button>` : ''}
       </div>
@@ -353,22 +381,29 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       local.explained[0] = true;
       local.feedback = { ok: true };
       recordResult(0, true);
-    } else if (stepIdx === 1 && local.feedback?.ok) {
-      local.ex2Stage = 2;
-      local.explained[1] = true;
+    } else if (stepIdx === 1) {
+      if (local.feedback?.ok) {
+        local.ex2Stage = 8;
+        local.explained[1] = true;
+      } else {
+        local.ex2Stage = 5;
+        local.ex2IntroDone = true;
+      }
     } else if (stepIdx === 2 && local.feedback?.ok) {
-      local.ex3Stage = 1;
+      local.ex3Stage = 3;
       local.explained[2] = true;
     } else if (stepIdx === 3 && local.feedback?.ok) {
+      local.ex4Anim = 5;
       local.explained[3] = true;
     } else if (stepIdx === 4 && local.feedback?.ok) {
       local.knStage = 3;
       local.explained[4] = true;
     } else if (stepIdx === 6 && local.feedback?.ok) {
-      local.pr2Stage = 2;
+      local.pr2Stage = 3;
       local.explained[6] = true;
     } else if (stepIdx === 7 && local.feedback?.ok) {
-      local.pr3Stage = 3;
+      local.pr3Step = 4;
+      local.pr3OkAnim = 3;
       local.explained[7] = true;
     }
     session.persist();
@@ -404,12 +439,13 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
   }
 
   function playStepVoice(stepIdx, extra = '') {
+    // Step 0: EX1 480 ÷ 40 pure animation
     if (stepIdx === 0) {
       local.ex1Stage = 0;
       runVoice([cueObj('ex1_vdiv', {
         subCues: [
           { atSec: 0.10, fn: () => flashEl('#l2-ex1-stem') },
-          { atSec: 8.39, fn: () => { local.ex1Stage = 1; render(); flashEl('#ex1-d48'); } },
+          { atSec: 8.39, fn: () => { local.ex1Stage = 1; render(); flashEl('#ex1-d4, #ex1-d8'); } },
           { atSec: 10.38, fn: () => flashEl('#ex1-q1') },
           { atSec: 12.36, fn: () => flashEl('#ex1-bar-400, #ex1-lbl-10') },
           { atSec: 13.74, fn: () => { local.ex1Stage = 2; render(); flashEl('#ex1-rem8'); } },
@@ -430,92 +466,141 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       return;
     }
 
+    // Step 1: EX2 520 ÷ 40 (intro auto-demo -> wait for child to fill 3 -> ok auto-finish!)
     if (stepIdx === 1) {
-      if (local.feedback?.ok) {
+      if (extra === 'intro' || (!local.feedback?.ok && !local.ex2IntroDone)) {
         local.ex2Stage = 0;
-        runVoice([cueObj('ex2_ok', {
+        runVoice([cueObj('ex2_intro', {
           subCues: [
-            { atSec: 0.49, fn: () => flashEl('#ex2-r12') },
-            { atSec: 2.86, fn: () => flashEl('[data-blank="ex2Ans"]') },
-            { atSec: 5.00, fn: () => { local.ex2Stage = 1; render(); flashEl('#ex2-drop0'); } },
-            { atSec: 8.46, fn: () => { local.ex2Stage = 2; render(); flashEl('#ex2-q3'); } }
+            { atSec: 1.96, fn: () => flashEl('#ex2-d5, #ex2-d2') },
+            { atSec: 3.10, fn: () => flashEl('#ex2-div40') },
+            { atSec: 4.74, fn: () => { local.ex2Stage = 1; render(); flashEl('#ex2-q1'); } },
+            { atSec: 6.54, fn: () => { local.ex2Stage = 2; render(); flashEl('#ex2-p4, #ex2-p0'); } },
+            { atSec: 8.88, fn: () => { local.ex2Stage = 3; render(); flashEl('#ex2-r1, #ex2-r2'); } },
+            { atSec: 12.25, fn: () => { local.ex2Stage = 4; render(); flashEl('#ex2-drop0'); } },
+            { atSec: 15.22, fn: () => flashEl('#ex2-r1, #ex2-r2, #ex2-drop0') },
+            { atSec: 16.25, fn: () => flashEl('#ex2-div40') },
+            { atSec: 17.20, fn: () => { local.ex2Stage = 5; local.ex2IntroDone = true; render(); flashEl('[data-blank="ex2Q2"]'); } }
+          ]
+        })], {
+          preDelayMs: 320,
+          onDone: () => {
+            local.ex2Stage = 5;
+            local.ex2IntroDone = true;
+            session.persist();
+          }
+        });
+        return;
+      }
+      if (local.feedback?.ok) {
+        local.ex2Stage = 5;
+        runVoice([cueObj('ex2_ok_v2', {
+          subCues: [
+            { atSec: 0.10, fn: () => flashEl('#ex2-q2-ok, #ex2-div40') },
+            { atSec: 1.64, fn: () => { local.ex2Stage = 6; render(); flashEl('#ex2-p2a, #ex2-p2b, #ex2-p2c'); } },
+            { atSec: 4.78, fn: () => { local.ex2Stage = 7; render(); flashEl('#ex2-rem0'); } },
+            { atSec: 6.50, fn: () => { local.ex2Stage = 8; render(); flashEl('#ex2-q1, #ex2-q2-ok'); } }
           ]
         })], {
           onDone: () => {
-            local.ex2Stage = 2;
+            local.ex2Stage = 8;
             local.explained[1] = true;
             session.persist();
           }
         });
       } else {
-        const cid = extra || (local.ex2WrongCount >= 2 ? 'ex2_err2' : 'ex2_err1');
-        runVoice([cueObj(cid, {
-          subCues: [{ atSec: 1.20, fn: () => flashEl('#ex2-r12') }]
+        runVoice([cueObj('ex2_err_v2', {
+          subCues: [
+            { atSec: 1.04, fn: () => flashEl('#ex2-r1, #ex2-r2, #ex2-drop0') },
+            { atSec: 2.68, fn: () => flashEl('#ex2-div40') }
+          ]
         })]);
       }
       return;
     }
 
+    // Step 2: EX3 310 ÷ 60
     if (stepIdx === 2) {
       if (local.feedback?.ok) {
         local.ex3Stage = 0;
-        runVoice([cueObj('ex3_ok', {
+        runVoice([cueObj('ex3_ok_v2', {
           subCues: [
-            { atSec: 0.66, fn: () => flashEl('#ex3-d31') },
-            { atSec: 1.72, fn: () => flashEl('#ex3-div60') },
-            { atSec: 3.42, fn: () => flashEl('#ex3-d31, #ex3-d0') },
-            { atSec: 4.78, fn: () => { local.ex3Stage = 1; render(); flashEl('#ex3-q5'); } },
-            { atSec: 7.76, fn: () => flashEl('#ex3-summary') }
+            { atSec: 0.10, fn: () => flashEl('#ex3-d3, #ex3-d1') },
+            { atSec: 1.43, fn: () => flashEl('#ex3-div60') },
+            { atSec: 2.52, fn: () => flashEl('#ex3-d3, #ex3-d1, #ex3-d0') },
+            { atSec: 6.41, fn: () => { local.ex3Stage = 1; render(); flashEl('#ex3-q5'); } },
+            { atSec: 8.29, fn: () => flashEl('#ex3-q5') },
+            { atSec: 8.74, fn: () => flashEl('#ex3-div60') },
+            { atSec: 9.43, fn: () => { local.ex3Stage = 2; render(); flashEl('#ex3-p3, #ex3-p0a, #ex3-p0b'); } },
+            { atSec: 12.15, fn: () => { local.ex3Stage = 3; render(); flashEl('#ex3-r1, #ex3-r0'); } }
           ]
         })], {
           onDone: () => {
-            local.ex3Stage = 1;
+            local.ex3Stage = 3;
             local.explained[2] = true;
             session.persist();
           }
         });
       } else {
-        runVoice([cueObj('ex3_err', {
-          subCues: [{ atSec: 3.57, fn: () => flashEl('#ex3-d31, #ex3-d0') }]
+        runVoice([cueObj('ex3_err_v2', {
+          subCues: [
+            { atSec: 2.03, fn: () => flashEl('#ex3-d3, #ex3-d1') },
+            { atSec: 2.86, fn: () => flashEl('#ex3-div60') },
+            { atSec: 5.34, fn: () => flashEl('#ex3-d3, #ex3-d1, #ex3-d0') },
+            { atSec: 6.93, fn: () => flashEl('[data-ex3-pick="ones"]') }
+          ]
         })]);
       }
       return;
     }
 
+    // Step 3: EX4 460 ÷ 40 Warehouse multi-stage packing animation!
     if (stepIdx === 3) {
       if (local.feedback?.ok) {
-        runVoice([cueObj('ex4_ok', {
+        local.ex4Anim = 1;
+        runVoice([cueObj('ex4_ok_v2', {
           subCues: [
-            { atSec: 3.88, fn: () => flashEl('#ex4-rem-title') },
-            { atSec: 7.16, fn: () => flashEl('#ex4-ineq') }
+            { atSec: 0.10, fn: () => { local.ex4Anim = 1; render(); flashEl('#ex4-tbox'); } },
+            { atSec: 2.15, fn: () => { local.ex4Anim = 21; render(); } },
+            { atSec: 2.75, fn: () => { local.ex4Anim = 22; render(); } },
+            { atSec: 3.35, fn: () => { local.ex4Anim = 23; render(); } },
+            { atSec: 3.95, fn: () => { local.ex4Anim = 24; render(); flashEl('#ex4-tbox'); } },
+            { atSec: 5.03, fn: () => { local.ex4Anim = 3; render(); flashEl('#ex4-box11, #ex4-shelf-hdr'); } },
+            { atSec: 7.15, fn: () => { local.ex4Anim = 4; render(); flashEl('#ex4-tbox'); } },
+            { atSec: 10.35, fn: () => { local.ex4Anim = 5; render(); flashEl('#ex4-tbox'); } }
           ]
         })], {
           onDone: () => {
+            local.ex4Anim = 5;
             local.explained[3] = true;
             session.persist();
           }
         });
       } else {
-        runVoice([cueObj('ex4_err', {
-          subCues: [{ atSec: 3.19, fn: () => flashEl('#ex4-rem-title') }]
+        runVoice([cueObj('ex4_err_v2', {
+          subCues: [
+            { atSec: 0.86, fn: () => flashEl('#ex4-tbox') },
+            { atSec: 2.88, fn: () => flashEl('#ex4-rem-title') }
+          ]
         })]);
       }
       return;
     }
 
+    // Step 4: KN 399÷40 vs 401÷40 + side-by-side LongDivision quotient slots!
     if (stepIdx === 4) {
       if (local.feedback?.ok) {
         local.knStage = 0;
         runVoice([cueObj('kn_ok', {
           subCues: [
-            { atSec: 0.62, fn: () => flashEl('#kn-q1-f2, #kn-q2-f2') },
-            { atSec: 2.51, fn: () => flashEl('#kn-q1-f2') },
-            { atSec: 3.31, fn: () => flashEl('#kn-q1-d') },
-            { atSec: 4.00, fn: () => { local.knStage = 1; render(); flashEl('#kn-q1-tag'); } },
-            { atSec: 5.99, fn: () => flashEl('#kn-q2-f2') },
-            { atSec: 6.77, fn: () => flashEl('#kn-q2-d') },
-            { atSec: 7.38, fn: () => { local.knStage = 2; render(); flashEl('#kn-q2-tag'); } },
-            { atSec: 9.48, fn: () => { local.knStage = 3; render(); flashEl('#kn-concl'); } }
+            { atSec: 0.62, fn: () => flashEl('#kn-c1-f1, #kn-c1-f2, #kn-c2-f1, #kn-c2-f2') },
+            { atSec: 2.51, fn: () => flashEl('#kn-c1-f1, #kn-c1-f2') },
+            { atSec: 3.31, fn: () => flashEl('#kn-c1-div') },
+            { atSec: 4.00, fn: () => { local.knStage = 1; render(); flashEl('#kn-c1-slot'); } },
+            { atSec: 5.99, fn: () => flashEl('#kn-c2-f1, #kn-c2-f2') },
+            { atSec: 6.77, fn: () => flashEl('#kn-c2-div') },
+            { atSec: 7.38, fn: () => { local.knStage = 2; render(); flashEl('#kn-c2-slot1, #kn-c2-slot2'); } },
+            { atSec: 9.48, fn: () => { local.knStage = 3; render(); flashEl('#kn-card-2'); } }
           ]
         })], {
           onDone: () => {
@@ -532,26 +617,34 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       return;
     }
 
+    // Step 5: PR1 340 ÷ 20 — guided step tutoring on first error!
     if (stepIdx === 5) {
-      const cid = extra || local.pr1ErrCue;
+      const stepObj = PR1_STEPS.find((s) => s.id === local.pr1TutorStep);
+      const cid = extra || stepObj?.cue || local.pr1ErrCue;
       if (!cid) return;
       local.pr1ErrCue = cid;
-      runVoice([cueObj(cid)]);
+      runVoice([cueObj(cid, {
+        subCues: [
+          { atSec: 0.12, fn: () => flashEl(stepObj?.hl || '') }
+        ]
+      })]);
       return;
     }
 
+    // Step 6: PR2 200 ÷ 30
     if (stepIdx === 6) {
       if (local.feedback?.ok) {
-        local.pr2Stage = 0;
-        runVoice([cueObj('pr2_ok', {
+        local.pr2Stage = 1;
+        runVoice([cueObj('pr2_ok_v2', {
           subCues: [
-            { atSec: 1.08, fn: () => { local.pr2Stage = 1; render(); flashEl('.pr2-full-box'); } },
-            { atSec: 2.75, fn: () => { local.pr2Stage = 2; render(); flashEl('#pr2-rem-box'); } },
-            { atSec: 6.47, fn: () => flashEl('[data-blank="pr2Full"], [data-blank="pr2Need"]') }
+            { atSec: 0.10, fn: () => { local.pr2Stage = 1; render(); flashEl('#pr2-bar-200'); } },
+            { atSec: 2.65, fn: () => { local.pr2Stage = 2; render(); flashEl('.pr2-full-box'); } },
+            { atSec: 4.44, fn: () => { local.pr2Stage = 3; render(); flashEl('#pr2-rem-box'); } },
+            { atSec: 8.63, fn: () => flashEl('[data-blank="pr2Full"], [data-blank="pr2Need"]') }
           ]
         })], {
           onDone: () => {
-            local.pr2Stage = 2;
+            local.pr2Stage = 3;
             local.explained[6] = true;
             session.persist();
           }
@@ -567,30 +660,86 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       return;
     }
 
+    // Step 7: PR3 850本 — 3-step guided flow OR first-try full auto-demo + in-place 130本 5-box finale!
     if (stepIdx === 7) {
       if (local.feedback?.ok) {
-        local.pr3Stage = 3;
-        runVoice([cueObj('pr3_ok', {
+        if (local.pr3Guided) {
+          // Already completed 720 & 130 via 3-step guidance -> play ONLY the Turn 13 finale (130 -> 5 boxes)!
+          local.pr3Step = 4;
+          runVoice([cueObj('pr3_group_130', {
+            subCues: [
+              { atSec: 0.10, fn: () => flashEl('#pr3-f-130') },
+              { atSec: 1.66, fn: () => flashEl('.pr3-sbox-full') },
+              { atSec: 3.02, fn: () => flashEl('#pr3-sbox-rem') },
+              { atSec: 5.94, fn: () => flashEl('[data-blank="pr3Ans"]') }
+            ]
+          })], {
+            onDone: () => {
+              local.pr3Step = 4;
+              local.explained[7] = true;
+              session.persist();
+            }
+          });
+        } else {
+          // First-try correct -> auto-demo all 3 steps + in-place 130 -> 5 boxes transition!
+          local.pr3OkAnim = 1;
+          runVoice([cueObj('pr3_ok_full', {
+            subCues: [
+              { atSec: 0.10, fn: () => flashEl('#pr3-boxes-12, #pr3-seg-blue') },
+              { atSec: 3.81, fn: () => { local.pr3OkAnim = 1; render(); flashEl('#pr3-val-720'); } },
+              { atSec: 5.96, fn: () => flashEl('#pr3-bar-850') },
+              { atSec: 9.83, fn: () => { local.pr3OkAnim = 2; render(); flashEl('#pr3-seg-130'); } },
+              { atSec: 11.29, fn: () => { local.pr3OkAnim = 3; render(); flashEl('#pr3-f-130'); } },
+              { atSec: 12.85, fn: () => flashEl('.pr3-sbox-full') },
+              { atSec: 14.21, fn: () => flashEl('#pr3-sbox-rem') },
+              { atSec: 17.42, fn: () => flashEl('[data-blank="pr3Ans"]') }
+            ]
+          })], {
+            onDone: () => {
+              local.pr3OkAnim = 3;
+              local.explained[7] = true;
+              session.persist();
+            }
+          });
+        }
+        return;
+      }
+
+      const cid = extra || local.pr3ErrCue || 'pr3_g1';
+      local.pr3ErrCue = cid;
+      if (cid === 'pr3_g1') {
+        runVoice([cueObj('pr3_g1', {
           subCues: [
-            { atSec: 1.48, fn: () => flashEl('#pr3-seg-720') },
-            { atSec: 3.01, fn: () => flashEl('#pr3-seg-130') },
-            { atSec: 6.07, fn: () => flashEl('.pr3-sbox-full') },
-            { atSec: 7.32, fn: () => flashEl('#pr3-sbox-rem') },
-            { atSec: 10.52, fn: () => flashEl('[data-blank="pr3Ans"]') }
+            { atSec: 0.10, fn: () => flashEl('#pr3-boxes-12, #pr3-seg-blue') },
+            { atSec: 2.72, fn: () => flashEl('[data-blank="pr3BigTotal"]') }
           ]
-        })], {
-          onDone: () => {
-            local.pr3Stage = 3;
-            local.explained[7] = true;
-            session.persist();
-          }
-        });
+        })]);
+      } else if (cid === 'pr3_g2') {
+        runVoice([cueObj('pr3_g2', {
+          subCues: [
+            { atSec: 0.10, fn: () => flashEl('#pr3-bar-850') },
+            { atSec: 1.51, fn: () => flashEl('#pr3-val-720') },
+            { atSec: 2.69, fn: () => flashEl('[data-blank="pr3Rem"]') }
+          ]
+        })]);
       } else {
-        const cid = extra || local.pr3ErrCue || 'pr3_err1';
-        local.pr3ErrCue = cid;
-        runVoice([cueObj(cid)]);
+        runVoice([cueObj('pr3_g3', {
+          subCues: [
+            { atSec: 0.61, fn: () => flashEl('#pr3-seg-130') },
+            { atSec: 1.87, fn: () => flashEl('#pr3-small-box-icon') },
+            { atSec: 4.10, fn: () => flashEl('[data-blank="pr3Ans"]') }
+          ]
+        })]);
       }
     }
+  }
+
+  function findFirstWrongPr1Step() {
+    for (const st of PR1_STEPS) {
+      const ok = st.keys.every((k) => String(local[k] || '').trim() === PR1_EXP[k]);
+      if (!ok) return st.id;
+    }
+    return 0;
   }
 
   function openSinglePad(key, { maxLen = 3, order = null } = {}) {
@@ -602,7 +751,9 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       local.narrationMode = 'ended';
     }
     local.activeBlankKey = key;
-    if (local.feedback && !local.feedback.ok && local.step !== 5 && local.step !== 6) local.feedback = null;
+    if (local.feedback && !local.feedback.ok && local.step !== 5 && local.step !== 6 && local.step !== 7) {
+      local.feedback = null;
+    }
     render();
     const anchorEl = container.querySelector(`[data-blank="${key}"]`);
     keypad.open({
@@ -612,9 +763,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       anchorEl,
       onChange: (val) => {
         local[key] = val;
-        if (local.step === 5 && local.pr1Checked) {
-          delete local.pr1Status[key];
-        }
+        if (local.step === 1 && key === 'ex2Q2') local.ex2Wrong = false;
         if (local.step === 6) {
           if (key === 'pr2Full') local.pr2FullOk = false;
           if (key === 'pr2Need') local.pr2NeedOk = false;
@@ -622,39 +771,36 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         if (local.step === 7) {
           if (key === 'pr3BigTotal') local.pr3BigWrong = false;
           if (key === 'pr3Rem') local.pr3RemWrong = false;
+          if (key === 'pr3Ans') local.pr3AnsWrong = false;
         }
         session.persist();
         render();
       },
       onSubmit: () => {
-        if (Array.isArray(order)) {
-          const idx = order.indexOf(key);
-          const next = order.slice(idx + 1).find((k) => !local[k] || local.pr1Status?.[k] === false)
-            || order.find((k) => k !== key && !local[k]);
-          if (next) {
-            const nextMaxLen = (next === 'pr1Q1' || next === 'pr1Q2' || next === 'pr1Rem')
-              ? 1
-              : (next.startsWith('pr1') ? 3 : maxLen);
-            openSinglePad(next, { maxLen: nextMaxLen, order });
+        local.activeBlankKey = null;
+        keypad.close();
+        // Auto-check PR1 current guided tutor step right when filled!
+        if (local.step === 5 && local.pr1TutorStep > 0) {
+          const curStep = PR1_STEPS.find((s) => s.id === local.pr1TutorStep);
+          if (curStep && curStep.keys.every((k) => String(local[k] || '').trim() !== '')) {
+            handleCheck(5);
             return;
           }
         }
-        local.activeBlankKey = null;
-        keypad.close();
-        // Auto-check intermediate helper blanks in PR3 when confirmed
+        // Auto-check PR3 guided steps 1 & 2 right on keypad confirm!
         if (local.step === 7 && key === 'pr3BigTotal' && local.pr3BigTotal.trim()) {
           if (local.pr3BigTotal.trim() === '720') {
             local.pr3BigSolved = true;
             local.pr3BigWrong = false;
-            local.pr3Stage = Math.max(local.pr3Stage, 2);
+            local.pr3Step = 2;
             audio.correct();
             session.persist();
-            playStepVoice(7, 'pr3_err2');
+            playStepVoice(7, 'pr3_g2');
           } else {
             local.pr3BigWrong = true;
             audio.gentleWrong();
             session.persist();
-            playStepVoice(7, 'pr3_err1');
+            playStepVoice(7, 'pr3_g1');
           }
           return;
         }
@@ -662,15 +808,15 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
           if (local.pr3Rem.trim() === '130') {
             local.pr3RemSolved = true;
             local.pr3RemWrong = false;
-            local.pr3Stage = 3;
+            local.pr3Step = 3;
             audio.correct();
             session.persist();
-            playStepVoice(7, 'pr3_err3');
+            playStepVoice(7, 'pr3_g3');
           } else {
             local.pr3RemWrong = true;
             audio.gentleWrong();
             session.persist();
-            playStepVoice(7, 'pr3_err2');
+            playStepVoice(7, 'pr3_g2');
           }
           return;
         }
@@ -687,13 +833,23 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     if (local.feedback?.ok) return false;
     switch (step) {
       case 0: return false; // pure animation
-      case 1: return Boolean(local.ex2Ans.trim());
+      case 1: return local.ex2Stage >= 5 && Boolean(local.ex2Q2.trim());
       case 2: return Boolean(local.ex3Pick);
       case 3: return false; // direct 2-button action inside card
       case 4: return Boolean(local.knPick);
-      case 5: return Boolean(local.pr1Q1 && local.pr1P1 && local.pr1R1 && local.pr1Q2 && local.pr1P2 && local.pr1Rem);
+      case 5: {
+        if (local.pr1TutorStep > 0) {
+          const st = PR1_STEPS.find((s) => s.id === local.pr1TutorStep);
+          return Boolean(st && st.keys.every((k) => String(local[k] || '').trim() !== ''));
+        }
+        return PR1_KEYS.every((k) => String(local[k] || '').trim() !== '');
+      }
       case 6: return Boolean(local.pr2Full.trim() && local.pr2Need.trim());
-      case 7: return Boolean(local.pr3Ans.trim());
+      case 7: {
+        if (local.pr3Guided && local.pr3Step === 1) return Boolean(local.pr3BigTotal.trim());
+        if (local.pr3Guided && local.pr3Step === 2) return Boolean(local.pr3Rem.trim());
+        return Boolean(local.pr3Ans.trim());
+      }
       default: return false;
     }
   }
@@ -704,19 +860,20 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     local.activeBlankKey = null;
 
     if (step === 1) {
-      if (local.ex2Ans.trim() === '120') {
+      if (local.ex2Q2.trim() === '3') {
         cleanupActive();
         recordResult(1, true);
         audio.correct();
+        local.ex2Wrong = false;
         local.feedback = { ok: true };
         session.persist();
         playStepVoice(1);
       } else {
         audio.gentleWrong();
-        local.ex2WrongCount = (local.ex2WrongCount || 0) + 1;
+        local.ex2Wrong = true;
         local.feedback = { ok: false, msg: '' };
         session.persist();
-        playStepVoice(1, local.ex2WrongCount >= 2 ? 'ex2_err2' : 'ex2_err1');
+        playStepVoice(1);
       }
       return;
     }
@@ -756,46 +913,30 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     }
 
     if (step === 5) {
-      const expected = {
-        pr1Q1: '1',
-        pr1P1: '20',
-        pr1R1: '140',
-        pr1Q2: '7',
-        pr1P2: '140',
-        pr1Rem: '0'
-      };
-      const order = ['pr1Q1', 'pr1P1', 'pr1R1', 'pr1Q2', 'pr1P2', 'pr1Rem'];
-      const errMap = {
-        pr1Q1: 'pr1_err_q1',
-        pr1P1: 'pr1_err_p1',
-        pr1R1: 'pr1_err_r1',
-        pr1Q2: 'pr1_err_q2',
-        pr1P2: 'pr1_err_p2',
-        pr1Rem: 'pr1_err_rem'
-      };
       local.pr1Checked = true;
-      const status = {};
-      let firstErrKey = null;
-      for (const k of order) {
-        const ok = String(local[k] || '').trim() === expected[k];
-        status[k] = ok;
-        if (!ok && !firstErrKey) firstErrKey = k;
-      }
-      local.pr1Status = status;
-      if (!firstErrKey) {
+      const firstWrong = findFirstWrongPr1Step();
+      if (firstWrong === 0) {
         cleanupActive();
         recordResult(5, true);
         audio.correct();
         local.feedback = { ok: true };
+        local.pr1TutorStep = 0;
         local.pr1ErrCue = '';
         local.explained[5] = true;
         session.persist();
         render();
       } else {
-        audio.gentleWrong();
+        // Step-by-step guided tutoring: locate FIRST wrong step, keep all earlier steps green, highlight ONLY this step!
+        const prevStep = local.pr1TutorStep;
+        if (prevStep > 0 && firstWrong > prevStep) {
+          audio.correct();
+        } else {
+          audio.gentleWrong();
+        }
+        local.pr1TutorStep = firstWrong;
         local.feedback = { ok: false, msg: '' };
         session.persist();
-        playStepVoice(5, errMap[firstErrKey]);
+        playStepVoice(5);
       }
       return;
     }
@@ -813,7 +954,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         local.feedback = { ok: true };
         local.pr2ErrCue = '';
         if (local.pr2WrongCount > 0) {
-          local.pr2Stage = 2;
+          local.pr2Stage = 3;
           local.explained[6] = true;
           session.persist();
           render();
@@ -833,66 +974,114 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     }
 
     if (step === 7) {
+      // Handle step 1 or step 2 if user tapped bottom CTA instead of keypad confirm
+      if (local.pr3Guided && local.pr3Step === 1) {
+        if (local.pr3BigTotal.trim() === '720') {
+          local.pr3BigSolved = true;
+          local.pr3BigWrong = false;
+          local.pr3Step = 2;
+          audio.correct();
+          session.persist();
+          playStepVoice(7, 'pr3_g2');
+        } else {
+          local.pr3BigWrong = true;
+          audio.gentleWrong();
+          session.persist();
+          playStepVoice(7, 'pr3_g1');
+        }
+        return;
+      }
+      if (local.pr3Guided && local.pr3Step === 2) {
+        if (local.pr3Rem.trim() === '130') {
+          local.pr3RemSolved = true;
+          local.pr3RemWrong = false;
+          local.pr3Step = 3;
+          audio.correct();
+          session.persist();
+          playStepVoice(7, 'pr3_g3');
+        } else {
+          local.pr3RemWrong = true;
+          audio.gentleWrong();
+          session.persist();
+          playStepVoice(7, 'pr3_g2');
+        }
+        return;
+      }
+
       if (local.pr3Ans.trim() === '5') {
         cleanupActive();
         recordResult(7, true);
         local.challengeSolved = true;
         audio.correct();
+        local.pr3AnsWrong = false;
         local.feedback = { ok: true };
         local.pr3ErrCue = '';
-        local.pr3BigSolved = true;
-        local.pr3RemSolved = true;
-        local.pr3Stage = 3;
-        if (local.pr3WrongCount >= 2 || local.pr3RemSolved) {
-          local.explained[7] = true;
-          session.persist();
-          render();
-        } else {
-          session.persist();
-          playStepVoice(7);
-        }
+        session.persist();
+        playStepVoice(7);
       } else {
         audio.gentleWrong();
         local.pr3WrongCount = (local.pr3WrongCount || 0) + 1;
+        local.pr3AnsWrong = true;
         local.feedback = { ok: false, msg: '' };
-        let cid = 'pr3_err1';
-        if (local.pr3Stage < 1) {
-          local.pr3Stage = 1;
-          cid = 'pr3_err1';
-        } else if (local.pr3Stage < 2) {
-          local.pr3BigSolved = true;
-          local.pr3BigTotal = '720';
-          local.pr3Stage = 2;
-          cid = 'pr3_err2';
+        if (!local.pr3Guided) {
+          local.pr3Guided = true;
+          local.pr3Step = 1;
+          session.persist();
+          playStepVoice(7, 'pr3_g1');
         } else {
-          local.pr3BigSolved = true;
-          local.pr3BigTotal = '720';
-          local.pr3RemSolved = true;
-          local.pr3Rem = '130';
-          local.pr3Stage = 3;
-          cid = 'pr3_err3';
+          // Already on step 3 (720 & 130 solved, final answer still wrong)
+          session.persist();
+          playStepVoice(7, 'pr3_g3');
         }
-        session.persist();
-        playStepVoice(7, cid);
       }
     }
   }
 
   /* ========================================================================
-     RENDER EACH STEP (2026-12-28 U1L2 Finalized 8-Step Master Template)
+     RENDER EACH STEP (2026-12-28 16:14–17:07 Finalized U1L2 Master)
      ======================================================================== */
   function renderStepBody(step) {
     const locked = Boolean(local.feedback?.ok);
 
-    // STEP 0 — 学例题1：480 ÷ 40 纯动画认识竖式（先读题，再算十位→算个位→商12变绿）
+    // STEP 0 — 学例题1：480 ÷ 40（通用 LongDivision：无断缝除号 + 全宽横线）
     if (step === 0) {
       const st = locked ? 5 : local.ex1Stage;
+      const rows = [];
+      if (st >= 1) {
+        rows.push({
+          type: 'digits',
+          cells: [{ ch: '4', color: '#5996C9' }, { ch: '0', color: '#5996C9' }, null]
+        });
+      }
+      if (st >= 2) {
+        rows.push({ type: 'line' });
+        rows.push({
+          type: 'digits',
+          cells: [
+            null,
+            { ch: '8', id: 'ex1-rem8' },
+            st >= 3 ? { ch: '0', id: 'ex1-drop0', color: st === 3 ? '#5996C9' : '#26374E' } : null
+          ],
+          note: st === 2 ? '个十' : ''
+        });
+      }
+      if (st >= 4) {
+        rows.push({
+          type: 'digits',
+          cells: [null, { ch: '8', color: '#91613F' }, { ch: '0', color: '#91613F' }]
+        });
+        rows.push({ type: 'line' });
+        rows.push({
+          type: 'digits',
+          cells: [null, null, { ch: '0', color: st >= 5 ? '#27966D' : '#26374E' }]
+        });
+      }
+
       return `
         <h2 class="duo-prompt-stem" id="l2-ex1-stem">480 本书，每箱装 40 本，可以装满多少箱？</h2>
         <section class="u1v-card is-white" style="padding:14px 12px;">
           ${renderVoicePillHtml(0)}
 
-          <!-- Proportional bar: 480本 -> splits into 400本(10箱) + 80本(2箱) -->
           <div style="margin:2px 0 12px;" class="num-font">
             ${st < 1 ? `
               <div style="width:100%;height:32px;border-radius:9px;background:#E5B477;color:#26374E;font-size:14.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">480本</div>
@@ -910,169 +1099,112 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
             `}
           </div>
 
-          <!-- Vertical Long Division 40 ) 4 8 0 -->
           <div style="display:flex;justify-content:center;">
-            <div class="u1v-vdiv num-font" style="grid-template-columns:auto 10px 30px 30px 30px auto;">
-              <!-- Row 1: Quotient -->
-              <div></div><div></div><div></div>
-              <div>
-                ${st >= 1 ? `<span id="ex1-q1" class="u1v-vdiv-pill u1v-tok ${st >= 5 ? 'is-green' : 'is-blue'}">1</span>` : ''}
-              </div>
-              <div>
-                ${st >= 4 ? `<span id="ex1-q2" class="u1v-vdiv-pill u1v-tok ${st >= 5 ? 'is-green' : 'is-tan'}">2</span>` : ''}
-              </div>
-              <div></div>
-
-              <!-- Row 2: Top bar -->
-              <div></div><div></div>
-              <div class="u1v-vdiv-bar"></div>
-              <div></div>
-
-              <!-- Row 3: Divisor & Dividend 4 8 0 -->
-              <div class="u1v-vdiv-divisor">40</div>
-              <div class="u1v-vdiv-arc">${VDIV_ARC_SVG}</div>
-              <div id="ex1-d48" class="u1v-tok" style="grid-column:3 / 5;display:flex;width:100%;justify-content:space-around;">
-                <span>4</span><span>8</span>
-              </div>
-              <div style="position:relative;">
-                <span>0</span>
-                ${st === 3 ? `<span style="position:absolute;left:50%;top:24px;transform:translateX(-50%);font-size:14px;color:#5996C9;font-weight:900;">⇣</span>` : ''}
-              </div>
-              <div></div>
-
-              <!-- Row 4: 4 0 -->
-              ${st >= 1 ? `
-                <div></div><div></div>
-                <div style="color:#5996C9;">4</div>
-                <div style="color:#5996C9;">0</div>
-                <div></div><div></div>
-              ` : ''}
-
-              <!-- Row 5: Subtraction Line 1 -->
-              ${st >= 2 ? `
-                <div></div><div></div>
-                <div class="u1v-vdiv-subline" style="grid-column:3 / 5;"></div>
-                <div></div><div></div>
-              ` : ''}
-
-              <!-- Row 6: Remainder 8 (个十) -> 8 0 -->
-              ${st >= 2 ? `
-                <div></div><div></div><div></div>
-                <div id="ex1-rem8" class="u1v-tok">8</div>
-                <div id="ex1-drop0" class="u1v-tok" style="color:${st === 3 ? '#5996C9' : '#26374E'};">${st >= 3 ? '0' : ''}</div>
-                <div class="u1v-vdiv-note">${st === 2 ? '个十' : ''}</div>
-              ` : ''}
-
-              <!-- Row 7: 8 0 -->
-              ${st >= 4 ? `
-                <div></div><div></div><div></div>
-                <div style="color:#91613F;">8</div>
-                <div style="color:#91613F;">0</div>
-                <div></div>
-              ` : ''}
-
-              <!-- Row 8: Subtraction Line 2 -->
-              ${st >= 4 ? `
-                <div></div><div></div><div></div>
-                <div class="u1v-vdiv-subline" style="grid-column:4 / 6;"></div>
-                <div></div>
-              ` : ''}
-
-              <!-- Row 9: Final 0 -->
-              ${st >= 4 ? `
-                <div></div><div></div><div></div><div></div>
-                <div style="color:${st >= 5 ? '#27966D' : '#26374E'};">0</div>
-                <div></div>
-              ` : ''}
-            </div>
+            ${renderLongDivision({
+              divisor: '40',
+              dividend: [
+                { ch: '4', id: 'ex1-d4' },
+                { ch: '8', id: 'ex1-d8' },
+                { ch: '0', dropArrow: st === 3 }
+              ],
+              quotient: [
+                null,
+                st >= 1 ? { ch: '1', id: 'ex1-q1', pill: st >= 5 ? 'green' : 'blue' } : null,
+                st >= 4 ? { ch: '2', id: 'ex1-q2', pill: st >= 5 ? 'green' : 'tan' } : null
+              ],
+              rows
+            })}
           </div>
         </section>
       `;
     }
 
-    // STEP 1 — 学例题2：520 ÷ 40（理解竖式中的 12 代表 120 本）
+    // STEP 1 — 学例题2：520 ÷ 40（前半段演示 1 的来源 → 孩子在 1 旁边直接填 3 → 后半段自动收尾！）
     if (step === 1) {
-      const isWrong = Boolean(local.feedback && !local.feedback.ok);
-      const pulse = !locked && !local.activeBlankKey && !local.ex2Ans ? 'is-frac-pulse' : '';
-      const cls = locked ? 'is-correct' : (isWrong ? 'is-wrong' : (local.activeBlankKey === 'ex2Ans' ? 'is-active' : pulse));
-      const st = local.explained[1] ? 2 : local.ex2Stage;
+      const st = local.explained[1] ? 8 : local.ex2Stage;
+      const q2BlankCls = local.activeBlankKey === 'ex2Q2'
+        ? 'is-active'
+        : (local.ex2Wrong ? 'is-wrong is-frac-pulse' : (!local.ex2Q2 ? 'is-frac-pulse' : ''));
+      const rows = [];
+      if (st >= 2) {
+        rows.push({
+          type: 'digits',
+          cells: [{ ch: '4', id: 'ex2-p4', color: '#5996C9' }, { ch: '0', id: 'ex2-p0', color: '#5996C9' }, null]
+        });
+      }
+      if (st >= 3) {
+        rows.push({ type: 'line' });
+        rows.push({
+          type: 'digits',
+          cells: [
+            { ch: '1', id: 'ex2-r1' },
+            { ch: '2', id: 'ex2-r2' },
+            st >= 4 ? { ch: '0', id: 'ex2-drop0', color: '#5996C9' } : null
+          ]
+        });
+      }
+      if (st >= 6) {
+        rows.push({
+          type: 'digits',
+          cells: [
+            { ch: '1', id: 'ex2-p2a', color: '#91613F' },
+            { ch: '2', id: 'ex2-p2b', color: '#91613F' },
+            { ch: '0', id: 'ex2-p2c', color: '#91613F' }
+          ]
+        });
+      }
+      if (st >= 7) {
+        rows.push({ type: 'line' });
+        rows.push({
+          type: 'digits',
+          cells: [null, null, { ch: '0', id: 'ex2-rem0', color: '#27966D' }]
+        });
+      }
+
+      const q2Cell = locked
+        ? { ch: '3', id: 'ex2-q2-ok', pill: 'green' }
+        : (st >= 5
+          ? { type: 'blank', key: 'ex2Q2', val: local.ex2Q2, cls: q2BlankCls }
+          : null);
 
       return `
-        <h2 class="duo-prompt-stem">520 本书，每箱装 40 本。竖式算到这里，还剩多少本没有装箱？</h2>
+        <h2 class="duo-prompt-stem">520 本书，每箱装 40 本，可以装满多少箱？</h2>
         <section class="u1v-card is-white" style="padding:14px 12px;">
           ${renderVoicePillHtml(1)}
-          <div style="display:flex;justify-content:center;">
-            <div class="u1v-vdiv num-font" style="grid-template-columns:auto 10px 30px 30px 30px auto;">
-              <!-- Quotient -->
-              <div></div><div></div><div></div>
-              <div><span class="u1v-vdiv-pill is-blue">1</span></div>
-              <div>${st >= 2 ? `<span id="ex2-q3" class="u1v-vdiv-pill is-green u1v-tok">3</span>` : ''}</div>
-              <div></div>
 
-              <!-- Bar -->
-              <div></div><div></div>
-              <div class="u1v-vdiv-bar"></div>
-              <div></div>
-
-              <!-- 40 ) 5 2 0 -->
-              <div class="u1v-vdiv-divisor">40</div>
-              <div class="u1v-vdiv-arc">${VDIV_ARC_SVG}</div>
-              <div>5</div><div>2</div>
-              <div style="position:relative;">
-                <span>0</span>
-                ${st >= 1 ? `<span style="position:absolute;left:50%;top:24px;transform:translateX(-50%);font-size:13px;color:#5996C9;font-weight:900;">⇣</span>` : ''}
+          ${!locked && st >= 5 ? `
+            <div class="b2-float-wrap" style="margin:0 0 8px;">
+              <div class="b2-float-tip" style="--tip-arrow:62%;">
+                <span class="b2-float-txt">120 ÷ 40，在商的个位填入结果</span>
               </div>
-              <div></div>
-
-              <!-- 4 0 -->
-              <div></div><div></div>
-              <div>4</div><div>0</div>
-              <div></div><div></div>
-
-              <!-- Sub line 1 -->
-              <div></div><div></div>
-              <div class="u1v-vdiv-subline" style="grid-column:3 / 5;"></div>
-              <div></div><div></div>
-
-              <!-- 1 2 (+ dropped 0) -->
-              <div></div><div></div>
-              <div id="ex2-r12" class="u1v-tok" style="grid-column:3 / 5;display:flex;justify-content:center;">
-                <span class="u1v-vdiv-pill is-blue" style="min-width:52px;letter-spacing:8px;padding-left:10px;">12</span>
-              </div>
-              <div id="ex2-drop0" class="u1v-tok" style="color:#5996C9;">${st >= 1 ? '0' : ''}</div>
-              <div class="u1v-vdiv-note">${!locked ? '还剩多少本？' : ''}</div>
-
-              ${st >= 2 ? `
-                <div></div><div></div>
-                <div>1</div><div>2</div><div>0</div><div></div>
-                <div></div><div></div>
-                <div class="u1v-vdiv-subline" style="grid-column:3 / 6;"></div>
-                <div></div>
-                <div></div><div></div><div></div><div></div>
-                <div style="color:#27966D;">0</div><div></div>
-              ` : ''}
-            </div>
-          </div>
-
-          ${!locked && local.ex2WrongCount >= 2 ? `
-            <div class="num-font" style="text-align:center;font-size:13px;font-weight:900;color:#5996C9;margin-top:8px;">
-              12 个十 = ? 本
             </div>
           ` : ''}
 
-          <div class="f2-int-row num-font" style="margin-top:12px;padding-top:10px;border-top:1px dashed #E5DAC5;font-size:18px;font-weight:900;color:#26374E;">
-            <span>第一步还剩</span>
-            <button type="button" class="f2-int-box ${cls}" data-blank="ex2Ans" style="min-width:64px;height:42px;" ${locked ? 'disabled' : ''}>${local.ex2Ans || '?'}</button>
-            <span>本</span>
+          <div style="display:flex;justify-content:center;">
+            ${renderLongDivision({
+              divisor: '40',
+              divisorId: 'ex2-div40',
+              dividend: [
+                { ch: '5', id: 'ex2-d5' },
+                { ch: '2', id: 'ex2-d2' },
+                { ch: '0', dropArrow: st === 4 }
+              ],
+              quotient: [
+                null,
+                st >= 1 ? { ch: '1', id: 'ex2-q1', pill: st >= 8 ? 'green' : 'blue' } : null,
+                q2Cell
+              ],
+              rows
+            })}
           </div>
         </section>
       `;
     }
 
-    // STEP 2 — 学例题3：310 ÷ 60（直接点击竖式上方十位/个位候选框）
+    // STEP 2 — 学例题3：310 ÷ 60（无断缝竖式 + 规范气泡提示 + 5×60=300 同步演示）
     if (step === 2) {
       const isWrong = Boolean(local.feedback && !local.feedback.ok);
-      const st = local.explained[2] ? 1 : local.ex3Stage;
+      const st = local.explained[2] ? 3 : local.ex3Stage;
       const tensCls = locked
         ? ''
         : (local.ex3Pick === 'tens' ? (isWrong ? 'is-wrong' : 'is-selected') : (!local.ex3Pick ? 'is-frac-pulse' : ''));
@@ -1080,224 +1212,284 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         ? 'is-correct'
         : (local.ex3Pick === 'ones' ? 'is-selected' : (!local.ex3Pick ? 'is-frac-pulse' : ''));
 
+      const rows = [];
+      if (locked && st >= 2) {
+        rows.push({
+          type: 'digits',
+          cells: [
+            { ch: '3', id: 'ex3-p3', color: '#5996C9' },
+            { ch: '0', id: 'ex3-p0a', color: '#5996C9' },
+            { ch: '0', id: 'ex3-p0b', color: '#5996C9' }
+          ]
+        });
+      }
+      if (locked && st >= 3) {
+        rows.push({ type: 'line' });
+        rows.push({
+          type: 'digits',
+          cells: [null, { ch: '1', id: 'ex3-r1' }, { ch: '0', id: 'ex3-r0' }]
+        });
+      }
+
       return `
         <h2 class="duo-prompt-stem">310 本书，每箱装 60 本，竖式中的第一位商应写在哪一位上？</h2>
         <section class="u1v-card is-white" style="padding:14px 12px;">
           ${renderVoicePillHtml(2)}
+
+          ${!locked ? `
+            <div class="b2-float-wrap" style="margin:0 0 8px;">
+              <div class="b2-float-tip" style="--tip-arrow:58%;">
+                <span class="b2-float-txt">点击竖式中对应的数位</span>
+              </div>
+            </div>
+          ` : ''}
+
           <div style="display:flex;justify-content:center;">
-            <div class="u1v-vdiv num-font" style="grid-template-columns:auto 10px 34px 40px 40px;">
-              <!-- Place labels -->
-              <div></div><div></div><div></div>
-              <div class="u1v-vdiv-hdr">十位</div>
-              <div class="u1v-vdiv-hdr">个位</div>
+            ${renderLongDivision({
+              divisor: '60',
+              divisorId: 'ex3-div60',
+              placeHeaders: ['', '十位', '个位'],
+              dividend: [
+                { ch: '3', id: 'ex3-d3' },
+                { ch: '1', id: 'ex3-d1' },
+                { ch: '0', id: 'ex3-d0' }
+              ],
+              quotient: [
+                null,
+                !locked ? { type: 'cand', pickKey: 'tens', cls: tensCls, label: local.ex3Pick === 'tens' ? '✓' : '?' } : null,
+                !locked
+                  ? { type: 'cand', pickKey: 'ones', cls: onesCls, label: local.ex3Pick === 'ones' ? '✓' : '?' }
+                  : (st >= 1 ? { ch: '5', id: 'ex3-q5', pill: 'green' } : null)
+              ],
+              rows
+            })}
+          </div>
+        </section>
+      `;
+    }
 
-              <!-- Clickable candidate boxes right above quotient bar -->
-              <div></div><div></div><div></div>
-              <div>
-                ${!locked ? `<button type="button" class="u1v-vdiv-cand ${tensCls}" data-ex3-pick="tens">${local.ex3Pick === 'tens' ? '✓' : '?'}</button>` : ''}
+    // STEP 3 — 学例题4：图书仓库质检（10个真实封口纸箱 + 左下透明4格纸箱 + 右下6捆书，零多余文字！）
+    if (step === 3) {
+      const a = local.explained[3] ? 5 : local.ex4Anim;
+      const show11 = a >= 3;
+      const tboxFilled = a === 21 ? 1 : a === 22 ? 2 : a === 23 ? 3 : a === 24 ? 4 : (a >= 4 ? 2 : 0);
+      const rightCount = a === 21 ? 5 : a === 22 ? 4 : a === 23 ? 3 : (a === 24 || a === 3) ? 2 : (a >= 4 ? 0 : 6);
+      const tboxLabel = a >= 4 ? '剩 20 本' : '每箱 40 本';
+
+      return `
+        <h2 class="duo-prompt-stem">460 本书，每箱装 40 本。已经装满 10 箱，还剩 60 本。还能再装满一箱吗？</h2>
+        <section class="u1v-card is-white" style="padding:12px;">
+          ${renderVoicePillHtml(3)}
+
+          <!-- Top Shelf: 10 real sealed cardboard boxes (2×5) + reserved right slot for 11th box -->
+          <div id="ex4-shelf-hdr" class="u1v-tok num-font" style="font-size:14.5px;font-weight:900;color:#26374E;margin-bottom:6px;">
+            已装满 ${show11 ? '11' : '10'} 箱
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="u1v-wh-shelf" style="flex:1;">
+              ${Array.from({ length: 10 }).map(() => renderEditorialCardboardBoxSVG({ size: 28 })).join('')}
+            </div>
+            <div style="width:66px;display:flex;align-items:center;justify-content:center;gap:4px;min-height:68px;">
+              ${show11 ? `
+                <span class="num-font" style="font-size:16px;font-weight:900;color:#27966D;">+</span>
+                <div id="ex4-box11" class="u1v-tok" style="background:#E6F5EE;border:1.5px solid #27966D;border-radius:10px;padding:6px;">
+                  ${renderEditorialCardboardBoxSVG({ size: 34 })}
+                </div>
+              ` : `
+                <div style="width:48px;height:48px;border-radius:10px;border:1.5px dashed #DFCFAF;background:#FAF6EE;"></div>
+              `}
+            </div>
+          </div>
+
+          <div style="border-top:1px dashed #E5DAC5;margin:10px 0;"></div>
+
+          <!-- Lower area: Left = Transparent 4-slot packing box | Right = 6 BookBundles (每捆10本) -->
+          <div style="display:grid;grid-template-columns:132px 1fr;gap:10px;align-items:center;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div class="num-font" style="font-size:13px;font-weight:900;color:${a >= 4 ? '#A6331D' : '#91613F'};">${tboxLabel}</div>
+              ${renderEditorialTransparentBoxSVG({
+                id: 'ex4-tbox',
+                cls: 'u1v-tok',
+                filled: tboxFilled,
+                size: 100,
+                highlightEmpty: a >= 5
+              })}
+            </div>
+
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div id="ex4-rem-title" class="u1v-tok num-font" style="font-size:14px;font-weight:900;color:#26374E;visibility:${rightCount > 0 ? 'visible' : 'hidden'};">
+                ${rightCount > 0 ? `剩 ${rightCount * 10} 本` : '&nbsp;'}
               </div>
-              <div>
-                ${!locked
-                  ? `<button type="button" class="u1v-vdiv-cand ${onesCls}" data-ex3-pick="ones">${local.ex3Pick === 'ones' ? '✓' : '?'}</button>`
-                  : `<span id="ex3-q5" class="u1v-vdiv-pill is-green u1v-tok" style="font-size:21px;">5</span>`
-                }
+              <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px 5px;width:100%;justify-items:center;min-height:86px;align-content:center;">
+                ${Array.from({ length: rightCount }).map(() => `
+                  <div style="display:flex;flex-direction:column;align-items:center;">
+                    ${renderEditorialBookBundleSVG({ size: 36 })}
+                  </div>
+                `).join('')}
               </div>
-
-              <!-- Bar -->
-              <div></div><div></div>
-              <div class="u1v-vdiv-bar"></div>
-
-              <!-- 60 ) 3 1 0 -->
-              <div id="ex3-div60" class="u1v-vdiv-divisor u1v-tok">60</div>
-              <div class="u1v-vdiv-arc">${VDIV_ARC_SVG}</div>
-              <div id="ex3-d31" class="u1v-tok" style="grid-column:3 / 5;display:flex;width:100%;justify-content:space-around;">
-                <span>3</span><span>1</span>
-              </div>
-              <div id="ex3-d0" class="u1v-tok">0</div>
-
-              ${locked && st >= 1 ? `
-                <div></div><div></div>
-                <div>3</div><div>0</div><div>0</div>
-                <div></div><div></div>
-                <div class="u1v-vdiv-subline" style="grid-column:3 / 6;"></div>
-                <div></div><div></div><div></div>
-                <div>1</div><div>0</div>
-              ` : ''}
+              ${rightCount > 0 ? `<div class="num-font" style="font-size:11.5px;font-weight:800;color:#91613F;">每捆 10 本</div>` : ''}
             </div>
           </div>
 
           ${!locked ? `
-            <div style="text-align:center;font-size:13px;font-weight:800;color:#6C5D49;margin-top:10px;">
-              点击竖式中对应的数位
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+              <button type="button" class="u1v-shop-btn ${local.ex4WrongStop ? 'is-wrong' : ''}" id="btn-ex4-stop" style="min-height:44px;font-size:15px;">不能</button>
+              <button type="button" class="u1v-shop-btn" id="btn-ex4-pack" style="min-height:44px;font-size:15px;">再装 1 箱</button>
             </div>
-          ` : `
-            <div id="ex3-summary" class="u1v-tok num-font" style="text-align:center;font-size:15px;font-weight:900;color:#27966D;margin-top:10px;">
-              装满 5 箱，剩 10 本
-            </div>
-          `}
+          ` : ''}
         </section>
       `;
     }
 
-    // STEP 3 — 学例题4：图书仓库质检（纸箱 + 6 捆 BookBundle 第二版）
-    if (step === 3) {
-      const packed = locked || local.ex4Packed;
-      return `
-        <h2 class="duo-prompt-stem">460 本书，每箱装 40 本。已经装满 10 箱，还剩 60 本。可以结束装箱了吗？</h2>
-        <section class="u1v-card is-white" style="padding:14px 12px;">
-          ${renderVoicePillHtml(3)}
-
-          <div style="display:grid;grid-template-columns:126px 1fr;gap:12px;align-items:center;">
-            <!-- Left: Cardboard box card -->
-            <div style="background:#F6ECDC;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;">
-              ${renderEditorialCardboardBoxSVG({ size: 68 })}
-              <div class="num-font" style="font-size:19px;font-weight:900;color:#26374E;">${packed ? '11箱' : '10箱'}</div>
-            </div>
-
-            <!-- Right: BookBundle grid (6 bundles -> 4 move into box -> 2 remain!) -->
-            <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
-              <div id="ex4-rem-title" class="u1v-tok num-font" style="font-size:16px;font-weight:900;color:#26374E;">
-                ${packed ? '剩 20 本' : '剩 60 本'}
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:8px 6px;width:100%;justify-items:center;">
-                ${[0, 1, 2, 3, 4, 5].map((idx) => {
-                  const isMoved = packed && idx >= 2;
-                  return `
-                    <div class="u1v-bundle-item ${isMoved ? 'is-packed' : ''}" style="${isMoved ? 'display:none;' : ''}">
-                      ${renderEditorialBookBundleSVG({ size: 42 })}
-                      <span class="num-font" style="font-size:11.5px;font-weight:800;color:#26374E;">10本</span>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          </div>
-
-          ${packed ? `
-            <div id="ex4-ineq" class="u1v-tok num-font" style="text-align:center;font-size:17px;font-weight:900;color:#27966D;margin-top:12px;padding-top:10px;border-top:1px dashed #E5DAC5;">
-              20本 ＜ 40本
-            </div>
-          ` : `
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
-              <button type="button" class="u1v-shop-btn ${local.ex4WrongStop ? 'is-wrong' : ''}" id="btn-ex4-stop" style="min-height:46px;font-size:15px;">结束装箱</button>
-              <button type="button" class="u1v-shop-btn" id="btn-ex4-pack" style="min-height:46px;font-size:15px;">再装 1 箱</button>
-            </div>
-          `}
-        </section>
-      `;
-    }
-
-    // STEP 4 — 理知识：哪一道算式的商是两位数？（原位高亮动画，零新增框体！）
+    // STEP 4 — 理知识：哪一道算式的商是两位数？（答对后左右并排竖式商位展示！）
     if (step === 4) {
       const checked = Boolean(local.feedback);
       const st = local.explained[4] ? 3 : local.knStage;
-      const cls1 = locked
-        ? (st >= 1 ? 'is-soft-tan' : '')
-        : (checked && local.knPick === '399/40' ? 'is-wrong' : (local.knPick === '399/40' ? 'is-selected' : ''));
-      const cls2 = locked
-        ? 'is-correct'
-        : (local.knPick === '401/40' ? 'is-selected' : '');
+      const cls1 = checked && !locked && local.knPick === '399/40' ? 'is-wrong' : (local.knPick === '399/40' ? 'is-selected' : '');
+      const cls2 = local.knPick === '401/40' ? 'is-selected' : '';
 
       return `
         <h2 class="duo-prompt-stem">哪一道算式的商是两位数？</h2>
         ${renderVoicePillHtml(4)}
-        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
-          <button type="button" class="u1v-radio-opt ${cls1} num-font" style="font-size:19px;font-weight:900;" data-kn-opt="399/40" ${locked ? 'disabled' : ''}>
-            <span class="u1v-radio-dot" aria-hidden="true"></span>
-            <span><span id="kn-q1-f2" class="u1v-tok" style="padding:0 1px;">39</span>9 ÷ <span id="kn-q1-d" class="u1v-tok">40</span></span>
-            ${locked && st >= 1 ? `<span id="kn-q1-tag" class="u1v-opt-tag is-one u1v-tok">一位数</span>` : ''}
-          </button>
 
-          <button type="button" class="u1v-radio-opt ${cls2} num-font" style="font-size:19px;font-weight:900;" data-kn-opt="401/40" ${locked ? 'disabled' : ''}>
-            <span class="u1v-radio-dot" aria-hidden="true"></span>
-            <span><span id="kn-q2-f2" class="u1v-tok" style="padding:0 1px;">40</span>1 ÷ <span id="kn-q2-d" class="u1v-tok">40</span></span>
-            ${locked && st >= 2 ? `<span id="kn-q2-tag" class="u1v-opt-tag is-two u1v-tok">两位数</span>` : ''}
-          </button>
-        </div>
-
-        ${locked && st >= 3 ? `
-          <div id="kn-concl" class="u1v-tok" style="text-align:center;font-size:14.5px;font-weight:900;color:#27966D;margin-top:12px;">
-            商从十位写起，就是两位数。
+        ${!locked ? `
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+            <button type="button" class="u1v-radio-opt ${cls1} num-font" style="font-size:19px;font-weight:900;" data-kn-opt="399/40">
+              <span class="u1v-radio-dot" aria-hidden="true"></span>
+              <span><span id="kn-q1-f2" class="u1v-tok" style="padding:0 1px;">39</span>9 ÷ 40</span>
+            </button>
+            <button type="button" class="u1v-radio-opt ${cls2} num-font" style="font-size:19px;font-weight:900;" data-kn-opt="401/40">
+              <span class="u1v-radio-dot" aria-hidden="true"></span>
+              <span><span id="kn-q2-f2" class="u1v-tok" style="padding:0 1px;">40</span>1 ÷ 40</span>
+            </button>
           </div>
-        ` : ''}
+        ` : `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+            <!-- Left card: 399 ÷ 40 (1 blue quotient slot in ones place) -->
+            <div style="background:#FFFDF8;border:1.6px solid #E5DAC5;border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+              ${renderLongDivision({
+                compact: true,
+                divisor: '40',
+                divisorId: 'kn-c1-div',
+                dividend: [
+                  { ch: '3', id: 'kn-c1-f1', pill: 'blue' },
+                  { ch: '9', id: 'kn-c1-f2', pill: 'blue' },
+                  { ch: '9' }
+                ],
+                quotient: [
+                  null,
+                  null,
+                  st >= 1 ? { type: 'slot', id: 'kn-c1-slot', cls: 'is-blue' } : null
+                ]
+              })}
+              <span class="u1v-opt-tag is-one" style="margin:0;visibility:${st >= 1 ? 'visible' : 'hidden'};">一位数</span>
+            </div>
+
+            <!-- Right card: 401 ÷ 40 (2 green/mint quotient slots starting at tens place) -->
+            <div id="kn-card-2" class="u1v-tok" style="background:#EEF8F3;border:1.8px solid #27966D;border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+              ${renderLongDivision({
+                compact: true,
+                divisor: '40',
+                divisorId: 'kn-c2-div',
+                dividend: [
+                  { ch: '4', id: 'kn-c2-f1', pill: 'blue' },
+                  { ch: '0', id: 'kn-c2-f2', pill: 'blue' },
+                  { ch: '1' }
+                ],
+                quotient: [
+                  null,
+                  st >= 2 ? { type: 'slot', id: 'kn-c2-slot1', cls: 'is-green' } : null,
+                  st >= 2 ? { type: 'slot', id: 'kn-c2-slot2', cls: 'is-mint' } : null
+                ]
+              })}
+              <span class="u1v-opt-tag is-two" style="margin:0;visibility:${st >= 2 ? 'visible' : 'hidden'};">两位数</span>
+            </div>
+          </div>
+          ${st >= 3 ? `
+            <div style="text-align:center;font-size:14px;font-weight:900;color:#27966D;margin-top:10px;">
+              前两位够除，商从十位写起，就是两位数。
+            </div>
+          ` : ''}
+        `}
       `;
     }
 
-    // STEP 5 — 练习1：用竖式计算 340 ÷ 20 ★（独立完整笔算，答错定位最早错步保留正确项）
+    // STEP 5 — 练习1：340 ÷ 20（一格一数字 LongDivision + 错题逐步辅导定位第一个错步！）
     if (step === 5) {
-      const order = ['pr1Q1', 'pr1P1', 'pr1R1', 'pr1Q2', 'pr1P2', 'pr1Rem'];
-      const firstEmpty = order.find((k) => !local[k]);
-      const clsFor = (k) => {
-        if (locked || local.pr1Status?.[k] === true) return 'is-correct';
-        if (local.pr1Status?.[k] === false) return 'is-wrong';
-        if (local.activeBlankKey === k) return 'is-active';
-        if (!local.activeBlankKey && firstEmpty === k) return 'is-frac-pulse';
-        return '';
+      const tutorStep = local.pr1TutorStep || 0;
+      const curTutorObj = PR1_STEPS.find((s) => s.id === tutorStep) || null;
+      const firstEmpty = PR1_KEYS.find((k) => !local[k]);
+
+      const blankFor = (k, stepOrder) => {
+        const owner = PR1_STEPS.find((s) => s.keys.includes(k));
+        let cls = '';
+        if (locked) {
+          cls = 'is-correct';
+        } else if (tutorStep > 0) {
+          if (owner.id < tutorStep) {
+            cls = 'is-correct';
+          } else if (owner.id === tutorStep) {
+            const isExactOk = String(local[k] || '').trim() === PR1_EXP[k];
+            const firstBadInStep = owner.keys.find((x) => String(local[x] || '').trim() !== PR1_EXP[x]);
+            if (local.activeBlankKey === k) cls = 'is-active';
+            else if (isExactOk) cls = 'is-correct';
+            else cls = `is-wrong ${k === firstBadInStep ? 'is-frac-pulse' : ''}`.trim();
+          } else if (local.activeBlankKey === k) {
+            cls = 'is-active';
+          }
+        } else {
+          if (local.activeBlankKey === k) cls = 'is-active';
+          else if (!local.activeBlankKey && firstEmpty === k) cls = 'is-frac-pulse';
+        }
+        return {
+          type: 'blank',
+          key: k,
+          val: local[k],
+          cls,
+          stepOrder,
+          disabled: locked || (tutorStep > 0 && owner.id < tutorStep)
+        };
       };
 
       return `
         <h2 class="duo-prompt-stem">用竖式计算 340 ÷ 20。</h2>
-        <section class="u1v-card is-white" style="padding:14px 12px;">
+        <section class="u1v-card is-white" style="padding:12px;">
           ${renderVoicePillHtml(5)}
-          <div style="display:flex;justify-content:center;">
-            <div class="u1v-vdiv num-font" style="grid-template-columns:auto 10px 34px 34px 34px;row-gap:6px;">
-              <!-- Quotient blanks -->
-              <div></div><div></div><div></div>
-              <div>
-                <button type="button" class="u1v-vdiv-blank ${clsFor('pr1Q1')}" data-blank="pr1Q1" data-step-order="1" ${locked ? 'disabled' : ''}>${local.pr1Q1 || '?'}</button>
-              </div>
-              <div>
-                <button type="button" class="u1v-vdiv-blank ${clsFor('pr1Q2')}" data-blank="pr1Q2" data-step-order="4" ${locked ? 'disabled' : ''}>${local.pr1Q2 || '?'}</button>
-              </div>
 
-              <!-- Bar -->
-              <div></div><div></div>
-              <div class="u1v-vdiv-bar"></div>
-
-              <!-- 20 ) 3 4 0 -->
-              <div class="u1v-vdiv-divisor">20</div>
-              <div class="u1v-vdiv-arc">${VDIV_ARC_SVG}</div>
-              <div>3</div><div>4</div><div>0</div>
-
-              <!-- First product (20) under 3 4 -->
-              <div></div><div></div>
-              <div style="grid-column:3 / 5;width:100%;">
-                <button type="button" class="u1v-vdiv-blank is-wide ${clsFor('pr1P1')}" data-blank="pr1P1" data-step-order="2" ${locked ? 'disabled' : ''}>${local.pr1P1 || '?'}</button>
-              </div>
-              <div></div>
-
-              <!-- Sub line 1 -->
-              <div></div><div></div>
-              <div class="u1v-vdiv-subline" style="grid-column:3 / 6;"></div>
-
-              <!-- Remainder + dropped 0 (140) -->
-              <div></div><div></div>
-              <div style="grid-column:3 / 6;width:100%;">
-                <button type="button" class="u1v-vdiv-blank is-wide3 ${clsFor('pr1R1')}" data-blank="pr1R1" data-step-order="3" ${locked ? 'disabled' : ''}>${local.pr1R1 || '?'}</button>
-              </div>
-
-              <!-- Second product (140) -->
-              <div></div><div></div>
-              <div style="grid-column:3 / 6;width:100%;">
-                <button type="button" class="u1v-vdiv-blank is-wide3 ${clsFor('pr1P2')}" data-blank="pr1P2" data-step-order="5" ${locked ? 'disabled' : ''}>${local.pr1P2 || '?'}</button>
-              </div>
-
-              <!-- Sub line 2 -->
-              <div></div><div></div>
-              <div class="u1v-vdiv-subline" style="grid-column:3 / 6;"></div>
-
-              <!-- Final remainder (0) -->
-              <div></div><div></div><div></div><div></div>
-              <div>
-                <button type="button" class="u1v-vdiv-blank ${clsFor('pr1Rem')}" data-blank="pr1Rem" data-step-order="6" ${locked ? 'disabled' : ''}>${local.pr1Rem || '?'}</button>
+          ${!locked && curTutorObj ? `
+            <div class="b2-float-wrap" style="margin:0 0 8px;">
+              <div class="b2-float-tip" style="--tip-arrow:50%;">
+                <span class="b2-float-tag">第 ${curTutorObj.id} 步</span>
+                <span class="b2-float-txt">${curTutorObj.tip}</span>
               </div>
             </div>
+          ` : ''}
+
+          <div style="display:flex;justify-content:center;">
+            ${renderLongDivision({
+              divisor: '20',
+              divisorId: 'pr1-div20',
+              dividend: [
+                { ch: '3', id: 'pr1-d3' },
+                { ch: '4', id: 'pr1-d4' },
+                { ch: '0', id: 'pr1-d0' }
+              ],
+              quotient: [null, blankFor('pr1Q1', 1), blankFor('pr1Q2', 7)],
+              rows: [
+                { type: 'digits', cells: [blankFor('pr1P1a', 2), blankFor('pr1P1b', 3), null] },
+                { type: 'line' },
+                { type: 'digits', cells: [blankFor('pr1R1a', 4), blankFor('pr1R1b', 5), blankFor('pr1R1c', 6)] },
+                { type: 'digits', cells: [blankFor('pr1P2a', 8), blankFor('pr1P2b', 9), blankFor('pr1P2c', 10)] },
+                { type: 'line' },
+                { type: 'digits', cells: [null, null, blankFor('pr1Rem', 11)] }
+              ]
+            })}
           </div>
         </section>
       `;
     }
 
-    // STEP 6 — 练习2：创客工坊装箱（200个机器人零件，进一法 ★★）
+    // STEP 6 — 练习2：创客工坊装箱（200个长条 → 下方6×30个 + 2/3宽20个虚线箱，删除多余算式文案！）
     if (step === 6) {
       const pulseKey = (!locked && !local.activeBlankKey)
         ? (!local.pr2Full ? 'pr2Full' : (!local.pr2Need ? 'pr2Need' : null))
@@ -1305,14 +1497,14 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       const clsF = locked || (local.pr2Checked && local.pr2FullOk)
         ? 'is-correct'
         : (local.pr2Checked && !local.pr2FullOk
-          ? 'is-wrong'
+          ? 'is-wrong is-frac-pulse'
           : (local.activeBlankKey === 'pr2Full' ? 'is-active' : (pulseKey === 'pr2Full' ? 'is-frac-pulse' : '')));
       const clsN = locked || (local.pr2Checked && local.pr2NeedOk)
         ? 'is-correct'
         : (local.pr2Checked && !local.pr2NeedOk
-          ? 'is-wrong'
+          ? 'is-wrong is-frac-pulse'
           : (local.activeBlankKey === 'pr2Need' ? 'is-active' : (pulseKey === 'pr2Need' ? 'is-frac-pulse' : '')));
-      const st = local.explained[6] ? 2 : local.pr2Stage;
+      const st = local.explained[6] ? 3 : local.pr2Stage;
 
       return `
         <h2 class="duo-prompt-stem">创客工坊制作了 200 个机器人零件，每箱最多装 30 个。可以装满几个箱子？如果全部运走，至少需要几个箱子？</h2>
@@ -1328,23 +1520,36 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
               <div class="num-font" style="font-size:13px;font-weight:800;color:#6C5D49;">每箱最多 30 个</div>
             </div>
           ` : `
-            <div style="margin:4px 0 10px;" class="num-font">
-              <div class="u1v-box-grid">
+            <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;" class="num-font">
+              <!-- Top total bar: exact width matches 200 (6×30 + 20 = 200) -->
+              <div style="display:flex;width:100%;">
+                <div id="pr2-bar-200" class="u1v-tok" style="flex:20;height:28px;border-radius:8px;background:#5996C9;color:#FAF1DD;font-size:13.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">200个</div>
+                <div style="flex:1;"></div>
+              </div>
+
+              <!-- Segmented boxes row: 6 equal 30个 boxes + 1 dashed box with 2/3-width 20个 fill -->
+              <div style="display:flex;gap:3px;width:100%;align-items:stretch;">
                 ${[0, 1, 2, 3, 4, 5].map(() => `
-                  <div class="u1v-box-cell pr2-full-box u1v-fade-step ${st >= 1 ? 'is-on' : ''}">
-                    <div class="u1v-box-fill is-blue">30个</div>
+                  <div class="pr2-full-box u1v-fade-step ${st >= 2 ? 'is-on' : ''}" style="flex:1;height:30px;border-radius:7px;border:1.5px solid #91613F;padding:2px;background:#FAF6EE;display:flex;">
+                    <div style="width:100%;height:100%;border-radius:5px;background:#5996C9;color:#FAF1DD;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;">30个</div>
                   </div>
                 `).join('')}
-                <div id="pr2-rem-box" class="u1v-box-cell u1v-fade-step ${st >= 2 ? 'is-on' : ''}">
-                  <div class="u1v-box-fill is-tan">20个</div>
+                <div id="pr2-rem-box" class="u1v-cap-box u1v-fade-step ${st >= 3 ? 'is-on' : ''}">
+                  <div class="u1v-cap-fill" style="width:66.67%;"></div>
+                  <span class="u1v-cap-lbl">20个</span>
                 </div>
               </div>
-              <div style="display:flex;width:100%;gap:4px;margin-top:4px;font-size:11.5px;font-weight:900;">
-                <div style="flex:6;text-align:center;color:#2463A6;">6个满箱</div>
-                <div style="flex:1;text-align:center;color:#91613F;">未满</div>
-              </div>
-              <div style="text-align:center;font-size:15px;font-weight:900;color:#26374E;margin-top:6px;">
-                200 ÷ 30 = 6……20
+
+              <!-- Brackets: 6箱 under left 6 boxes | 1箱 under right 7th dashed box -->
+              <div style="display:flex;gap:3px;width:100%;align-items:flex-start;">
+                <div class="u1v-fade-step ${st >= 2 ? 'is-on' : ''}" style="flex:6;display:flex;flex-direction:column;align-items:center;">
+                  <div style="width:94%;height:6px;border-left:1.6px solid #5996C9;border-right:1.6px solid #5996C9;border-bottom:1.6px solid #5996C9;border-radius:0 0 4px 4px;"></div>
+                  <span style="font-size:12px;font-weight:900;color:#26374E;margin-top:2px;">6箱</span>
+                </div>
+                <div class="u1v-fade-step ${st >= 3 ? 'is-on' : ''}" style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                  <div style="height:6px;"></div>
+                  <span style="font-size:12px;font-weight:900;color:#91613F;margin-top:2px;">1箱</span>
+                </div>
               </div>
             </div>
           `}
@@ -1366,77 +1571,111 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       `;
     }
 
-    // STEP 7 — 练习3：社区图书运输 ★★★（850本，12大箱×60本 + 小箱30本进一法）
-    const isWrong = Boolean(local.feedback && !local.feedback.ok);
-    const st = locked ? 3 : local.pr3Stage;
-    const askBig = !locked && st === 1 && !local.pr3BigSolved;
-    const askRem = !locked && st === 2 && !local.pr3RemSolved;
-    const pulseAns = !locked && !askBig && !askRem && !local.activeBlankKey && !local.pr3Ans ? 'is-frac-pulse' : '';
-    const clsAns = locked ? 'is-correct' : (isWrong ? 'is-wrong' : (local.activeBlankKey === 'pr3Ans' ? 'is-active' : pulseAns));
-    const clsBig = local.pr3BigSolved ? 'is-correct' : (local.pr3BigWrong ? 'is-wrong' : (local.activeBlankKey === 'pr3BigTotal' ? 'is-active' : (askBig ? 'is-frac-pulse' : '')));
-    const clsRem = local.pr3RemSolved ? 'is-correct' : (local.pr3RemWrong ? 'is-wrong' : (local.activeBlankKey === 'pr3Rem' ? 'is-active' : (askRem ? 'is-frac-pulse' : '')));
+    // STEP 7 — 练习3：社区图书运输（严格按 Turn 7 / 12 / 13 定稿：原图3步引导 + 答对后原地展开130本分组！）
+    const showFinale = (locked && local.pr3Guided && local.pr3Step >= 4) || (locked && !local.pr3Guided && local.pr3OkAnim >= 3);
+    const showGuidedBoard = !showFinale && (local.pr3Guided || (locked && !local.pr3Guided));
+    const gStep = local.pr3Step || 1;
+    const isAnsWrong = Boolean(local.pr3AnsWrong && !locked);
+    const needAnsPulse = !locked && !local.activeBlankKey && (!local.pr3Guided || gStep >= 3);
+    const clsAns = locked
+      ? 'is-correct'
+      : (local.activeBlankKey === 'pr3Ans'
+        ? 'is-active'
+        : `${isAnsWrong ? 'is-wrong' : ''} ${needAnsPulse ? 'is-frac-pulse' : ''}`.trim());
+    const clsBig = local.pr3BigSolved
+      ? 'is-correct'
+      : (local.activeBlankKey === 'pr3BigTotal' ? 'is-active' : (local.pr3BigWrong ? 'is-wrong is-frac-pulse' : (gStep === 1 ? 'is-frac-pulse' : '')));
+    const clsRem = local.activeBlankKey === 'pr3Rem'
+      ? 'is-active'
+      : (local.pr3RemWrong ? 'is-wrong is-frac-pulse' : 'is-frac-pulse');
 
     return `
-      <h2 class="duo-prompt-stem">社区图书室要运走 850 本书，先装满 12 个大箱，每箱 60 本。剩下的书用每箱最多装 30 本的小箱运走，至少需要几个小箱？</h2>
-      <section class="u1v-card is-white" style="padding:14px 12px;">
+      <h2 class="duo-prompt-stem">社区图书室要运走 850 本书，先装满 12 个大箱，每箱 60 本。剩下的书用小箱装，每个小箱最多装 30 本，至少需要几个小箱？</h2>
+      <section class="u1v-card is-white" style="padding:12px;">
         ${renderVoicePillHtml(7)}
 
-        ${st < 2 ? `
-          <div style="display:flex;justify-content:space-evenly;align-items:flex-end;padding:4px 0 8px;" class="num-font">
+        ${showFinale ? `
+          <!-- Turn 13 Finale: In-place transition to expanded 130本 -> 4 full 30本 + 1 one-third 10本 small box -->
+          <div class="num-font" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 2px;">
+            <div id="pr3-f-130" class="u1v-tok" style="width:100%;height:30px;border-radius:8px;background:#E5B477;color:#26374E;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;">130本</div>
+            <div style="font-size:14px;font-weight:900;color:#91613F;line-height:1;">↓</div>
+            <div style="display:flex;gap:4px;width:100%;">
+              ${[0, 1, 2, 3].map(() => `
+                <div class="pr3-sbox-full" style="flex:1;height:30px;border-radius:7px;border:1.5px solid #91613F;padding:2px;background:#FAF6EE;display:flex;">
+                  <div style="width:100%;height:100%;border-radius:5px;background:#5996C9;color:#FAF1DD;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;">30本</div>
+                </div>
+              `).join('')}
+              <div id="pr3-sbox-rem" class="u1v-cap-box">
+                <div class="u1v-cap-fill" style="width:33.33%;"></div>
+                <span class="u1v-cap-lbl">10本</span>
+              </div>
+            </div>
+          </div>
+        ` : showGuidedBoard ? `
+          <!-- Turn 12 Exact User Diagram: 850本 bar -> Blue (12个大箱，每箱60本) + Gold (blank -> input -> 130本) -->
+          <div class="num-font" style="display:flex;flex-direction:column;gap:6px;">
+            <div id="pr3-bar-850" class="u1v-tok" style="width:100%;height:26px;border-radius:8px;background:#26374E;color:#FAF1DD;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;">850本</div>
+
+            <div style="display:flex;gap:6px;width:100%;align-items:flex-start;">
+              <!-- Left column: Blue bar + 12 real cardboard boxes + green dashed rounded bracket + 720本 -->
+              <div style="flex:68;display:flex;flex-direction:column;align-items:center;gap:5px;">
+                <div id="pr3-seg-blue" class="u1v-tok" style="width:100%;height:32px;border-radius:8px;background:#5996C9;color:#FAF1DD;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;">12个大箱，每箱60本</div>
+                <div id="pr3-boxes-12" class="u1v-tok" style="display:grid;grid-template-columns:repeat(6, 1fr);gap:3px;width:100%;justify-items:center;padding:2px 0;">
+                  ${Array.from({ length: 12 }).map(() => renderEditorialCardboardBoxSVG({ size: 22 })).join('')}
+                </div>
+                <!-- Green dashed rounded-end bracket with center downward arrow -->
+                <svg viewBox="0 0 180 18" width="100%" height="18" aria-hidden="true" style="display:block;">
+                  <path d="M 8 2 Q 8 10 18 10 L 162 10 Q 172 10 172 2" fill="none" stroke="#27966D" stroke-width="1.6" stroke-dasharray="4 3" stroke-linecap="round"/>
+                  <path d="M 90 10 L 90 16 M 86 13 L 90 17 L 94 13" fill="none" stroke="#27966D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div id="pr3-val-720" class="u1v-tok" style="display:flex;align-items:center;gap:4px;font-size:14px;font-weight:900;color:#26374E;">
+                  ${locked || local.pr3BigSolved ? `
+                    <span style="padding:3px 10px;border-radius:8px;background:#E6F5EE;border:1.5px solid #27966D;color:#1B6D4E;">720</span>
+                    <span>本</span>
+                  ` : `
+                    <button type="button" class="f2-int-box ${clsBig}" data-blank="pr3BigTotal" style="min-width:56px;height:34px;font-size:15px;">${local.pr3BigTotal || '?'}</button>
+                    <span>本</span>
+                  `}
+                </div>
+              </div>
+
+              <!-- Right column: Gold block (empty on Step 1 -> in-place input on Step 2 -> solid 130本 + small box on Step 3!) -->
+              <div style="flex:32;display:flex;flex-direction:column;align-items:center;gap:6px;">
+                ${(local.pr3Guided && gStep === 2 && !local.pr3RemSolved) ? `
+                  <div style="display:flex;align-items:center;gap:3px;width:100%;">
+                    <button type="button" class="u1v-pr3-gold-blank ${clsRem}" data-blank="pr3Rem">${local.pr3Rem || '?'}</button>
+                    <span style="font-size:12.5px;font-weight:900;color:#26374E;flex-shrink:0;">本</span>
+                  </div>
+                ` : `
+                  <div id="pr3-seg-130" class="u1v-tok" style="width:100%;height:32px;border-radius:8px;background:#E5B477;color:#26374E;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;">
+                    ${(local.pr3RemSolved || (locked && local.pr3OkAnim >= 2)) ? '130本' : ''}
+                  </div>
+                `}
+
+                ${(local.pr3RemSolved || (locked && local.pr3OkAnim >= 2)) ? `
+                  <div id="pr3-small-box-icon" class="u1v-tok" style="display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:4px;">
+                    ${renderEditorialCardboardBoxSVG({ size: 38 })}
+                    <span style="font-size:12px;font-weight:900;color:#91613F;">30本</span>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        ` : `
+          <!-- Clean initial state before first attempt -->
+          <div style="display:flex;justify-content:space-evenly;align-items:flex-end;padding:4px 0 6px;" class="num-font">
             <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-              ${renderEditorialCardboardBoxSVG({ size: 62 })}
+              ${renderEditorialCardboardBoxSVG({ size: 60 })}
               <span style="font-size:13px;font-weight:900;color:#26374E;">大箱 · 60本</span>
             </div>
             <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-              ${renderEditorialCardboardBoxSVG({ size: 46 })}
+              ${renderEditorialCardboardBoxSVG({ size: 44 })}
               <span style="font-size:13px;font-weight:900;color:#26374E;">小箱 · 30本</span>
             </div>
           </div>
-          ${askBig ? `
-            <div class="f2-int-row num-font" style="margin-top:6px;padding:8px 10px;border-radius:10px;background:#F4F9FE;font-size:14.5px;font-weight:900;color:#2463A6;">
-              <span>12 个大箱共装</span>
-              <button type="button" class="f2-int-box ${clsBig}" data-blank="pr3BigTotal" style="min-width:58px;height:36px;font-size:16px;">${local.pr3BigTotal || '?'}</button>
-              <span>本</span>
-            </div>
-          ` : ''}
-        ` : `
-          <!-- Proportional bar 720本 : 130本 + downward arrow to 5 small boxes -->
-          <div class="num-font" style="margin-top:2px;">
-            <div style="display:flex;gap:5px;width:100%;align-items:flex-start;">
-              <div style="flex:72;display:flex;flex-direction:column;align-items:center;gap:3px;">
-                <div id="pr3-seg-720" class="u1v-tok" style="width:100%;height:30px;border-radius:8px;background:#5996C9;color:#FAF1DD;font-size:13.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">720本</div>
-                <span style="font-size:11.5px;font-weight:800;color:#2463A6;">12个大箱</span>
-              </div>
-              <div style="flex:13;min-width:68px;display:flex;flex-direction:column;align-items:center;gap:3px;">
-                <div id="pr3-seg-130" class="u1v-tok" style="width:100%;height:30px;border-radius:8px;background:#E5B477;color:#26374E;font-size:12.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">${st >= 3 ? '130本' : '剩 ? 本'}</div>
-                ${st >= 3 ? `<span style="font-size:13px;font-weight:900;color:#91613F;">↓</span>` : ''}
-              </div>
-            </div>
-
-            ${askRem ? `
-              <div class="f2-int-row num-font" style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#F4F9FE;font-size:14.5px;font-weight:900;color:#2463A6;">
-                <span>850 − 720 = 还剩</span>
-                <button type="button" class="f2-int-box ${clsRem}" data-blank="pr3Rem" style="min-width:58px;height:36px;font-size:16px;">${local.pr3Rem || '?'}</button>
-                <span>本</span>
-              </div>
-            ` : ''}
-
-            ${st >= 3 ? `
-              <div class="u1v-box-grid" style="margin-top:4px;">
-                ${[0, 1, 2, 3].map(() => `
-                  <div class="u1v-box-cell pr3-sbox-full">
-                    <div class="u1v-box-fill is-blue">30本</div>
-                  </div>
-                `).join('')}
-                <div id="pr3-sbox-rem" class="u1v-box-cell">
-                  <div class="u1v-box-fill is-tan">10本</div>
-                </div>
-              </div>
-            ` : ''}
-          </div>
         `}
 
-        <div class="f2-int-row num-font" style="margin-top:12px;padding-top:10px;border-top:1px dashed #E5DAC5;font-size:16px;font-weight:900;color:#26374E;">
+        <div class="f2-int-row num-font" style="margin-top:10px;padding-top:10px;border-top:1px dashed #E5DAC5;font-size:16px;font-weight:900;color:#26374E;">
           <span>至少需要</span>
           <button type="button" class="f2-int-box ${clsAns}" data-blank="pr3Ans" style="min-width:50px;height:40px;" ${locked ? 'disabled' : ''}>${local.pr3Ans || '?'}</button>
           <span>个小箱</span>
@@ -1532,7 +1771,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       ctaClass = 'is-ready';
       ctaText = '▶ 点击播放讲解';
       ctaDisabled = false;
-    } else if (local.narrationActive && (isOk || step === 0)) {
+    } else if (local.narrationActive && (isOk || step === 0 || (step === 1 && !local.ex2IntroDone))) {
       ctaClass = 'is-disabled';
       ctaText = '正在讲解，请观察动画…';
       ctaDisabled = true;
@@ -1631,12 +1870,10 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       b.addEventListener('click', () => {
         audio.tap();
         const k = b.dataset.blank;
-        if (step === 5) {
-          const order = ['pr1Q1', 'pr1P1', 'pr1R1', 'pr1Q2', 'pr1P2', 'pr1Rem'];
-          const maxLen = (k === 'pr1Q1' || k === 'pr1Q2' || k === 'pr1Rem') ? 1 : 3;
-          openSinglePad(k, { maxLen, order });
+        if (step === 1 || step === 5) {
+          openSinglePad(k, { maxLen: 1 });
         } else if (step === 6) {
-          openSinglePad(k, { maxLen: 2, order: ['pr2Full', 'pr2Need'] });
+          openSinglePad(k, { maxLen: 2 });
         } else {
           openSinglePad(k, { maxLen: 3 });
         }
@@ -1646,11 +1883,13 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     refreshVoicePillOnly();
     session.persist();
 
-    // Auto-start Step 0 (EX1) pure animation teaching on first entry
+    // Auto-start Step 0 (EX1) & Step 1 (EX2 intro demo) on first entry
     if (lastEnteredStep !== step) {
       lastEnteredStep = step;
       if (step === 0 && !local.explained[0] && !local.narrationActive) {
         playStepVoice(0);
+      } else if (step === 1 && !local.ex2IntroDone && !local.feedback?.ok && !local.narrationActive) {
+        playStepVoice(1, 'intro');
       }
     }
   }

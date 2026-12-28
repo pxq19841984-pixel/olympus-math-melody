@@ -1,0 +1,144 @@
+// Universal Reusable LongDivision Component (《奥林匹斯数学冒险 · 样式规范 V1.5》)
+// Enforces EVERY mandatory vertical-division design rule site-wide:
+// 1. Seamless connected division bracket: curved arc flows continuously into the horizontal roof bar (ZERO corner gap!)
+// 2. Full-width horizontal subtraction lines: ALWAYS extend flush to the right edge of the ones column!
+// 3. Equal-width fixed digit columns (34px): hundreds / tens / ones align vertically with ZERO shift during animations!
+// 4. One-digit-per-box inputs: each digit gets its own uniform rounded square box (maxLen=1)
+// 5. Generous breathing gap between divisor, curved bracket, and dividend digits.
+
+/**
+ * Render a standardized, pixel-aligned LongDivision grid.
+ * @param {object} cfg
+ * @param {string|number} cfg.divisor        e.g. '40', '60', '20'
+ * @param {string}        [cfg.divisorId]    optional DOM id for voice-sync flash
+ * @param {Array<{ch:string, id?:string, cls?:string, dropArrow?:boolean}>} cfg.dividend  array of digit cells (length = cols, e.g. 3 for '480')
+ * @param {Array<string>} [cfg.placeHeaders] optional ['','十位','个位'] headers above quotient row
+ * @param {Array<object>} [cfg.quotient]     array (length = cols) of cells:
+ *   null/empty | { ch, id, pill:'blue'|'tan'|'green', cls } | { type:'blank', key, val, cls, stepOrder, disabled } | { type:'cand', val, pickKey, cls, label } | { type:'slot', cls }
+ * @param {Array<object>} [cfg.rows]         calculation rows below dividend:
+ *   - { type: 'line' } -> FULL-WIDTH horizontal subtraction line spanning col 1..cols flush with roof bar!
+ *   - { type: 'digits', cells: Array<null|{ ch, id, cls, pill, color, type:'blank', key, val, stepOrder, disabled }>, note?: string }
+ * @param {boolean}       [cfg.compact]      smaller cell width (28px) for side-by-side comparison cards (e.g. KN)
+ * @param {boolean}       [cfg.showGuides]   optional green vertical alignment guides (for Design System docs ONLY!)
+ */
+export function renderLongDivision({
+  divisor,
+  divisorId = '',
+  dividend = [],
+  placeHeaders = null,
+  quotient = null,
+  rows = [],
+  compact = false,
+  showGuides = false
+} = {}) {
+  const cols = dividend.length || 3;
+  const colW = compact ? 24 : 36;
+  const arcW = compact ? 11 : 14;
+  const divGap = compact ? 4 : 6;
+  const fontSize = compact ? 17 : 22;
+  const roofH = compact ? 30 : 36;
+  const barSpanW = cols * colW;
+  const totalBracketW = arcW + barSpanW;
+
+  // Seamless continuous SVG path: starts at bottom-left of arc, curves smoothly up to (arcW, 2),
+  // then runs horizontally straight to (arcW + barSpanW, 2) with ZERO seam or corner break!
+  const bracketSvg = `
+    <svg class="ld-bracket-svg" width="${totalBracketW}" height="${roofH}" viewBox="0 0 ${totalBracketW} ${roofH}" aria-hidden="true">
+      <path d="M 2 ${roofH - 2} Q ${arcW - 1} ${Math.round(roofH * 0.56)} ${arcW} 2.5 L ${totalBracketW - 1} 2.5"
+            fill="none" stroke="#26374E" stroke-width="${compact ? 2.1 : 2.5}" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  `;
+
+  const renderCell = (cell) => {
+    if (!cell) return `<div class="ld-cell"></div>`;
+    if (cell.type === 'blank') {
+      return `
+        <div class="ld-cell">
+          <button type="button"
+            class="ld-digit-blank ${cell.cls || ''}"
+            data-blank="${cell.key}"
+            ${cell.stepOrder ? `data-step-order="${cell.stepOrder}"` : ''}
+            ${cell.disabled ? 'disabled' : ''}>${cell.val !== '' && cell.val !== undefined ? cell.val : '?'}</button>
+        </div>
+      `;
+    }
+    if (cell.type === 'cand') {
+      return `
+        <div class="ld-cell">
+          <button type="button"
+            class="u1v-vdiv-cand ${cell.cls || ''}"
+            data-ex3-pick="${cell.pickKey}">${cell.label || '?'}</button>
+        </div>
+      `;
+    }
+    if (cell.type === 'slot') {
+      return `
+        <div class="ld-cell">
+          <span ${cell.id ? `id="${cell.id}"` : ''} class="ld-q-slot ${cell.cls || ''}" aria-hidden="true"></span>
+        </div>
+      `;
+    }
+    const pillCls = cell.pill ? `u1v-vdiv-pill is-${cell.pill}` : '';
+    const styleStr = cell.color ? `style="color:${cell.color};"` : '';
+    return `
+      <div class="ld-cell">
+        <span ${cell.id ? `id="${cell.id}"` : ''} class="ld-digit u1v-tok ${pillCls} ${cell.cls || ''}" ${styleStr}>${cell.ch ?? ''}</span>
+        ${cell.dropArrow ? `<span class="ld-drop-arrow" aria-hidden="true">⇣</span>` : ''}
+      </div>
+    `;
+  };
+
+  const gridStyle = `--ld-col:${colW}px;--ld-cols:${cols};--ld-arc:${arcW}px;--ld-gap:${divGap}px;--ld-fs:${fontSize}px;`;
+
+  return `
+    <div class="ld-wrap num-font ${compact ? 'is-compact' : ''} ${showGuides ? 'is-guides' : ''}" style="${gridStyle}">
+      ${placeHeaders ? `
+        <div class="ld-row ld-hdr-row">
+          <div class="ld-div-spacer"></div>
+          <div class="ld-arc-spacer"></div>
+          ${placeHeaders.map((h) => `<div class="ld-cell ld-hdr">${h || ''}</div>`).join('')}
+        </div>
+      ` : ''}
+
+      ${quotient ? `
+        <div class="ld-row ld-q-row">
+          <div class="ld-div-spacer"></div>
+          <div class="ld-arc-spacer"></div>
+          ${quotient.map(renderCell).join('')}
+        </div>
+      ` : ''}
+
+      <!-- Dividend row with SEAMLESS continuous SVG division roof + arc -->
+      <div class="ld-row ld-main-row">
+        <div class="ld-divisor"><span ${divisorId ? `id="${divisorId}"` : ''} class="u1v-tok">${divisor}</span></div>
+        <div class="ld-bracket-host" style="width:${totalBracketW}px;height:${roofH}px;">
+          ${bracketSvg}
+          <div class="ld-dividend-cells">
+            ${dividend.map(renderCell).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Calculation rows: full-width subtraction lines flush with right edge of roof bar! -->
+      ${rows.map((r) => {
+        if (r.type === 'line') {
+          return `
+            <div class="ld-row ld-line-row">
+              <div class="ld-div-spacer"></div>
+              <div class="ld-arc-spacer"></div>
+              <div class="ld-subline" style="width:${barSpanW}px;"></div>
+            </div>
+          `;
+        }
+        return `
+          <div class="ld-row ld-calc-row">
+            <div class="ld-div-spacer"></div>
+            <div class="ld-arc-spacer"></div>
+            ${(r.cells || []).map(renderCell).join('')}
+            ${r.note ? `<div class="ld-row-note">${r.note}</div>` : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}

@@ -1182,3 +1182,46 @@ export function renderEditorialCardboardBoxSVG({ size = 72, cls = '', id = '' } 
     </svg>
   `;
 }
+
+// Translucent 4-Slot Packing Box (Shows exact 4-bundle / 40-book capacity — 0..4 real BookBundles inside!)
+export function renderEditorialTransparentBoxSVG({ filled = 0, size = 104, highlightEmpty = false, cls = '', id = '' } = {}) {
+  const count = Math.max(0, Math.min(4, Number(filled) || 0));
+  const bundleMini = (bx, by) => {
+    const covers = ['#5996C9', '#27966D', '#E5B477', '#5996C9', '#27966D', '#E5B477', '#5996C9', '#27966D', '#E5B477', '#5996C9'];
+    let rows = '';
+    for (let i = 9; i >= 0; i--) {
+      const y = by + 6 + i * 2.55;
+      const col = covers[i];
+      if (i === 0) rows += `<path d="M ${bx + 2} ${y} L ${bx + 7} ${y - 3.2} L ${bx + 36} ${y - 3.2} L ${bx + 31} ${y} Z" fill="${col}"/>`;
+      rows += `<path d="M ${bx + 30.5} ${y} L ${bx + 36} ${y - 3.1} L ${bx + 36} ${y - 0.5} L ${bx + 30.5} ${y + 2.55} Z" fill="${col}"/>`;
+      rows += `<path d="M ${bx + 31} ${y + 0.5} L ${bx + 35.3} ${y - 2.1} L ${bx + 35.3} ${y - 0.8} L ${bx + 31} ${y + 1.9} Z" fill="#FAF1DD"/>`;
+      rows += `<rect x="${bx + 1.5}" y="${y}" width="29.5" height="2.6" rx="1.1" fill="${col}"/>`;
+      rows += `<rect x="${bx + 4}" y="${y + 0.2}" width="1.4" height="2.2" fill="#26374E"/>`;
+    }
+    rows += `<path d="M ${bx + 14.5} ${by + 6} L ${bx + 19.5} ${by + 2.8} L ${bx + 23} ${by + 2.8} L ${bx + 18} ${by + 6} Z" fill="#F1BD49"/>`;
+    rows += `<rect x="${bx + 14.5}" y="${by + 5.8}" width="3.5" height="26" rx="0.9" fill="#F1BD49"/>`;
+    return rows;
+  };
+  const slots = [
+    { x: 14, y: 18 }, { x: 64, y: 18 },
+    { x: 14, y: 60 }, { x: 64, y: 60 }
+  ];
+  const emptyStroke = highlightEmpty ? '#E46B4D' : '#C7A97C';
+  const emptyFill = highlightEmpty ? 'rgba(228,107,77,0.08)' : 'rgba(250,241,221,0.45)';
+  return `
+    <svg viewBox="0 0 116 108" width="${Math.round(size * 1.07)}" height="${size}" ${id ? `id="${id}"` : ''} class="${cls}" style="display:block;flex-shrink:0;" role="img" aria-label="透明装书纸箱（可装4捆共40本）">
+      <!-- Subtle translucent kraft frame with top rim -->
+      <path d="M 14 10 L 102 10 L 110 16 L 6 16 Z" fill="#E5B477" opacity="0.45"/>
+      <rect x="6" y="16" width="104" height="86" rx="9" fill="rgba(229,180,119,0.16)" stroke="#B78A52" stroke-width="2.2"/>
+      ${slots.map((s, idx) => idx < count
+        ? `
+          <rect x="${s.x}" y="${s.y}" width="38" height="36" rx="5" fill="rgba(250,241,221,0.55)" stroke="#D9C39F" stroke-width="1"/>
+          ${bundleMini(s.x + 0.5, s.y + 1.5)}
+        `
+        : `
+          <rect x="${s.x}" y="${s.y}" width="38" height="36" rx="5" fill="${emptyFill}" stroke="${emptyStroke}" stroke-width="1.6" stroke-dasharray="4 3"/>
+        `
+      ).join('')}
+    </svg>
+  `;
+}
