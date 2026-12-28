@@ -13470,6 +13470,24 @@ body.keypad-is-open .duo-main {
 }
 .u1v-shop-btn:active { transform: scale(0.97); }
 .u1v-shop-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.u1v-shop-btn.is-selected {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+}
+.u1v-shop-btn.is-correct,
+.u1v-shop-btn.is-correct:disabled {
+  opacity: 1;
+  border-color: #27966D;
+  background: #E6F5EE;
+  color: #1B6D4E;
+}
+.u1v-shop-btn.is-wrong {
+  border-color: #E66E51;
+  background: #FEF2F0;
+  color: #B43822;
+}
 .u1v-shop-btn.is-undo {
   flex: 0 0 auto;
   border-color: #D8C7A8;

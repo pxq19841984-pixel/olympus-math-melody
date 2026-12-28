@@ -18,7 +18,7 @@ import {
 } from '../lesson-kit.js?v=248';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision2Outro } from '../lesson-outro.js?v=247';
-import { T01_L2_AUDIO } from '../t01-l2-audio-manifest.js?v=246';
+import { T01_L2_AUDIO } from '../t01-l2-audio-manifest.js?v=250';
 import { renderLongDivision } from '../long-division.js?v=246';
 import {
   renderEditorialBookBundleSVG,
@@ -28,7 +28,7 @@ import {
 } from '../editorial-art.js?v=246';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 3;
+const SCHEMA_VER = 4;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">认识竖式除法（480 ÷ 40）</span>',
@@ -46,10 +46,12 @@ const CUE_TEXT = {
   ex2_intro: '先看被除数的前两位，五十二里面有一个四十。商一写在十位上。一乘四十等于四十。五十二减四十等于十二。把个位上的零落下来，组成一百二十。一百二十除以四十，商的个位应该填几？',
   ex2_ok_v2: '三乘四十等于一百二十。一百二十减一百二十等于零。正好装满十三箱。',
   ex2_err_v2: '再算一算，一百二十里面有几个四十呢？',
+  ex2_p2_ok: '答对了！十位上的商一表示装满了十箱，第一次相减得到的十二表示十二个十，也就是一百二十本书。',
+  ex2_p2_err: '观察一下竖式的中间过程。十位上的商一表示装满了十箱，五十二减四十得到的十二表示十二个十，还剩多少本书呢？',
   ex3_err_v2: '先看被除数的前两位，三十一比六十小，不够除。再看三百一十，商应该写在哪一位呢？',
   ex3_ok_v2: '三十一不够除以六十，要看三百一十。三百一十里面有五个六十，商五写在个位。五乘六十等于三百。三百一十减三百，剩下十。',
-  ex4_ok_v2: '每箱装四十本。剩下六十本，还能装满一箱。现在装满了十一箱。剩下二十本，不够再装满一箱。所以余数必须比除数小。',
-  ex4_err_v2: '每箱装四十本。看看剩下的六十本，还能不能再装满一箱？',
+  ex4_ok_v3: '一共四百六十本书，已经装满十箱，还剩六十本。每箱装四十本，剩下的六十本里，可以拿出四捆装满一箱。装满封箱，现在一共装满了十一箱。还剩两捆，也就是二十本，只能装半箱，不够再装满一箱。所以余数必须比除数小。',
+  ex4_err_v3: '再想一想，六十本够不够装满一个四十本的纸箱？',
   kn_ok: '先看被除数的前两位。三十九比四十小，商从个位写起。四十等于四十，商从十位写起。所以第二道的商是两位数。',
   kn_err: '比一比被除数的前两位和除数四十，哪一道的前两位够除以四十呢？',
   pr1_g1: '三十四里面有几个二十呢？',
@@ -120,20 +122,25 @@ function makeInitialLocal() {
     // Step 0 (EX1: 480 ÷ 40 pure animation)
     ex1Stage: 0, // 0..5
 
-    // Step 1 (EX2: 520 ÷ 40 — half auto-demo -> child fills ones digit 3 next to 1 -> auto-finish!)
-    ex2Stage: 0, // 0=empty, 1=q1(1), 2=40, 3=line+12, 4=drop 0 -> 120, 5=ask q2 blank, 6=120, 7=line+0, 8=done green 13
+    // Step 1 (EX2: 520 ÷ 40 — Two separate steps: Step 1 complete vertical division -> Step 2 understand intermediate meaning 120)
+    ex2Stage: 0, // 0=empty, 1=q1(1), 2=40, 3=line+12, 4=drop 0 -> 120, 5=ask q2 blank, 6=120, 7=line+0, 8=vdiv done green 13
     ex2IntroDone: false,
+    ex2VdivDone: false, // true once child fills 3 correctly
+    ex2Phase: 1, // 1=complete vertical division, 2=second question (装满前10箱后，还剩多少本书？)
     ex2Q2: '',
     ex2Wrong: false,
+    ex2Rem: '',
+    ex2RemWrong: false,
 
     // Step 2 (EX3: 310 ÷ 60 — clickable place candidates + bubble tip + synced 5×60=300)
     ex3Pick: '', // 'tens' | 'ones'
     ex3Stage: 0, // 0=init, 1=q5, 2=300, 3=line+10
 
-    // Step 3 (EX4: 460 ÷ 40 — 10 real sealed boxes + translucent 4-slot packing animation!)
+    // Step 3 (EX4: 460 ÷ 40 — monotonic 0..9: 0=default, 1=bars+10boxes+6bundles, 2..6=enlarged tbox 0..4 bundles, 7=seal&归位 11 boxes, 8=剩20本 half-box, 9=hl empty half)
+    ex4Pick: '', // 'no' | 'yes'
     ex4Packed: false,
     ex4WrongStop: false,
-    ex4Anim: 0, // 0=before(10 boxes, 0 in tbox, 6 bundles), 1=hl tbox, 2a..2d=fill 1..4 bundles, 3=sealed 11th box moves up, 4=2 bundles in new half-empty box, 5=hl empty half
+    ex4Anim: 0,
 
     // Step 4 (KN: 哪一道算式的商是两位数？ + side-by-side LongDivision quotient slots)
     knPick: '',
@@ -384,7 +391,12 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     } else if (stepIdx === 1) {
       if (local.feedback?.ok) {
         local.ex2Stage = 8;
+        local.ex2VdivDone = true;
+        local.ex2Phase = 2;
         local.explained[1] = true;
+      } else if (local.ex2VdivDone) {
+        local.ex2Stage = 8;
+        local.ex2Phase = 2;
       } else {
         local.ex2Stage = 5;
         local.ex2IntroDone = true;
@@ -393,7 +405,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       local.ex3Stage = 3;
       local.explained[2] = true;
     } else if (stepIdx === 3 && local.feedback?.ok) {
-      local.ex4Anim = 5;
+      local.ex4Anim = 9;
       local.explained[3] = true;
     } else if (stepIdx === 4 && local.feedback?.ok) {
       local.knStage = 3;
@@ -466,9 +478,9 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       return;
     }
 
-    // Step 1: EX2 520 ÷ 40 (intro auto-demo -> wait for child to fill 3 -> ok auto-finish!)
+    // Step 1: EX2 520 ÷ 40 (Step 1: intro -> fill 3 -> finish vdiv -> Step 2: fill 120 -> explain meaning!)
     if (stepIdx === 1) {
-      if (extra === 'intro' || (!local.feedback?.ok && !local.ex2IntroDone)) {
+      if (extra === 'intro' || (!local.ex2VdivDone && !local.ex2IntroDone)) {
         local.ex2Stage = 0;
         runVoice([cueObj('ex2_intro', {
           subCues: [
@@ -492,7 +504,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         });
         return;
       }
-      if (local.feedback?.ok) {
+      if (extra === 'vdiv_ok' || (local.ex2VdivDone && local.ex2Phase === 1)) {
         local.ex2Stage = 5;
         runVoice([cueObj('ex2_ok_v2', {
           subCues: [
@@ -504,18 +516,56 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         })], {
           onDone: () => {
             local.ex2Stage = 8;
+            local.ex2Phase = 2;
+            session.persist();
+          }
+        });
+        return;
+      }
+      if (extra === 'p2_ok' || local.feedback?.ok) {
+        runVoice([cueObj('ex2_p2_ok', {
+          subCues: [
+            { atSec: 1.34, fn: () => flashEl('#ex2-q1') },
+            { atSec: 5.27, fn: () => flashEl('#ex2-r1, #ex2-r2') },
+            { atSec: 7.68, fn: () => flashEl('#ex2-r1, #ex2-r2, #ex2-drop0, [data-blank="ex2Rem"]') }
+          ]
+        })], {
+          onDone: () => {
+            local.ex2Stage = 8;
+            local.ex2Phase = 2;
             local.explained[1] = true;
             session.persist();
           }
         });
-      } else {
-        runVoice([cueObj('ex2_err_v2', {
+        return;
+      }
+      if (extra === 'p2_err' || (local.ex2Phase === 2 && local.ex2RemWrong)) {
+        runVoice([cueObj('ex2_p2_err', {
           subCues: [
-            { atSec: 1.04, fn: () => flashEl('#ex2-r1, #ex2-r2, #ex2-drop0') },
-            { atSec: 2.68, fn: () => flashEl('#ex2-div40') }
+            { atSec: 2.83, fn: () => flashEl('#ex2-q1') },
+            { atSec: 5.43, fn: () => flashEl('#ex2-d5, #ex2-d2, #ex2-p4, #ex2-p0') },
+            { atSec: 7.02, fn: () => flashEl('#ex2-r1, #ex2-r2, #ex2-drop0') }
           ]
         })]);
+        return;
       }
+      if (local.ex2Phase === 2) {
+        // Replay p2 guidance if user clicks 重听 while on phase 2 before answering
+        runVoice([cueObj('ex2_p2_err', {
+          subCues: [
+            { atSec: 2.83, fn: () => flashEl('#ex2-q1') },
+            { atSec: 5.43, fn: () => flashEl('#ex2-d5, #ex2-d2, #ex2-p4, #ex2-p0') },
+            { atSec: 7.02, fn: () => flashEl('#ex2-r1, #ex2-r2, #ex2-drop0') }
+          ]
+        })]);
+        return;
+      }
+      runVoice([cueObj('ex2_err_v2', {
+        subCues: [
+          { atSec: 1.04, fn: () => flashEl('#ex2-r1, #ex2-r2, #ex2-drop0') },
+          { atSec: 2.68, fn: () => flashEl('#ex2-div40') }
+        ]
+      })]);
       return;
     }
 
@@ -554,34 +604,35 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       return;
     }
 
-    // Step 3: EX4 460 ÷ 40 Warehouse multi-stage packing animation!
+    // Step 3: EX4 460 ÷ 40 Progressive bars -> enlarged transparent box packing -> 归位 -> half-box!
     if (stepIdx === 3) {
       if (local.feedback?.ok) {
         local.ex4Anim = 1;
-        runVoice([cueObj('ex4_ok_v2', {
+        runVoice([cueObj('ex4_ok_v3', {
           subCues: [
-            { atSec: 0.10, fn: () => { local.ex4Anim = 1; render(); flashEl('#ex4-tbox'); } },
-            { atSec: 2.15, fn: () => { local.ex4Anim = 21; render(); } },
-            { atSec: 2.75, fn: () => { local.ex4Anim = 22; render(); } },
-            { atSec: 3.35, fn: () => { local.ex4Anim = 23; render(); } },
-            { atSec: 3.95, fn: () => { local.ex4Anim = 24; render(); flashEl('#ex4-tbox'); } },
-            { atSec: 5.03, fn: () => { local.ex4Anim = 3; render(); flashEl('#ex4-box11, #ex4-shelf-hdr'); } },
-            { atSec: 7.15, fn: () => { local.ex4Anim = 4; render(); flashEl('#ex4-tbox'); } },
-            { atSec: 10.35, fn: () => { local.ex4Anim = 5; render(); flashEl('#ex4-tbox'); } }
+            { atSec: 0.10, fn: () => { local.ex4Anim = 1; render(); flashEl('#ex4-bar-460'); } },
+            { atSec: 2.08, fn: () => flashEl('#ex4-bar-10, #ex4-boxes-row') },
+            { atSec: 3.20, fn: () => flashEl('#ex4-bar-60, #ex4-bundles-right') },
+            { atSec: 4.53, fn: () => { local.ex4Anim = 2; render(); flashEl('#ex4-tbox'); } },
+            { atSec: 7.42, fn: () => { local.ex4Anim = 3; render(); } },
+            { atSec: 8.05, fn: () => { local.ex4Anim = 4; render(); } },
+            { atSec: 8.65, fn: () => { local.ex4Anim = 5; render(); } },
+            { atSec: 9.25, fn: () => { local.ex4Anim = 6; render(); flashEl('#ex4-tbox'); } },
+            { atSec: 10.16, fn: () => { local.ex4Anim = 7; render(); flashEl('#ex4-bar-10, #ex4-box11'); } },
+            { atSec: 13.54, fn: () => flashEl('#ex4-bundles-right') },
+            { atSec: 15.81, fn: () => { local.ex4Anim = 8; render(); flashEl('#ex4-tbox'); } },
+            { atSec: 19.09, fn: () => { local.ex4Anim = 9; render(); flashEl('#ex4-tbox'); } }
           ]
         })], {
           onDone: () => {
-            local.ex4Anim = 5;
+            local.ex4Anim = 9;
             local.explained[3] = true;
             session.persist();
           }
         });
       } else {
-        runVoice([cueObj('ex4_err_v2', {
-          subCues: [
-            { atSec: 0.86, fn: () => flashEl('#ex4-tbox') },
-            { atSec: 2.88, fn: () => flashEl('#ex4-rem-title') }
-          ]
+        runVoice([cueObj('ex4_err_v3', {
+          subCues: [{ atSec: 0.10, fn: () => flashEl('#btn-ex4-stop') }]
         })]);
       }
       return;
@@ -764,6 +815,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       onChange: (val) => {
         local[key] = val;
         if (local.step === 1 && key === 'ex2Q2') local.ex2Wrong = false;
+        if (local.step === 1 && key === 'ex2Rem') local.ex2RemWrong = false;
         if (local.step === 6) {
           if (key === 'pr2Full') local.pr2FullOk = false;
           if (key === 'pr2Need') local.pr2NeedOk = false;
@@ -833,9 +885,12 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     if (local.feedback?.ok) return false;
     switch (step) {
       case 0: return false; // pure animation
-      case 1: return local.ex2Stage >= 5 && Boolean(local.ex2Q2.trim());
+      case 1: {
+        if (local.ex2Phase === 2) return Boolean(local.ex2Rem.trim());
+        return local.ex2Stage >= 5 && !local.ex2VdivDone && Boolean(local.ex2Q2.trim());
+      }
       case 2: return Boolean(local.ex3Pick);
-      case 3: return false; // direct 2-button action inside card
+      case 3: return Boolean(local.ex4Pick);
       case 4: return Boolean(local.knPick);
       case 5: {
         if (local.pr1TutorStep > 0) {
@@ -860,20 +915,59 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     local.activeBlankKey = null;
 
     if (step === 1) {
-      if (local.ex2Q2.trim() === '3') {
+      if (local.ex2Phase === 1) {
+        if (local.ex2Q2.trim() === '3') {
+          cleanupActive();
+          audio.correct();
+          local.ex2Wrong = false;
+          local.ex2VdivDone = true;
+          local.feedback = null;
+          session.persist();
+          playStepVoice(1, 'vdiv_ok');
+        } else {
+          audio.gentleWrong();
+          local.ex2Wrong = true;
+          local.feedback = { ok: false, msg: '' };
+          session.persist();
+          playStepVoice(1);
+        }
+        return;
+      }
+      // Step 2 of EX2: 装满前10箱后，还剩多少本书？ -> 120
+      if (local.ex2Rem.trim() === '120') {
         cleanupActive();
         recordResult(1, true);
         audio.correct();
-        local.ex2Wrong = false;
+        local.ex2RemWrong = false;
         local.feedback = { ok: true };
         session.persist();
-        playStepVoice(1);
+        playStepVoice(1, 'p2_ok');
       } else {
         audio.gentleWrong();
-        local.ex2Wrong = true;
+        local.ex2RemWrong = true;
         local.feedback = { ok: false, msg: '' };
         session.persist();
-        playStepVoice(1);
+        playStepVoice(1, 'p2_err');
+      }
+      return;
+    }
+
+    if (step === 3) {
+      if (local.ex4Pick === 'yes') {
+        cleanupActive();
+        recordResult(3, true);
+        audio.correct();
+        local.ex4WrongStop = false;
+        local.ex4Packed = true;
+        local.feedback = { ok: true };
+        session.persist();
+        playStepVoice(3);
+      } else {
+        audio.gentleWrong();
+        local.ex4WrongStop = true;
+        local.feedback = { ok: false, msg: '' };
+        session.persist();
+        playStepVoice(3);
       }
       return;
     }
@@ -1119,12 +1213,19 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       `;
     }
 
-    // STEP 1 — 学例题2：520 ÷ 40（前半段演示 1 的来源 → 孩子在 1 旁边直接填 3 → 后半段自动收尾！）
+    // STEP 1 — 学例题2：520 ÷ 40（两步分开呈现：第一步完成竖式 → 完成后再出现第二步理解 120 含义！）
     if (step === 1) {
-      const st = local.explained[1] ? 8 : local.ex2Stage;
+      const vdivDone = Boolean(local.ex2VdivDone || local.explained[1]);
+      const st = (local.explained[1] || local.ex2Phase === 2) ? 8 : local.ex2Stage;
       const q2BlankCls = local.activeBlankKey === 'ex2Q2'
         ? 'is-active'
         : (local.ex2Wrong ? 'is-wrong is-frac-pulse' : (!local.ex2Q2 ? 'is-frac-pulse' : ''));
+      const remBlankCls = locked
+        ? 'is-correct'
+        : (local.activeBlankKey === 'ex2Rem'
+          ? 'is-active'
+          : (local.ex2RemWrong ? 'is-wrong is-frac-pulse' : (!local.ex2Rem ? 'is-frac-pulse' : '')));
+
       const rows = [];
       if (st >= 2) {
         rows.push({
@@ -1161,7 +1262,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         });
       }
 
-      const q2Cell = locked
+      const q2Cell = vdivDone
         ? { ch: '3', id: 'ex2-q2-ok', pill: 'green' }
         : (st >= 5
           ? { type: 'blank', key: 'ex2Q2', val: local.ex2Q2, cls: q2BlankCls }
@@ -1172,7 +1273,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         <section class="u1v-card is-white" style="padding:14px 12px;">
           ${renderVoicePillHtml(1)}
 
-          ${!locked && st >= 5 ? `
+          ${!vdivDone && st >= 5 ? `
             <div class="b2-float-wrap" style="margin:0 0 8px;">
               <div class="b2-float-tip" style="--tip-arrow:62%;">
                 <span class="b2-float-txt">120 ÷ 40，在商的个位填入结果</span>
@@ -1197,6 +1298,17 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
               rows
             })}
           </div>
+
+          ${local.ex2Phase === 2 ? `
+            <div id="ex2-step2-box" style="margin-top:12px;padding-top:12px;border-top:1px dashed #E5DAC5;display:flex;flex-direction:column;align-items:center;gap:8px;">
+              <div style="font-size:15px;font-weight:900;color:#26374E;text-align:center;">装满前 10 箱后，还剩多少本书？</div>
+              <div class="f2-int-row num-font" style="font-size:16px;font-weight:900;color:#26374E;">
+                <span>还剩</span>
+                <button type="button" class="f2-int-box ${remBlankCls}" data-blank="ex2Rem" style="min-width:68px;height:40px;" ${locked ? 'disabled' : ''}>${locked ? '120' : (local.ex2Rem || '?')}</button>
+                <span>本</span>
+              </div>
+            </div>
+          ` : ''}
         </section>
       `;
     }
@@ -1268,75 +1380,78 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       `;
     }
 
-    // STEP 3 — 学例题4：图书仓库质检（10个真实封口纸箱 + 左下透明4格纸箱 + 右下6捆书，零多余文字！）
+    // STEP 3 — 学例题4：图书仓库质检（默认极简仅题目+选项；答对后逐步展开数量条 → 放大透明空箱依次装入4捆 → 封箱归位11箱 → 剩20本半箱！）
     if (step === 3) {
-      const a = local.explained[3] ? 5 : local.ex4Anim;
-      const show11 = a >= 3;
-      const tboxFilled = a === 21 ? 1 : a === 22 ? 2 : a === 23 ? 3 : a === 24 ? 4 : (a >= 4 ? 2 : 0);
-      const rightCount = a === 21 ? 5 : a === 22 ? 4 : a === 23 ? 3 : (a === 24 || a === 3) ? 2 : (a >= 4 ? 0 : 6);
-      const tboxLabel = a >= 4 ? '剩 20 本' : '每箱 40 本';
+      const a = local.explained[3] ? 9 : local.ex4Anim;
+      const showVisual = locked && a >= 1;
+      const show11 = a >= 7;
+      const showTbox = (a >= 2 && a <= 6) || a >= 8;
+      const tboxFilled = a >= 8 ? 2 : Math.max(0, Math.min(4, a - 2));
+      const rightCount = a >= 8 ? 0 : (a >= 6 ? 2 : (a >= 3 ? 6 - (a - 2) : 6));
+      const tboxLabel = a >= 8 ? '剩 20 本' : '每箱 40 本';
+      const noCls = local.ex4WrongStop
+        ? 'is-wrong'
+        : (!locked && local.ex4Pick === 'no' ? 'is-selected' : '');
+      const yesCls = locked
+        ? 'is-correct'
+        : (local.ex4Pick === 'yes' ? 'is-selected' : '');
 
       return `
         <h2 class="duo-prompt-stem">460 本书，每箱装 40 本。已经装满 10 箱，还剩 60 本。还能再装满一箱吗？</h2>
-        <section class="u1v-card is-white" style="padding:12px;">
+        <section class="u1v-card is-white" style="padding:${showVisual ? '10px 10px' : '14px 12px'};">
           ${renderVoicePillHtml(3)}
 
-          <!-- Top Shelf: 10 real sealed cardboard boxes (2×5) + reserved right slot for 11th box -->
-          <div id="ex4-shelf-hdr" class="u1v-tok num-font" style="font-size:14.5px;font-weight:900;color:#26374E;margin-bottom:6px;">
-            已装满 ${show11 ? '11' : '10'} 箱
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <div class="u1v-wh-shelf" style="flex:1;">
-              ${Array.from({ length: 10 }).map(() => renderEditorialCardboardBoxSVG({ size: 28 })).join('')}
-            </div>
-            <div style="width:66px;display:flex;align-items:center;justify-content:center;gap:4px;min-height:68px;">
-              ${show11 ? `
-                <span class="num-font" style="font-size:16px;font-weight:900;color:#27966D;">+</span>
-                <div id="ex4-box11" class="u1v-tok" style="background:#E6F5EE;border:1.5px solid #27966D;border-radius:10px;padding:6px;">
-                  ${renderEditorialCardboardBoxSVG({ size: 34 })}
+          ${showVisual ? `
+            <div class="num-font" style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;">
+              <!-- Bar 1: 460本书 -->
+              <div id="ex4-bar-460" class="u1v-tok" style="width:100%;height:26px;border-radius:8px;background:#26374E;color:#FAF1DD;font-size:13.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">460本书</div>
+
+              <!-- Bar 2: 10箱 -> 11箱 | 60本 -> remainder strip -->
+              <div style="display:flex;gap:4px;width:100%;height:26px;">
+                <div id="ex4-bar-10" class="u1v-tok" style="flex:${show11 ? 44 : 40};border-radius:8px;background:#5996C9;color:#FAF1DD;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;transition:flex 0.45s ease;">${show11 ? '11箱' : '10箱'}</div>
+                <div id="ex4-bar-60" class="u1v-tok" style="flex:${show11 ? 2 : 6};min-width:${show11 ? '16px' : '44px'};border-radius:8px;background:#E5B477;color:#26374E;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;transition:flex 0.45s ease;">${show11 ? '' : '60本'}</div>
+              </div>
+
+              <!-- Row of 10 -> 11 real sealed cardboard boxes (NO "40本" labels underneath!) + remaining right book bundles -->
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:2px;min-height:40px;">
+                <div id="ex4-boxes-row" class="u1v-tok" style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap;">
+                  ${Array.from({ length: show11 ? 11 : 10 }).map((_, idx) => `
+                    <span ${idx === 10 ? 'id="ex4-box11" class="u1v-tok" style="display:inline-flex;padding:2px;border-radius:6px;background:#E6F5EE;outline:1.5px solid #27966D;"' : 'style="display:inline-flex;"'}>
+                      ${renderEditorialCardboardBoxSVG({ size: 19 })}
+                    </span>
+                  `).join('')}
                 </div>
-              ` : `
-                <div style="width:48px;height:48px;border-radius:10px;border:1.5px dashed #DFCFAF;background:#FAF6EE;"></div>
-              `}
-            </div>
-          </div>
-
-          <div style="border-top:1px dashed #E5DAC5;margin:10px 0;"></div>
-
-          <!-- Lower area: Left = Transparent 4-slot packing box | Right = 6 BookBundles (每捆10本) -->
-          <div style="display:grid;grid-template-columns:132px 1fr;gap:10px;align-items:center;">
-            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-              <div class="num-font" style="font-size:13px;font-weight:900;color:${a >= 4 ? '#A6331D' : '#91613F'};">${tboxLabel}</div>
-              ${renderEditorialTransparentBoxSVG({
-                id: 'ex4-tbox',
-                cls: 'u1v-tok',
-                filled: tboxFilled,
-                size: 100,
-                highlightEmpty: a >= 5
-              })}
-            </div>
-
-            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
-              <div id="ex4-rem-title" class="u1v-tok num-font" style="font-size:14px;font-weight:900;color:#26374E;visibility:${rightCount > 0 ? 'visible' : 'hidden'};">
-                ${rightCount > 0 ? `剩 ${rightCount * 10} 本` : '&nbsp;'}
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:6px 5px;width:100%;justify-items:center;min-height:86px;align-content:center;">
-                ${Array.from({ length: rightCount }).map(() => `
-                  <div style="display:flex;flex-direction:column;align-items:center;">
-                    ${renderEditorialBookBundleSVG({ size: 36 })}
+                ${rightCount > 0 ? `
+                  <div id="ex4-bundles-right" class="u1v-tok" style="display:grid;grid-template-columns:repeat(${rightCount <= 2 ? rightCount : 3}, 1fr);gap:1px 2px;justify-items:center;flex-shrink:0;">
+                    ${Array.from({ length: rightCount }).map(() => renderEditorialBookBundleSVG({ size: 19 })).join('')}
                   </div>
-                `).join('')}
+                ` : ''}
               </div>
-              ${rightCount > 0 ? `<div class="num-font" style="font-size:11.5px;font-weight:800;color:#91613F;">每捆 10 本</div>` : ''}
-            </div>
-          </div>
 
-          ${!locked ? `
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
-              <button type="button" class="u1v-shop-btn ${local.ex4WrongStop ? 'is-wrong' : ''}" id="btn-ex4-stop" style="min-height:44px;font-size:15px;">不能</button>
-              <button type="button" class="u1v-shop-btn" id="btn-ex4-pack" style="min-height:44px;font-size:15px;">再装 1 箱</button>
+              <!-- Enlarged centered transparent 4-slot packing box (appears on Stage 2..6, clears during Stage 7 归位, returns for Stage 8..9 half-box!) -->
+              ${showTbox ? `
+                <div style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px;">
+                  <div class="num-font" style="font-size:13.5px;font-weight:900;color:${a >= 8 ? '#A6331D' : '#91613F'};">${tboxLabel}</div>
+                  ${renderEditorialTransparentBoxSVG({
+                    id: 'ex4-tbox',
+                    cls: 'u1v-tok',
+                    filled: tboxFilled,
+                    size: 108,
+                    highlightEmpty: a >= 9
+                  })}
+                </div>
+              ` : (a === 7 ? `
+                <div style="height:122px;display:flex;align-items:center;justify-content:center;">
+                  <span style="padding:5px 14px;border-radius:999px;background:#E6F5EE;border:1.4px solid #27966D;color:#1B6D4E;font-size:13px;font-weight:900;">✓ 已封箱归位（共 11 箱）</span>
+                </div>
+              ` : '')}
             </div>
           ` : ''}
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button type="button" class="u1v-shop-btn ${noCls}" id="btn-ex4-stop" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>不能</button>
+            <button type="button" class="u1v-shop-btn ${yesCls}" id="btn-ex4-pack" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>再装 1 箱</button>
+          </div>
         </section>
       `;
     }
@@ -1771,7 +1886,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       ctaClass = 'is-ready';
       ctaText = '▶ 点击播放讲解';
       ctaDisabled = false;
-    } else if (local.narrationActive && (isOk || step === 0 || (step === 1 && !local.ex2IntroDone))) {
+    } else if (local.narrationActive && (isOk || step === 0 || (step === 1 && (!local.ex2IntroDone || (local.ex2VdivDone && local.ex2Phase === 1))))) {
       ctaClass = 'is-disabled';
       ctaText = '正在讲解，请观察动画…';
       ctaDisabled = true;
@@ -1835,23 +1950,22 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       });
     });
 
-    // Step 3: EX4 warehouse buttons
+    // Step 3: EX4 option selection (minimalist default -> bottom CTA「检查」verifies!)
     container.querySelector('#btn-ex4-stop')?.addEventListener('click', () => {
       if (isOk) return;
-      audio.gentleWrong();
-      local.ex4WrongStop = true;
-      session.persist();
-      playStepVoice(3);
+      audio.tap();
+      local.ex4Pick = 'no';
+      local.ex4WrongStop = false;
+      local.feedback = null;
+      render();
     });
     container.querySelector('#btn-ex4-pack')?.addEventListener('click', () => {
       if (isOk) return;
-      audio.correct();
+      audio.tap();
+      local.ex4Pick = 'yes';
       local.ex4WrongStop = false;
-      local.ex4Packed = true;
-      recordResult(3, true);
-      local.feedback = { ok: true };
-      session.persist();
-      playStepVoice(3);
+      local.feedback = null;
+      render();
     });
 
     // Step 4: KN radio options
@@ -1870,7 +1984,9 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       b.addEventListener('click', () => {
         audio.tap();
         const k = b.dataset.blank;
-        if (step === 1 || step === 5) {
+        if (step === 1) {
+          openSinglePad(k, { maxLen: k === 'ex2Rem' ? 3 : 1 });
+        } else if (step === 5) {
           openSinglePad(k, { maxLen: 1 });
         } else if (step === 6) {
           openSinglePad(k, { maxLen: 2 });
