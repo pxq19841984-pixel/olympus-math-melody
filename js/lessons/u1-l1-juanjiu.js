@@ -18,11 +18,11 @@ import {
 } from '../lesson-kit.js?v=235';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision1Outro } from '../lesson-outro.js?v=239';
-import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=241';
+import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=242';
 import { renderEditorialTreeSVG } from '../editorial-art.js?v=238';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 6;
+const SCHEMA_VER = 7;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">整十数除法（80 ÷ 20）</span>',
@@ -38,9 +38,9 @@ const STEP_KP_BANNERS = [
 const CUE_TEXT = {
   ex2_compare_v2: '为什么八十除以二十可以变成八除以二呢？看上面，八个一，每两个分一组，一共四组。如果把每个一换成十，总数变成八十，每组变成二十，但还是四组。所以，八十除以二十可以用八除以二来算。',
   ex4_wrong: '试试刚才学过的方法，都用十来数。七十八除以六等于多少呢？',
-  ex4_m1: '先买十棵，需要六百元。剩下一百八十元，还可以买三棵。合起来就是十三棵。',
-  ex4_m2: '还记得刚刚学过的方法吗？用十来数，七百八十除以六十，就变成了七十八除以六，等于十三。',
-  ex4_m3: '也可以反过来想，六十乘几等于七百八十？六十乘十三正好等于七百八十，所以商也是十三。',
+  ex4_m2_v2: '用十来数，七百八十除以六十，就变成七十八除以六，等于十三。',
+  ex4_m3_v2: '反过来想，六十乘几等于七百八十？六十乘十三正好等于七百八十，所以商是十三。',
+  ex4_m1_v2: '把七百八十元拆成六百元和一百八十元，六百正好是六十的十倍。每棵六十元，分别除以六十，得到十棵和三棵，合起来就是十三棵。',
   kn_wrong: '被除数和除数都要用相同的计数单位来数，不能只改变其中一个数。',
   pr1_cmp: '填五，得到三百五十，比三百六十小；填六，得到四百二十，超过三百六十。所以最大只能填五。',
   pr2_err_tuan_s1: '再算一算，七百八十除以六十等于多少？',
@@ -93,11 +93,11 @@ function makeInitialLocal() {
     // Step 2 (EX3: 360 ÷ 30 direct transfer)
     ex3Ans: '',
 
-    // Step 3 (EX4: 780 ÷ 60, 3-tab auto-tour)
+    // Step 3 (EX4: 780 ÷ 60, 3-tab auto-tour: 换单位 → 想乘法 → 拆分法)
     ex4Ans: '',
     ex4WrongShown: false,
-    ex4Tab: 'split', // 'split' | 'unit' | 'mul'
-    ex4M1Step: 0, // 0..3 progressive reveal inside 拆分法
+    ex4Tab: 'unit', // 'unit' | 'mul' | 'split'
+    ex4M1Step: 0, // 0..6 progressive reveal inside 拆分法
     ex4M2Step: 0, // 0..2 progressive reveal inside 换单位
     ex4M3Step: 0, // 0..2 progressive reveal inside 想乘法
 
@@ -360,7 +360,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       local.feedback = { ok: true };
       recordResult(1, true);
     } else if (stepIdx === 3 && local.feedback?.ok) {
-      local.ex4M1Step = 3;
+      local.ex4M1Step = 6;
       local.ex4M2Step = 2;
       local.ex4M3Step = 2;
       local.explained[3] = true;
@@ -430,9 +430,13 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     const s1 = local.ex4M1Step;
     const s2 = local.ex4M2Step;
     const s3 = local.ex4M3Step;
-    container.querySelector('#ex4-m1-left')?.classList.toggle('is-on', s1 >= 1);
-    container.querySelector('#ex4-m1-right')?.classList.toggle('is-on', s1 >= 2);
-    container.querySelector('#ex4-m1-sum')?.classList.toggle('is-on', s1 >= 3);
+    container.querySelector('#ex4-m1-l-top')?.classList.toggle('is-on', s1 >= 1);
+    container.querySelector('#ex4-m1-plus')?.classList.toggle('is-on', s1 >= 2);
+    container.querySelector('#ex4-m1-r-top')?.classList.toggle('is-on', s1 >= 2);
+    container.querySelectorAll('.ex4-m1-div60').forEach((el) => el.classList.toggle('is-on', s1 >= 3));
+    container.querySelector('#ex4-m1-10')?.classList.toggle('is-on', s1 >= 4);
+    container.querySelector('#ex4-m1-3')?.classList.toggle('is-on', s1 >= 5);
+    container.querySelector('#ex4-m1-sum')?.classList.toggle('is-on', s1 >= 6);
     container.querySelector('#ex4-m2-res')?.classList.toggle('is-on', s2 >= 2);
     container.querySelector('#ex4-m3-res')?.classList.toggle('is-on', s3 >= 2);
   }
@@ -473,53 +477,54 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
   }
 
   function buildEx4Cue(tabId) {
-    if (tabId === 'split') {
-      return cueObj('ex4_m1', {
-        onEnter: () => {
-          local.ex4Tab = 'split';
-          local.ex4M1Step = 1;
-          render();
-        },
-        subCues: [
-          { atSec: 0.45, fn: () => { local.ex4M1Step = 1; syncEx4Dom(); flashEl('#ex4-m1-10'); } },
-          { atSec: 1.40, fn: () => { flashEl('#ex4-m1-600'); } },
-          { atSec: 2.60, fn: () => { local.ex4M1Step = 2; syncEx4Dom(); } },
-          { atSec: 3.05, fn: () => { flashEl('#ex4-m1-180'); } },
-          { atSec: 4.70, fn: () => { flashEl('#ex4-m1-3'); } },
-          { atSec: 5.80, fn: () => { local.ex4M1Step = 3; syncEx4Dom(); } },
-          { atSec: 6.75, fn: () => { flashEl('#ex4-m1-13'); } }
-        ]
-      });
-    }
     if (tabId === 'unit') {
-      return cueObj('ex4_m2', {
+      return cueObj('ex4_m2_v2', {
         onEnter: () => {
           local.ex4Tab = 'unit';
           local.ex4M2Step = 1;
           render();
         },
         subCues: [
-          { atSec: 2.95, fn: () => { flashEl('.ex4-zero-hl'); } },
-          { atSec: 3.74, fn: () => { flashEl('#ex4-m2-780'); } },
-          { atSec: 4.92, fn: () => { flashEl('#ex4-m2-60'); } },
-          { atSec: 5.85, fn: () => { local.ex4M2Step = 2; syncEx4Dom(); } },
-          { atSec: 6.30, fn: () => { flashEl('#ex4-m2-78'); } },
-          { atSec: 7.15, fn: () => { flashEl('#ex4-m2-6'); } },
-          { atSec: 7.98, fn: () => { flashEl('#ex4-m2-13'); } }
+          { atSec: 0.10, fn: () => { flashEl('.ex4-zero-hl'); } },
+          { atSec: 1.23, fn: () => { flashEl('#ex4-m2-780'); } },
+          { atSec: 2.41, fn: () => { flashEl('#ex4-m2-60'); } },
+          { atSec: 3.31, fn: () => { local.ex4M2Step = 2; syncEx4Dom(); } },
+          { atSec: 3.72, fn: () => { flashEl('#ex4-m2-78'); } },
+          { atSec: 4.54, fn: () => { flashEl('#ex4-m2-6'); } },
+          { atSec: 5.35, fn: () => { flashEl('#ex4-m2-13'); } }
         ]
       });
     }
-    return cueObj('ex4_m3', {
+    if (tabId === 'mul') {
+      return cueObj('ex4_m3_v2', {
+        onEnter: () => {
+          local.ex4Tab = 'mul';
+          local.ex4M3Step = 1;
+          render();
+        },
+        subCues: [
+          { atSec: 1.40, fn: () => { flashEl('#ex4-m3-q'); } },
+          { atSec: 3.76, fn: () => { local.ex4M3Step = 2; syncEx4Dom(); flashEl('#ex4-m3-13'); } },
+          { atSec: 5.51, fn: () => { flashEl('#ex4-m3-780'); } },
+          { atSec: 7.59, fn: () => { flashEl('#ex4-m3-13'); } }
+        ]
+      });
+    }
+    return cueObj('ex4_m1_v2', {
       onEnter: () => {
-        local.ex4Tab = 'mul';
-        local.ex4M3Step = 1;
+        local.ex4Tab = 'split';
+        local.ex4M1Step = 0;
         render();
       },
       subCues: [
-        { atSec: 1.68, fn: () => { flashEl('#ex4-m3-q'); } },
-        { atSec: 4.04, fn: () => { local.ex4M3Step = 2; syncEx4Dom(); flashEl('#ex4-m3-13'); } },
-        { atSec: 5.78, fn: () => { flashEl('#ex4-m3-780'); } },
-        { atSec: 7.98, fn: () => { flashEl('#ex4-m3-13'); } }
+        { atSec: 0.39, fn: () => { flashEl('#ex4-m1-780'); } },
+        { atSec: 1.94, fn: () => { local.ex4M1Step = 1; syncEx4Dom(); flashEl('#ex4-m1-600'); } },
+        { atSec: 2.90, fn: () => { local.ex4M1Step = 2; syncEx4Dom(); flashEl('#ex4-m1-180'); } },
+        { atSec: 4.09, fn: () => { flashEl('#ex4-m1-600'); } },
+        { atSec: 6.55, fn: () => { local.ex4M1Step = 3; syncEx4Dom(); flashEl('.ex4-m1-div60'); } },
+        { atSec: 9.43, fn: () => { local.ex4M1Step = 4; syncEx4Dom(); flashEl('#ex4-m1-10'); } },
+        { atSec: 10.00, fn: () => { local.ex4M1Step = 5; syncEx4Dom(); flashEl('#ex4-m1-3'); } },
+        { atSec: 11.37, fn: () => { local.ex4M1Step = 6; syncEx4Dom(); flashEl('#ex4-m1-13'); } }
       ]
     });
   }
@@ -566,20 +571,20 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         return;
       }
       if (extra === 'single') {
-        const t = local.ex4Tab || 'split';
+        const t = local.ex4Tab || 'unit';
         runVoice([buildEx4Cue(t)], {
           onDone: () => {
-            local.ex4M1Step = 3; local.ex4M2Step = 2; local.ex4M3Step = 2;
+            local.ex4M1Step = 6; local.ex4M2Step = 2; local.ex4M3Step = 2;
             local.explained[3] = true;
             session.persist();
           }
         });
       } else {
-        local.ex4Tab = 'split';
-        local.ex4M1Step = 1; local.ex4M2Step = 0; local.ex4M3Step = 0;
-        runVoice([buildEx4Cue('split'), buildEx4Cue('unit'), buildEx4Cue('mul')], {
+        local.ex4Tab = 'unit';
+        local.ex4M2Step = 1; local.ex4M3Step = 0; local.ex4M1Step = 0;
+        runVoice([buildEx4Cue('unit'), buildEx4Cue('mul'), buildEx4Cue('split')], {
           onDone: () => {
-            local.ex4M1Step = 3; local.ex4M2Step = 2; local.ex4M3Step = 2;
+            local.ex4M1Step = 6; local.ex4M2Step = 2; local.ex4M3Step = 2;
             local.explained[3] = true;
             session.persist();
           }
@@ -1088,8 +1093,8 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       const isWrong = Boolean(local.feedback && !local.feedback.ok);
       const pulse = !locked && !local.activeBlankKey && !local.ex4Ans ? 'is-frac-pulse' : '';
       const cls = isWrong ? 'is-wrong' : (local.activeBlankKey === 'ex4Ans' ? 'is-active' : pulse);
-      const tab = local.ex4Tab || 'split';
-      const s1 = local.explained[3] ? 3 : (local.ex4M1Step || 1);
+      const tab = local.ex4Tab || 'unit';
+      const s1 = local.explained[3] ? 6 : (local.ex4M1Step || 0);
       const s2 = local.explained[3] ? 2 : (local.ex4M2Step || 1);
       const s3 = local.explained[3] ? 2 : (local.ex4M3Step || 1);
 
@@ -1117,30 +1122,34 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
             ${renderVoicePillHtml(3)}
             <div class="u1v-eq-line num-font" style="font-size:19px;margin-top:0;">780 ÷ 60 = <span style="color:#27966D;">13</span>（棵）</div>
             <div class="u1v-method-tabs" role="tablist">
-              <button type="button" class="u1v-mtab ${tab === 'split' ? 'is-active' : ''}" data-ex4-tab="split">拆分法</button>
               <button type="button" class="u1v-mtab ${tab === 'unit' ? 'is-active' : ''}" data-ex4-tab="unit">换单位</button>
               <button type="button" class="u1v-mtab ${tab === 'mul' ? 'is-active' : ''}" data-ex4-tab="mul">想乘法</button>
+              <button type="button" class="u1v-mtab ${tab === 'split' ? 'is-active' : ''}" data-ex4-tab="split">拆分法</button>
             </div>
 
             <div class="u1v-ex4-stage">
               ${tab === 'split' ? `
-                <div class="u1v-split-node is-tan num-font">780 元</div>
+                <div id="ex4-m1-780" class="u1v-split-node is-tan u1v-tok num-font">780 元</div>
                 <div style="display:flex;align-items:flex-start;justify-content:center;gap:14px;width:100%;" class="num-font">
-                  <div id="ex4-m1-left" class="u1v-fade-step ${s1 >= 1 ? 'is-on' : ''}" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                    <div style="font-size:12px;color:#91613F;font-weight:800;">↙</div>
-                    <div id="ex4-m1-600" class="u1v-split-node is-blue u1v-tok">600 元</div>
-                    <div style="font-size:11.5px;color:#5996C9;font-weight:900;">↓ ÷60</div>
-                    <div id="ex4-m1-10" class="u1v-split-node is-green u1v-tok">10 棵</div>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    <div id="ex4-m1-l-top" class="u1v-fade-step ${s1 >= 1 ? 'is-on' : ''}" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                      <div style="font-size:12px;color:#91613F;font-weight:800;">↙</div>
+                      <div id="ex4-m1-600" class="u1v-split-node is-blue u1v-tok">600 元</div>
+                    </div>
+                    <div class="ex4-m1-div60 u1v-fade-step u1v-tok ${s1 >= 3 ? 'is-on' : ''}" style="font-size:11.5px;color:#5996C9;font-weight:900;">↓ ÷60元</div>
+                    <div id="ex4-m1-10" class="u1v-split-node is-green u1v-fade-step u1v-tok ${s1 >= 4 ? 'is-on' : ''}">10 棵</div>
                   </div>
-                  <div style="padding-top:26px;font-size:17px;font-weight:900;color:#91613F;">+</div>
-                  <div id="ex4-m1-right" class="u1v-fade-step ${s1 >= 2 ? 'is-on' : ''}" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
-                    <div style="font-size:12px;color:#91613F;font-weight:800;">↘</div>
-                    <div id="ex4-m1-180" class="u1v-split-node is-tan u1v-tok">180 元</div>
-                    <div style="font-size:11.5px;color:#91613F;font-weight:900;">↓ ÷60</div>
-                    <div id="ex4-m1-3" class="u1v-split-node is-green u1v-tok">3 棵</div>
+                  <div id="ex4-m1-plus" class="u1v-fade-step ${s1 >= 2 ? 'is-on' : ''}" style="padding-top:26px;font-size:17px;font-weight:900;color:#91613F;">+</div>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    <div id="ex4-m1-r-top" class="u1v-fade-step ${s1 >= 2 ? 'is-on' : ''}" style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                      <div style="font-size:12px;color:#91613F;font-weight:800;">↘</div>
+                      <div id="ex4-m1-180" class="u1v-split-node is-tan u1v-tok">180 元</div>
+                    </div>
+                    <div class="ex4-m1-div60 u1v-fade-step u1v-tok ${s1 >= 3 ? 'is-on' : ''}" style="font-size:11.5px;color:#91613F;font-weight:900;">↓ ÷60元</div>
+                    <div id="ex4-m1-3" class="u1v-split-node is-green u1v-fade-step u1v-tok ${s1 >= 5 ? 'is-on' : ''}">3 棵</div>
                   </div>
                 </div>
-                <div id="ex4-m1-sum" class="u1v-fade-step ${s1 >= 3 ? 'is-on' : ''} num-font" style="font-size:17px;font-weight:900;color:#26374E;margin-top:2px;">
+                <div id="ex4-m1-sum" class="u1v-fade-step ${s1 >= 6 ? 'is-on' : ''} num-font" style="font-size:17px;font-weight:900;color:#26374E;margin-top:2px;">
                   10 + 3 = <span id="ex4-m1-13" class="u1v-tok" style="color:#27966D;">13</span>
                 </div>
               ` : ''}
@@ -1551,7 +1560,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
           stopAnimState(animState);
           local.narrationActive = false;
           local.narrationMode = 'ended';
-          local.ex4M1Step = 3; local.ex4M2Step = 2; local.ex4M3Step = 2;
+          local.ex4M1Step = 6; local.ex4M2Step = 2; local.ex4M3Step = 2;
           local.explained[3] = true;
         }
         local.ex4Tab = nextTab;

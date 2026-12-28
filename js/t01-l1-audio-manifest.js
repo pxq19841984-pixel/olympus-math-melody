@@ -26,4 +26,7 @@ export const T01_L1_AUDIO = {
   'pr3_err1': { url: './assets/audio/t01-l1/pr3_err1.mp3?ar=5', dur: 5.21 },
   'pr3_err2': { url: './assets/audio/t01-l1/pr3_err2.mp3?ar=5', dur: 8.54 },
   'pr3_err3': { url: './assets/audio/t01-l1/pr3_err3.mp3?ar=5', dur: 8.57 },
+  'ex4_m2_v2': { url: './assets/audio/t01-l1/ex4_m2_v2.mp3?ar=6', dur: 6.43 },
+  'ex4_m3_v2': { url: './assets/audio/t01-l1/ex4_m3_v2.mp3?ar=6', dur: 8.66 },
+  'ex4_m1_v2': { url: './assets/audio/t01-l1/ex4_m1_v2.mp3?ar=6', dur: 12.91 },
 };
