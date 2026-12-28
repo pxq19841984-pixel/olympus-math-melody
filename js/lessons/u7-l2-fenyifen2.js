@@ -11,7 +11,7 @@
 // - Step 6 (PR2): Mini Audio Editor ★★ (50s waveform, NO reserved anim height before check, inline horizontal "占原录音的 [2/5]", on-demand trim merge "共剪去20秒", NO duplicate 2/5 or extra "回答正确" row)
 // - Step 7 (PR3): Restore Temple Mosaic ★★★ (120x60 blue-gold diamond mural + 30/40/60 clickable fragments -> 3-split -> exact match -> snap to complete 4/4!)
 
-import { audio } from '../audio.js?v=247';
+import { audio } from '../audio.js?v=248';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
 import { keypad } from '../keypad.js?v=233';
@@ -21,7 +21,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=247';
+} from '../lesson-kit.js?v=248';
 import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
 import { narrationSync } from '../narration-sync.js?v=230';
 import { mountFraction2Outro } from '../lesson-outro.js?v=239';

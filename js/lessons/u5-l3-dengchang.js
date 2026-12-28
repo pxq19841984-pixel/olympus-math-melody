@@ -2,7 +2,7 @@
 // V2.2 Upgrade: Zero mode-switch toolbars, bobbing target-anchored speech bubbles, auto-dismiss after drawing,
 // strong coral-red / cobalt-blue breathing cues, choices above canvas for 1-screen mobile visibility, 60fps glides!
 
-import { audio } from '../audio.js?v=247';
+import { audio } from '../audio.js?v=248';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import { keypad } from '../keypad.js?v=233';
 import {
@@ -33,7 +33,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=247';
+} from '../lesson-kit.js?v=248';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;

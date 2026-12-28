@@ -9,8 +9,8 @@
 // 6: ③ 做练习 2/3 — 绿色公益（2000km→3 棵树、100 度电→1 棵树，生活迁移 + 可选倍数提示）
 // 7: ③ 做练习 3/3 — 赫尔墨斯宝物兑换机（95 碎片多级兑换 + 余数思考 + 可选模拟器与答对后多级展示）
 
-import { audio } from '../audio.js?v=247';
-import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=247';
+import { audio } from '../audio.js?v=248';
+import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=248';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import { keypad } from '../keypad.js?v=233';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';

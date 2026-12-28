@@ -2,7 +2,7 @@
 // Keeps topbar, phase strip, keypad blank auto-advance, collapsible hints, notes modal,
 // and unflattened 3D victory medal celebration 100% consistent across all lessons.
 
-import { audio } from './audio.js?v=247';
+import { audio } from './audio.js?v=248';
 import { keypad } from './keypad.js?v=233';
 import { renderOrnateVictoryMedalSVG } from './olympus-svgs.js?v=230';
 
@@ -18,6 +18,7 @@ export function startVictoryConfetti(canvas, animState, opts = {}) {
   const embedded = Boolean(opts.embedded);
   const loop = opts.loop !== undefined ? Boolean(opts.loop) : !embedded;
   const withSound = opts.withSound !== false;
+  if (withSound) audio.preloadFireworkSfx();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   const getSize = () => {

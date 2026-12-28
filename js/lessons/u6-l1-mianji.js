@@ -1,7 +1,7 @@
 // 第五单元 第1课：什么是面积（丰饶庭院殿 · 德墨忒尔守护，t06-l1）
 // Strictly implements 《奥林匹斯数学冒险_第五单元第1课_什么是面积_最终制作稿V2.0.md》 (4 学例题 + 1 理知识 + 3 做练习)
 
-import { audio } from '../audio.js?v=247';
+import { audio } from '../audio.js?v=248';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import { keypad } from '../keypad.js?v=233';
 import {
@@ -14,7 +14,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=247';
+} from '../lesson-kit.js?v=248';
 import { renderFloatTip, renderCanvasTip } from '../u4-ui.js?v=230';
 import {
   renderEditorialWoodStampGroup,
