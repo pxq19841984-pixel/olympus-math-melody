@@ -9149,13 +9149,13 @@ body.keypad-is-open .duo-main {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   max-width: 100%;
-  padding: 4px 10px 4px 6px;
+  padding: 5px 12px 5px 7px;
   border-radius: 999px;
   background: #FAF1DD;
   border: 1.5px solid #E5B477;
-  box-shadow: 0 3px 10px rgba(145, 97, 63, 0.16);
+  box-shadow: 0 3px 10px rgba(145, 97, 63, 0.14);
   animation: b2BubbleBob 1.6s ease-in-out infinite;
   white-space: nowrap;
 }
@@ -9165,13 +9165,12 @@ body.keypad-is-open .duo-main {
   bottom: -5.5px;
   left: var(--tip-arrow, 50%);
   transform: translateX(-50%) rotate(45deg);
-  width: 9px;
-  height: 9px;
+  width: 9.5px;
+  height: 9.5px;
   background: #FAF1DD;
   border-right: 1.5px solid #E5B477;
   border-bottom: 1.5px solid #E5B477;
-  clip-path: polygon(100% 0, 100% 100%, 0 100%);
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
 }
 .b2-float-tip.no-arrow::after {
@@ -9179,7 +9178,7 @@ body.keypad-is-open .duo-main {
 }
 .b2-float-tag {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -9195,7 +9194,7 @@ body.keypad-is-open .duo-main {
 }
 .b2-float-txt {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   font-size: 11.8px;
   font-weight: 800;
   color: #26374E;
@@ -13661,7 +13660,7 @@ body.keypad-is-open .duo-main {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 2px solid #91613F;
+  border: 2px solid #12233B;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
@@ -14039,4 +14038,168 @@ body.keypad-is-open .duo-main {
   font-size: 12.5px;
   font-weight: 800;
   line-height: 1.5;
+}
+
+/* ============================================================================
+   v240: Universal Voice-Sync Single-Flash (.u1v-sync-flash) & Streamlined U1L1 Master
+   ============================================================================ */
+@keyframes u1vSyncFlash {
+  0% { box-shadow: 0 0 0 0 rgba(241, 189, 73, 0); transform: scale(1); }
+  32% { box-shadow: 0 0 0 5px rgba(241, 189, 73, 0.48); background-color: rgba(241, 189, 73, 0.24); transform: scale(1.06); }
+  100% { box-shadow: 0 0 0 0 rgba(241, 189, 73, 0); transform: scale(1); }
+}
+.u1v-tok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  border-radius: 7px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.u1v-sync-flash {
+  animation: u1vSyncFlash 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+/* EX2: Numbered "1" circle matching "10" tile 1:1 */
+.u1v-one-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #27966D;
+  color: #FAF1DD;
+  font-size: 12px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* EX4: Fixed-height clean 3-method stage (zero jump on auto-tab switch!) */
+.u1v-ex4-stage {
+  min-height: 164px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 2px 4px;
+}
+.u1v-split-node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 900;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+.u1v-split-node.is-tan { background: #E5B477; color: #26374E; }
+.u1v-split-node.is-blue { background: #5996C9; color: #FAF1DD; }
+.u1v-split-node.is-green { background: #E6F5EE; border: 1.5px solid #27966D; color: #1B6D4E; }
+.u1v-fade-step {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+.u1v-fade-step.is-on {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* KN: Lightweight 3-frame equation transformation card */
+.u1v-kn-anim {
+  margin-top: 10px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: #FFFDF8;
+  border: 1.5px solid #E3D6BC;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 102px;
+  justify-content: center;
+}
+.u1v-kn-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: #E8F2FC;
+  color: #1D4ED8;
+  font-size: 20px;
+  font-weight: 900;
+}
+.u1v-kn-chip.is-green {
+  background: #E6F5EE;
+  color: #1B6D4E;
+}
+
+/* PR1: Concise 2-equation comparison rows */
+.u1v-pr1-cmp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: 900;
+  color: #26374E;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+.u1v-pr1-cmp-row.is-ok {
+  background: #E8F6EF;
+  border: 1.5px solid #27966D;
+}
+.u1v-pr1-cmp-row.is-over {
+  background: #FCEEEB;
+  border: 1.5px solid #E46B4D;
+}
+
+/* PR2: Merged Rope Diagram + In-Place Answer Boxes */
+.u1v-pr2-split-seg {
+  border-radius: 10px;
+  padding: 6px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.25;
+  font-weight: 900;
+}
+.u1v-pr2-split-seg.is-blue { background: #5996C9; color: #FAF1DD; }
+.u1v-pr2-split-seg.is-tan { background: #E5B477; color: #26374E; }
+.u1v-pr2-col-grid {
+  display: flex;
+  width: 100%;
+  gap: 8px;
+}
+.u1v-pr2-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.u1v-pr2-arrow {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 900;
+  color: #91613F;
+  line-height: 1.1;
+}
+
+/* In-place green/red state for numeric boxes across all lessons */
+.f2-int-box.is-correct {
+  border-color: #27966D !important;
+  background: #E6F5EE !important;
+  color: #1B6D4E !important;
+}
+.f2-int-box.is-wrong {
+  border-color: #E46B4D !important;
+  background: #FCEEEB !important;
+  color: #A6331D !important;
 }

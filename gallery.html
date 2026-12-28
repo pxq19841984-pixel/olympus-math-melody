@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <title>奥林匹斯数学冒险 · 样式规范（V1.1）</title>
+  <title>奥林匹斯数学冒险 · 样式规范（V1.2）</title>
   <!-- Direct single-source production stylesheet: ZERO duplicated component CSS! -->
-  <link rel="stylesheet" href="./css/theme.css?v=239"/>
+  <link rel="stylesheet" href="./css/theme.css?v=240"/>
   <style>
     :root {
       --ds-bg: #FAF6EE;
@@ -485,11 +485,11 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互体验组件库（V1.1 · v239）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.2 · v240）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
-          <a class="back-link" href="./index.html?v=239">返回课程首页 →</a>
+          <a class="back-link" href="./index.html?v=240">返回课程首页 →</a>
         </div>
       </div>
 
@@ -751,7 +751,7 @@
               <button type="button" class="u1v-radio-opt is-correct" disabled><span class="u1v-radio-dot"></span><span>已检查 · 正确（森林绿）</span></button>
               <button type="button" class="u1v-radio-opt is-wrong" disabled><span class="u1v-radio-dot"></span><span>已检查 · 错误（珊瑚橙）</span></button>
             </div>
-            <p class="art-note">整卡可点，不额外堆叠单选框外按钮。源：<code>css/theme.css · .u1v-radio-opt</code></p>
+            <p class="art-note">未选中默认圆圈统一采用顶部深蓝色 <code>#12233B</code>；整卡可点，不额外堆叠单选框外按钮。源：<code>css/theme.css · .u1v-radio-opt / .u1v-radio-dot</code></p>
           </article>
         </div>
       </section>
@@ -841,20 +841,39 @@
             </div>
           </article>
 
-          <!-- 05 Partial Error Feedback & Progressive Hint -->
+          <!-- 05 In-Place Error Feedback (Merged Diagram + Boxes, ZERO Duplicate Cards!) -->
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">05 · 局部错题状态卡与渐进引导</span><span class="art-tag is-ok">已验收 · .u1v-pr2-stat-row</span></div>
+            <div class="art-meta"><span class="art-title">05 · 原位红绿反馈（图示与答框合并，零重复框）</span><span class="art-tag is-ok">已验收 · .u1v-pr2-col-grid</span></div>
             <div class="ds-live-box">
-              <div class="u1v-pr2-stat-row num-font" style="margin-top:0;">
-                <div class="u1v-pr2-stat is-ok"><span>琵琶结 7 个</span><span>✓</span></div>
-                <div class="u1v-pr2-stat is-err"><span>团锦结 11 个</span><span>再想一想</span></div>
+              <div class="u1v-pr2-col-grid num-font">
+                <div class="u1v-pr2-col" style="flex:56;">
+                  <div class="u1v-pr2-split-seg is-blue" style="width:100%;">
+                    <span style="font-size:11px;opacity:0.92;">琵琶结</span>
+                    <span style="font-size:13px;">560 cm</span>
+                  </div>
+                  <div class="u1v-pr2-arrow"><span>↓</span><span>÷80</span></div>
+                  <div style="display:flex;align-items:center;gap:4px;font-size:13.5px;font-weight:900;color:#26374E;">
+                    <button type="button" class="f2-int-box is-correct" style="min-width:44px;height:36px;font-size:16px;" disabled>7</button>
+                    <span>个</span>
+                  </div>
+                </div>
+                <div class="u1v-pr2-col" style="flex:78;">
+                  <div class="u1v-pr2-split-seg is-tan" style="width:100%;">
+                    <span style="font-size:11px;opacity:0.88;">团锦结</span>
+                    <span style="font-size:13px;">780 cm</span>
+                  </div>
+                  <div class="u1v-pr2-arrow"><span>↓</span><span>÷60</span></div>
+                  <div style="display:flex;align-items:center;gap:4px;font-size:13.5px;font-weight:900;color:#26374E;">
+                    <button type="button" class="f2-int-box is-wrong" style="min-width:44px;height:36px;font-size:16px;" disabled>11</button>
+                    <span>个</span>
+                  </div>
+                </div>
               </div>
-              <div class="u1v-pr2-hint-card num-font" style="margin-top:0;">
-                💡 拆开算 780 ÷ 60：先算 600 ÷ 60 = 10，还剩 180 厘米，还能编几个？
-              </div>
-              <div class="f2-wrong-banner" style="margin-top:0;">单空轻量报错条示例：再试一试 6 × 70 会不会超过 360</div>
             </div>
-            <p class="art-note">复合题答错时<strong>保留正确项绿色 ✓</strong>，仅对错项标红并按 1→2→3 阶逐步递进引导，避免泛化报错。</p>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 信息合并原则：答对框直接变绿、答错框直接变红，名称与长度直接合并在色块内。</div>
+              <div class="ds-rule-no">✕ 禁止事项：禁止在已变绿/红的答框下方再重复放一行“7个 ✓ / 11个 再想一想”冗余提示框。</div>
+            </div>
           </article>
         </div>
       </section>
@@ -869,70 +888,59 @@
         </div>
 
         <div class="ds-two-col">
-          <!-- Unit Grouping + Split Tree Box -->
+          <!-- Multi-Solution Auto-Tour Component (EX4 V1.2) -->
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">拆分口算模型（先买 10 棵 + 再买 3 棵）</span><span class="art-tag is-ok">U1L1 例4 · .u1v-ex4-boxes</span></div>
+            <div class="art-meta"><span class="art-title">多解法自动导览组件（拆分法 / 换单位 / 想乘法）</span><span class="art-tag is-ok">U1L1 例4 · .u1v-ex4-stage</span></div>
             <section class="u1v-card is-white" style="margin:0;">
-              <div class="u1v-ex4-boxes">
-                <div class="u1v-ex4-col">
-                  <div class="u1v-ex4-box is-blue">
-                    <div class="u1v-ex4-grid10">
-                      ${Array.from({ length: 10 }, () => renderEditorialTreeSVG({ kind: 'poplar', size: 0 })).join('')}
-                    </div>
-                  </div>
-                  <div class="u1v-ex4-cap">先买 10 棵</div>
-                </div>
-                <div class="u1v-ex4-col">
-                  <div class="u1v-ex4-box is-malt">
-                    <div class="u1v-ex4-grid3">
-                      ${Array.from({ length: 3 }, () => renderEditorialTreeSVG({ kind: 'poplar', size: 0, soft: true })).join('')}
-                    </div>
-                  </div>
-                  <div class="u1v-ex4-cap">再买 3 棵</div>
-                </div>
+              <div class="u1v-method-tabs" style="margin:0 0 8px;">
+                <button type="button" class="u1v-mtab is-active" disabled>拆分法</button>
+                <button type="button" class="u1v-mtab" disabled>换单位</button>
+                <button type="button" class="u1v-mtab" disabled>想乘法</button>
               </div>
-              <div class="u1v-ratio-bar">
-                <div class="u1v-rseg is-blue num-font" style="flex:10;">600 元</div>
-                <div class="u1v-rseg is-malt num-font" style="flex:3;">180 元</div>
+              <div class="u1v-ex4-stage" style="min-height:142px;">
+                <div class="u1v-split-node is-tan num-font">780 元</div>
+                <div style="display:flex;align-items:flex-start;justify-content:center;gap:14px;width:100%;" class="num-font">
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+                    <div style="font-size:12px;color:#91613F;font-weight:800;">↙</div>
+                    <div class="u1v-split-node is-blue">600 元</div>
+                    <div style="font-size:11px;color:#5996C9;font-weight:900;">↓ ÷60</div>
+                    <div class="u1v-split-node is-green">10 棵</div>
+                  </div>
+                  <div style="padding-top:24px;font-size:16px;font-weight:900;color:#91613F;">+</div>
+                  <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
+                    <div style="font-size:12px;color:#91613F;font-weight:800;">↘</div>
+                    <div class="u1v-split-node is-tan">180 元</div>
+                    <div style="font-size:11px;color:#91613F;font-weight:900;">↓ ÷60</div>
+                    <div class="u1v-split-node is-green">3 棵</div>
+                  </div>
+                </div>
+                <div class="num-font" style="font-size:16px;font-weight:900;color:#26374E;">10 + 3 = <span style="color:#27966D;">13</span></div>
               </div>
-              <div class="u1v-eq-line num-font" style="color:#27966D;">10 + 3 = 13（棵）</div>
             </section>
-            <p class="art-note">10:3 严格比例条与上方 2×5 / 1×3 虚线树框一一对应，直观呈现 780 拆成 600 + 180 的由来。</p>
+            <p class="art-note">脱实物进入简洁数学树图，语音自动带领依次切换 3 个 Tab，讲到哪步亮哪步，讲完可自由点击回顾。</p>
           </article>
 
-          <!-- True-Scale Overshoot Bar (PR1) -->
+          <!-- Voice-Visual Word-Level Sync Flash Demo (PR1 V1.2) -->
           <article class="art-card">
-            <div class="art-meta"><span class="art-title">跨界比例验证条（第 6 个 70 从 350→420）</span><span class="art-tag is-ok">U1L1 练1 · .u1v-pr1-track-wrap</span></div>
-            <div class="ds-ctrl-bar" id="demo-pr1-bar">
-              <button type="button" class="ds-pill" data-p1="1">阶段1: 5个70=350</button>
-              <button type="button" class="ds-pill is-on" data-p1="3">阶段2: 第6个70超60</button>
-              <button type="button" class="ds-pill" data-p1="4">阶段3: 终态最大填5</button>
+            <div class="art-meta">
+              <span class="art-title">语音逐词同步闪烁组件（说到哪，亮到哪）</span>
+              <button type="button" class="ds-pill is-on" id="demo-sync-play">▶ 试播逐词闪烁</button>
             </div>
-            <section class="u1v-card is-white" style="margin:0;">
-              <div style="font-size:11.5px;font-weight:800;color:#26374E;display:flex;justify-content:space-between;" class="num-font">
-                <span>5 个 70 = 350（剩 10）</span>
-                <span style="color:#E46B4D;">第 6 个 70 → 420（超出 60）</span>
+            <section class="u1v-card is-white" style="margin:0;display:flex;flex-direction:column;gap:8px;">
+              <div class="u1v-pr1-cmp-row is-ok num-font">
+                <div>70 × <span id="ds-sf-5" class="u1v-tok" style="color:#27966D;">5</span> = <span id="ds-sf-350" class="u1v-tok">350</span> <span id="ds-sf-lt" class="u1v-tok" style="color:#27966D;">＜ 360</span></div>
+                <span style="color:#27966D;">✓</span>
               </div>
-              <div class="u1v-pr1-track-wrap">
-                <div class="u1v-pr1-limit"><span class="u1v-pr1-limit-top num-font">360</span></div>
-                <div class="u1v-pr1-track">
-                  <div class="u1v-pr1-five">
-                    ${[1,2,3,4,5].map(() => `<div class="u1v-pr1-blk num-font" data-demo-p1-blk>70</div>`).join('')}
-                  </div>
-                  <div class="u1v-pr1-rem10"></div>
-                  <div id="demo-pr1-sixth" class="u1v-pr1-6th is-show is-alert">
-                    <div class="u1v-pr1-6th-in"></div>
-                    <div class="u1v-pr1-6th-over num-font">+70</div>
-                  </div>
-                </div>
-                <div class="u1v-pr1-ticks num-font">
-                  <span class="u1v-pr1-t350">350</span>
-                  <span class="u1v-pr1-t420">420</span>
-                </div>
+              <div class="u1v-pr1-cmp-row is-over num-font">
+                <div>70 × <span id="ds-sf-6" class="u1v-tok" style="color:#E46B4D;">6</span> = <span id="ds-sf-420" class="u1v-tok">420</span> <span id="ds-sf-gt" class="u1v-tok" style="color:#E46B4D;">＞ 360</span></div>
+                <span style="color:#E46B4D;">✕</span>
               </div>
-              <div class="num-font" style="text-align:center;font-size:13px;font-weight:900;color:#27966D;">70 × 5 = 350 ＜ 360，最大能填 5</div>
+              <div class="num-font" style="text-align:center;font-size:14.5px;font-weight:900;color:#27966D;">最大能填 <span id="ds-sf-win" class="u1v-tok">5</span></div>
             </section>
-            <p class="art-note">数学精确对齐：第 6 个 70 起点在 350（覆盖剩 10），越过 360 界线向右超出 60 至 420。</p>
+            <div class="ds-rule-list">
+              <div class="ds-rule-ok">✓ 区分两类动效：色块缓慢缩放（<code>.is-frac-pulse</code>）引导<strong>操作</strong>；单次柔和高亮（<code>.u1v-sync-flash</code>）引导<strong>听解说看重点</strong>。</div>
+              <div class="ds-rule-no">✕ 禁止事项：禁止整张卡片齐闪、禁止持续闪烁、禁止提前或滞后触发高亮。</div>
+            </div>
           </article>
 
           <!-- Unit Conversion Grouping -->
@@ -1678,19 +1686,20 @@
               <tr><td><code>DS-05</code></td><td>步骤提示气泡</td><td><code>css/theme.css</code></td><td><code>.b2-float-wrap</code> / <code>.b2-float-tip</code> (<code>--tip-arrow</code>)</td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U4L2</td></tr>
               <tr><td><code>DS-06</code></td><td>数字输入框与呼吸</td><td><code>css/theme.css</code> + <code>js/keypad.js</code></td><td><code>.f2-int-box</code> (.is-frac-pulse / .is-active)</td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U6L3</td></tr>
               <tr><td><code>DS-07</code></td><td>语音胶囊与智能跳过</td><td><code>css/theme.css</code> + <code>js/narration-sync.js</code></td><td><code>.f1-voice-pill</code> + <code>.u1v-skip-btn</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U6L3 / Outro</td></tr>
-              <tr><td><code>DS-08</code></td><td>局部错题状态卡</td><td><code>css/theme.css</code></td><td><code>.u1v-pr2-stat-row</code> / <code>.u1v-pr2-hint-card</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 练2 中国结</td></tr>
-              <tr><td><code>DS-09</code></td><td>拆分比例条与树框</td><td><code>css/theme.css</code></td><td><code>.u1v-ratio-bar</code> / <code>.u1v-ex4-boxes</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 例3 / 例4</td></tr>
-              <tr><td><code>DS-10</code></td><td>跨界比例验证条</td><td><code>css/theme.css</code></td><td><code>.u1v-pr1-track-wrap</code> / <code>.u1v-pr1-6th</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 练1</td></tr>
-              <tr><td><code>DS-11</code></td><td>课后 3 幕总结</td><td><code>js/lesson-outro.js</code></td><td><code>mountDivision1Outro</code> / <code>mountFraction3Outro</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U6L1–L3</td></tr>
-              <tr><td><code>DS-12</code></td><td>竖式交互与动态数位</td><td><code>css/theme.css</code> (U1L2–L6)</td><td><code>.duo-vdiv-grid</code></td><td><span class="art-tag is-warn">待统一</span></td><td>U1L2 起逐步重构</td></tr>
+              <tr><td><code>DS-08</code></td><td>原位红绿反馈与合并图示</td><td><code>css/theme.css</code></td><td><code>.u1v-pr2-col-grid</code> / <code>.f2-int-box.is-correct|.is-wrong</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 练2 中国结</td></tr>
+              <tr><td><code>DS-09</code></td><td>多解法自动导览组件</td><td><code>css/theme.css</code> + <code>narrationSync</code></td><td><code>.u1v-ex4-stage</code> / <code>.u1v-method-tabs</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 例4</td></tr>
+              <tr><td><code>DS-10</code></td><td>语音逐词同步单次闪烁</td><td><code>css/theme.css</code></td><td><code>.u1v-tok</code> + <code>.u1v-sync-flash</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站所有解说算式/图形</td></tr>
+              <tr><td><code>DS-11</code></td><td>学习进度纯数字题号弹窗</td><td><code>js/lesson-session.js</code></td><td><code>.duo-step-chips</code> / <code>.duo-step-chip</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站 24 课</td></tr>
+              <tr><td><code>DS-12</code></td><td>课后 3 幕总结</td><td><code>js/lesson-outro.js</code></td><td><code>mountDivision1Outro</code> / <code>mountFraction3Outro</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U6L1–L3</td></tr>
+              <tr><td><code>DS-13</code></td><td>竖式交互与动态数位</td><td><code>css/theme.css</code> (U1L2–L6)</td><td><code>.duo-vdiv-grid</code></td><td><span class="art-tag is-warn">待统一</span></td><td>U1L2 起逐步重构</td></tr>
             </tbody>
           </table>
         </div>
 
         <div class="ds-spec-chips" style="margin-top:12px;">
-          <div class="ds-spec-chip"><strong>复用铁律</strong>新做章节先查本页与登记表，直接调用已有 <code>.ex-rule-bar</code> / <code>.b2-float-tip</code> / <code>renderEditorial*</code>，严禁重复造轮子。</div>
-          <div class="ds-spec-chip"><strong>扩展同步</strong>确有新数学模型或新插画时，先扩展共用源码并同步收录进本页同次提交。</div>
-          <div class="ds-spec-chip"><strong>版本记录</strong>V1.0（v236）：由插画总览升级为全站样式规范，收录 8 大模块与实测可交互演示。</div>
+          <div class="ds-spec-chip"><strong>信息合并铁律</strong>能在原位元素上变色/变形表达的，绝不另起重复框；图形已标数值，绝不在图上方重复说明。</div>
+          <div class="ds-spec-chip"><strong>解说与推理铁律</strong>简单知识轻交互、核心知识深交互、解说绝不跳过关键推理（如 <code>(81-1)÷2=40</code>），说到哪亮到哪。</div>
+          <div class="ds-spec-chip"><strong>版本记录</strong>V1.2（v240）：新增逐词同步闪烁 <code>.u1v-sync-flash</code>、多解法自动导览、无缝气泡尖角、深蓝未选单选框、纯数字进度弹窗。</div>
         </div>
       </section>
     `;
@@ -2135,17 +2144,20 @@
       }, 65);
     });
 
-    // 7. PR1 Overshoot Bar stage switcher
-    const pr1Sixth = document.getElementById('demo-pr1-sixth');
-    const pr1Blks = [...document.querySelectorAll('[data-demo-p1-blk]')];
-    document.querySelectorAll('#demo-pr1-bar .ds-pill').forEach((b) => {
-      b.addEventListener('click', () => {
-        document.querySelectorAll('#demo-pr1-bar .ds-pill').forEach((x) => x.classList.toggle('is-on', x === b));
-        const st = Number(b.dataset.p1);
-        pr1Sixth.classList.toggle('is-show', st === 3);
-        pr1Sixth.classList.toggle('is-alert', st === 3);
-        pr1Sixth.classList.toggle('is-faded', st === 4);
-        pr1Blks.forEach((el) => el.classList.toggle('is-win', st === 4));
+    // 7. Voice-Visual Word-Level Sync Flash Live Simulator (DS-10)
+    const syncTimers = [];
+    document.getElementById('demo-sync-play')?.addEventListener('click', () => {
+      syncTimers.forEach((t) => clearTimeout(t));
+      syncTimers.length = 0;
+      const seq = ['ds-sf-5', 'ds-sf-350', 'ds-sf-lt', 'ds-sf-6', 'ds-sf-420', 'ds-sf-gt', 'ds-sf-win'];
+      seq.forEach((id, idx) => {
+        syncTimers.push(setTimeout(() => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.classList.remove('u1v-sync-flash');
+          void el.offsetWidth;
+          el.classList.add('u1v-sync-flash');
+        }, idx * 520));
       });
     });
 

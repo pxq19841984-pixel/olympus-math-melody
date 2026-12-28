@@ -4,7 +4,7 @@
 // Visual Standard: Olympus Editorial Illustration (js/editorial-art.js)
 
 import { audio } from '../audio.js?v=235';
-import { createLessonSession } from '../lesson-session.js?v=233';
+import { createLessonSession } from '../lesson-session.js?v=240';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
 import { keypad } from '../keypad.js?v=235';
 import {

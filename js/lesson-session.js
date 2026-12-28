@@ -338,18 +338,9 @@ export function createLessonSession({
       const aria = unlocked
         ? (st === 'done' ? `第 ${i + 1} 题（已完成，点击跳转）` : `第 ${i + 1} 题（点击跳转）`)
         : `第 ${i + 1} 题（尚未解锁）`;
-      if (TEST_ALLOW_FREE_STEP_JUMP && hasStepLabels) {
-        chipsHtml.push(
-          `<button class="duo-step-chip is-labeled ${stateCls} ${isCur ? 'is-cur' : ''}" data-modal-step="${i}" type="button" aria-label="${aria}">
-            <span class="duo-step-num">${i + 1}</span>
-            <span class="duo-step-name">${stepLabels[i]}</span>
-          </button>`
-        );
-      } else {
-        chipsHtml.push(
-          `<button class="duo-step-chip ${stateCls} ${isCur ? 'is-cur' : ''}" data-modal-step="${i}" type="button" ${unlocked ? '' : 'disabled'} aria-label="${aria}">${i + 1}</button>`
-        );
-      }
+      chipsHtml.push(
+        `<button class="duo-step-chip ${stateCls} ${isCur ? 'is-cur' : ''}" data-modal-step="${i}" type="button" ${unlocked ? '' : 'disabled'} aria-label="${aria}">${i + 1}</button>`
+      );
     }
 
     mr.classList.remove('hidden');
@@ -369,7 +360,7 @@ export function createLessonSession({
           <button class="modal-close" id="btn-prog-close" type="button" aria-label="关闭">✕</button>
         </div>
 
-        <div class="duo-step-chips ${TEST_ALLOW_FREE_STEP_JUMP && hasStepLabels ? 'is-labeled-grid' : ''}" style="margin:12px 0 10px;">${chipsHtml.join('')}</div>
+        <div class="duo-step-chips" style="margin:12px 0 10px;">${chipsHtml.join('')}</div>
 
         <div class="duo-step-legend" style="margin-bottom:14px;">
           <span><i class="duo-dot is-done"></i>已完成</span>
