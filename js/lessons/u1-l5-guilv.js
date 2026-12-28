@@ -2,7 +2,8 @@
 // 三步预习架构：① 学例题（同时乘 · 同时除 · 计数器算理与划 0 · 变形推导）→ ② 理知识 → ③ 做练习
 // 100% 对齐 2027 春北师大版四下教材 p.11–12 及预习辅材 p.15–16
 
-import { audio } from '../audio.js?v=230';
+import { audio } from '../audio.js?v=247';
+import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=247';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import { keypad } from '../keypad.js?v=233';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
@@ -104,7 +105,9 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
   let animRafId = null;
   let animTimers = [];
 
+  const sharedFwState = { rafId: null, timers: [] };
   function stopCelebrationAnim() {
+    stopSharedFireworks(sharedFwState);
     if (animRafId) {
       cancelAnimationFrame(animRafId);
       animRafId = null;
@@ -115,74 +118,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
 
   function startConfetti(canvas) {
     stopCelebrationAnim();
-    if (!canvas) return;
-    const ctx2d = canvas.getContext('2d');
-    if (!ctx2d) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
-    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    const palette = ['#FFE38A', '#FF7488', '#6CC8FF', '#C992FF', '#6AE6B4', '#FFB067', '#FFA4D4'];
-    const W = () => window.innerWidth;
-    const H = () => window.innerHeight;
-    const ribbons = [];
-
-    const spawnVolley = (ox, oy, count = 48) => {
-      for (let i = 0; i < count; i++) {
-        const spread = (Math.random() - 0.5) * 1.45;
-        const baseAngle = ox < W() * 0.4 ? -Math.PI * 0.36 : (ox > W() * 0.6 ? -Math.PI * 0.64 : -Math.PI * 0.5);
-        const angle = baseAngle + spread;
-        const speed = 5.5 + Math.random() * 7.5;
-        ribbons.push({
-          x: ox,
-          y: oy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          w: 5 + Math.random() * 5.5,
-          h: 8 + Math.random() * 9,
-          rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.22,
-          sway: Math.random() * Math.PI * 2,
-          color: palette[Math.floor(Math.random() * palette.length)],
-          life: 1,
-          decay: 0.0045 + Math.random() * 0.003
-        });
-      }
-    };
-
-    animTimers.push(setTimeout(() => spawnVolley(W() * 0.16, H() * 0.52, 48), 80));
-    animTimers.push(setTimeout(() => spawnVolley(W() * 0.84, H() * 0.52, 48), 340));
-    animTimers.push(setTimeout(() => spawnVolley(W() * 0.50, H() * 0.20, 58), 620));
-
-    const loop = () => {
-      ctx2d.clearRect(0, 0, W(), H());
-      for (let i = ribbons.length - 1; i >= 0; i--) {
-        const r = ribbons[i];
-        r.sway += 0.12;
-        r.vx *= 0.985;
-        r.vy = r.vy * 0.982 + 0.14;
-        r.x += r.vx + Math.sin(r.sway) * 0.9;
-        r.y += r.vy;
-        r.rot += r.vrot;
-        r.life -= r.decay;
-        if (r.life <= 0 || r.y > H() + 30) {
-          ribbons.splice(i, 1);
-          continue;
-        }
-        ctx2d.save();
-        ctx2d.globalAlpha = Math.min(1, r.life * 1.4);
-        ctx2d.translate(r.x, r.y);
-        ctx2d.rotate(r.rot);
-        ctx2d.scale(1, Math.cos(r.sway * 1.3));
-        ctx2d.fillStyle = r.color;
-        ctx2d.fillRect(-r.w / 2, -r.h / 2, r.w, r.h);
-        ctx2d.restore();
-      }
-      animRafId = requestAnimationFrame(loop);
-    };
-    animRafId = requestAnimationFrame(loop);
+    startSharedFireworks(canvas, sharedFwState);
   }
 
   function leaveLesson() {
@@ -1277,7 +1213,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
 
     container.innerHTML = `
       <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=230');background-size:cover;background-position:center;overflow:hidden;">
-        <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
+        <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">
           <div style="display:flex;justify-content:center;margin:0 auto 6px;">

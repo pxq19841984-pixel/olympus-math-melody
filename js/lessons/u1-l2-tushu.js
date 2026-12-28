@@ -6,7 +6,7 @@
 // - 凡自动生成计算结果必交代来源（例2前半段演示52÷40→12→120，后半段孩子在1旁填3）
 // - 错题辅导严格从第一个错误步骤开始逐步呼吸高亮引导，绝不全红丢给孩子自己找
 
-import { audio } from '../audio.js?v=235';
+import { audio } from '../audio.js?v=247';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=235';
 import { keypad } from '../keypad.js?v=244';
@@ -15,9 +15,9 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=235';
+} from '../lesson-kit.js?v=247';
 import { narrationSync } from '../narration-sync.js?v=235';
-import { mountDivision2Outro } from '../lesson-outro.js?v=244';
+import { mountDivision2Outro } from '../lesson-outro.js?v=247';
 import { T01_L2_AUDIO } from '../t01-l2-audio-manifest.js?v=246';
 import { renderLongDivision } from '../long-division.js?v=246';
 import {

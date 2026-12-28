@@ -3,7 +3,7 @@
 // Structure: 4 学例题 + 1 理知识 + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白（串联三节课） -> Victory
 // Visual Standard: Olympus Editorial Illustration (js/editorial-art.js)
 
-import { audio } from '../audio.js?v=235';
+import { audio } from '../audio.js?v=247';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
 import { keypad } from '../keypad.js?v=235';
@@ -13,7 +13,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=233';
+} from '../lesson-kit.js?v=247';
 import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
 import { narrationSync } from '../narration-sync.js?v=230';
 import { mountFraction3Outro } from '../lesson-outro.js?v=239';

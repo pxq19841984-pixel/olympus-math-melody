@@ -6,7 +6,7 @@
 // - Act 3: Brief sequential visual reviews (平均分 4 apples on 2 plates -> 统一的单位 ruler + unit square grid)
 // - Act 4: Return to core comparison + 3 sequential unlinked soft future pills (小数 / 分数运算 / 比例) -> unlock "完成本课"
 
-import { audio } from './audio.js?v=230';
+import { audio } from './audio.js?v=247';
 import { GOD_VOICE_PROFILES } from './lesson-intro.js?v=230';
 import { narrationSync } from './narration-sync.js?v=230';
 
@@ -45,6 +45,7 @@ export function mountLessonOutro(container, cfg) {
   let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
   let voiceNotice = '';
   let fallbackLine = '';
+  try { window.scrollTo(0, 0); } catch {}
 
   container.innerHTML = `
     <div class="duo-shell outro-shell" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">
@@ -596,6 +597,7 @@ export function mountFraction2Outro(container, cfg) {
   let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
   let voiceNotice = '';
   let fallbackLine = '';
+  try { window.scrollTo(0, 0); } catch {}
 
   container.innerHTML = `
     <div class="duo-shell outro-shell" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">
@@ -1085,6 +1087,7 @@ export function mountFraction3Outro(container, cfg) {
   let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
   let voiceNotice = '';
   let fallbackLine = '';
+  try { window.scrollTo(0, 0); } catch {}
 
   container.innerHTML = `
     <div class="duo-shell outro-shell" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">
@@ -1493,6 +1496,7 @@ export function mountDivision1Outro(container, cfg) {
   let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
   let voiceNotice = '';
   let fallbackLine = '';
+  try { window.scrollTo(0, 0); } catch {}
 
   container.innerHTML = `
     <div class="duo-shell outro-shell" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">
@@ -1764,6 +1768,7 @@ export function mountDivision2Outro(container, cfg) {
   let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
   let voiceNotice = '';
   let fallbackLine = '';
+  try { window.scrollTo(0, 0); } catch {}
 
   container.innerHTML = `
     <div class="duo-shell outro-shell" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">

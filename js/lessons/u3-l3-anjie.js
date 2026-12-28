@@ -9,7 +9,8 @@
 // 6: ③ 做练习 2/3 — ★★☆ 哪种方法可行？（义卖 527 − 247，数字键 5 失灵，多选 A/B/C）
 // 7: ③ 做练习 3/3 — ★★★ 计算器错误侦探（赫尔墨斯宝库 597 − 324 少算 30，逆向找两种可能：567 / 354）
 
-import { audio } from '../audio.js?v=230';
+import { audio } from '../audio.js?v=247';
+import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=247';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import { keypad } from '../keypad.js?v=233';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
@@ -140,7 +141,9 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
   let animRafId = null;
   let animTimers = [];
 
+  const sharedFwState = { rafId: null, timers: [] };
   function stopCelebrationAnim() {
+    stopSharedFireworks(sharedFwState);
     if (animRafId) {
       cancelAnimationFrame(animRafId);
       animRafId = null;
@@ -150,73 +153,8 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
   }
 
   function startVictoryConfetti(canvas) {
-    if (!canvas) return;
     stopCelebrationAnim();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = window.innerWidth * dpr;
-    canvas.height = window.innerHeight * dpr;
-    canvas.style.width = `${window.innerWidth}px`;
-    canvas.style.height = `${window.innerHeight}px`;
-    const c = canvas.getContext('2d');
-    const COLORS = ['#F7C948', '#5AC8FA', '#FF6B6B', '#4CD964', '#AF52DE', '#FF9F1C', '#FFFDF5'];
-    const particles = [];
-    const spawnBurst = (originX, originY, count, spread = 1) => {
-      for (let i = 0; i < count; i += 1) {
-        const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1 * spread;
-        const speed = (5.5 + Math.random() * 8.5) * dpr;
-        particles.push({
-          x: originX * dpr,
-          y: originY * dpr,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          size: (5 + Math.random() * 5.5) * dpr,
-          color: COLORS[Math.floor(Math.random() * COLORS.length)],
-          rot: Math.random() * Math.PI * 2,
-          vRot: (Math.random() - 0.5) * 0.25,
-          life: 1,
-          decay: 0.007 + Math.random() * 0.006,
-          isCircle: Math.random() < 0.28
-        });
-      }
-    };
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    spawnBurst(w * 0.5, h * 0.42, 70, 1.35);
-    animTimers.push(setTimeout(() => spawnBurst(w * 0.22, h * 0.55, 42, 0.9), 260));
-    animTimers.push(setTimeout(() => spawnBurst(w * 0.78, h * 0.55, 42, 0.9), 480));
-
-    const tick = () => {
-      c.clearRect(0, 0, canvas.width, canvas.height);
-      for (let i = particles.length - 1; i >= 0; i -= 1) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.22 * dpr;
-        p.vx *= 0.988;
-        p.rot += p.vRot;
-        p.life -= p.decay;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        c.save();
-        c.globalAlpha = Math.max(0, Math.min(1, p.life));
-        c.translate(p.x, p.y);
-        c.rotate(p.rot);
-        c.fillStyle = p.color;
-        if (p.isCircle) {
-          c.beginPath();
-          c.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
-          c.fill();
-        } else {
-          c.fillRect(-p.size * 0.5, -p.size * 0.28, p.size, p.size * 0.56);
-        }
-        c.restore();
-      }
-      if (particles.length > 0) animRafId = requestAnimationFrame(tick);
-      else animRafId = null;
-    };
-    animRafId = requestAnimationFrame(tick);
+    startSharedFireworks(canvas, sharedFwState);
   }
 
   function closeNotesModal() {
@@ -1347,7 +1285,7 @@ export function mountUnit3Lesson3Anjie(container, ctx) {
 
     container.innerHTML = `
       <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=230');background-size:cover;background-position:center;overflow:hidden;">
-        <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
+        <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;" aria-hidden="true"></canvas>
 
         <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">
           <div style="display:flex;justify-content:center;margin:0 auto 6px;">

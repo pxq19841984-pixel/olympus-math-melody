@@ -405,70 +405,109 @@ class OlympusAudio {
     return buf;
   }
 
-  // Festive firework bloom + sparkling crackle SFX (pure Web Audio, does not touch Home BGM)
-  fireworkBurst(intensity = 1) {
+  // Duolingo-style playful upward whistle during firework vertical launch ("咻~")
+  fireworkLaunch(pitchMul = 1, intensity = 1) {
+    if (!this.enabled) return;
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const dur = 0.34;
+    const noiseBuf = this._getNoiseBuffer(ctx);
+
+    // 1. Clean upward whistle tone
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520 * pitchMul, now);
+    osc.frequency.exponentialRampToValueAtTime(1260 * pitchMul, now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.036 * intensity, now + 0.08);
+    g.gain.linearRampToValueAtTime(0.028 * intensity, now + dur * 0.72);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+
+    // 2. Soft rising airy breath sweep
+    const nSrc = ctx.createBufferSource();
+    nSrc.buffer = noiseBuf;
+    const nFilter = ctx.createBiquadFilter();
+    nFilter.type = 'bandpass';
+    nFilter.frequency.setValueAtTime(1150 * pitchMul, now);
+    nFilter.frequency.exponentialRampToValueAtTime(2600 * pitchMul, now + dur);
+    nFilter.Q.setValueAtTime(2.6, now);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.0001, now);
+    nGain.gain.linearRampToValueAtTime(0.026 * intensity, now + 0.09);
+    nGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    nSrc.connect(nFilter);
+    nFilter.connect(nGain);
+    nGain.connect(ctx.destination);
+    nSrc.start(now, Math.random() * 0.15, dur + 0.03);
+  }
+
+  // Duolingo-style crisp hollow pop + light airy shimmer on geometric firework bloom
+  fireworkBurst(intensity = 1, pitchMul = 1) {
+    if (!this.enabled) return;
     const ctx = this._ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
     const noiseBuf = this._getNoiseBuffer(ctx);
 
-    // 1. Warm muffled boom ("嘭")
-    const boomOsc = ctx.createOscillator();
-    const boomGain = ctx.createGain();
-    boomOsc.type = 'sine';
-    boomOsc.frequency.setValueAtTime(158 + Math.random() * 26, now);
-    boomOsc.frequency.exponentialRampToValueAtTime(42, now + 0.24);
-    boomGain.gain.setValueAtTime(0.0001, now);
-    boomGain.gain.linearRampToValueAtTime(0.16 * intensity, now + 0.012);
-    boomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
-    boomOsc.connect(boomGain);
-    boomGain.connect(ctx.destination);
-    boomOsc.start(now);
-    boomOsc.stop(now + 0.3);
+    // 1. Snappy hollow pop ("啪/嘭")
+    const popOsc = ctx.createOscillator();
+    const popGain = ctx.createGain();
+    popOsc.type = 'sine';
+    popOsc.frequency.setValueAtTime((245 + Math.random() * 35) * pitchMul, now);
+    popOsc.frequency.exponentialRampToValueAtTime(58, now + 0.095);
+    popGain.gain.setValueAtTime(0.0001, now);
+    popGain.gain.linearRampToValueAtTime(0.145 * intensity, now + 0.006);
+    popGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.125);
+    popOsc.connect(popGain);
+    popGain.connect(ctx.destination);
+    popOsc.start(now);
+    popOsc.stop(now + 0.14);
 
-    // 2. Airy bloom whoosh ("砰沙~")
-    const bloomSrc = ctx.createBufferSource();
-    bloomSrc.buffer = noiseBuf;
-    const bloomFilter = ctx.createBiquadFilter();
-    bloomFilter.type = 'bandpass';
-    bloomFilter.frequency.setValueAtTime(980 + Math.random() * 280, now);
-    bloomFilter.Q.setValueAtTime(0.85, now);
-    const bloomGain = ctx.createGain();
-    bloomGain.gain.setValueAtTime(0.0001, now);
-    bloomGain.gain.linearRampToValueAtTime(0.12 * intensity, now + 0.014);
-    bloomGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
-    bloomSrc.connect(bloomFilter);
-    bloomFilter.connect(bloomGain);
-    bloomGain.connect(ctx.destination);
-    bloomSrc.start(now);
-    bloomSrc.stop(now + 0.32);
+    // 2. Crisp short air puff ("噗")
+    const puffSrc = ctx.createBufferSource();
+    puffSrc.buffer = noiseBuf;
+    const puffFilter = ctx.createBiquadFilter();
+    puffFilter.type = 'bandpass';
+    puffFilter.frequency.setValueAtTime((1520 + Math.random() * 260) * pitchMul, now);
+    puffFilter.Q.setValueAtTime(1.35, now);
+    const puffGain = ctx.createGain();
+    puffGain.gain.setValueAtTime(0.0001, now);
+    puffGain.gain.linearRampToValueAtTime(0.105 * intensity, now + 0.006);
+    puffGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+    puffSrc.connect(puffFilter);
+    puffFilter.connect(puffGain);
+    puffGain.connect(ctx.destination);
+    puffSrc.start(now, Math.random() * 0.2, 0.12);
 
-    // 3. Sparkling crackle tail ("噼里啪啦")
-    const crackleCount = 7;
-    for (let i = 0; i < crackleCount; i++) {
-      const t = now + 0.1 + i * 0.055 + Math.random() * 0.04;
-      const cSrc = ctx.createBufferSource();
-      cSrc.buffer = noiseBuf;
-      const cFilter = ctx.createBiquadFilter();
-      cFilter.type = 'highpass';
-      cFilter.frequency.setValueAtTime(2600 + Math.random() * 1600, t);
-      const cGain = ctx.createGain();
-      cGain.gain.setValueAtTime(0.0001, t);
-      cGain.gain.linearRampToValueAtTime((0.045 + Math.random() * 0.03) * intensity, t + 0.004);
-      cGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
-      cSrc.connect(cFilter);
-      cFilter.connect(cGain);
-      cGain.connect(ctx.destination);
-      cSrc.start(t, Math.random() * 0.25, 0.06);
+    // 3. Delicate high-frequency shimmer tail (light crisp vector sparkle)
+    const sparkleCount = 5;
+    for (let i = 0; i < sparkleCount; i++) {
+      const t = now + 0.036 + i * 0.032 + Math.random() * 0.018;
+      const sSrc = ctx.createBufferSource();
+      sSrc.buffer = noiseBuf;
+      const sFilter = ctx.createBiquadFilter();
+      sFilter.type = 'bandpass';
+      sFilter.frequency.setValueAtTime(3000 + Math.random() * 2100, t);
+      sFilter.Q.setValueAtTime(2.2, t);
+      const sGain = ctx.createGain();
+      sGain.gain.setValueAtTime(0.0001, t);
+      sGain.gain.linearRampToValueAtTime((0.022 + Math.random() * 0.016) * intensity, t + 0.004);
+      sGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.036);
+      sSrc.connect(sFilter);
+      sFilter.connect(sGain);
+      sGain.connect(ctx.destination);
+      sSrc.start(t, Math.random() * 0.25, 0.045);
     }
   }
 
   preloadCelebration() {
-    if (this._confettiRaw || this._confettiLoading) return;
-    this._confettiLoading = fetch('./assets/audio/confetti_celebrate.m4a?v=43')
-      .then((res) => (res.ok ? res.arrayBuffer() : null))
-      .then((buf) => { if (buf) this._confettiRaw = buf; })
-      .catch(() => {});
+    // Victory celebration now uses synchronized zero-latency Web Audio geometric firework SFX.
   }
 
   stopVictoryAudio() {
@@ -480,35 +519,8 @@ class OlympusAudio {
 
   async playConfettiCelebration() {
     if (!this.enabled) return;
-    const ctx = this._ensureContext();
-    if (!ctx) return;
-
+    this._ensureContext();
     this.stopVictoryAudio();
-    try {
-      if (!this._confettiDec) {
-        if (!this._confettiRaw) {
-          const res = await fetch('./assets/audio/confetti_celebrate.m4a?v=43');
-          if (res.ok) this._confettiRaw = await res.arrayBuffer();
-        }
-        if (this._confettiRaw) {
-          this._confettiDec = await ctx.decodeAudioData(this._confettiRaw.slice(0));
-        }
-      }
-      if (this._confettiDec) {
-        this.stopVictoryAudio();
-        const src = ctx.createBufferSource();
-        src.buffer = this._confettiDec;
-        const gain = ctx.createGain();
-        gain.gain.value = 0.92;
-        src.connect(gain);
-        gain.connect(ctx.destination);
-        src.start(ctx.currentTime);
-        this._activeFwSrc = src;
-        return;
-      }
-    } catch {
-      this.victory();
-    }
   }
 }
 

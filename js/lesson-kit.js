@@ -2,75 +2,261 @@
 // Keeps topbar, phase strip, keypad blank auto-advance, collapsible hints, notes modal,
 // and unflattened 3D victory medal celebration 100% consistent across all lessons.
 
-import { audio } from './audio.js?v=230';
+import { audio } from './audio.js?v=247';
 import { keypad } from './keypad.js?v=233';
 import { renderOrnateVictoryMedalSVG } from './olympus-svgs.js?v=230';
 
-export function startVictoryConfetti(canvas, animState) {
+const GEOMETRIC_FW_COLORS = ['#3FE87F', '#59C8FF', '#F9CA4B', '#C47AFF', '#FF5AC8', '#FF8566'];
+
+export function startVictoryConfetti(canvas, animState, opts = {}) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  canvas.width = Math.floor(window.innerWidth * dpr);
-  canvas.height = Math.floor(window.innerHeight * dpr);
-  const COLORS = ['#F4D27B', '#FFE8A3', '#8CC4F5', '#7FE0B0', '#F59B82', '#FFFFFF'];
-  const particles = [];
-  const spawnBurst = (cx, cy, count, power) => {
-    for (let i = 0; i < count; i += 1) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = (2.2 + Math.random() * 6.5) * power * dpr;
-      particles.push({
-        x: cx * dpr, y: cy * dpr,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 3.2 * dpr,
-        size: (5 + Math.random() * 5.2) * dpr,
-        color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.24,
-        life: 1,
-        decay: 0.0075 + Math.random() * 0.006,
-        isCircle: Math.random() < 0.28
-      });
+  const state = animState || { rafId: null, timers: [] };
+  stopAnimState(state);
+
+  const embedded = Boolean(opts.embedded);
+  const loop = opts.loop !== undefined ? Boolean(opts.loop) : !embedded;
+  const withSound = opts.withSound !== false;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const getSize = () => {
+    const w = embedded ? (canvas.clientWidth || 320) : window.innerWidth;
+    const h = embedded ? (canvas.clientHeight || 200) : window.innerHeight;
+    return { w: Math.max(120, w), h: Math.max(100, h) };
+  };
+
+  let { w: W, h: H } = getSize();
+  const resize = () => {
+    const sz = getSize();
+    W = sz.w;
+    H = sz.h;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+
+  const fireworks = [];
+  let running = true;
+  let colorCursor = 0;
+  let pendingSpawns = 0;
+
+  const spawnFirework = ({
+    xRatio,
+    yRatio,
+    color = null,
+    scale = embedded ? 0.68 : 1,
+    playSfx = false,
+    pitchMul = 1,
+    soundGain = 0.92
+  }) => {
+    if (!running || !canvas.isConnected) return;
+    const tx = W * xRatio;
+    const ty = H * yRatio;
+    const riseDist = Math.min(H * (embedded ? 0.56 : 0.42), (embedded ? 118 : 265) * scale);
+    const startY = Math.min(H + 10, ty + riseDist);
+    const chosenColor = color || GEOMETRIC_FW_COLORS[colorCursor++ % GEOMETRIC_FW_COLORS.length];
+    const riseDur = 360 + Math.random() * 65;
+    const burstDur = 690 + Math.random() * 90;
+
+    fireworks.push({
+      tx,
+      ty,
+      startY,
+      color: chosenColor,
+      scale,
+      t0: performance.now(),
+      riseDur,
+      burstDur,
+      streakLen: (26 + Math.random() * 8) * scale,
+      popR: (14.5 + Math.random() * 2.5) * scale,
+      maxR: (46 + Math.random() * 9) * scale,
+      playSfx: withSound && playSfx,
+      pitchMul,
+      soundGain,
+      burstFired: false
+    });
+
+    if (withSound && playSfx) {
+      audio.fireworkLaunch(pitchMul, soundGain);
     }
   };
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  spawnBurst(w * 0.5, h * 0.42, 65, 1.3);
-  animState.timers.push(setTimeout(() => spawnBurst(w * 0.24, h * 0.55, 38, 0.9), 260));
-  animState.timers.push(setTimeout(() => spawnBurst(w * 0.76, h * 0.55, 38, 0.9), 480));
 
-  const tick = () => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let i = particles.length - 1; i >= 0; i -= 1) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vy += 0.22 * dpr;
-      p.vx *= 0.988;
-      p.rot += p.vRot;
-      p.life -= p.decay;
-      if (p.life <= 0) {
-        particles.splice(i, 1);
-        continue;
-      }
+  // Opening choreographed 6-firework celebratory wave (matching Duolingo Super geometric vector rhythm)
+  const openingWave = embedded
+    ? [
+        { delay: 0, xRatio: 0.16, yRatio: 0.28, color: '#3FE87F', scale: 0.66, pitchMul: 1.05 },
+        { delay: 290, xRatio: 0.84, yRatio: 0.26, color: '#59C8FF', scale: 0.70, pitchMul: 0.95 },
+        { delay: 600, xRatio: 0.50, yRatio: 0.19, color: '#F9CA4B', scale: 0.74, pitchMul: 1.12 },
+        { delay: 940, xRatio: 0.22, yRatio: 0.58, color: '#C47AFF', scale: 0.60, pitchMul: 0.98 },
+        { delay: 1260, xRatio: 0.80, yRatio: 0.55, color: '#FF5AC8', scale: 0.62, pitchMul: 1.07 },
+        { delay: 1620, xRatio: 0.35, yRatio: 0.22, color: '#FF8566', scale: 0.64, pitchMul: 1.01 }
+      ]
+    : [
+        { delay: 0, xRatio: 0.18, yRatio: 0.16, color: '#3FE87F', scale: 1.00, pitchMul: 1.04 },
+        { delay: 340, xRatio: 0.82, yRatio: 0.20, color: '#59C8FF', scale: 1.06, pitchMul: 0.94 },
+        { delay: 700, xRatio: 0.50, yRatio: 0.11, color: '#F9CA4B', scale: 1.12, pitchMul: 1.11 },
+        { delay: 1100, xRatio: 0.13, yRatio: 0.38, color: '#C47AFF', scale: 0.92, pitchMul: 0.97 },
+        { delay: 1480, xRatio: 0.87, yRatio: 0.35, color: '#FF5AC8', scale: 0.95, pitchMul: 1.06 },
+        { delay: 1920, xRatio: 0.27, yRatio: 0.14, color: '#FF8566', scale: 0.96, pitchMul: 1.00 }
+      ];
+
+  pendingSpawns = openingWave.length;
+  openingWave.forEach((w) => {
+    state.timers.push(setTimeout(() => {
+      pendingSpawns = Math.max(0, pendingSpawns - 1);
+      spawnFirework({
+        xRatio: w.xRatio,
+        yRatio: w.yRatio,
+        color: w.color,
+        scale: w.scale,
+        playSfx: true,
+        pitchMul: w.pitchMul,
+        soundGain: embedded ? 0.85 : 0.95
+      });
+    }, w.delay));
+  });
+
+  // Gentle ambient silent loop framing the victory card so the sky stays alive without noisy repetition
+  if (loop) {
+    const ambientZones = [
+      { xMin: 0.12, xMax: 0.32, yMin: 0.10, yMax: 0.24 },
+      { xMin: 0.68, xMax: 0.88, yMin: 0.10, yMax: 0.26 },
+      { xMin: 0.36, xMax: 0.64, yMin: 0.08, yMax: 0.16 },
+      { xMin: 0.09, xMax: 0.18, yMin: 0.30, yMax: 0.52 },
+      { xMin: 0.82, xMax: 0.91, yMin: 0.30, yMax: 0.52 },
+      { xMin: 0.12, xMax: 0.30, yMin: 0.78, yMax: 0.90 },
+      { xMin: 0.70, xMax: 0.88, yMin: 0.78, yMax: 0.90 }
+    ];
+    let zoneIdx = 0;
+    const scheduleAmbient = () => {
+      if (!running || !canvas.isConnected) return;
+      const z = ambientZones[zoneIdx++ % ambientZones.length];
+      spawnFirework({
+        xRatio: z.xMin + Math.random() * (z.xMax - z.xMin),
+        yRatio: z.yMin + Math.random() * (z.yMax - z.yMin),
+        scale: (embedded ? 0.58 : 0.84) + Math.random() * 0.2,
+        playSfx: false
+      });
+      state.timers.push(setTimeout(scheduleAmbient, 860 + Math.random() * 440));
+    };
+    state.timers.push(setTimeout(scheduleAmbient, 2800));
+  }
+
+  const drawFirework = (fw, now) => {
+    const elapsed = now - fw.t0;
+    if (elapsed < 0) return true;
+
+    // Phase 1: Vertical crisp rising streak
+    if (elapsed < fw.riseDur) {
+      const u = elapsed / fw.riseDur;
+      const e = 1 - Math.pow(1 - u, 2.35);
+      const headY = fw.startY + (fw.ty - fw.startY) * e;
+      const tailLen = fw.streakLen * (1 - 0.76 * u * u);
+      const alpha = Math.min(1, u * 4.5);
+
       ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      ctx.fillStyle = p.color;
-      if (p.isCircle) {
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = fw.color;
+      ctx.lineWidth = 3.0 * fw.scale;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(fw.tx, headY);
+      ctx.lineTo(fw.tx, headY + tailLen);
+      ctx.stroke();
+      ctx.restore();
+      return true;
+    }
+
+    if (!fw.burstFired) {
+      fw.burstFired = true;
+      if (fw.playSfx) {
+        audio.fireworkBurst(fw.soundGain, fw.pitchMul);
+      }
+    }
+
+    const p = (elapsed - fw.riseDur) / fw.burstDur;
+    if (p >= 1) return false;
+
+    ctx.save();
+    ctx.strokeStyle = fw.color;
+    ctx.fillStyle = fw.color;
+    ctx.lineCap = 'round';
+
+    // Phase 2: Instant flat solid circle pop + 4 tiny cardinal ticks (signature Duolingo pop frame)
+    if (p < 0.16) {
+      const k = p / 0.16;
+      const popEase = Math.sin(Math.min(1, k) * Math.PI * 0.66) / Math.sin(Math.PI * 0.66);
+      const r = fw.popR * (0.3 + 0.7 * popEase);
+
+      ctx.beginPath();
+      ctx.arc(fw.tx, fw.ty, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tickOut = r + 5.5 * fw.scale * k;
+      const tickIn = Math.max(0, r * 0.78);
+      ctx.lineWidth = 3.2 * fw.scale;
+      for (let i = 0; i < 4; i++) {
+        const ang = (i * Math.PI) / 2;
         ctx.beginPath();
-        ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        ctx.fillRect(-p.size * 0.5, -p.size * 0.28, p.size, p.size * 0.56);
+        ctx.moveTo(fw.tx + Math.cos(ang) * tickIn, fw.ty + Math.sin(ang) * tickIn);
+        ctx.lineTo(fw.tx + Math.cos(ang) * tickOut, fw.ty + Math.sin(ang) * tickOut);
+        ctx.stroke();
       }
       ctx.restore();
+      return true;
     }
-    if (particles.length > 0) animState.rafId = requestAnimationFrame(tick);
-    else animState.rafId = null;
+
+    // Phase 3 & 4: 8-ray alternating long/short rounded geometric starburst -> crisp tail contraction & dissolve
+    const q = (p - 0.16) / 0.84;
+    const outEase = 1 - Math.pow(1 - q, 3.0);
+    const inEase = q < 0.1 ? 0 : Math.pow((q - 0.1) / 0.9, 1.85);
+    const alpha = q > 0.78 ? Math.max(0, 1 - (q - 0.78) / 0.22) : 1;
+    const lw = (3.6 - 1.15 * Math.max(0, (q - 0.62) / 0.38)) * fw.scale;
+
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = Math.max(1.2, lw);
+
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * Math.PI) / 4;
+      const isCardinal = i % 2 === 0;
+      const rayMax = isCardinal ? fw.maxR : fw.maxR * 0.74;
+      const rOuter = fw.popR * 0.56 + (rayMax - fw.popR * 0.56) * outEase;
+      const rInner = Math.min(rOuter, fw.popR * 0.40 + (rayMax - fw.popR * 0.40) * inEase);
+      const cos = Math.cos(ang);
+      const sin = Math.sin(ang);
+
+      ctx.beginPath();
+      ctx.moveTo(fw.tx + cos * rInner, fw.ty + sin * rInner);
+      ctx.lineTo(fw.tx + cos * rOuter, fw.ty + sin * rOuter);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+    return true;
   };
-  animState.rafId = requestAnimationFrame(tick);
+
+  const tick = (now) => {
+    if (!running || !canvas.isConnected) {
+      running = false;
+      state.rafId = null;
+      return;
+    }
+    ctx.clearRect(0, 0, W, H);
+    for (let i = fireworks.length - 1; i >= 0; i -= 1) {
+      if (!drawFirework(fireworks[i], now)) {
+        fireworks.splice(i, 1);
+      }
+    }
+    if (fireworks.length > 0 || pendingSpawns > 0 || loop) {
+      state.rafId = requestAnimationFrame(tick);
+    } else {
+      state.rafId = null;
+    }
+  };
+
+  state.rafId = requestAnimationFrame(tick);
 }
 
 export function stopAnimState(animState) {
@@ -280,7 +466,7 @@ export function renderVictoryScreen(container, {
 }) {
   container.innerHTML = `
     <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=230');background-size:cover;background-position:center;overflow:hidden;">
-      <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;" aria-hidden="true"></canvas>
+      <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;" aria-hidden="true"></canvas>
 
       <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">
         <div style="display:flex;justify-content:center;margin:0 auto 6px;">

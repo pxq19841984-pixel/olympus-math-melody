@@ -6,7 +6,7 @@
 // - 8 步递进：例1(80÷20直答) → 例2(用1/10来数同步动画) → 例3(360÷30独立迁移) → 例4(780÷60三解法自动导览)
 //            → 理知识(420÷70边界辨析+3帧转换) → 练1(双算式逐词对比) → 练2(红绳与答框合并原位反馈) → 练3(161页补足推理+6×20精准对齐)
 
-import { audio } from '../audio.js?v=235';
+import { audio } from '../audio.js?v=247';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=235';
 import { keypad } from '../keypad.js?v=235';
@@ -15,9 +15,9 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=235';
+} from '../lesson-kit.js?v=247';
 import { narrationSync } from '../narration-sync.js?v=235';
-import { mountDivision1Outro } from '../lesson-outro.js?v=244';
+import { mountDivision1Outro } from '../lesson-outro.js?v=247';
 import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=244';
 import { renderEditorialTreeSVG } from '../editorial-art.js?v=244';
 
