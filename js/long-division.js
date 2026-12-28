@@ -27,6 +27,8 @@ export function renderLongDivision({
   dividend = [],
   placeHeaders = null,
   quotient = null,
+  quotientNote = '',
+  quotientNoteColor = '',
   rows = [],
   compact = false,
   showGuides = false
@@ -105,6 +107,7 @@ export function renderLongDivision({
           <div class="ld-div-spacer"></div>
           <div class="ld-arc-spacer"></div>
           ${quotient.map(renderCell).join('')}
+          ${quotientNote ? `<div class="ld-row-note" ${quotientNoteColor ? `style="color:${quotientNoteColor};"` : ''}>${quotientNote}</div>` : ''}
         </div>
       ` : ''}
 
@@ -135,7 +138,7 @@ export function renderLongDivision({
             <div class="ld-div-spacer"></div>
             <div class="ld-arc-spacer"></div>
             ${(r.cells || []).map(renderCell).join('')}
-            ${r.note ? `<div class="ld-row-note">${r.note}</div>` : ''}
+            ${r.note ? `<div class="ld-row-note" ${r.noteColor ? `style="color:${r.noteColor};"` : ''}>${r.note}</div>` : ''}
           </div>
         `;
       }).join('')}
