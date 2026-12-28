@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-  <title>奥林匹斯数学冒险 · 样式规范（V1.2）</title>
+  <title>奥林匹斯数学冒险 · 样式规范（V1.3）</title>
   <!-- Direct single-source production stylesheet: ZERO duplicated component CSS! -->
   <link rel="stylesheet" href="./css/theme.css?v=240"/>
   <style>
@@ -485,11 +485,11 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互体验组件库（V1.2 · v240）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.3 · v241）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
-          <a class="back-link" href="./index.html?v=240">返回课程首页 →</a>
+          <a class="back-link" href="./index.html?v=241">返回课程首页 →</a>
         </div>
       </div>
 
@@ -1236,10 +1236,27 @@
               </tr>
               <tr>
                 <td><strong>错题引导</strong></td>
-                <td>中国结 3 阶纠错、分数整体判断纠错</td>
+                <td>中国结逐框简短纠错、故事书 3 阶递进语音引导</td>
                 <td><span class="art-tag is-warn">可停音，需改对</span></td>
-                <td>立即停音，保留拆条与局部状态卡，允许孩子立刻修改重填</td>
+                <td>按需给最少针对性语音提示；已通过错题引导听过的内容，改对后不再重复播放</td>
               </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ds-table-wrap">
+          <table class="ds-table">
+            <thead>
+              <tr><th>全站语音触发场景</th><th>统一解说规则（孩子需要多少帮助，就提供多少）</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>纯动画教学</strong></td><td>自动读出问题，稍停顿再展开演示与同步高亮</td></tr>
+              <tr><td><strong>普通作答题</strong></td><td>进入时保持安静，不占空语音行</td></tr>
+              <tr><td><strong>简单题答对</strong></td><td>直接给予原位绿框 + 绿色继续反馈，不播冗余语音</td></tr>
+              <tr><td><strong>重点知识题答对</strong></td><td>简短解释数学原理，说到哪亮到哪，允许跳过</td></tr>
+              <tr><td><strong>第一次答错</strong></td><td>给予最少量、针对性语音提示（不过度干预孩子算法）</td></tr>
+              <tr><td><strong>多次答错</strong></td><td>逐步增加图示与分步引导，每步留出重新思考与作答机会</td></tr>
+              <tr><td><strong>已经听过的讲解</strong></td><td>改对后不再原封不动重复播放同一段完整解说</td></tr>
             </tbody>
           </table>
         </div>

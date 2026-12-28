@@ -18,11 +18,11 @@ import {
 } from '../lesson-kit.js?v=235';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision1Outro } from '../lesson-outro.js?v=239';
-import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=240';
+import { T01_L1_AUDIO } from '../t01-l1-audio-manifest.js?v=241';
 import { renderEditorialTreeSVG } from '../editorial-art.js?v=238';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 5;
+const SCHEMA_VER = 6;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">整十数除法（80 ÷ 20）</span>',
@@ -36,17 +36,20 @@ const STEP_KP_BANNERS = [
 ];
 
 const CUE_TEXT = {
-  ex2_compare: '八个一，每两个分一组，正好分成四组。如果把每个一换成十呢？虽然每组的数量变成了二十，但还是四组。所以，八十除以二十，可以用八除以二来算。',
+  ex2_compare_v2: '为什么八十除以二十可以变成八除以二呢？看上面，八个一，每两个分一组，一共四组。如果把每个一换成十，总数变成八十，每组变成二十，但还是四组。所以，八十除以二十可以用八除以二来算。',
+  ex4_wrong: '试试刚才学过的方法，都用十来数。七十八除以六等于多少呢？',
   ex4_m1: '先买十棵，需要六百元。剩下一百八十元，还可以买三棵。合起来就是十三棵。',
   ex4_m2: '还记得刚刚学过的方法吗？用十来数，七百八十除以六十，就变成了七十八除以六，等于十三。',
   ex4_m3: '也可以反过来想，六十乘几等于七百八十？六十乘十三正好等于七百八十，所以商也是十三。',
   kn_wrong: '被除数和除数都要用相同的计数单位来数，不能只改变其中一个数。',
   pr1_cmp: '填五，得到三百五十，比三百六十小；填六，得到四百二十，超过三百六十。所以最大只能填五。',
-  pr2_err1_tuan_v2: '琵琶结已经算对了。用一千三百四十减去五百六十，还剩七百八十厘米。每个团锦结需要六十厘米，再试着算一算。',
+  pr2_err_tuan_s1: '再算一算，七百八十除以六十等于多少？',
+  pr2_err_tuan_s2: '可以把七百八十除以六十，转化成七十八除以六来算一算。',
   pr2_err1_pipa: '琵琶结再算一算：用五百六十厘米编琵琶结，每个用八十厘米，五百六十除以八十等于几呢？',
-  pr2_err2: '还剩七百八十厘米，可以把七百八十拆开算：先算六百除以六十等于十，还剩一百八十厘米，还能编几个呢？',
-  pr2_err3: '五百六十除以八十等于七，能编七个琵琶结。剩下的七百八十厘米里，六百除以六十等于十，一百八十除以六十等于三，合起来就是十三个团锦结。',
   pr2_ok: '五百六十厘米，每八十厘米编一个琵琶结，可以编七个。用一千三百四十减去五百六十，还剩七百八十厘米。每六十厘米编一个团锦结，可以编十三个。',
+  pr3_err1: '相邻两页相差一，它们加起来是八十一，想想是哪两页？',
+  pr3_err2: '八十一减一再除以二，得到四十，下一页就是四十一。已经读完四十一页，还剩多少页呢？',
+  pr3_err3: '一百六十一减四十一，还剩一百二十页。每天读二十页，一百二十除以二十等于多少天？',
   pr3_reason_v2: '相邻两页相差一。八十一减一再除以二，得到四十。所以这两页是四十和四十一。已经读到四十一页，还剩一百二十页。每天读二十页，正好还要六天。',
   outro_full: '八里面有四个二。换成十来数，八个十每两个十分成一组，还是四组。还可以先算十份，再算剩下的几份。下一课，我们把这个过程写成竖式。'
 };
@@ -92,6 +95,7 @@ function makeInitialLocal() {
 
     // Step 3 (EX4: 780 ÷ 60, 3-tab auto-tour)
     ex4Ans: '',
+    ex4WrongShown: false,
     ex4Tab: 'split', // 'split' | 'unit' | 'mul'
     ex4M1Step: 0, // 0..3 progressive reveal inside 拆分法
     ex4M2Step: 0, // 0..2 progressive reveal inside 换单位
@@ -112,11 +116,14 @@ function makeInitialLocal() {
     pr2PipaOk: false,
     pr2TuanOk: false,
     pr2WrongCount: 0,
+    pr2TuanWrongCount: 0,
     pr2ErrCue: '',
 
     // Step 7 (PR3: 161页故事书)
     pr3Ans: '',
-    pr3Stage: 0 // 0=init, 1=formula+40, 2=41+sum, 3=progress bar, 4=6x20 aligned under 120
+    pr3WrongCount: 0,
+    pr3ErrCue: '',
+    pr3Stage: 0 // 0=init, 1=formula+40, 2=41+sum, 2.5=41+剩?页, 3=progress bar 120, 4=6x20 aligned under 120
   };
 }
 
@@ -320,8 +327,10 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
   function renderVoicePillHtml(stepIdx) {
     const show = local.narrationActive
       || Boolean(local.explained[stepIdx])
+      || (stepIdx === 3 && local.ex4WrongShown)
       || (stepIdx === 4 && local.feedback && !local.feedback.ok)
-      || (stepIdx === 6 && (local.pr2Checked || Boolean(local.pr2ErrCue)));
+      || (stepIdx === 6 && (local.pr2Checked || Boolean(local.pr2ErrCue)))
+      || (stepIdx === 7 && (local.pr3WrongCount > 0 || Boolean(local.pr3ErrCue)));
     if (!show) return '';
     const isPlaying = local.narrationMode === 'playing';
     const isBlocked = local.narrationMode === 'blocked';
@@ -350,7 +359,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       local.explained[1] = true;
       local.feedback = { ok: true };
       recordResult(1, true);
-    } else if (stepIdx === 3) {
+    } else if (stepIdx === 3 && local.feedback?.ok) {
       local.ex4M1Step = 3;
       local.ex4M2Step = 2;
       local.ex4M3Step = 2;
@@ -361,14 +370,20 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     } else if (stepIdx === 6 && local.feedback?.ok) {
       local.explained[6] = true;
     } else if (stepIdx === 7) {
-      local.pr3Stage = 4;
-      local.explained[7] = true;
+      if (local.feedback?.ok) {
+        local.pr3Stage = 4;
+        local.explained[7] = true;
+      } else if (local.pr3ErrCue === 'pr3_err2') {
+        local.pr3Stage = Math.max(local.pr3Stage, 2.5);
+      } else if (local.pr3ErrCue === 'pr3_err3') {
+        local.pr3Stage = 4;
+      }
     }
     session.persist();
     render();
   }
 
-  function runVoice(cues, { onDone } = {}) {
+  function runVoice(cues, { onDone, preDelayMs = 60 } = {}) {
     narrationSync.stop();
     stopAnimState(animState);
     local.narrationActive = true;
@@ -377,7 +392,7 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     narrationSync.run({
       cues,
       soundEnabled: Boolean(state.soundEnabled),
-      preDelayMs: 60,
+      preDelayMs,
       onCueStart: (cue) => {
         local.narrationSubtitle = cue.text || '';
         refreshVoicePillOnly();
@@ -401,6 +416,8 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
      ======================================================================== */
   function syncEx2Dom() {
     const st = local.ex2Stage;
+    const top = container.querySelector('#ex2-top-wrap');
+    if (top) top.classList.toggle('is-on', st >= 1);
     const bot = container.querySelector('#ex2-bot-wrap');
     if (bot) bot.classList.toggle('is-on', st >= 2);
     const eq2 = container.querySelector('#ex2-eq2-wrap');
@@ -433,12 +450,24 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     if (fEl) fEl.style.display = st >= 1 ? 'block' : 'none';
     const pL = container.querySelector('#pr3-pg-l');
     const pR = container.querySelector('#pr3-pg-r');
+    const pLRect = container.querySelector('#pr3-pg-box-l rect');
+    const pRRect = container.querySelector('#pr3-pg-box-r rect');
     const sumL = container.querySelector('#pr3-book-sum');
-    if (pL) pL.textContent = st >= 1 ? '40' : '?';
-    if (pR) pR.textContent = st >= 2 ? '41' : '?';
+    if (pL) {
+      pL.textContent = st >= 1 ? '40' : '?';
+      pL.setAttribute('fill', st >= 1 ? '#FAF1DD' : '#26374E');
+    }
+    if (pLRect) pLRect.setAttribute('fill', st >= 1 ? '#5996C9' : '#E5B477');
+    if (pR) {
+      pR.textContent = st >= 2 ? '41' : '?';
+      pR.setAttribute('fill', st >= 2 ? '#FAF1DD' : '#26374E');
+    }
+    if (pRRect) pRRect.setAttribute('fill', st >= 2 ? '#5996C9' : '#E5B477');
     if (sumL) sumL.textContent = st >= 2 ? '40 + 41 = 81' : '相邻两页之和 = 81';
     const barWrap = container.querySelector('#pr3-bar-wrap');
-    if (barWrap) barWrap.style.display = st >= 3 ? 'block' : 'none';
+    if (barWrap) barWrap.style.display = st >= 2.5 ? 'block' : 'none';
+    const seg120 = container.querySelector('#pr3-seg-120');
+    if (seg120) seg120.textContent = st >= 3 ? '剩 120 页' : '剩 ? 页';
     const segs = container.querySelector('#pr3-six-row');
     if (segs) segs.style.display = st >= 4 ? 'flex' : 'none';
   }
@@ -497,21 +526,23 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
 
   function playStepVoice(stepIdx, extra = '') {
     if (stepIdx === 1) {
-      local.ex2Stage = 1;
+      local.ex2Stage = 0;
       local.ex2Started = true;
-      runVoice([cueObj('ex2_compare', {
+      runVoice([cueObj('ex2_compare_v2', {
         subCues: [
-          { atSec: 0.15, fn: () => { local.ex2Stage = 1; syncEx2Dom(); flashEl('#ex2-top-row .u1v-gbox'); } },
-          { atSec: 3.03, fn: () => { flashEl('#ex2-ans-1'); } },
-          { atSec: 4.13, fn: () => { local.ex2Stage = 2; syncEx2Dom(); flashEl('#ex2-bot-row .u1v-gbox'); } },
-          { atSec: 6.45, fn: () => { flashEl('[data-pair="0"]'); } },
-          { atSec: 7.25, fn: () => { flashEl('[data-pair="1"]'); } },
-          { atSec: 8.05, fn: () => { flashEl('[data-pair="2"]'); } },
-          { atSec: 9.01, fn: () => { flashEl('[data-pair="3"]'); } },
-          { atSec: 10.49, fn: () => { local.ex2Stage = 3; syncEx2Dom(); flashEl('#ex2-ans-1, #ex2-ans-2'); } },
-          { atSec: 12.94, fn: () => { flashEl('#ex2-ans-1, #ex2-ans-2'); } }
+          { atSec: 0.15, fn: () => { flashEl('#ex2-stem'); } },
+          { atSec: 4.00, fn: () => { local.ex2Stage = 1; syncEx2Dom(); flashEl('#ex2-top-row .u1v-gbox'); } },
+          { atSec: 7.40, fn: () => { flashEl('#ex2-ans-1'); } },
+          { atSec: 8.57, fn: () => { local.ex2Stage = 2; syncEx2Dom(); flashEl('#ex2-bot-row .u1v-gbox'); } },
+          { atSec: 10.38, fn: () => { flashEl('[data-pair="0"]'); } },
+          { atSec: 11.20, fn: () => { flashEl('[data-pair="1"]'); } },
+          { atSec: 12.15, fn: () => { flashEl('[data-pair="2"]'); } },
+          { atSec: 13.67, fn: () => { flashEl('[data-pair="3"]'); } },
+          { atSec: 15.16, fn: () => { local.ex2Stage = 3; syncEx2Dom(); flashEl('#ex2-ans-1, #ex2-ans-2'); } },
+          { atSec: 17.49, fn: () => { flashEl('#ex2-ans-1, #ex2-ans-2'); } }
         ]
       })], {
+        preDelayMs: 360,
         onDone: () => {
           local.ex2Stage = 3;
           local.explained[1] = true;
@@ -524,6 +555,16 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     }
 
     if (stepIdx === 3) {
+      if (extra === 'wrong' || !local.feedback?.ok) {
+        runVoice([cueObj('ex4_wrong', {
+          subCues: [
+            { atSec: 2.35, fn: () => flashEl('#ex4-w-u10') },
+            { atSec: 3.59, fn: () => flashEl('#ex4-w-78') },
+            { atSec: 4.43, fn: () => flashEl('#ex4-w-6') }
+          ]
+        })]);
+        return;
+      }
       if (extra === 'single') {
         const t = local.ex4Tab || 'split';
         runVoice([buildEx4Cue(t)], {
@@ -596,21 +637,21 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         const cueId = extra || local.pr2ErrCue;
         if (!cueId) return;
         local.pr2ErrCue = cueId;
-        const subCues = cueId === 'pr2_err1_tuan_v2'
+        const subCues = cueId === 'pr2_err_tuan_s1'
           ? [
-              { atSec: 0.12, fn: () => flashEl('[data-blank="pr2Pipa"]') },
-              { atSec: 4.30, fn: () => flashEl('#pr2-seg-560') },
-              { atSec: 5.74, fn: () => flashEl('#pr2-seg-780') },
-              { atSec: 8.68, fn: () => flashEl('#pr2-arr-60, [data-blank="pr2Tuan"]') }
+              { atSec: 1.03, fn: () => flashEl('#pr2-seg-780') },
+              { atSec: 2.16, fn: () => flashEl('#pr2-arr-60') },
+              { atSec: 2.95, fn: () => flashEl('[data-blank="pr2Tuan"]') }
             ]
-          : cueId === 'pr2_err1_pipa'
+          : cueId === 'pr2_err_tuan_s2'
             ? [
-                { atSec: 1.69, fn: () => flashEl('#pr2-seg-560') },
-                { atSec: 3.80, fn: () => flashEl('#pr2-arr-80, [data-blank="pr2Pipa"]') }
+                { atSec: 0.58, fn: () => flashEl('#pr2-seg-780') },
+                { atSec: 1.66, fn: () => flashEl('#pr2-arr-60') },
+                { atSec: 3.02, fn: () => flashEl('#pr2-tuan-unit-hint') }
               ]
             : [
-                { atSec: 0.86, fn: () => flashEl('#pr2-seg-780') },
-                { atSec: 5.80, fn: () => flashEl('[data-blank="pr2Tuan"]') }
+                { atSec: 1.69, fn: () => flashEl('#pr2-seg-560') },
+                { atSec: 3.80, fn: () => flashEl('#pr2-arr-80, [data-blank="pr2Pipa"]') }
               ];
         runVoice([cueObj(cueId, { subCues })]);
       }
@@ -618,6 +659,49 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
     }
 
     if (stepIdx === 7) {
+      if (!local.feedback?.ok) {
+        const cueId = extra || local.pr3ErrCue || 'pr3_err1';
+        local.pr3ErrCue = cueId;
+        if (cueId === 'pr3_err1') {
+          runVoice([cueObj('pr3_err1', {
+            subCues: [
+              { atSec: 0.12, fn: () => flashEl('#pr3-pg-box-l, #pr3-pg-box-r') },
+              { atSec: 2.55, fn: () => flashEl('#pr3-book-sum') }
+            ]
+          })]);
+        } else if (cueId === 'pr3_err2') {
+          runVoice([cueObj('pr3_err2', {
+            subCues: [
+              { atSec: 0.12, fn: () => { local.pr3Stage = Math.max(local.pr3Stage, 1); syncPr3Dom(); flashEl('#pr3-calc-formula'); } },
+              { atSec: 2.35, fn: () => flashEl('#pr3-pg-box-l') },
+              { atSec: 4.05, fn: () => { local.pr3Stage = Math.max(local.pr3Stage, 2); syncPr3Dom(); flashEl('#pr3-pg-box-r'); } },
+              { atSec: 5.95, fn: () => { local.pr3Stage = Math.max(local.pr3Stage, 2.5); syncPr3Dom(); flashEl('#pr3-seg-41'); } },
+              { atSec: 7.04, fn: () => flashEl('#pr3-seg-120') }
+            ]
+          })], {
+            onDone: () => {
+              local.pr3Stage = Math.max(local.pr3Stage, 2.5);
+              session.persist();
+            }
+          });
+        } else {
+          local.pr3Stage = Math.max(local.pr3Stage, 2.5);
+          runVoice([cueObj('pr3_err3', {
+            subCues: [
+              { atSec: 2.40, fn: () => { local.pr3Stage = Math.max(local.pr3Stage, 3); syncPr3Dom(); flashEl('#pr3-seg-120'); } },
+              { atSec: 4.45, fn: () => { local.pr3Stage = 4; syncPr3Dom(); flashEl('#pr3-six-20s > div'); } },
+              { atSec: 7.05, fn: () => flashEl('[data-blank="pr3Ans"]') }
+            ]
+          })], {
+            onDone: () => {
+              local.pr3Stage = 4;
+              session.persist();
+            }
+          });
+        }
+        return;
+      }
+
       local.pr3Stage = 0;
       runVoice([cueObj('pr3_reason_v2', {
         subCues: [
@@ -757,14 +841,16 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       if (local.ex4Ans.trim() === '13') {
         recordResult(3, true);
         audio.correct();
+        local.ex4WrongShown = false;
         local.feedback = { ok: true };
         session.persist();
         playStepVoice(3);
       } else {
         audio.gentleWrong();
-        local.feedback = { ok: false, msg: '先想 10 棵花 600 元，剩下 180 元还能买几棵？' };
+        local.ex4WrongShown = true;
+        local.feedback = { ok: false, msg: '' };
         session.persist();
-        render();
+        playStepVoice(3, 'wrong');
       }
       return;
     }
@@ -809,20 +895,31 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       local.pr2PipaOk = pipaOk;
       local.pr2TuanOk = tuanOk;
       if (pipaOk && tuanOk) {
+        cleanupActive();
         recordResult(6, true);
         audio.correct();
         local.feedback = { ok: true };
         local.pr2ErrCue = '';
-        session.persist();
-        playStepVoice(6);
+        if (local.pr2WrongCount > 0) {
+          // Already guided through error states -> no repetitive full lecture!
+          local.explained[6] = true;
+          session.persist();
+          render();
+        } else {
+          session.persist();
+          playStepVoice(6);
+        }
       } else {
         audio.gentleWrong();
         local.pr2WrongCount = (local.pr2WrongCount || 0) + 1;
         local.feedback = { ok: false, msg: '' };
-        let cueId = 'pr2_err1_tuan_v2';
-        if (local.pr2WrongCount >= 3) cueId = 'pr2_err3';
-        else if (!pipaOk) cueId = 'pr2_err1_pipa';
-        else if (local.pr2WrongCount === 2) cueId = 'pr2_err2';
+        let cueId = 'pr2_err_tuan_s1';
+        if (!pipaOk) {
+          cueId = 'pr2_err1_pipa';
+        } else {
+          local.pr2TuanWrongCount = (local.pr2TuanWrongCount || 0) + 1;
+          cueId = local.pr2TuanWrongCount >= 2 ? 'pr2_err_tuan_s2' : 'pr2_err_tuan_s1';
+        }
         session.persist();
         playStepVoice(6, cueId);
       }
@@ -831,17 +928,31 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
 
     if (step === 7) {
       if (local.pr3Ans.trim() === '6') {
+        cleanupActive();
         recordResult(7, true);
         local.challengeSolved = true;
         audio.correct();
         local.feedback = { ok: true };
-        session.persist();
-        playStepVoice(7);
+        local.pr3ErrCue = '';
+        if (local.pr3WrongCount >= 2) {
+          // Already stepped through 40/41 & remaining-page error guidance -> don't repeat full lecture!
+          local.pr3Stage = 4;
+          local.explained[7] = true;
+          session.persist();
+          render();
+        } else {
+          session.persist();
+          playStepVoice(7);
+        }
       } else {
         audio.gentleWrong();
-        local.feedback = { ok: false, msg: '提示：相邻两页相差 1，先算出已经读到第几页。' };
+        local.pr3WrongCount = (local.pr3WrongCount || 0) + 1;
+        local.feedback = { ok: false, msg: '' };
+        const cueId = local.pr3WrongCount === 1
+          ? 'pr3_err1'
+          : (local.pr3WrongCount === 2 ? 'pr3_err2' : 'pr3_err3');
         session.persist();
-        render();
+        playStepVoice(7, cueId);
       }
     }
   }
@@ -891,24 +1002,26 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       `;
     }
 
-    // STEP 1 — 例题2：为什么 80÷20 可以变成 8÷2？（用1来数 / 用10来数，上下4组严格对齐 + 语音同步动画）
+    // STEP 1 — 例题2：为什么 80÷20 可以变成 8÷2？（纯演示教学：先读题目再展开图示 + 同步高亮）
     if (step === 1) {
-      const st = local.ex2Stage || (locked ? 3 : 1);
+      const st = locked ? 3 : local.ex2Stage;
       return `
-        <h2 class="duo-prompt-stem">为什么 80 ÷ 20 可以变成 8 ÷ 2 ？</h2>
+        <h2 class="duo-prompt-stem" id="ex2-stem">为什么 80 ÷ 20 可以变成 8 ÷ 2 ？</h2>
         <section class="u1v-card is-white">
           ${renderVoicePillHtml(1)}
 
-          <div class="u1v-unit-lbl">用 1 来数</div>
-          <div class="u1v-group-row" id="ex2-top-row">
-            ${[0, 1, 2, 3].map((g) => `
-              <div class="u1v-gbox" data-pair="${g}">
-                <span class="u1v-one-dot num-font">1</span><span class="u1v-one-dot num-font">1</span>
-              </div>
-            `).join('')}
-          </div>
-          <div class="u1v-eq-line num-font" style="margin-bottom:14px;">
-            8 ÷ 2 = <span id="ex2-ans-1" class="u1v-tok" style="color:#27966D;">4</span>
+          <div id="ex2-top-wrap" class="u1v-fade-step ${st >= 1 ? 'is-on' : ''}">
+            <div class="u1v-unit-lbl">用 1 来数</div>
+            <div class="u1v-group-row" id="ex2-top-row">
+              ${[0, 1, 2, 3].map((g) => `
+                <div class="u1v-gbox" data-pair="${g}">
+                  <span class="u1v-one-dot num-font">1</span><span class="u1v-one-dot num-font">1</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="u1v-eq-line num-font" style="margin-bottom:14px;">
+              8 ÷ 2 = <span id="ex2-ans-1" class="u1v-tok" style="color:#27966D;">4</span>
+            </div>
           </div>
 
           <div id="ex2-bot-wrap" class="u1v-fade-step ${st >= 2 ? 'is-on' : ''}">
@@ -983,12 +1096,21 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
       return `
         <h2 class="duo-prompt-stem">银杏树每棵 60 元，780 元可以买多少棵？</h2>
         ${!locked ? `
-          <section class="f2-answer-card" style="padding:18px 14px;">
+          <section class="u1v-card is-white" style="padding:16px 14px;">
+            ${local.ex4WrongShown ? renderVoicePillHtml(3) : ''}
             <div class="f2-int-row num-font" style="font-size:21px;font-weight:900;color:#26374E;">
               <span>780 ÷ 60 =</span>
               <button type="button" class="f2-int-box ${cls}" data-blank="ex4Ans">${local.ex4Ans || '?'}</button>
               <span style="font-size:16px;">棵</span>
             </div>
+            ${local.ex4WrongShown ? `
+              <div class="num-font" style="margin-top:12px;padding-top:10px;border-top:1px dashed #E5DAC5;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;">
+                <span id="ex4-w-u10" class="u1v-tok" style="font-size:12.5px;font-weight:900;color:#5996C9;">↓ 用 10 来数</span>
+                <div style="font-size:19px;font-weight:900;color:#26374E;">
+                  <span id="ex4-w-78" class="u1v-tok">78</span> ÷ <span id="ex4-w-6" class="u1v-tok">6</span> = <span style="color:#5996C9;">?</span>
+                </div>
+              </div>
+            ` : ''}
           </section>
         ` : `
           <section class="u1v-card is-white">
@@ -1205,6 +1327,9 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
                   <button type="button" class="f2-int-box ${clsT}" data-blank="pr2Tuan" style="min-width:48px;height:40px;font-size:18px;" ${locked ? 'disabled' : ''}>${local.pr2Tuan || '?'}</button>
                   <span>个</span>
                 </div>
+                ${!locked && local.pr2TuanWrongCount >= 2 ? `
+                  <div id="pr2-tuan-unit-hint" class="u1v-tok num-font" style="font-size:12px;font-weight:900;color:#5996C9;">78 ÷ 6 = ?</div>
+                ` : ''}
               </div>
             </div>
           `}
@@ -1249,10 +1374,10 @@ export function mountUnit1Lesson1Juanjiu(container, ctx) {
         </div>
 
         <!-- Progress bar (41 : 120) + Six 20-page blocks STRICTLY aligned under blue 剩120页 ONLY! -->
-        <div id="pr3-bar-wrap" style="display:${st >= 3 ? 'block' : 'none'};margin-top:8px;">
+        <div id="pr3-bar-wrap" style="display:${st >= 2.5 ? 'block' : 'none'};margin-top:8px;">
           <div class="u1v-ratio-bar" style="height:28px;gap:4px;">
             <div id="pr3-seg-41" class="u1v-rseg is-malt num-font" style="flex:41;font-size:11px;white-space:nowrap;">已读 41 页</div>
-            <div id="pr3-seg-120" class="u1v-rseg is-blue num-font" style="flex:120;font-size:11.5px;">剩 120 页</div>
+            <div id="pr3-seg-120" class="u1v-rseg is-blue num-font" style="flex:120;font-size:11.5px;">${st >= 3 ? '剩 120 页' : '剩 ? 页'}</div>
           </div>
           <div id="pr3-six-row" style="display:${st >= 4 ? 'flex' : 'none'};width:100%;gap:4px;margin-top:5px;">
             <div style="flex:41;"></div>
