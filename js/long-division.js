@@ -28,6 +28,7 @@ export function renderLongDivision({
   placeHeaders = null,
   quotient = null,
   quotientNote = '',
+  quotientNoteId = '',
   quotientNoteColor = '',
   rows = [],
   compact = false,
@@ -107,7 +108,7 @@ export function renderLongDivision({
           <div class="ld-div-spacer"></div>
           <div class="ld-arc-spacer"></div>
           ${quotient.map(renderCell).join('')}
-          ${quotientNote ? `<div class="ld-row-note" ${quotientNoteColor ? `style="color:${quotientNoteColor};"` : ''}>${quotientNote}</div>` : ''}
+          ${quotientNote ? `<div ${quotientNoteId ? `id="${quotientNoteId}"` : ''} class="ld-row-note u1v-tok" ${quotientNoteColor ? `style="color:${quotientNoteColor};"` : ''}>${quotientNote}</div>` : ''}
         </div>
       ` : ''}
 
@@ -138,7 +139,7 @@ export function renderLongDivision({
             <div class="ld-div-spacer"></div>
             <div class="ld-arc-spacer"></div>
             ${(r.cells || []).map(renderCell).join('')}
-            ${r.note ? `<div class="ld-row-note" ${r.noteColor ? `style="color:${r.noteColor};"` : ''}>${r.note}</div>` : ''}
+            ${r.note ? `<div ${r.noteId ? `id="${r.noteId}"` : ''} class="ld-row-note u1v-tok" ${r.noteColor ? `style="color:${r.noteColor};"` : ''}>${r.note}</div>` : ''}
           </div>
         `;
       }).join('')}
