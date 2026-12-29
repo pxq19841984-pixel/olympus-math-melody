@@ -1410,8 +1410,8 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
           ` : ''}
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button type="button" class="u1v-shop-btn ${yesCls}" id="btn-ex4-pack" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>能</button>
             <button type="button" class="u1v-shop-btn ${noCls}" id="btn-ex4-stop" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>不能</button>
-            <button type="button" class="u1v-shop-btn ${yesCls}" id="btn-ex4-pack" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>再装 1 箱</button>
           </div>
         </section>
       `;
