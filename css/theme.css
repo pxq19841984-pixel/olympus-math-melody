@@ -14370,6 +14370,115 @@ div.u1v-tok[style*="background: #"].u1v-sync-flash {
 .u1v-vdiv-pill.is-tan { background: #FBF1DF; color: #8A5828; }
 .u1v-vdiv-pill.is-green { background: #E6F5EE; color: #1B6D4E; }
 .u1v-vdiv-pill.is-red { background: #FDECE8; color: #C2452D; }
+.u1v-vdiv-pill.is-gray { background: #EAE7E0; color: #6F7782; }
+.ld-digit.u1l3-pr3-box {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 2px solid #5996C9;
+  background: #EBF4FC;
+  color: #2463A6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.ld-digit.u1l3-pr3-box.is-empty {
+  border-style: dashed;
+  border-color: #7AAAD4;
+  background: #EFF7FD;
+  color: #2463A6;
+}
+.ld-digit.u1l3-pr3-box.is-wrong {
+  border-style: solid;
+  border-color: #DC5C42;
+  background: #FEF2F0;
+  color: #C2452D;
+}
+.ld-digit.u1l3-pr3-box.is-correct {
+  border-style: solid;
+  border-color: #27966D;
+  background: #E6F5EE;
+  color: #1B6D4E;
+}
+.u1l3-pr3-status {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #2463A6;
+  letter-spacing: 0.01em;
+}
+.u1l3-pr3-status.is-done {
+  color: #1B6D4E;
+}
+.u1l3-pr3-found {
+  margin-top: 10px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: #E6F5EE;
+  border: 1.4px solid #27966D;
+  color: #1B6D4E;
+  font-size: 13.5px;
+  font-weight: 900;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.u1l3-pr3-eqs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.u1l3-pr3-eq-chip {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1.2px solid #9AD0BA;
+  color: #1B6D4E;
+  font-size: 14px;
+  font-weight: 900;
+}
+@keyframes u1l3BtnTapFlash {
+  0% {
+    border-color: #2563EB;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    transform: scale(0.97);
+  }
+  45% {
+    border-color: #5996C9;
+    background: #F4F9FE;
+    color: #2463A6;
+    transform: scale(1);
+  }
+  100% {
+    border-color: #DFCFAF;
+    background: #FFFFFF;
+    color: #26374E;
+    transform: scale(1);
+  }
+}
+.u1l3-digit-btn.is-tap-flash {
+  animation: u1l3BtnTapFlash 0.42s ease-out;
+}
+.u1l3-pr3-grid {
+  gap: 7px;
+  margin-top: 7px;
+}
+.u1l3-pr3-grid .u1l3-digit-btn {
+  height: 40px;
+  font-size: 17px;
+  border-radius: 10px;
+}
 .ld-row-pill {
   display: inline-flex;
   align-items: center;
