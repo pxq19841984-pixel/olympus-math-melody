@@ -5,7 +5,7 @@
 import { audio } from '../audio.js?v=252';
 import { createLessonSession } from '../lesson-session.js?v=240';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
-import { keypad } from '../keypad.js?v=233';
+import { keypad } from '../keypad.js?v=254';
 import {
   renderLessonShell,
   renderCollapsibleHint,

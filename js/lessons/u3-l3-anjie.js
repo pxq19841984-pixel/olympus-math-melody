@@ -12,7 +12,7 @@
 import { audio } from '../audio.js?v=252';
 import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=252';
 import { createLessonSession } from '../lesson-session.js?v=240';
-import { keypad } from '../keypad.js?v=233';
+import { keypad } from '../keypad.js?v=254';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
 
 const TOTAL_STEPS = 8;

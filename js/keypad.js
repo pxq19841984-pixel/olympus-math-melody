@@ -4,7 +4,7 @@
 // 2. Backdrop does NOT swallow taps on other math blanks or "检查": tapping directly on the numerator box
 //    or "检查" works in ONE single tap without closing & re-opening the keypad!
 
-import { audio } from './audio.js?v=230';
+import { audio } from './audio.js?v=252';
 
 const BLANK_SELECTOR =
   'button.duo-inline-blank:not(:disabled), button.duo-vdiv-blank:not(:disabled), button.f1-ex1-inline-box:not(:disabled), button.f1-frac-box:not(:disabled), button.f2-int-box:not(:disabled), button[data-blank]:not(:disabled)';
@@ -21,6 +21,8 @@ class ClassicalKeypad {
     this.value = '';
     this.replaceNext = false;
     this.maxLen = 10;
+    this.autoAdvance = false;
+    this._autoAdvanceTimer = null;
     this.allowX = false;
     this.anchorEl = null;
     this._anchorAttr = null;
@@ -84,13 +86,14 @@ class ClassicalKeypad {
       const txt = (el.textContent || '').trim();
       return el.classList.contains('is-empty') || txt === '' || txt === '?';
     };
+    const needsInput = (el) => isEmpty(el) || el.classList.contains('is-wrong');
 
     const FRAC_GROUP_SEL = '.f2-frac-inp, .f1-frac-input-col, .f1-ex1-inline-frac';
     // Priority 0: ALWAYS finish the OTHER empty blank inside the SAME fraction pair first!
     // (e.g. after filling 彩带A 分母 -> MUST jump to 彩带A 分子, never jump to 彩带B!)
     const curGroup = curEl?.closest?.(FRAC_GROUP_SEL);
     if (curGroup) {
-      const siblingEmpty = allBlanks.find((el) => !this._isCurrentAnchor(el) && el.closest(FRAC_GROUP_SEL) === curGroup && isEmpty(el));
+      const siblingEmpty = allBlanks.find((el) => !this._isCurrentAnchor(el) && el.closest(FRAC_GROUP_SEL) === curGroup && needsInput(el));
       if (siblingEmpty) return siblingEmpty;
     }
 
@@ -98,19 +101,19 @@ class ClassicalKeypad {
     const preferDenInGroup = (candidate) => {
       const grp = candidate?.closest?.(FRAC_GROUP_SEL);
       if (!grp) return candidate;
-      const grpDen = allBlanks.find((el) => el.closest(FRAC_GROUP_SEL) === grp && (el.getAttribute('aria-label') || '').trim().endsWith('分母') && isEmpty(el));
+      const grpDen = allBlanks.find((el) => el.closest(FRAC_GROUP_SEL) === grp && (el.getAttribute('aria-label') || '').trim().endsWith('分母') && needsInput(el));
       return grpDen || candidate;
     };
 
-    // Priority 1: Next empty blank AFTER current blank in DOM order
+    // Priority 1: Next empty/wrong blank AFTER current blank in step/DOM order
     for (let i = Math.max(0, curIdx + 1); i < allBlanks.length; i += 1) {
-      if (!this._isCurrentAnchor(allBlanks[i]) && isEmpty(allBlanks[i])) {
+      if (!this._isCurrentAnchor(allBlanks[i]) && needsInput(allBlanks[i])) {
         return preferDenInGroup(allBlanks[i]);
       }
     }
-    // Priority 2: Wrap around to any earlier empty blank BEFORE current blank
+    // Priority 2: Wrap around to any earlier empty/wrong blank BEFORE current blank
     for (let i = 0; i < Math.max(0, curIdx); i += 1) {
-      if (!this._isCurrentAnchor(allBlanks[i]) && isEmpty(allBlanks[i])) {
+      if (!this._isCurrentAnchor(allBlanks[i]) && needsInput(allBlanks[i])) {
         return preferDenInGroup(allBlanks[i]);
       }
     }
@@ -142,11 +145,16 @@ class ClassicalKeypad {
     }
   }
 
-  open({ value = '', maxLen = 10, allowX = false, anchorEl = null, onChange, onSubmit, onClose }) {
+  open({ value = '', maxLen = 10, allowX = false, autoAdvance = undefined, anchorEl = null, onChange, onSubmit, onClose }) {
+    if (this._autoAdvanceTimer) {
+      clearTimeout(this._autoAdvanceTimer);
+      this._autoAdvanceTimer = null;
+    }
     this.isOpen = true;
     this.value = String(value || '');
     this.replaceNext = this.value.length > 0;
     this.maxLen = maxLen;
+    this.autoAdvance = autoAdvance !== undefined ? Boolean(autoAdvance) : (maxLen === 1);
     this.allowX = allowX;
     this.anchorEl = anchorEl;
     this._anchorAttr = this._captureAnchorAttr(anchorEl);
@@ -190,6 +198,10 @@ class ClassicalKeypad {
   }
 
   close() {
+    if (this._autoAdvanceTimer) {
+      clearTimeout(this._autoAdvanceTimer);
+      this._autoAdvanceTimer = null;
+    }
     if (!this.isOpen) return;
     this.isOpen = false;
     document.body.classList.remove('keypad-is-open');
@@ -226,7 +238,12 @@ class ClassicalKeypad {
       return;
     }
 
+    if (this._autoAdvanceTimer) {
+      clearTimeout(this._autoAdvanceTimer);
+      this._autoAdvanceTimer = null;
+    }
     audio.tap();
+    const isDigit = /^[0-9]$/.test(key);
     if (key === 'backspace') {
       this.replaceNext = false;
       this.value = this.value.slice(0, -1);
@@ -249,8 +266,11 @@ class ClassicalKeypad {
           this.value += 'x';
         }
       }
-    } else if (/^[0-9]$/.test(key)) {
-      if (this.replaceNext) {
+    } else if (isDigit) {
+      if (this.maxLen === 1) {
+        this.value = key;
+        this.replaceNext = false;
+      } else if (this.replaceNext) {
         this.value = key;
         this.replaceNext = false;
       } else if (this.value.length < this.maxLen) {
@@ -266,7 +286,20 @@ class ClassicalKeypad {
     if (typeof this.onChange === 'function') {
       this.onChange(this.value);
     }
-    this._syncSubmitBtn(/^[0-9]$/.test(key));
+    this._syncSubmitBtn(isDigit);
+
+    // Site-wide V1.5 UX: for single-digit multi-box forms (e.g. vertical division blanks),
+    // automatically focus the next empty/wrong blank right after typing without pressing "下一空 →"!
+    if (this.autoAdvance && isDigit && this.value.length >= this.maxLen) {
+      this._autoAdvanceTimer = setTimeout(() => {
+        this._autoAdvanceTimer = null;
+        if (!this.isOpen) return;
+        const nextBlank = this._findNextBlank();
+        if (nextBlank) {
+          nextBlank.click();
+        }
+      }, 85);
+    }
   }
 }
 

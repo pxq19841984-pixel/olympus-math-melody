@@ -7,15 +7,15 @@
 // - 错题辅导严格从第一个错误步骤开始逐步呼吸高亮引导，绝不全红丢给孩子自己找
 
 import { audio } from '../audio.js?v=252';
-import { createLessonSession } from '../lesson-session.js?v=240';
+import { createLessonSession } from '../lesson-session.js?v=254';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=235';
-import { keypad } from '../keypad.js?v=244';
+import { keypad } from '../keypad.js?v=254';
 import {
   renderLessonShell,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=252';
+} from '../lesson-kit.js?v=254';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision2Outro } from '../lesson-outro.js?v=247';
 import { T01_L2_AUDIO } from '../t01-l2-audio-manifest.js?v=253';
@@ -28,7 +28,7 @@ import {
 } from '../editorial-art.js?v=246';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 5;
+const SCHEMA_VER = 6;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">认识竖式除法（480 ÷ 40）</span>',
@@ -136,6 +136,7 @@ function makeInitialLocal() {
 
     // Step 4 (KN: 哪一道算式的商是两位数？ + side-by-side LongDivision quotient slots)
     knPick: '',
+    knTried: false,
     knStage: 0, // 0=none, 1=399/40 1-slot, 2=401/40 2-slots, 3=done
 
     // Step 5 (PR1: 340 ÷ 20 — 11 single-digit boxes + step-by-step guided tutoring on error!)
@@ -250,14 +251,14 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       render();
     },
     onRestart: restartLesson,
-    onFinish: () => {
+    onVictory: () => {
       cleanupActive();
       keypad.close();
       local.phase = 'outro';
       session.persist();
       render();
     },
-    onExitToHome: () => {
+    onLeave: () => {
       cleanupActive();
       keypad.close();
       document.body.classList.add('olympus-dark-body');
@@ -487,7 +488,11 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         });
       } else {
         runVoice([cueObj('ex2_v3_err', {
-          subCues: [{ atSec: 0.10, fn: () => flashEl('[data-blank="ex2Rem"]') }]
+          subCues: [
+            { atSec: 1.01, fn: () => flashEl('#ex2-err-400') },
+            { atSec: 5.47, fn: () => flashEl('#ex2-err-520') },
+            { atSec: 7.14, fn: () => flashEl('#ex2-err-rem, [data-blank="ex2Rem"]') }
+          ]
         })]);
       }
       return;
@@ -556,7 +561,10 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         });
       } else {
         runVoice([cueObj('ex4_err_v3', {
-          subCues: [{ atSec: 0.10, fn: () => flashEl('#btn-ex4-stop') }]
+          subCues: [
+            { atSec: 0.10, fn: () => flashEl('#btn-ex4-stop, #ex4-bar-60, #ex4-bundles-right') },
+            { atSec: 1.85, fn: () => flashEl('#ex4-tbox') }
+          ]
         })]);
       }
       return;
@@ -585,9 +593,21 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
           }
         });
       } else {
+        // Show animated side-by-side vertical division comparison directly below the 2 options even on WRONG answer!
+        local.knStage = 0;
         runVoice([cueObj('kn_err', {
-          subCues: [{ atSec: 1.37, fn: () => flashEl('#kn-q1-f2, #kn-q2-f2') }]
-        })]);
+          subCues: [
+            { atSec: 0.25, fn: () => flashEl('#kn-c1-f1, #kn-c1-f2, #kn-c1-div') },
+            { atSec: 1.60, fn: () => { local.knStage = 1; render(); flashEl('#kn-c1-slot'); } },
+            { atSec: 3.10, fn: () => flashEl('#kn-c2-f1, #kn-c2-f2, #kn-c2-div') },
+            { atSec: 4.10, fn: () => { local.knStage = 2; render(); flashEl('#kn-c2-slot1, #kn-c2-slot2'); } }
+          ]
+        })], {
+          onDone: () => {
+            local.knStage = 2;
+            session.persist();
+          }
+        });
       }
       return;
     }
@@ -628,8 +648,12 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         const cid = extra || local.pr2ErrCue;
         if (!cid) return;
         local.pr2ErrCue = cid;
+        local.pr2Stage = cid === 'pr2_err_66' ? 3 : 2;
         runVoice([cueObj(cid, {
-          subCues: [{ atSec: 2.80, fn: () => flashEl(cid === 'pr2_err_66' ? '[data-blank="pr2Need"]' : '[data-blank="pr2Full"]') }]
+          subCues: [
+            { atSec: 0.25, fn: () => flashEl(cid === 'pr2_err_66' ? '#pr2-rem-box' : '#pr2-bar-200, .pr2-full-box') },
+            { atSec: 2.80, fn: () => flashEl(cid === 'pr2_err_66' ? '[data-blank="pr2Need"]' : '[data-blank="pr2Full"]') }
+          ]
         })]);
       }
       return;
@@ -891,6 +915,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     }
 
     if (step === 4) {
+      local.knTried = true;
       if (local.knPick === '401/40') {
         cleanupActive();
         recordResult(4, true);
@@ -1173,10 +1198,21 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         });
       }
 
+      const showErrGuide = !locked && local.ex2RemWrong;
       return `
         <h2 class="duo-prompt-stem">520 本书，每箱装 40 本，先装满 10 箱，还剩多少本？</h2>
-        <section class="u1v-card is-white" style="padding:${showVdiv ? '8px 10px 9px' : '22px 14px'};">
+        <section class="u1v-card is-white" style="padding:${(showVdiv || showErrGuide) ? '10px 10px 11px' : '22px 14px'};">
           ${renderVoicePillHtml(1)}
+
+          ${showErrGuide ? `
+            <div class="num-font" style="display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px dashed #E5DAC5;margin-bottom:10px;">
+              <div id="ex2-err-520" class="u1v-tok" style="width:100%;height:28px;border-radius:8px;background:#26374E;color:#FAF1DD;font-size:13.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">520本</div>
+              <div style="display:flex;gap:5px;width:100%;height:32px;">
+                <div id="ex2-err-400" class="u1v-tok" style="flex:40;border-radius:8px;background:#5996C9;color:#FAF1DD;font-size:12.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">10箱 × 40本 = 400本</div>
+                <div id="ex2-err-rem" class="u1v-tok" style="flex:12;min-width:74px;border-radius:8px;background:#FEF2F0;border:1.6px dashed #E66E51;color:#B43822;font-size:12.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">还剩 ? 本</div>
+              </div>
+            </div>
+          ` : ''}
 
           ${showVdiv ? `
             <div style="display:flex;flex-direction:column;align-items:center;gap:3px;padding-bottom:6px;border-bottom:1px dashed #E5DAC5;margin-bottom:7px;">
@@ -1245,7 +1281,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         <section class="u1v-card is-white" style="padding:14px 12px;">
           ${renderVoicePillHtml(2)}
 
-          ${!locked ? `
+          ${!(locked || local.pr2Checked) ? `
             <div class="b2-float-wrap" style="margin:0 0 8px;">
               <div class="b2-float-tip" style="--tip-arrow:58%;">
                 <span class="b2-float-txt">点击竖式中对应的数位</span>
@@ -1277,15 +1313,16 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       `;
     }
 
-    // STEP 3 — 学例题4：图书仓库质检（默认极简仅题目+选项；答对后逐步展开数量条 → 放大透明空箱依次装入4捆 → 封箱归位11箱 → 剩20本半箱！）
+    // STEP 3 — 学例题4：图书仓库质检（默认极简仅题目+选项；答错或答对均呈现严格同列对齐的数量条+纸箱/书捆+透明箱引导！）
     if (step === 3) {
       const a = local.explained[3] ? 9 : local.ex4Anim;
-      const showVisual = locked && a >= 1;
-      const show11 = a >= 7;
-      const showTbox = (a >= 2 && a <= 6) || a >= 8;
-      const tboxFilled = a >= 8 ? 2 : Math.max(0, Math.min(4, a - 2));
-      const rightCount = a >= 8 ? 0 : (a >= 6 ? 2 : (a >= 3 ? 6 - (a - 2) : 6));
-      const tboxLabel = a >= 8 ? '剩 20 本' : '每箱 40 本';
+      const showErrVisual = !locked && local.ex4WrongStop;
+      const showVisual = (locked && a >= 1) || showErrVisual;
+      const show11 = locked && a >= 7;
+      const showTbox = showErrVisual || (locked && ((a >= 2 && a <= 6) || a >= 8));
+      const tboxFilled = showErrVisual ? 0 : (a >= 8 ? 2 : Math.max(0, Math.min(4, a - 2)));
+      const rightCount = showErrVisual ? 6 : (a >= 8 ? 0 : (a >= 6 ? 2 : (a >= 3 ? 6 - (a - 2) : 6)));
+      const tboxLabel = (locked && a >= 8) ? '剩 20 本' : '每箱 40 本';
       const noCls = local.ex4WrongStop
         ? 'is-wrong'
         : (!locked && local.ex4Pick === 'no' ? 'is-selected' : '');
@@ -1299,45 +1336,50 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
           ${renderVoicePillHtml(3)}
 
           ${showVisual ? `
-            <div class="num-font" style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;">
+            <div class="num-font" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
               <!-- Bar 1: 460本书 -->
               <div id="ex4-bar-460" class="u1v-tok" style="width:100%;height:26px;border-radius:8px;background:#26374E;color:#FAF1DD;font-size:13.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">460本书</div>
 
-              <!-- Bar 2: 10箱 -> 11箱 | 60本 -> remainder strip -->
-              <div style="display:flex;gap:4px;width:100%;height:26px;">
-                <div id="ex4-bar-10" class="u1v-tok" style="flex:${show11 ? 44 : 40};border-radius:8px;background:#5996C9;color:#FAF1DD;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;transition:flex 0.45s ease;">${show11 ? '11箱' : '10箱'}</div>
-                <div id="ex4-bar-60" class="u1v-tok" style="flex:${show11 ? 2 : 6};min-width:${show11 ? '16px' : '44px'};border-radius:8px;background:#E5B477;color:#26374E;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;transition:flex 0.45s ease;">${show11 ? '' : '60本'}</div>
-              </div>
-
-              <!-- Row of 10 -> 11 real sealed cardboard boxes (NO "40本" labels underneath!) + remaining right book bundles -->
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:2px;min-height:40px;">
-                <div id="ex4-boxes-row" class="u1v-tok" style="display:flex;align-items:center;gap:2px;flex-wrap:nowrap;">
-                  ${Array.from({ length: show11 ? 11 : 10 }).map((_, idx) => `
-                    <span ${idx === 10 ? 'id="ex4-box11" class="u1v-tok" style="display:inline-flex;padding:2px;border-radius:6px;background:#E6F5EE;outline:1.5px solid #27966D;"' : 'style="display:inline-flex;"'}>
-                      ${renderEditorialCardboardBoxSVG({ size: 19 })}
-                    </span>
-                  `).join('')}
-                </div>
-                ${rightCount > 0 ? `
-                  <div id="ex4-bundles-right" class="u1v-tok" style="display:grid;grid-template-columns:repeat(${rightCount <= 2 ? rightCount : 3}, 1fr);gap:1px 2px;justify-items:center;flex-shrink:0;">
-                    ${Array.from({ length: rightCount }).map(() => renderEditorialBookBundleSVG({ size: 19 })).join('')}
+              <!-- Shared 2-Column Aligned Layout: Blue bar + 10/11 boxes share exact Left column; Tan bar + bundles share exact Right column! -->
+              <div style="display:flex;gap:6px;width:100%;align-items:flex-start;">
+                <!-- Left Column: Blue 10箱/11箱 bar + 10/11 sealed boxes flush edge-to-edge underneath! -->
+                <div style="flex:${show11 ? 85 : 76};min-width:0;display:flex;flex-direction:column;gap:6px;transition:flex 0.45s ease;">
+                  <div id="ex4-bar-10" class="u1v-tok" style="width:100%;height:26px;border-radius:8px;background:#5996C9;color:#FAF1DD;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;">${show11 ? '11箱' : '10箱'}</div>
+                  <div id="ex4-boxes-row" class="u1v-tok" style="width:100%;display:grid;grid-template-columns:repeat(${show11 ? 11 : 10}, minmax(0, 1fr));gap:2px;align-items:center;">
+                    ${Array.from({ length: show11 ? 11 : 10 }).map((_, idx) => `
+                      <span ${idx === 10 ? 'id="ex4-box11" class="u1v-tok" style="display:flex;align-items:center;justify-content:center;padding:1px;border-radius:5px;background:#E6F5EE;outline:1.5px solid #27966D;"' : 'style="display:flex;align-items:center;justify-content:center;"'}>
+                        ${renderEditorialCardboardBoxSVG({ size: 22 }).replace('<svg ', '<svg style="width:100%;height:auto;display:block;" ')}
+                      </span>
+                    `).join('')}
                   </div>
-                ` : ''}
+                </div>
+
+                <!-- Right Column: Tan 60本/remainder bar + remaining book bundles centered & flush underneath! -->
+                <div style="flex:${show11 ? 15 : 24};min-width:${show11 ? '40px' : '66px'};display:flex;flex-direction:column;gap:6px;align-items:center;transition:flex 0.45s ease;">
+                  <div id="ex4-bar-60" class="u1v-tok" style="width:100%;height:26px;border-radius:8px;background:#E5B477;color:#26374E;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;">${show11 ? '' : '60本'}</div>
+                  <div id="ex4-bundles-right" class="u1v-tok" style="width:100%;min-height:36px;display:grid;grid-template-columns:repeat(${rightCount <= 2 ? 2 : 3}, minmax(0, 1fr));gap:2px;align-items:center;justify-items:center;">
+                    ${Array.from({ length: rightCount }).map(() => `
+                      <span style="display:flex;align-items:center;justify-content:center;width:100%;">
+                        ${renderEditorialBookBundleSVG({ size: 20 }).replace('<svg ', '<svg style="width:100%;max-width:21px;height:auto;display:block;" ')}
+                      </span>
+                    `).join('')}
+                  </div>
+                </div>
               </div>
 
-              <!-- Enlarged centered transparent 4-slot packing box (appears on Stage 2..6, clears during Stage 7 归位, returns for Stage 8..9 half-box!) -->
+              <!-- Enlarged centered transparent 4-slot packing box -->
               ${showTbox ? `
                 <div style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px;">
-                  <div class="num-font" style="font-size:13.5px;font-weight:900;color:${a >= 8 ? '#A6331D' : '#91613F'};">${tboxLabel}</div>
+                  <div class="num-font" style="font-size:13.5px;font-weight:900;color:${(locked && a >= 8) ? '#A6331D' : '#91613F'};">${tboxLabel}</div>
                   ${renderEditorialTransparentBoxSVG({
                     id: 'ex4-tbox',
                     cls: 'u1v-tok',
                     filled: tboxFilled,
                     size: 108,
-                    highlightEmpty: a >= 9
+                    highlightEmpty: locked && a >= 9
                   })}
                 </div>
-              ` : (a === 7 ? `
+              ` : (locked && a === 7 ? `
                 <div style="height:122px;display:flex;align-items:center;justify-content:center;">
                   <span style="padding:5px 14px;border-radius:999px;background:#E6F5EE;border:1.4px solid #27966D;color:#1B6D4E;font-size:13px;font-weight:900;">✓ 已封箱归位（共 11 箱）</span>
                 </div>
@@ -1353,32 +1395,33 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       `;
     }
 
-    // STEP 4 — 理知识：哪一道算式的商是两位数？（答对后左右并排竖式商位展示！）
+    // STEP 4 — 理知识：哪一道算式的商是两位数？（选错或选对均直接在两个选项下方呈现并排竖式商位动画演示！）
     if (step === 4) {
       const checked = Boolean(local.feedback);
+      const showCompare = locked || local.knTried || (checked && !locked);
       const st = local.explained[4] ? 3 : local.knStage;
-      const cls1 = checked && !locked && local.knPick === '399/40' ? 'is-wrong' : (local.knPick === '399/40' ? 'is-selected' : '');
-      const cls2 = local.knPick === '401/40' ? 'is-selected' : '';
+      const cls1 = checked && !locked && local.knPick === '399/40' ? 'is-wrong' : (!locked && local.knPick === '399/40' ? 'is-selected' : '');
+      const cls2 = locked ? 'is-correct' : (local.knPick === '401/40' ? 'is-selected' : '');
 
       return `
         <h2 class="duo-prompt-stem">哪一道算式的商是两位数？</h2>
         ${renderVoicePillHtml(4)}
 
-        ${!locked ? `
-          <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
-            <button type="button" class="u1v-radio-opt ${cls1} num-font" style="font-size:19px;font-weight:900;" data-kn-opt="399/40">
-              <span class="u1v-radio-dot" aria-hidden="true"></span>
-              <span><span id="kn-q1-f2" class="u1v-tok" style="padding:0 1px;">39</span>9 ÷ 40</span>
-            </button>
-            <button type="button" class="u1v-radio-opt ${cls2} num-font" style="font-size:19px;font-weight:900;" data-kn-opt="401/40">
-              <span class="u1v-radio-dot" aria-hidden="true"></span>
-              <span><span id="kn-q2-f2" class="u1v-tok" style="padding:0 1px;">40</span>1 ÷ 40</span>
-            </button>
-          </div>
-        ` : `
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
-            <!-- Left card: 399 ÷ 40 (1 blue quotient slot in ones place) -->
-            <div style="background:#FFFDF8;border:1.6px solid #E5DAC5;border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
+          <button type="button" class="u1v-radio-opt ${cls1} num-font" style="font-size:18px;font-weight:900;padding:10px 14px;" data-kn-opt="399/40" ${locked ? 'disabled' : ''}>
+            <span class="u1v-radio-dot" aria-hidden="true"></span>
+            <span><span id="kn-q1-f2" class="u1v-tok" style="padding:0 1px;">39</span>9 ÷ 40</span>
+          </button>
+          <button type="button" class="u1v-radio-opt ${cls2} num-font" style="font-size:18px;font-weight:900;padding:10px 14px;" data-kn-opt="401/40" ${locked ? 'disabled' : ''}>
+            <span class="u1v-radio-dot" aria-hidden="true"></span>
+            <span><span id="kn-q2-f2" class="u1v-tok" style="padding:0 1px;">40</span>1 ÷ 40</span>
+          </button>
+        </div>
+
+        ${showCompare ? `
+          <div id="kn-compare-box" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+            <!-- Left card: 399 ÷ 40 (39 < 40 -> 1 blue quotient slot in ones place) -->
+            <div style="background:#FFFDF8;border:1.6px solid ${(!locked && local.knPick === '399/40') ? '#E66E51' : '#E5DAC5'};border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;">
               ${renderLongDivision({
                 compact: true,
                 divisor: '40',
@@ -1394,11 +1437,11 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
                   st >= 1 ? { type: 'slot', id: 'kn-c1-slot', cls: 'is-blue' } : null
                 ]
               })}
-              <span class="u1v-opt-tag is-one" style="margin:0;visibility:${st >= 1 ? 'visible' : 'hidden'};">一位数</span>
+              <span class="u1v-opt-tag is-one" style="margin:0;visibility:${st >= 1 ? 'visible' : 'hidden'};">39＜40 · 一位数</span>
             </div>
 
-            <!-- Right card: 401 ÷ 40 (2 green/mint quotient slots starting at tens place) -->
-            <div id="kn-card-2" class="u1v-tok" style="background:#EEF8F3;border:1.8px solid #27966D;border-radius:14px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <!-- Right card: 401 ÷ 40 (40 = 40 -> 2 green/mint quotient slots starting at tens place) -->
+            <div id="kn-card-2" class="u1v-tok" style="background:${locked ? '#EEF8F3' : '#FFFDF8'};border:1.8px solid ${locked ? '#27966D' : '#DFCFAF'};border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;">
               ${renderLongDivision({
                 compact: true,
                 divisor: '40',
@@ -1414,15 +1457,15 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
                   st >= 2 ? { type: 'slot', id: 'kn-c2-slot2', cls: 'is-mint' } : null
                 ]
               })}
-              <span class="u1v-opt-tag is-two" style="margin:0;visibility:${st >= 2 ? 'visible' : 'hidden'};">两位数</span>
+              <span class="u1v-opt-tag is-two" style="margin:0;visibility:${st >= 2 ? 'visible' : 'hidden'};">40＝40 · 两位数</span>
             </div>
           </div>
-          ${st >= 3 ? `
-            <div style="text-align:center;font-size:14px;font-weight:900;color:#27966D;margin-top:10px;">
+          ${locked && st >= 3 ? `
+            <div style="text-align:center;font-size:13.5px;font-weight:900;color:#27966D;margin-top:8px;">
               前两位够除，商从十位写起，就是两位数。
             </div>
           ` : ''}
-        `}
+        ` : ''}
       `;
     }
 
@@ -1523,7 +1566,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         <section class="u1v-card is-white" style="padding:14px 12px;">
           ${renderVoicePillHtml(6)}
 
-          ${!locked ? `
+          ${!(locked || local.pr2Checked) ? `
             <div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 10px;">
               <div style="display:inline-flex;align-items:center;gap:8px;background:#EBF4FC;border:1.5px solid #BBD8F2;border-radius:12px;padding:6px 14px;">
                 ${renderEditorialRobotPartSVG({ size: 34 })}
