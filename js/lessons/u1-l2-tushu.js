@@ -1303,9 +1303,9 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         <section class="u1v-card is-white" style="padding:14px 12px;">
           ${renderVoicePillHtml(2)}
 
-          ${!(locked || local.pr2Checked) ? `
-            <div class="b2-float-wrap" style="margin:0 0 8px;">
-              <div class="b2-float-tip" style="--tip-arrow:58%;">
+          ${!locked ? `
+            <div class="b2-float-wrap" style="margin:0 0 8px;padding-left:88px;">
+              <div class="b2-float-tip" style="--tip-arrow:50%;">
                 <span class="b2-float-txt">点击竖式中对应的数位</span>
               </div>
             </div>
