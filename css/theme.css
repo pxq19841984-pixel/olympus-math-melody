@@ -13526,7 +13526,9 @@ body.keypad-is-open .duo-main {
   background: #E6F5EE;
   color: #1B6D4E;
 }
-.u1v-choice-btn.is-wrong {
+.u1v-choice-btn.is-wrong,
+.u1v-choice-btn.is-wrong:disabled {
+  opacity: 1;
   border-color: #E66E51;
   background: #FEF2F0;
   color: #B43822;
@@ -13736,10 +13738,23 @@ body.keypad-is-open .duo-main {
 .u1v-radio-opt.is-correct .u1v-radio-dot {
   border-color: #27966D;
   background: #27966D;
+  color: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1;
 }
 .u1v-radio-opt.is-wrong {
   background: #FDEEEA;
   border-color: #E46B4D;
+  color: #A6331D;
+}
+.u1v-radio-opt.is-wrong .u1v-radio-dot {
+  border-color: #E46B4D;
+  background: #E46B4D;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
 }
 .f3-part-grp-tag.is-new {
   color: #1F7A57;

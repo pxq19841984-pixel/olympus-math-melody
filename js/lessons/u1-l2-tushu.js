@@ -1358,7 +1358,10 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       const tboxFilled = a >= 8 ? 2 : Math.max(0, Math.min(4, a - 2));
       const rightCount = a >= 8 ? 0 : (a >= 6 ? 2 : (a >= 3 ? 6 - (a - 2) : 6));
       const tboxLabel = (locked && a >= 8) ? '剩 20 本' : '每箱 40 本';
-      const noCls = !locked && local.ex4Pick === 'no' ? 'is-selected' : '';
+      const pickedNoWrong = locked && local.ex4Pick === 'no';
+      const noCls = pickedNoWrong
+        ? 'is-wrong'
+        : (!locked && local.ex4Pick === 'no' ? 'is-selected' : '');
       const yesCls = locked
         ? 'is-correct'
         : (local.ex4Pick === 'yes' ? 'is-selected' : '');
@@ -1421,18 +1424,19 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
           ` : ''}
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <button type="button" class="u1v-choice-btn ${yesCls}" id="btn-ex4-pack" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>能</button>
-            <button type="button" class="u1v-choice-btn ${noCls}" id="btn-ex4-stop" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>不能</button>
+            <button type="button" class="u1v-choice-btn ${yesCls}" id="btn-ex4-pack" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>${locked ? '✓ 能' : '能'}</button>
+            <button type="button" class="u1v-choice-btn ${noCls}" id="btn-ex4-stop" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>${pickedNoWrong ? '✗ 不能' : '不能'}</button>
           </div>
         </section>
       `;
     }
 
-    // STEP 4 — 理知识：哪一道算式的商是两位数？（提交后无论对错直接呈现并排竖式商位动画与完整正确解说，无需重复操作）
+    // STEP 4 — 理知识：哪一道算式的商是两位数？（提交后保留用户误选标红✗，正确答案标绿✓，下方左侧竖式卡保持中性边框）
     if (step === 4) {
       const showCompare = locked || local.knTried;
       const st = local.explained[4] ? 3 : local.knStage;
-      const cls1 = !locked && local.knPick === '399/40' ? 'is-selected' : '';
+      const picked1Wrong = locked && local.knPick === '399/40';
+      const cls1 = picked1Wrong ? 'is-wrong' : (!locked && local.knPick === '399/40' ? 'is-selected' : '');
       const cls2 = locked ? 'is-correct' : (local.knPick === '401/40' ? 'is-selected' : '');
 
       return `
@@ -1441,11 +1445,11 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
 
         <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;">
           <button type="button" class="u1v-radio-opt ${cls1} num-font" style="font-size:18px;font-weight:900;padding:10px 14px;" data-kn-opt="399/40" ${locked ? 'disabled' : ''}>
-            <span class="u1v-radio-dot" aria-hidden="true"></span>
+            <span class="u1v-radio-dot" aria-hidden="true">${picked1Wrong ? '✕' : ''}</span>
             <span><span id="kn-q1-f2" class="u1v-tok" style="padding:0 1px;">39</span>9 ÷ 40</span>
           </button>
           <button type="button" class="u1v-radio-opt ${cls2} num-font" style="font-size:18px;font-weight:900;padding:10px 14px;" data-kn-opt="401/40" ${locked ? 'disabled' : ''}>
-            <span class="u1v-radio-dot" aria-hidden="true"></span>
+            <span class="u1v-radio-dot" aria-hidden="true">${locked ? '✓' : ''}</span>
             <span><span id="kn-q2-f2" class="u1v-tok" style="padding:0 1px;">40</span>1 ÷ 40</span>
           </button>
         </div>
