@@ -69,7 +69,7 @@ import {
 // Lazy on-demand lesson module loaders — Home boot loads ZERO lesson JS files until a lesson is opened!
 const PLAYABLE_LESSONS = {
   't01-l1': () => import('./lessons/u1-l1-juanjiu.js?v=252').then((m) => m.mountUnit1Lesson1Juanjiu),
-  't01-l2': () => import('./lessons/u1-l2-tushu.js?v=260').then((m) => m.mountUnit1Lesson2Tushu),
+  't01-l2': () => import('./lessons/u1-l2-tushu.js?v=261').then((m) => m.mountUnit1Lesson2Tushu),
   't01-l3': () => import('./lessons/u1-l3-dushu.js?v=252').then((m) => m.mountUnit1Lesson3Dushu),
   't01-l4': () => import('./lessons/u1-l4-yanxue.js?v=252').then((m) => m.mountUnit1Lesson4Yanxue),
   't01-l5': () => import('./lessons/u1-l5-guilv.js?v=252').then((m) => m.mountUnit1Lesson5Guilv),
@@ -693,7 +693,9 @@ async function openFullScreenLesson(lessonId, opts = {}) {
           if (state.soundEnabled) audio.tap();
         },
         onComplete: ({ templeId, lessonId: lid, challengeSolved }) => {
-          const prog = state.templeProgress[templeId];
+          const resolvedTempleId = templeId || String(lid || '').split('-')[0];
+          const prog = state.templeProgress[resolvedTempleId];
+          if (!prog) return;
           if (!state.challengeAwards) state.challengeAwards = {};
           if (!prog.completedLessons.includes(lid)) {
             prog.completedLessons.push(lid);
@@ -704,7 +706,7 @@ async function openFullScreenLesson(lessonId, opts = {}) {
             state.challengeAwards[lid] = true;
           }
           prog.stars = prog.completedLessons.length * 3;
-          const tIdx = TEMPLES.findIndex((t) => t.id === templeId);
+          const tIdx = TEMPLES.findIndex((t) => t.id === resolvedTempleId);
           const templeObj = tIdx >= 0 ? TEMPLES[tIdx] : null;
           if (templeObj && prog.completedLessons.length >= templeObj.lessons.length) {
             prog.status = 'lit';
@@ -715,7 +717,7 @@ async function openFullScreenLesson(lessonId, opts = {}) {
           } else if (prog.status !== 'lit') {
             prog.status = 'studying';
           }
-          state.lastStudy = { templeId, lessonId: lid, completed: true, at: Date.now() };
+          state.lastStudy = { templeId: resolvedTempleId, lessonId: lid, completed: true, at: Date.now() };
           saveState(state);
         }
       });

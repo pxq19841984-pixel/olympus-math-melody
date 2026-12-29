@@ -248,15 +248,19 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
 
   function finishLesson() {
     cleanupActive();
+    keypad.close();
+    local.phase = 'victory';
+    local.step = TOTAL_STEPS;
     clearLessonDraft('t01-l2');
     clearActiveLessonId();
-    local.phase = 'victory';
     onComplete({
+      templeId: 't01',
       lessonId: 't01-l2',
-      stars: 3,
-      energy: local.challengeSolved ? 30 : 20,
-      silent: true
+      coreCorrect: Math.min(4, Math.ceil((local.correctCount / TOTAL_STEPS) * 4)),
+      coreTotal: 4,
+      challengeSolved: local.challengeSolved
     });
+    window.scrollTo({ top: 0, behavior: 'instant' });
     render();
   }
 
@@ -1704,6 +1708,25 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     const smallTightBoxSvg = renderEditorialCardboardBoxSVG({ size: 12 })
       .replace('viewBox="0 0 110 92"', 'viewBox="12 18 86 64"')
       .replace('<svg ', '<svg style="width:13px;height:auto;display:block;" ');
+    const renderGreenDashedBrace = (withArrow = false) => `
+      <div class="pr3-green-brace" style="width:100%;display:flex;align-items:flex-start;height:7px;margin-top:4px;">
+        <svg width="7" height="7" viewBox="0 0 7 7" style="display:block;flex-shrink:0;overflow:visible;" aria-hidden="true">
+          <path d="M 0.6 0.4 C 0.6 4.5, 2.4 6.4, 7 6.4" fill="none" stroke="#2D9B6E" stroke-width="1.2" stroke-dasharray="2.3 1.5" stroke-linecap="round"/>
+        </svg>
+        <svg width="100%" height="7" style="display:block;flex:1;min-width:0;overflow:visible;" aria-hidden="true">
+          <line x1="0" y1="6.4" x2="100%" y2="6.4" stroke="#2D9B6E" stroke-width="1.2" stroke-dasharray="2.2 1.8"/>
+        </svg>
+        <svg width="7" height="7" viewBox="0 0 7 7" style="display:block;flex-shrink:0;overflow:visible;" aria-hidden="true">
+          <path d="M 6.4 0.4 C 6.4 4.5, 4.6 6.4, 0 6.4" fill="none" stroke="#2D9B6E" stroke-width="1.2" stroke-dasharray="2.3 1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      ${withArrow ? `
+        <svg width="10" height="19" viewBox="0 0 10 19" style="display:block;margin-top:-0.5px;margin-bottom:5px;" aria-hidden="true">
+          <line x1="5" y1="0.6" x2="5" y2="13.8" stroke="#2D9B6E" stroke-width="1.2" stroke-dasharray="2.2 1.8" stroke-linecap="round"/>
+          <polygon points="2.2,13.2 7.8,13.2 5,18.4" fill="#2D9B6E"/>
+        </svg>
+      ` : ''}
+    `;
 
     return `
       <h2 class="duo-prompt-stem">社区图书室要运走 850 本书，先装满 12 个大箱，每箱 60 本。剩下的书用小箱装，每个小箱最多装 30 本，至少需要几个小箱？</h2>
@@ -1746,12 +1769,8 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
                   `).join('')}
                 </div>
 
-                <!-- Flush green dashed rounded brace + center downward arrow -->
-                <div style="width:100%;height:6px;margin-top:3px;border-left:1.3px dashed #35A075;border-right:1.3px dashed #35A075;border-bottom:1.3px dashed #35A075;border-radius:0 0 5px 5px;"></div>
-                <div style="display:flex;flex-direction:column;align-items:center;line-height:1;margin-bottom:4px;">
-                  <div style="width:0;height:6px;border-left:1.3px dashed #35A075;"></div>
-                  <div style="width:0;height:0;border-left:3.2px solid transparent;border-right:3.2px solid transparent;border-top:4.5px solid #35A075;"></div>
-                </div>
+                <!-- Flush full-width green dashed rounded brace + longer center downward arrow -->
+                ${renderGreenDashedBrace(true)}
 
                 <div id="pr3-val-720" class="u1v-tok" style="display:flex;align-items:center;justify-content:center;">
                   ${locked || local.pr3BigSolved ? `
@@ -1778,7 +1797,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
                       ${smallTightBoxSvg}
                       <span style="font-size:8px;font-weight:800;color:#8D816F;line-height:1.1;margin-top:2px;white-space:nowrap;transform:scale(0.88);transform-origin:top center;">30本</span>
                     </div>
-                    <div style="width:100%;height:6px;margin-top:3px;border-left:1.3px dashed #35A075;border-right:1.3px dashed #35A075;border-bottom:1.3px dashed #35A075;border-radius:0 0 5px 5px;"></div>
+                    ${renderGreenDashedBrace(false)}
                   </div>
                 ` : ''}
               </div>
@@ -1859,6 +1878,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         earnedStars: 3,
         earnedEnergy: local.challengeSolved ? 30 : 20,
         animState,
+        fireworkPreset: 'compact-lively',
         onHome: () => { cleanupActive(); document.body.classList.add('olympus-dark-body'); onBack(); },
         onRestart: restartLesson,
         onNotes: openNotes
