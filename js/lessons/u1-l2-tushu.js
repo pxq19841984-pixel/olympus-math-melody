@@ -25,7 +25,7 @@ import {
   renderEditorialCardboardBoxSVG,
   renderEditorialTransparentBoxSVG,
   renderEditorialRobotPartSVG
-} from '../editorial-art.js?v=246';
+} from '../editorial-art.js?v=257';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 6;

@@ -1203,16 +1203,15 @@ export function renderEditorialTransparentBoxSVG({ filled = 0, size = 104, highl
     return rows;
   };
   const slots = [
-    { x: 14, y: 18 }, { x: 64, y: 18 },
-    { x: 14, y: 60 }, { x: 64, y: 60 }
+    { x: 14, y: 12 }, { x: 64, y: 12 },
+    { x: 14, y: 54 }, { x: 64, y: 54 }
   ];
   const emptyStroke = highlightEmpty ? '#E46B4D' : '#C7A97C';
   const emptyFill = highlightEmpty ? 'rgba(228,107,77,0.08)' : 'rgba(250,241,221,0.45)';
   return `
-    <svg viewBox="0 0 116 108" width="${Math.round(size * 1.07)}" height="${size}" ${id ? `id="${id}"` : ''} class="${cls}" style="display:block;flex-shrink:0;" role="img" aria-label="透明装书纸箱（可装4捆共40本）">
-      <!-- Subtle translucent kraft frame with top rim -->
-      <path d="M 14 10 L 102 10 L 110 16 L 6 16 Z" fill="#E5B477" opacity="0.45"/>
-      <rect x="6" y="16" width="104" height="86" rx="9" fill="rgba(229,180,119,0.16)" stroke="#B78A52" stroke-width="2.2"/>
+    <svg viewBox="0 0 116 100" width="${Math.round(size * 1.16)}" height="${size}" ${id ? `id="${id}"` : ''} class="${cls}" style="display:block;flex-shrink:0;" role="img" aria-label="透明装书纸箱（可装4捆共40本）">
+      <!-- Clean flat rounded transparent box container -->
+      <rect x="6" y="6" width="104" height="88" rx="10" fill="rgba(250,241,221,0.35)" stroke="#B78A52" stroke-width="2.2"/>
       ${slots.map((s, idx) => idx < count
         ? `
           <rect x="${s.x}" y="${s.y}" width="38" height="36" rx="5" fill="rgba(250,241,221,0.55)" stroke="#D9C39F" stroke-width="1"/>
