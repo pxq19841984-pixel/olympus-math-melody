@@ -131,11 +131,10 @@ function makeInitialLocal() {
     ex3Pick: '', // 'tens' | 'ones'
     ex3Stage: 0, // 0=init, 1=q5, 2=300, 3=line+10
 
-    // Step 3 (EX4: 460 ÷ 40 — "现在可以停止装箱了吗？" 可以/不可以 ✅ -> 短暂红绿反馈后收起原选项，专注播放装箱动画！)
+    // Step 3 (EX4: 460 ÷ 40 — "现在可以停止装箱了吗？" 可以/不可以 ✅，保留选项红绿反馈并同步播放装箱动画！)
     ex4Pick: '', // 'stop' | 'cont'
     ex4Packed: false,
     ex4WrongStop: false,
-    ex4FeedbackHold: false,
     ex4Anim: 0,
 
     // Step 4 (KN: 哪一道算式的商是两位数？ + side-by-side LongDivision quotient slots)
@@ -435,7 +434,6 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       local.ex3Stage = 3;
       local.explained[2] = true;
     } else if (stepIdx === 3 && local.feedback?.ok) {
-      local.ex4FeedbackHold = false;
       local.ex4Anim = 9;
       local.explained[3] = true;
     } else if (stepIdx === 4 && local.feedback?.ok) {
@@ -585,9 +583,8 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       return;
     }
 
-    // Step 3: EX4 460 ÷ 40 — 原选项完成短暂红绿反馈后收起，专注演示 60本→装入40本封第11箱→剩20本！
+    // Step 3: EX4 460 ÷ 40 — 保留「可以 / 不可以」选项红绿反馈，同步演示 60本→装入40本封第11箱→剩20本！
     if (stepIdx === 3) {
-      local.ex4FeedbackHold = false;
       local.ex4Anim = 2;
       runVoice([cueObj('ex4_ok_v4', {
         subCues: [
@@ -604,7 +601,6 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       })], {
         onDone: () => {
           local.ex4Anim = 9;
-          local.ex4FeedbackHold = false;
           local.explained[3] = true;
           session.persist();
         }
@@ -941,19 +937,9 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       }
       local.ex4WrongStop = false;
       local.ex4Packed = true;
-      local.ex4FeedbackHold = true;
-      local.ex4Anim = 0;
       local.feedback = { ok: true };
-      local.narrationActive = true;
-      local.narrationMode = state.soundEnabled ? 'playing' : 'silent';
       session.persist();
-      render();
-      // Brief 0.65s red/green feedback on original options -> collapse original options & play packing animation!
-      const tId = setTimeout(() => {
-        if (local.step !== 3 || !local.feedback?.ok) return;
-        playStepVoice(3);
-      }, 650);
-      animState.timers.push(tId);
+      playStepVoice(3);
       return;
     }
 
@@ -1371,11 +1357,10 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       `;
     }
 
-    // STEP 3 — 学例题4：图书仓库质检（"现在可以停止装箱了吗？" 提交后原选项展示短暂红绿反馈 -> 随即收起原选项，专注演示装满11箱剩20本，彻底消除语义冲突！）
+    // STEP 3 — 学例题4：图书仓库质检（"现在可以停止装箱了吗？" 保留选项红绿反馈，同步演示装满11箱剩20本！）
     if (step === 3) {
       const a = local.explained[3] ? 9 : local.ex4Anim;
-      const showOptions = !locked || Boolean(local.ex4FeedbackHold);
-      const showVisual = locked && !local.ex4FeedbackHold && a >= 1;
+      const showVisual = locked && a >= 1;
       const show11 = locked && a >= 7;
       const showTbox = showVisual && ((a >= 2 && a <= 6) || a >= 8);
       const tboxFilled = a >= 8 ? 2 : Math.max(0, Math.min(4, a - 2));
@@ -1395,7 +1380,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
           ${renderVoicePillHtml(3)}
 
           ${showVisual ? `
-            <div class="num-font" style="display:flex;flex-direction:column;gap:6px;margin-bottom:4px;">
+            <div class="num-font" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px;">
               <!-- Bar 1: 460本书 -->
               <div id="ex4-bar-460" class="u1v-tok" style="width:100%;height:26px;border-radius:8px;background:#26374E;color:#FAF1DD;font-size:13.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">460本书</div>
 
@@ -1446,12 +1431,10 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
             </div>
           ` : ''}
 
-          ${showOptions ? `
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <button type="button" class="u1v-choice-btn ${stopCls}" id="btn-ex4-stop" style="min-height:46px;font-size:15px;" ${locked ? 'disabled' : ''}>${pickedStopWrong ? '✗ 可以' : '可以'}</button>
-              <button type="button" class="u1v-choice-btn ${contCls}" id="btn-ex4-pack" style="min-height:46px;font-size:15px;" ${locked ? 'disabled' : ''}>${locked ? '✓ 不可以' : '不可以'}</button>
-            </div>
-          ` : ''}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <button type="button" class="u1v-choice-btn ${stopCls}" id="btn-ex4-stop" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>${pickedStopWrong ? '✗ 可以' : '可以'}</button>
+            <button type="button" class="u1v-choice-btn ${contCls}" id="btn-ex4-pack" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>${locked ? '✓ 不可以' : '不可以'}</button>
+          </div>
         </section>
       `;
     }
