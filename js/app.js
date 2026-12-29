@@ -70,7 +70,7 @@ import {
 const PLAYABLE_LESSONS = {
   't01-l1': () => import('./lessons/u1-l1-juanjiu.js?v=265').then((m) => m.mountUnit1Lesson1Juanjiu),
   't01-l2': () => import('./lessons/u1-l2-tushu.js?v=269').then((m) => m.mountUnit1Lesson2Tushu),
-  't01-l3': () => import('./lessons/u1-l3-dushu.js?v=270').then((m) => m.mountUnit1Lesson3Dushu),
+  't01-l3': () => import('./lessons/u1-l3-dushu.js?v=271').then((m) => m.mountUnit1Lesson3Dushu),
   't01-l4': () => import('./lessons/u1-l4-yanxue.js?v=265').then((m) => m.mountUnit1Lesson4Yanxue),
   't01-l5': () => import('./lessons/u1-l5-guilv.js?v=265').then((m) => m.mountUnit1Lesson5Guilv),
   't01-l6': () => import('./lessons/u1-l6-fuxi.js?v=265').then((m) => m.mountUnit1Lesson6Fuxi),

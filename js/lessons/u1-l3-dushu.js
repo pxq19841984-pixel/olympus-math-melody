@@ -21,7 +21,7 @@ import {
 } from '../lesson-kit.js?v=265';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision3Outro } from '../lesson-outro.js?v=266';
-import { T01_L3_AUDIO } from '../t01-l3-audio-manifest.js?v=270';
+import { T01_L3_AUDIO } from '../t01-l3-audio-manifest.js?v=271';
 import { renderLongDivision } from '../long-division.js?v=266';
 
 const TOTAL_STEPS = 8;
@@ -41,23 +41,23 @@ const STEP_KP_BANNERS = [
 const CUE_TEXT = {
   ex1_ok: '妙想有一本一百七十六页的书，每天读二十二页，几天能读完？二十二接近二十，先把二十二看成二十，一百七十六里面最多有八个二十，先试商八。再用原来的除数二十二乘八，等于一百七十六，正好除尽，八天可以读完。',
   ex2_intro: '把二十七看成三十，先试商八。八乘二十七等于二百一十六，还剩二十七页。剩下的二十七页还能再读一天，商应该改成几呢？',
-  ex2_err: '剩下的二十七页正好还能再读一天，说明原来的商八偏小了，应该把商调大成几呢？',
-  ex2_err_smaller: '把商调小以后，算出来的余数比除数二十七更大了。刚才商八就已经偏小，应该把商调大成几呢？',
-  ex2_ok: '把商调大成九。九乘二十七等于二百四十三，相减得零，正好九天读完。',
+  ex2_err: '剩下的二十七页正好还能再读一天，说明原来的商八偏小了，应该调大成几呢？',
+  ex2_err_smaller: '如果调小了，算出来的余数比除数二十七更大了。刚才商八就已经偏小，应该调大成几呢？',
+  ex2_ok: '商要调大成九。九乘二十七等于二百四十三，相减得零，正好九天读完。',
   ex3_intro: '把二十二看成二十，先试商七。七乘二十二等于一百五十四，比一百五十三还大，商应该改成几呢？',
-  ex3_err: '二十二乘七等于一百五十四，已经超过一百五十三了，说明商七太大了，应该把商调小成几呢？',
-  ex3_err_small: '这样算出来的余数比除数二十二还大，说明商调得太小了。试商七只偏大了一点点，应该调成几呢？',
-  ex3_err_bigger: '把商调得更大，乘积超过一百五十三更多了。刚才商七就已经太大了，应该把商调小成几呢？',
-  ex3_ok: '把商调小成六。六乘二十二等于一百三十二，一百五十三减一百三十二，余数是二十一。',
+  ex3_err: '二十二乘七等于一百五十四，已经超过一百五十三了，说明商七太大了，应该调小成几呢？',
+  ex3_err_small: '这样算出来的余数比除数二十二还大，说明调得太小了。试商七只偏大了一点点，应该调成几呢？',
+  ex3_err_bigger: '如果调得更大，乘积超过一百五十三更多了。刚才商七就已经太大了，应该调小成几呢？',
+  ex3_ok: '商要调小成六。六乘二十二等于一百三十二，一百五十三减一百三十二，余数是二十一。',
   ex4_ok: '试商时可以把六十九看成七十，验算时必须用原除数六十九。六十九乘八等于五百五十二，再加上余数十，正好等于五百六十二。而且余数十比除数六十九小，说明计算正确。',
   kn_err: '看一看余数五十二和除数五十八，五十二比五十八小，还能再分出一组吗？',
   kn_ok: '五十二比五十八小，不能再分一组，所以商六是合适的，不需要调整。',
   pr1_err_big: '三十三乘六等于一百九十八，比一百九十五大，商六偏大了，再想一想应该改成几？',
-  pr1_err_big_toosmall: '这样算出来的余数比除数三十三还大，说明商调得太小了。刚才商六偏大一点点，应该改成几呢？',
-  pr1_err_big_more: '把商调得更大，乘积超过一百九十五更多了。刚才商六就已经偏大，应该把商调小成几呢？',
-  pr1_err_small: '余数五十六比除数四十七还大，说明商七偏小了，应该把商调大成几？',
+  pr1_err_big_toosmall: '这样算出来的余数比三十三还大，说明调得太小了。刚才商六偏大一点点，应该改成几呢？',
+  pr1_err_big_more: '如果调得更大，乘积超过一百九十五更多了。刚才商六就已经偏大，应该调小成几呢？',
+  pr1_err_small: '余数五十六比除数四十七还大，说明商七偏小了，应该调大成几呢？',
   pr1_err_small_toobig: '九乘四十七等于四百二十三，超过三百八十五了，说明商九太大了。再想一想，应该改成几呢？',
-  pr1_err_small_less: '把商调小以后，余数比除数四十七更大了。刚才商七就已经偏小，应该把商调大成几呢？',
+  pr1_err_small_less: '如果调小了，余数比四十七更大了。刚才商七就已经偏小，应该调大成几呢？',
   pr2_err_q_small: '三十七接近四十，先试商七，三十七乘七等于二百五十九，还剩五十一，比三十七大，所以商要调大成几呢？',
   pr2_err_q_big: '三十七乘九等于三百三十三，超过三百一十了，商九太大了，应该调小成几呢？',
   pr2_err_prod: '商八已经对了，再仔细算一算，八乘三十七等于多少？',
@@ -507,9 +507,9 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         runVoice([cueObj('ex2_ok', {
           subCues: [
             { atSec: 0.10, fn: () => flashEl('#ex2-q9') },
-            { atSec: 2.02, fn: () => flashEl('#ex2-q9, #ex2-div') },
-            { atSec: 3.36, fn: () => { local.ex2OkStage = 2; render(); flashEl('#ex2-p2, #ex2-p4, #ex2-p3'); } },
-            { atSec: 4.88, fn: () => { local.ex2OkStage = 3; render(); flashEl('#ex2-rem0'); } }
+            { atSec: 2.03, fn: () => flashEl('#ex2-q9, #ex2-div') },
+            { atSec: 3.37, fn: () => { local.ex2OkStage = 2; render(); flashEl('#ex2-p2, #ex2-p4, #ex2-p3'); } },
+            { atSec: 4.90, fn: () => { local.ex2OkStage = 3; render(); flashEl('#ex2-rem0'); } }
           ]
         })], {
           onDone: () => {
@@ -562,9 +562,9 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         runVoice([cueObj('ex3_ok', {
           subCues: [
             { atSec: 0.10, fn: () => flashEl('#ex3-q6') },
-            { atSec: 1.98, fn: () => flashEl('#ex3-q6, #ex3-div') },
-            { atSec: 3.39, fn: () => { local.ex3OkStage = 2; render(); flashEl('#ex3-p1, #ex3-p3, #ex3-p2'); } },
-            { atSec: 6.71, fn: () => { local.ex3OkStage = 3; render(); flashEl('#ex3-r2, #ex3-r1'); } }
+            { atSec: 2.06, fn: () => flashEl('#ex3-q6, #ex3-div') },
+            { atSec: 3.46, fn: () => { local.ex3OkStage = 2; render(); flashEl('#ex3-p1, #ex3-p3, #ex3-p2'); } },
+            { atSec: 6.78, fn: () => { local.ex3OkStage = 3; render(); flashEl('#ex3-r2, #ex3-r1'); } }
           ]
         })], {
           onDone: () => {
