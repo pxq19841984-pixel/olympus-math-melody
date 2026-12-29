@@ -18,7 +18,7 @@ import {
 } from '../lesson-kit.js?v=265';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision2Outro } from '../lesson-outro.js?v=247';
-import { T01_L2_AUDIO } from '../t01-l2-audio-manifest.js?v=268';
+import { T01_L2_AUDIO } from '../t01-l2-audio-manifest.js?v=269';
 import { renderLongDivision } from '../long-division.js?v=266';
 import {
   renderEditorialBookBundleSVG,
@@ -28,7 +28,7 @@ import {
 } from '../editorial-art.js?v=268';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 10;
+const SCHEMA_VER = 11;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">认识竖式除法（480 ÷ 40）</span>',
@@ -51,6 +51,7 @@ const CUE_TEXT = {
   ex4_ok_v3: '一共四百六十本书，已经装满十箱，还剩六十本。每箱装四十本，剩下的六十本里，可以拿出四捆装满一箱。装满封箱，现在一共装满了十一箱。还剩两捆，也就是二十本，只能装半箱，不够再装满一箱。所以余数必须比除数小。',
   ex4_ok_v4: '剩下六十本，还够装满一箱。再装入四十本，就只剩二十本了。二十本不够装满一箱，所以余数必须比除数小。',
   ex4_ok_v5: '一共有四百六十本书，每箱装四十本。已经装满十箱，一共装了四百本。四百六十本减去四百本，还剩六十本。每捆书有十本，每箱需要装四捆。从剩下的六十本中取出四十本，还能再装满一箱。现在已经装满十一箱，还剩二十本。如果再拿来一个空箱，剩下的二十本只能装满半箱，不够再装满一箱。所以四百六十除以四十，商是十一，余数是二十。余数必须比除数小。',
+  ex4_ok_v6: '一共有四百六十本书，每箱最多装四十本。已经装满十箱，每箱四十本，一共装了四百本。四百六十本减去四百本，还剩六十本。每捆书有十本，每箱需要装四捆。从剩下的六十本中取出四十本，还能再装满一箱。现在已经装满十一箱，还剩二十本。剩下的二十本不够装满一箱，但也要运走，所以还要再用一个箱子，正好装半箱。四百六十除以四十，商是十一，余数是二十。二十比四十小，余数必须比除数小。所以，剩下的六十本书至少还需要两个箱子，一个装四十本，另一个装二十本。',
   ex4_err_v3: '再想一想，六十本够不够装满一个四十本的纸箱？',
   kn_ok: '先看被除数的前两位。三十九比四十小，商从个位写起。四十等于四十，商从十位写起。所以第二道的商是两位数。',
   kn_err: '比一比被除数的前两位和除数四十，哪一道的前两位够除以四十呢？',
@@ -584,41 +585,45 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       return;
     }
 
-    // Step 3: EX4 460 ÷ 40 — 完整8句严谨教学解说 + 真实移动装箱动画（保留「可以 / 不可以」选项，绝不提前跳到11箱/20本！）
+    // Step 3: EX4 460 ÷ 40 — 锁定原动画内容与移动路径，仅按 ex4_ok_v6 新时长重新校准触发时间！
     if (stepIdx === 3) {
       local.ex4Anim = 1;
-      runVoice([cueObj('ex4_ok_v5', {
+      runVoice([cueObj('ex4_ok_v6', {
         subCues: [
-          // 1. 一共有460本书，每箱装40本。
+          // 1. 一共有460本书，每箱最多装40本。
           { atSec: 0.10, fn: () => { local.ex4Anim = 1; render(); flashEl('#ex4-bar-460'); } },
-          { atSec: 1.81, fn: () => { local.ex4Anim = 2; render(); flashEl('#ex4-tbox'); } },
-          // 2. 已经装满10箱，一共装了400本。
-          { atSec: 3.70, fn: () => { local.ex4Anim = 3; render(); flashEl('#ex4-bar-10'); } },
-          { atSec: 5.01, fn: () => flashEl('#ex4-bar-10') },
+          { atSec: 1.86, fn: () => { local.ex4Anim = 2; render(); flashEl('#ex4-tbox'); } },
+          // 2. 已经装满10箱，每箱40本，一共装了400本。
+          { atSec: 4.08, fn: () => { local.ex4Anim = 3; render(); flashEl('#ex4-bar-10'); } },
+          { atSec: 6.54, fn: () => flashEl('#ex4-bar-10') },
           // 3. 460本减去400本，还剩60本。
-          { atSec: 6.95, fn: () => flashEl('#ex4-bar-460') },
-          { atSec: 8.14, fn: () => flashEl('#ex4-bar-10') },
-          { atSec: 9.26, fn: () => { local.ex4Anim = 4; render(); flashEl('#ex4-bar-60, #ex4-bundles-right'); } },
+          { atSec: 8.42, fn: () => flashEl('#ex4-bar-460') },
+          { atSec: 9.61, fn: () => flashEl('#ex4-bar-10') },
+          { atSec: 10.73, fn: () => { local.ex4Anim = 4; render(); flashEl('#ex4-bar-60, #ex4-bundles-right'); } },
           // 4. 每捆书有10本，每箱需要装4捆。
-          { atSec: 10.86, fn: () => { local.ex4Anim = 5; render(); flashEl('#ex4-bundle-0'); } },
-          { atSec: 12.21, fn: () => { local.ex4Anim = 6; render(); } },
-          // 5. 从剩下的60本中取出40本，还能再装满一箱。（4捆书依次飞入透明箱！）
-          { atSec: 15.60, fn: () => { local.ex4Anim = 7; render(); } },
-          { atSec: 16.25, fn: () => { local.ex4Anim = 8; render(); } },
-          { atSec: 16.90, fn: () => { local.ex4Anim = 9; render(); } },
-          { atSec: 17.55, fn: () => { local.ex4Anim = 10; render(); flashEl('#ex4-tbox'); } },
-          // 6. 现在已经装满11箱，还剩20本。（第11箱归位，60本变为20本并留下2捆书）
-          { atSec: 19.23, fn: () => { local.ex4Anim = 11; render(); flashEl('#ex4-bar-10, #ex4-box11'); } },
-          { atSec: 21.12, fn: () => flashEl('#ex4-bar-60, #ex4-bundles-right') },
-          // 7. 如果再拿来一个空箱，剩下的20本只能装满半箱，不够再装满一箱。（2捆书依次飞入新空箱！）
-          { atSec: 22.70, fn: () => { local.ex4Anim = 12; render(); flashEl('#ex4-tbox'); } },
-          { atSec: 24.35, fn: () => { local.ex4Anim = 13; render(); } },
-          { atSec: 25.10, fn: () => { local.ex4Anim = 14; render(); } },
-          { atSec: 26.65, fn: () => { local.ex4Anim = 15; render(); flashEl('#ex4-tbox'); } },
-          // 8. 所以460除以40，商是11，余数是20。余数必须比除数小。
-          { atSec: 31.03, fn: () => flashEl('#ex4-bar-10, #ex4-box11') },
-          { atSec: 32.11, fn: () => flashEl('#ex4-bar-60, #ex4-tbox') },
-          { atSec: 33.92, fn: () => { local.ex4Anim = 16; render(); flashEl('#ex4-rule-pill, #ex4-tbox'); } }
+          { atSec: 12.33, fn: () => { local.ex4Anim = 5; render(); flashEl('#ex4-bundle-0'); } },
+          { atSec: 13.68, fn: () => { local.ex4Anim = 6; render(); } },
+          // 5. 从剩下的60本中取出40本，还能再装满一箱。（4捆书依次飞入透明箱）
+          { atSec: 17.38, fn: () => { local.ex4Anim = 7; render(); } },
+          { atSec: 18.02, fn: () => { local.ex4Anim = 8; render(); } },
+          { atSec: 18.66, fn: () => { local.ex4Anim = 9; render(); } },
+          { atSec: 19.30, fn: () => { local.ex4Anim = 10; render(); flashEl('#ex4-tbox'); } },
+          // 6. 现在已经装满11箱，还剩20本。
+          { atSec: 20.70, fn: () => { local.ex4Anim = 11; render(); flashEl('#ex4-bar-10, #ex4-box11'); } },
+          { atSec: 22.59, fn: () => flashEl('#ex4-bar-60, #ex4-bundles-right') },
+          // 7. 剩下的20本不够装满一箱，但也要运走，所以还要再用一个箱子，正好装半箱。
+          { atSec: 27.83, fn: () => { local.ex4Anim = 12; render(); flashEl('#ex4-tbox'); } },
+          { atSec: 29.40, fn: () => { local.ex4Anim = 13; render(); } },
+          { atSec: 30.05, fn: () => { local.ex4Anim = 14; render(); } },
+          { atSec: 30.75, fn: () => { local.ex4Anim = 15; render(); flashEl('#ex4-tbox'); } },
+          // 8. 460除以40，商是11，余数是20。20比40小，余数必须比除数小。
+          { atSec: 33.28, fn: () => flashEl('#ex4-bar-10, #ex4-box11') },
+          { atSec: 34.40, fn: () => flashEl('#ex4-bar-60, #ex4-tbox') },
+          { atSec: 36.16, fn: () => { local.ex4Anim = 16; render(); flashEl('#ex4-rule-pill, #ex4-tbox'); } },
+          // 9. 所以，剩下的60本书至少还需要2个箱子，一个装40本，另一个装20本。
+          { atSec: 42.30, fn: () => flashEl('#btn-ex4-pack') },
+          { atSec: 43.50, fn: () => flashEl('#ex4-box11') },
+          { atSec: 44.87, fn: () => flashEl('#ex4-tbox') }
         ]
       })], {
         onDone: () => {
@@ -1415,7 +1420,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         : (local.ex4Pick === 'cont' ? 'is-selected' : '');
 
       return `
-        <h2 class="duo-prompt-stem">460 本书，每箱装 40 本。已经装满 10 箱，还剩 60 本。现在可以停止装箱了吗？</h2>
+        <h2 class="duo-prompt-stem">460 本书要全部装箱运走，每箱最多装 40 本。已经装满 10 箱，还剩 60 本。至少还需要几个箱子？</h2>
         <section class="u1v-card is-white" style="padding:${showVisual ? '10px 10px' : '14px 12px'};">
           ${renderVoicePillHtml(3)}
 
@@ -1482,8 +1487,8 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
           ` : ''}
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <button type="button" class="u1v-choice-btn ${stopCls}" id="btn-ex4-stop" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>${pickedStopWrong ? '✗ 可以' : '可以'}</button>
-            <button type="button" class="u1v-choice-btn ${contCls}" id="btn-ex4-pack" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>${locked ? '✓ 不可以' : '不可以'}</button>
+            <button type="button" class="u1v-choice-btn ${stopCls} num-font" id="btn-ex4-stop" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>${pickedStopWrong ? '✗ 1个' : '1个'}</button>
+            <button type="button" class="u1v-choice-btn ${contCls} num-font" id="btn-ex4-pack" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>${locked ? '✓ 2个' : '2个'}</button>
           </div>
         </section>
       `;
