@@ -1184,7 +1184,15 @@ export function renderEditorialCardboardBoxSVG({ size = 72, cls = '', id = '' } 
 }
 
 // Translucent 4-Slot Packing Box (Shows exact 4-bundle / 40-book capacity — 0..4 real BookBundles inside!)
-export function renderEditorialTransparentBoxSVG({ filled = 0, size = 104, highlightEmpty = false, cls = '', id = '' } = {}) {
+export function renderEditorialTransparentBoxSVG({
+  filled = 0,
+  size = 104,
+  highlightEmpty = false,
+  animateSlot = -1,
+  sweepSlots = false,
+  cls = '',
+  id = ''
+} = {}) {
   const count = Math.max(0, Math.min(4, Number(filled) || 0));
   const bundleMini = (bx, by) => {
     const covers = ['#5996C9', '#27966D', '#E5B477', '#5996C9', '#27966D', '#E5B477', '#5996C9', '#27966D', '#E5B477', '#5996C9'];
@@ -1209,16 +1217,18 @@ export function renderEditorialTransparentBoxSVG({ filled = 0, size = 104, highl
   const emptyStroke = highlightEmpty ? '#E46B4D' : '#C7A97C';
   const emptyFill = highlightEmpty ? 'rgba(228,107,77,0.08)' : 'rgba(250,241,221,0.45)';
   return `
-    <svg viewBox="0 0 116 100" width="${Math.round(size * 1.16)}" height="${size}" ${id ? `id="${id}"` : ''} class="${cls}" style="display:block;flex-shrink:0;" role="img" aria-label="透明装书纸箱（可装4捆共40本）">
+    <svg viewBox="0 0 116 100" width="${Math.round(size * 1.16)}" height="${size}" ${id ? `id="${id}"` : ''} class="${cls}" style="display:block;flex-shrink:0;overflow:visible;" role="img" aria-label="透明装书纸箱（可装4捆共40本）">
       <!-- Clean flat rounded transparent box container -->
       <rect x="6" y="6" width="104" height="88" rx="10" fill="rgba(250,241,221,0.35)" stroke="#B78A52" stroke-width="2.2"/>
       ${slots.map((s, idx) => idx < count
         ? `
           <rect x="${s.x}" y="${s.y}" width="38" height="36" rx="5" fill="rgba(250,241,221,0.55)" stroke="#D9C39F" stroke-width="1"/>
-          ${bundleMini(s.x + 0.5, s.y + 1.5)}
+          <g class="${animateSlot === idx ? 'ex4-slot-fly-in' : ''}">
+            ${bundleMini(s.x + 0.5, s.y + 1.5)}
+          </g>
         `
         : `
-          <rect x="${s.x}" y="${s.y}" width="38" height="36" rx="5" fill="${emptyFill}" stroke="${emptyStroke}" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <rect x="${s.x}" y="${s.y}" width="38" height="36" rx="5" fill="${emptyFill}" stroke="${emptyStroke}" stroke-width="1.6" stroke-dasharray="4 3" class="${sweepSlots ? `ex4-slot-sweep is-s${idx}` : ''}"/>
         `
       ).join('')}
     </svg>

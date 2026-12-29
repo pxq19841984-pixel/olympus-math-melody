@@ -14468,6 +14468,41 @@ div.u1v-tok[style*="background: #"].u1v-sync-flash {
   border-color: rgba(241, 189, 73, 0.72);
   background: rgba(241, 189, 73, 0.12);
 }
+
+/* EX4 Real Bundle Flight, Sequential Box Entrance & 4-Slot Sweep */
+@keyframes ex4SlotFlyIn {
+  0% { opacity: 0.25; transform: translate(62px, -54px) scale(0.58); }
+  75% { opacity: 1; transform: translate(-2px, 2px) scale(1.04); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+.ex4-slot-fly-in {
+  animation: ex4SlotFlyIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ex4SlotSweep {
+  0%, 100% { stroke: #C7A97C; fill: rgba(250, 241, 221, 0.45); stroke-width: 1.6; }
+  45% { stroke: #2563EB; fill: rgba(37, 99, 235, 0.16); stroke-width: 2.4; }
+}
+.ex4-slot-sweep {
+  animation: ex4SlotSweep 0.62s ease-in-out both;
+}
+.ex4-slot-sweep.is-s0 { animation-delay: 0s; }
+.ex4-slot-sweep.is-s1 { animation-delay: 0.22s; }
+.ex4-slot-sweep.is-s2 { animation-delay: 0.44s; }
+.ex4-slot-sweep.is-s3 { animation-delay: 0.66s; }
+@keyframes ex4BoxPop {
+  0% { opacity: 0; transform: translateY(-8px) scale(0.7); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ex4-box-pop {
+  animation: ex4BoxPop 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ex4Box11Land {
+  0% { opacity: 0.35; transform: translateY(58px) scale(1.35); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ex4-box11-land {
+  animation: ex4Box11Land 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 .u1v-vdiv-note {
   font-size: 11.5px;
   font-weight: 900;

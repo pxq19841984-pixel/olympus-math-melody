@@ -18,14 +18,14 @@ import {
 } from '../lesson-kit.js?v=265';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision2Outro } from '../lesson-outro.js?v=247';
-import { T01_L2_AUDIO } from '../t01-l2-audio-manifest.js?v=266';
+import { T01_L2_AUDIO } from '../t01-l2-audio-manifest.js?v=268';
 import { renderLongDivision } from '../long-division.js?v=266';
 import {
   renderEditorialBookBundleSVG,
   renderEditorialCardboardBoxSVG,
   renderEditorialTransparentBoxSVG,
   renderEditorialRobotPartSVG
-} from '../editorial-art.js?v=257';
+} from '../editorial-art.js?v=268';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 10;
@@ -50,6 +50,7 @@ const CUE_TEXT = {
   ex3_ok_v2: '三十一不够除以六十，要看三百一十。三百一十里面有五个六十，商五写在个位。五乘六十等于三百。三百一十减三百，剩下十。',
   ex4_ok_v3: '一共四百六十本书，已经装满十箱，还剩六十本。每箱装四十本，剩下的六十本里，可以拿出四捆装满一箱。装满封箱，现在一共装满了十一箱。还剩两捆，也就是二十本，只能装半箱，不够再装满一箱。所以余数必须比除数小。',
   ex4_ok_v4: '剩下六十本，还够装满一箱。再装入四十本，就只剩二十本了。二十本不够装满一箱，所以余数必须比除数小。',
+  ex4_ok_v5: '一共有四百六十本书，每箱装四十本。已经装满十箱，一共装了四百本。四百六十本减去四百本，还剩六十本。每捆书有十本，每箱需要装四捆。从剩下的六十本中取出四十本，还能再装满一箱。现在已经装满十一箱，还剩二十本。如果再拿来一个空箱，剩下的二十本只能装满半箱，不够再装满一箱。所以四百六十除以四十，商是十一，余数是二十。余数必须比除数小。',
   ex4_err_v3: '再想一想，六十本够不够装满一个四十本的纸箱？',
   kn_ok: '先看被除数的前两位。三十九比四十小，商从个位写起。四十等于四十，商从十位写起。所以第二道的商是两位数。',
   kn_err: '比一比被除数的前两位和除数四十，哪一道的前两位够除以四十呢？',
@@ -434,7 +435,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       local.ex3Stage = 3;
       local.explained[2] = true;
     } else if (stepIdx === 3 && local.feedback?.ok) {
-      local.ex4Anim = 9;
+      local.ex4Anim = 16;
       local.explained[3] = true;
     } else if (stepIdx === 4 && local.feedback?.ok) {
       local.knStage = 3;
@@ -583,24 +584,45 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       return;
     }
 
-    // Step 3: EX4 460 ÷ 40 — 保留「可以 / 不可以」选项红绿反馈，同步演示 60本→装入40本封第11箱→剩20本！
+    // Step 3: EX4 460 ÷ 40 — 完整8句严谨教学解说 + 真实移动装箱动画（保留「可以 / 不可以」选项，绝不提前跳到11箱/20本！）
     if (stepIdx === 3) {
-      local.ex4Anim = 2;
-      runVoice([cueObj('ex4_ok_v4', {
+      local.ex4Anim = 1;
+      runVoice([cueObj('ex4_ok_v5', {
         subCues: [
-          { atSec: 0.10, fn: () => { local.ex4Anim = 2; render(); flashEl('#ex4-bar-60, #ex4-bundles-right'); } },
-          { atSec: 1.55, fn: () => flashEl('#ex4-tbox') },
-          { atSec: 3.26, fn: () => { local.ex4Anim = 3; render(); } },
-          { atSec: 3.56, fn: () => { local.ex4Anim = 4; render(); } },
-          { atSec: 3.86, fn: () => { local.ex4Anim = 5; render(); } },
-          { atSec: 4.16, fn: () => { local.ex4Anim = 6; render(); flashEl('#ex4-tbox'); } },
-          { atSec: 4.55, fn: () => { local.ex4Anim = 7; render(); flashEl('#ex4-bar-10, #ex4-box11'); } },
-          { atSec: 5.09, fn: () => { local.ex4Anim = 8; render(); flashEl('#ex4-tbox'); } },
-          { atSec: 6.63, fn: () => { local.ex4Anim = 9; render(); flashEl('#ex4-tbox'); } }
+          // 1. 一共有460本书，每箱装40本。
+          { atSec: 0.10, fn: () => { local.ex4Anim = 1; render(); flashEl('#ex4-bar-460'); } },
+          { atSec: 1.81, fn: () => { local.ex4Anim = 2; render(); flashEl('#ex4-tbox'); } },
+          // 2. 已经装满10箱，一共装了400本。
+          { atSec: 3.70, fn: () => { local.ex4Anim = 3; render(); flashEl('#ex4-bar-10'); } },
+          { atSec: 5.01, fn: () => flashEl('#ex4-bar-10') },
+          // 3. 460本减去400本，还剩60本。
+          { atSec: 6.95, fn: () => flashEl('#ex4-bar-460') },
+          { atSec: 8.14, fn: () => flashEl('#ex4-bar-10') },
+          { atSec: 9.26, fn: () => { local.ex4Anim = 4; render(); flashEl('#ex4-bar-60, #ex4-bundles-right'); } },
+          // 4. 每捆书有10本，每箱需要装4捆。
+          { atSec: 10.86, fn: () => { local.ex4Anim = 5; render(); flashEl('#ex4-bundle-0'); } },
+          { atSec: 12.21, fn: () => { local.ex4Anim = 6; render(); } },
+          // 5. 从剩下的60本中取出40本，还能再装满一箱。（4捆书依次飞入透明箱！）
+          { atSec: 15.60, fn: () => { local.ex4Anim = 7; render(); } },
+          { atSec: 16.25, fn: () => { local.ex4Anim = 8; render(); } },
+          { atSec: 16.90, fn: () => { local.ex4Anim = 9; render(); } },
+          { atSec: 17.55, fn: () => { local.ex4Anim = 10; render(); flashEl('#ex4-tbox'); } },
+          // 6. 现在已经装满11箱，还剩20本。（第11箱归位，60本变为20本并留下2捆书）
+          { atSec: 19.23, fn: () => { local.ex4Anim = 11; render(); flashEl('#ex4-bar-10, #ex4-box11'); } },
+          { atSec: 21.12, fn: () => flashEl('#ex4-bar-60, #ex4-bundles-right') },
+          // 7. 如果再拿来一个空箱，剩下的20本只能装满半箱，不够再装满一箱。（2捆书依次飞入新空箱！）
+          { atSec: 22.70, fn: () => { local.ex4Anim = 12; render(); flashEl('#ex4-tbox'); } },
+          { atSec: 24.35, fn: () => { local.ex4Anim = 13; render(); } },
+          { atSec: 25.10, fn: () => { local.ex4Anim = 14; render(); } },
+          { atSec: 26.65, fn: () => { local.ex4Anim = 15; render(); flashEl('#ex4-tbox'); } },
+          // 8. 所以460除以40，商是11，余数是20。余数必须比除数小。
+          { atSec: 31.03, fn: () => flashEl('#ex4-bar-10, #ex4-box11') },
+          { atSec: 32.11, fn: () => flashEl('#ex4-bar-60, #ex4-tbox') },
+          { atSec: 33.92, fn: () => { local.ex4Anim = 16; render(); flashEl('#ex4-rule-pill, #ex4-tbox'); } }
         ]
       })], {
         onDone: () => {
-          local.ex4Anim = 9;
+          local.ex4Anim = 16;
           local.explained[3] = true;
           session.persist();
         }
@@ -1357,15 +1379,33 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       `;
     }
 
-    // STEP 3 — 学例题4：图书仓库质检（"现在可以停止装箱了吗？" 保留选项红绿反馈，同步演示装满11箱剩20本！）
+    // STEP 3 — 学例题4：图书仓库质检（"现在可以停止装箱了吗？" 保留「可以/不可以」按钮 + 完整8步严谨移动装箱动画！）
     if (step === 3) {
-      const a = local.explained[3] ? 9 : local.ex4Anim;
+      const a = local.explained[3] ? 16 : local.ex4Anim;
       const showVisual = locked && a >= 1;
-      const show11 = locked && a >= 7;
-      const showTbox = showVisual && ((a >= 2 && a <= 6) || a >= 8);
-      const tboxFilled = a >= 8 ? 2 : Math.max(0, Math.min(4, a - 2));
-      const rightCount = a >= 8 ? 0 : (a >= 6 ? 2 : (a >= 3 ? 6 - (a - 2) : 6));
-      const tboxLabel = (locked && a >= 8) ? '剩 20 本' : '每箱 40 本';
+      const showLeftCol = a >= 3;
+      const showRightCol = a >= 4;
+      const show11 = a >= 11;
+      const showTbox = showVisual && ((a >= 2 && a <= 10) || a >= 12);
+
+      let tboxFilled = 0;
+      let animateSlot = -1;
+      if (a >= 7 && a <= 10) {
+        tboxFilled = a - 6; // 1..4
+        if (!local.explained[3]) animateSlot = tboxFilled - 1;
+      } else if (a >= 13) {
+        tboxFilled = a === 13 ? 1 : 2;
+        if (!local.explained[3] && (a === 13 || a === 14)) animateSlot = tboxFilled - 1;
+      }
+
+      let rightCount = 0;
+      if (a >= 4 && a <= 6) rightCount = 6;
+      else if (a >= 7 && a <= 10) rightCount = 6 - (a - 6); // 5,4,3,2
+      else if (a === 11 || a === 12) rightCount = 2;
+      else if (a === 13) rightCount = 1;
+      else if (a >= 14) rightCount = 0;
+
+      const tboxLabel = a >= 13 ? '剩 20 本' : '每箱 40 本（4 捆）';
       const pickedStopWrong = locked && local.ex4Pick === 'stop';
       const stopCls = pickedStopWrong
         ? 'is-wrong'
@@ -1384,48 +1424,58 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
               <!-- Bar 1: 460本书 -->
               <div id="ex4-bar-460" class="u1v-tok" style="width:100%;height:26px;border-radius:8px;background:#26374E;color:#FAF1DD;font-size:13.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">460本书</div>
 
-              <!-- Shared 2-Column Aligned Layout: Blue bar + 10/11 boxes share exact Left column; Tan bar + bundles share exact Right column! -->
-              <div style="display:flex;gap:6px;width:100%;align-items:flex-start;">
-                <!-- Left Column: Blue 10箱/11箱 bar + 10/11 sealed boxes flush edge-to-edge underneath! -->
-                <div style="flex:${show11 ? 85 : 76};min-width:0;display:flex;flex-direction:column;gap:6px;transition:flex 0.45s ease;">
-                  <div id="ex4-bar-10" class="u1v-tok" style="width:100%;height:26px;border-radius:8px;background:#5996C9;color:#FAF1DD;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;">${show11 ? '装满 11 箱' : '10箱'}</div>
-                  <div id="ex4-boxes-row" class="u1v-tok" style="width:100%;display:grid;grid-template-columns:repeat(${show11 ? 11 : 10}, minmax(0, 1fr));gap:2px;align-items:center;">
-                    ${Array.from({ length: show11 ? 11 : 10 }).map((_, idx) => `
-                      <span ${idx === 10 ? 'id="ex4-box11" class="u1v-tok" style="display:flex;align-items:center;justify-content:center;padding:1px;border-radius:5px;background:#E6F5EE;outline:1.5px solid #27966D;"' : 'style="display:flex;align-items:center;justify-content:center;"'}>
-                        ${renderEditorialCardboardBoxSVG({ size: 22 }).replace('<svg ', '<svg style="width:100%;height:auto;display:block;" ')}
-                      </span>
-                    `).join('')}
+              <!-- Shared 2-Column Aligned Layout (progressively revealed: 10箱 400本 -> 60本 -> 11箱 440本 + 20本) -->
+              ${showLeftCol ? `
+                <div style="display:flex;gap:6px;width:100%;align-items:flex-start;">
+                  <!-- Left Column -->
+                  <div style="flex:${show11 ? 85 : 76};min-width:0;display:flex;flex-direction:column;gap:6px;transition:flex 0.45s ease;">
+                    <div id="ex4-bar-10" class="u1v-tok" style="width:100%;height:26px;border-radius:8px;background:#5996C9;color:#FAF1DD;font-size:12.5px;font-weight:900;display:flex;align-items:center;justify-content:center;">${show11 ? '装满 11 箱（440本）' : '10箱（400本）'}</div>
+                    <div id="ex4-boxes-row" class="u1v-tok" style="width:100%;padding:0;display:grid;grid-template-columns:repeat(${show11 ? 11 : 10}, minmax(0, 1fr));gap:2px;align-items:center;">
+                      ${Array.from({ length: show11 ? 11 : 10 }).map((_, idx) => `
+                        <span ${idx === 10 ? `id="ex4-box11" class="u1v-tok ${!local.explained[3] && a === 11 ? 'ex4-box11-land' : ''}" style="display:flex;align-items:center;justify-content:center;padding:1px;border-radius:5px;background:#E6F5EE;outline:1.5px solid #27966D;"` : `class="${!local.explained[3] && a === 3 ? 'ex4-box-pop' : ''}" style="display:flex;align-items:center;justify-content:center;${!local.explained[3] && a === 3 ? `animation-delay:${(idx * 0.08).toFixed(2)}s;` : ''}"`}>
+                          ${renderEditorialCardboardBoxSVG({ size: 22 }).replace('<svg ', '<svg style="width:100%;height:auto;display:block;" ')}
+                        </span>
+                      `).join('')}
+                    </div>
                   </div>
-                </div>
 
-                <!-- Right Column: Tan 60本/remainder bar + remaining book bundles centered & flush underneath! -->
-                <div style="flex:${show11 ? 15 : 24};min-width:${show11 ? '40px' : '66px'};display:flex;flex-direction:column;gap:6px;align-items:center;transition:flex 0.45s ease;">
-                  <div id="ex4-bar-60" class="u1v-tok" style="width:100%;height:26px;border-radius:8px;background:#E5B477;color:#26374E;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;">${show11 ? '' : '60本'}</div>
-                  <div id="ex4-bundles-right" class="u1v-tok" style="width:100%;min-height:36px;display:grid;grid-template-columns:repeat(${rightCount <= 2 ? 2 : 3}, minmax(0, 1fr));gap:2px;align-items:center;justify-items:center;">
-                    ${Array.from({ length: rightCount }).map(() => `
-                      <span style="display:flex;align-items:center;justify-content:center;width:100%;">
-                        ${renderEditorialBookBundleSVG({ size: 20 }).replace('<svg ', '<svg style="width:100%;max-width:21px;height:auto;display:block;" ')}
-                      </span>
-                    `).join('')}
+                  <!-- Right Column -->
+                  <div style="flex:${show11 ? 15 : 24};min-width:${show11 ? '46px' : '66px'};display:flex;flex-direction:column;gap:6px;align-items:center;transition:flex 0.45s ease;visibility:${showRightCol ? 'visible' : 'hidden'};">
+                    <div id="ex4-bar-60" class="u1v-tok" style="width:100%;height:26px;border-radius:8px;background:#E5B477;color:#26374E;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;">${show11 ? '20本' : '60本'}</div>
+                    <div id="ex4-bundles-right" class="u1v-tok" style="width:100%;min-height:36px;padding:0;display:grid;grid-template-columns:repeat(${rightCount <= 2 ? 2 : 3}, minmax(0, 1fr));gap:2px;align-items:center;justify-items:center;">
+                      ${Array.from({ length: rightCount }).map((_, idx) => `
+                        <span ${idx === 0 ? 'id="ex4-bundle-0" class="u1v-tok"' : ''} style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:0;">
+                          ${renderEditorialBookBundleSVG({ size: 20 }).replace('<svg ', '<svg style="width:100%;max-width:21px;height:auto;display:block;" ')}
+                          ${idx === 0 && a === 5 ? `<span style="position:absolute;top:-15px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;font-weight:900;color:#2463A6;background:#EBF4FC;border:1px solid #5996C9;border-radius:999px;padding:0 5px;line-height:1.3;">10本</span>` : ''}
+                        </span>
+                      `).join('')}
+                    </div>
                   </div>
                 </div>
-              </div>
+              ` : ''}
 
               <!-- Enlarged centered transparent 4-slot packing box -->
               ${showTbox ? `
                 <div style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px;">
-                  <div class="num-font" style="font-size:13.5px;font-weight:900;color:${(locked && a >= 8) ? '#A6331D' : '#91613F'};">${tboxLabel}</div>
+                  <div class="num-font" style="font-size:13px;font-weight:900;color:${a >= 13 ? '#A6331D' : '#91613F'};">${tboxLabel}</div>
                   ${renderEditorialTransparentBoxSVG({
                     id: 'ex4-tbox',
                     cls: 'u1v-tok',
                     filled: tboxFilled,
-                    size: 108,
-                    highlightEmpty: locked && a >= 9
+                    size: 104,
+                    highlightEmpty: a >= 15,
+                    animateSlot,
+                    sweepSlots: !local.explained[3] && a === 6
                   })}
+                  ${a >= 16 ? `
+                    <div id="ex4-rule-pill" class="u1v-tok" style="margin-top:3px;padding:2px 11px;border-radius:999px;background:#E6F5EE;border:1.2px solid #27966D;color:#1B6D4E;font-size:12.5px;font-weight:900;">
+                      460 ÷ 40 ＝ 11 …… 20（余数 20 ＜ 40）
+                    </div>
+                  ` : ''}
                 </div>
-              ` : (locked && a === 7 ? `
+              ` : (a === 11 ? `
                 <div style="height:122px;display:flex;align-items:center;justify-content:center;">
-                  <span style="padding:5px 14px;border-radius:999px;background:#E6F5EE;border:1.4px solid #27966D;color:#1B6D4E;font-size:13px;font-weight:900;">✓ 已封箱归位（共 11 箱）</span>
+                  <span style="padding:5px 14px;border-radius:999px;background:#E6F5EE;border:1.4px solid #27966D;color:#1B6D4E;font-size:13px;font-weight:900;">✓ 第 11 箱装满归位，还剩 20 本</span>
                 </div>
               ` : '')}
             </div>
