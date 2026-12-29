@@ -122,10 +122,9 @@ class ClassicalKeypad {
 
   _syncSubmitBtn(nudge = false) {
     if (!this.submitBtn) return;
-    // CRITICAL UX: While the CURRENT active box is still empty, NEVER show "填分子 →" yet
-    // (telling a child "填分子 →" while they haven't typed the 分母 is confusing!).
-    // Show neutral "确认" while empty, then transform into vibrant blue "填分子 →" the instant they type!
-    if (this.value.length === 0) {
+    // When autoAdvance is enabled (multi-box single-digit vertical division),
+    // keep the steady golden "确认" button throughout — never flicker blue "下一空 →"!
+    if (this.autoAdvance || this.value.length === 0) {
       this.submitBtn.classList.remove('is-next-mode', 'is-next-nudge');
       this.submitBtn.textContent = '确认';
       return;
@@ -222,7 +221,7 @@ class ClassicalKeypad {
 
   _handleKey(key) {
     if (key === 'submit') {
-      if (this.value.length > 0) {
+      if (!this.autoAdvance && this.value.length > 0) {
         const nextBlank = this._findNextBlank();
         if (nextBlank) {
           // Seamlessly advance straight to the next empty blank without closing the keypad!

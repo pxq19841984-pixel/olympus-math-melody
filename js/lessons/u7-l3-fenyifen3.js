@@ -4,16 +4,16 @@
 // Visual Standard: Olympus Editorial Illustration (js/editorial-art.js)
 
 import { audio } from '../audio.js?v=252';
-import { createLessonSession } from '../lesson-session.js?v=240';
+import { createLessonSession } from '../lesson-session.js?v=262';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
-import { keypad } from '../keypad.js?v=254';
+import { keypad } from '../keypad.js?v=262';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=252';
+} from '../lesson-kit.js?v=262';
 import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
 import { narrationSync } from '../narration-sync.js?v=230';
 import { mountFraction3Outro } from '../lesson-outro.js?v=239';

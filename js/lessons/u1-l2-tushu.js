@@ -7,15 +7,15 @@
 // - 错题辅导严格从第一个错误步骤开始逐步呼吸高亮引导，绝不全红丢给孩子自己找
 
 import { audio } from '../audio.js?v=252';
-import { createLessonSession } from '../lesson-session.js?v=254';
+import { createLessonSession } from '../lesson-session.js?v=262';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=235';
-import { keypad } from '../keypad.js?v=254';
+import { keypad } from '../keypad.js?v=262';
 import {
   renderLessonShell,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=254';
+} from '../lesson-kit.js?v=262';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision2Outro } from '../lesson-outro.js?v=247';
 import { T01_L2_AUDIO } from '../t01-l2-audio-manifest.js?v=255';

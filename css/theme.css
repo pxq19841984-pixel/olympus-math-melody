@@ -14684,16 +14684,34 @@ div.u1v-tok[style*="background: #"].u1v-sync-flash {
   padding: 0;
   transition: border-color 0.16s ease, background-color 0.16s ease;
 }
-.ld-digit-blank.is-active {
-  border-color: #5996C9;
-  background: #EBF4FC;
-  color: #1B4E84;
+@keyframes ldActivePulse {
+  0%, 100% {
+    border-color: #2563EB;
+    background: #F2F7FF;
+    box-shadow: 0 0 0 1.5px rgba(37, 99, 235, 0.18);
+    transform: scale(1);
+  }
+  50% {
+    border-color: #1D4ED8;
+    background: #DCEBFF;
+    box-shadow: 0 0 0 5.5px rgba(37, 99, 235, 0.36);
+    transform: scale(1.06);
+  }
+}
+.ld-digit-blank.is-active,
+.duo-vdiv-blank.is-active {
+  border-color: #2563EB;
+  background: #E6F0FF;
+  color: #1D4ED8;
+  position: relative;
+  z-index: 2;
+  animation: ldActivePulse 0.95s ease-in-out infinite;
 }
 .ld-digit-blank.is-frac-pulse {
-  border-color: #5996C9;
+  border-color: #2563EB;
   background: #EBF4FC;
-  color: #5996C9;
-  animation: f1FracPulse 1.55s ease-in-out infinite;
+  color: #2563EB;
+  animation: ldActivePulse 1.15s ease-in-out infinite;
 }
 .ld-digit-blank.is-correct {
   border-color: #27966D;

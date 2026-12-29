@@ -10,9 +10,9 @@
 // 7: ③ 做练习 3/3 — ★★★ 计算器错误侦探（赫尔墨斯宝库 597 − 324 少算 30，逆向找两种可能：567 / 354）
 
 import { audio } from '../audio.js?v=252';
-import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=252';
-import { createLessonSession } from '../lesson-session.js?v=240';
-import { keypad } from '../keypad.js?v=254';
+import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=262';
+import { createLessonSession } from '../lesson-session.js?v=262';
+import { keypad } from '../keypad.js?v=262';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
 
 const TOTAL_STEPS = 8;

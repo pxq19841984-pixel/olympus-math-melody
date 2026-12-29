@@ -3,8 +3,8 @@
 // strong coral-red / cobalt-blue breathing cues, choices above canvas for 1-screen mobile visibility, 60fps glides!
 
 import { audio } from '../audio.js?v=252';
-import { createLessonSession } from '../lesson-session.js?v=240';
-import { keypad } from '../keypad.js?v=254';
+import { createLessonSession } from '../lesson-session.js?v=262';
+import { keypad } from '../keypad.js?v=262';
 import {
   createEmptyCRState,
   mountCompassRuler,
@@ -33,7 +33,7 @@ import {
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=252';
+} from '../lesson-kit.js?v=262';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 2;

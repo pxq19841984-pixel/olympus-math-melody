@@ -3,9 +3,9 @@
 // 核心理念：交互的目的不是让孩子更轻松地得到答案，而是让原本看不见的数学思维过程变得可见。
 
 import { audio } from '../audio.js?v=252';
-import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=252';
-import { createLessonSession } from '../lesson-session.js?v=240';
-import { keypad } from '../keypad.js?v=254';
+import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=262';
+import { createLessonSession } from '../lesson-session.js?v=262';
+import { keypad } from '../keypad.js?v=262';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
 import {
   renderEditorialNotebookSVG,
