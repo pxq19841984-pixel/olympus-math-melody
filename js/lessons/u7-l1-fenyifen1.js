@@ -3,16 +3,16 @@
 // Structure: 4 学例题 + 1 理知识组(3子题依次呈现) + 3 做练习 = 8 顶层任务 -> 课后阿尔忒弥斯独白与动态知识脉络 -> Victory
 
 import { audio } from '../audio.js?v=252';
-import { createLessonSession } from '../lesson-session.js?v=262';
+import { createLessonSession } from '../lesson-session.js?v=265';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=230';
-import { keypad } from '../keypad.js?v=262';
+import { keypad } from '../keypad.js?v=265';
 import {
   renderLessonShell,
   renderCollapsibleHint,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=262';
+} from '../lesson-kit.js?v=265';
 import { renderCanvasTip } from '../u4-ui.js?v=230';
 import { GOD_VOICE_PROFILES } from '../lesson-intro.js?v=230';
 import { narrationSync } from '../narration-sync.js?v=230';

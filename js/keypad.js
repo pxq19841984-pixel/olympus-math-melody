@@ -26,6 +26,8 @@ class ClassicalKeypad {
     this.allowX = false;
     this.anchorEl = null;
     this._anchorAttr = null;
+    this._editedAnchors = new Set();
+    this._hopping = false;
     this.onChange = null;
     this.onSubmit = null;
     this.onClose = null;
@@ -63,6 +65,13 @@ class ClassicalKeypad {
     return null;
   }
 
+  _anchorKey(el) {
+    const attr = this._captureAnchorAttr(el);
+    if (attr) return `${attr.name}=${attr.value}`;
+    if (el && el.id) return `#${el.id}`;
+    return null;
+  }
+
   _isCurrentAnchor(el) {
     if (el === this.anchorEl) return true;
     if (this._anchorAttr && el.getAttribute(this._anchorAttr.name) === this._anchorAttr.value) {
@@ -86,7 +95,12 @@ class ClassicalKeypad {
       const txt = (el.textContent || '').trim();
       return el.classList.contains('is-empty') || txt === '' || txt === '?';
     };
-    const needsInput = (el) => isEmpty(el) || el.classList.contains('is-wrong');
+    const needsInput = (el) => {
+      if (isEmpty(el)) return true;
+      if (!el.classList.contains('is-wrong')) return false;
+      const k = this._anchorKey(el);
+      return !(k && this._editedAnchors.has(k));
+    };
 
     const FRAC_GROUP_SEL = '.f2-frac-inp, .f1-frac-input-col, .f1-ex1-inline-frac';
     // Priority 0: ALWAYS finish the OTHER empty blank inside the SAME fraction pair first!
@@ -140,7 +154,7 @@ class ClassicalKeypad {
       }
     } else {
       this.submitBtn.classList.remove('is-next-mode', 'is-next-nudge');
-      this.submitBtn.textContent = '完成';
+      this.submitBtn.textContent = '确认';
     }
   }
 
@@ -149,6 +163,10 @@ class ClassicalKeypad {
       clearTimeout(this._autoAdvanceTimer);
       this._autoAdvanceTimer = null;
     }
+    if (!this.isOpen && !this._hopping) {
+      this._editedAnchors.clear();
+    }
+    this._hopping = false;
     this.isOpen = true;
     this.value = String(value || '');
     this.replaceNext = this.value.length > 0;
@@ -210,6 +228,9 @@ class ClassicalKeypad {
     this.replaceNext = false;
     this.anchorEl = null;
     this._anchorAttr = null;
+    if (!this._hopping) {
+      this._editedAnchors.clear();
+    }
     if (typeof this.onClose === 'function') {
       this.onClose();
     }
@@ -224,8 +245,10 @@ class ClassicalKeypad {
       if (!this.autoAdvance && this.value.length > 0) {
         const nextBlank = this._findNextBlank();
         if (nextBlank) {
-          // Seamlessly advance straight to the next empty blank without closing the keypad!
+          // Seamlessly advance straight to the next empty/unedited-wrong blank without closing the keypad!
+          this._hopping = true;
           nextBlank.click();
+          this._hopping = false;
           return;
         }
       }
@@ -281,6 +304,12 @@ class ClassicalKeypad {
       }
     }
 
+    const curKey = this._anchorKey(this.anchorEl);
+    if (curKey) {
+      if (this.value.length > 0) this._editedAnchors.add(curKey);
+      else this._editedAnchors.delete(curKey);
+    }
+
     this._renderDisplay();
     if (typeof this.onChange === 'function') {
       this.onChange(this.value);
@@ -295,7 +324,9 @@ class ClassicalKeypad {
         if (!this.isOpen) return;
         const nextBlank = this._findNextBlank();
         if (nextBlank) {
+          this._hopping = true;
           nextBlank.click();
+          this._hopping = false;
         }
       }, 85);
     }

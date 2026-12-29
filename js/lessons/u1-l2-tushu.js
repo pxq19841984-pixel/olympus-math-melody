@@ -7,15 +7,15 @@
 // - 错题辅导严格从第一个错误步骤开始逐步呼吸高亮引导，绝不全红丢给孩子自己找
 
 import { audio } from '../audio.js?v=252';
-import { createLessonSession } from '../lesson-session.js?v=262';
+import { createLessonSession } from '../lesson-session.js?v=265';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=235';
-import { keypad } from '../keypad.js?v=262';
+import { keypad } from '../keypad.js?v=265';
 import {
   renderLessonShell,
   renderVictoryScreen,
   openNotesDialog,
   stopAnimState
-} from '../lesson-kit.js?v=262';
+} from '../lesson-kit.js?v=265';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision2Outro } from '../lesson-outro.js?v=247';
 import { T01_L2_AUDIO } from '../t01-l2-audio-manifest.js?v=255';
@@ -28,7 +28,7 @@ import {
 } from '../editorial-art.js?v=257';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 8;
+const SCHEMA_VER = 9;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">认识竖式除法（480 ÷ 40）</span>',
@@ -156,6 +156,8 @@ function makeInitialLocal() {
     pr2Checked: false,
     pr2FullOk: false,
     pr2NeedOk: false,
+    pr2FullWrong: false,
+    pr2NeedWrong: false,
     pr2WrongCount: 0,
     pr2ErrCue: '',
     pr2Stage: 0, // 0=before, 1=200 bar, 2=6×30 boxes, 3=7th 2/3 box
@@ -785,8 +787,14 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
         local[key] = val;
         if (local.step === 1 && key === 'ex2Rem') local.ex2RemWrong = false;
         if (local.step === 6) {
-          if (key === 'pr2Full') local.pr2FullOk = false;
-          if (key === 'pr2Need') local.pr2NeedOk = false;
+          if (key === 'pr2Full') {
+            local.pr2FullOk = false;
+            local.pr2FullWrong = false;
+          }
+          if (key === 'pr2Need') {
+            local.pr2NeedOk = false;
+            local.pr2NeedWrong = false;
+          }
         }
         if (local.step === 7) {
           if (key === 'pr3BigTotal') local.pr3BigWrong = false;
@@ -1007,6 +1015,8 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       local.pr2Checked = true;
       local.pr2FullOk = fOk;
       local.pr2NeedOk = nOk;
+      local.pr2FullWrong = !fOk;
+      local.pr2NeedWrong = !nOk;
       if (fOk && nOk) {
         cleanupActive();
         recordResult(6, true);
@@ -1585,16 +1595,16 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       const pulseKey = (!locked && !local.activeBlankKey)
         ? (!local.pr2Full ? 'pr2Full' : (!local.pr2Need ? 'pr2Need' : null))
         : null;
-      const clsF = locked || (local.pr2Checked && local.pr2FullOk)
+      const clsF = locked || local.pr2FullOk
         ? 'is-correct'
-        : (local.pr2Checked && !local.pr2FullOk
-          ? 'is-wrong is-frac-pulse'
-          : (local.activeBlankKey === 'pr2Full' ? 'is-active' : (pulseKey === 'pr2Full' ? 'is-frac-pulse' : '')));
-      const clsN = locked || (local.pr2Checked && local.pr2NeedOk)
+        : (local.activeBlankKey === 'pr2Full'
+          ? 'is-active'
+          : (local.pr2FullWrong ? 'is-wrong is-frac-pulse' : (pulseKey === 'pr2Full' ? 'is-frac-pulse' : '')));
+      const clsN = locked || local.pr2NeedOk
         ? 'is-correct'
-        : (local.pr2Checked && !local.pr2NeedOk
-          ? 'is-wrong is-frac-pulse'
-          : (local.activeBlankKey === 'pr2Need' ? 'is-active' : (pulseKey === 'pr2Need' ? 'is-frac-pulse' : '')));
+        : (local.activeBlankKey === 'pr2Need'
+          ? 'is-active'
+          : (local.pr2NeedWrong ? 'is-wrong is-frac-pulse' : (pulseKey === 'pr2Need' ? 'is-frac-pulse' : '')));
       const st = local.explained[6] ? 3 : local.pr2Stage;
 
       return `
@@ -1777,7 +1787,6 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
                       ${smallTightBoxSvg}
                       <span style="font-size:8px;font-weight:800;color:#8D816F;line-height:1.1;margin-top:2px;white-space:nowrap;transform:scale(0.88);transform-origin:top center;">30本</span>
                     </div>
-                    ${renderGreenDashedBrace(false)}
                   </div>
                 ` : ''}
               </div>
