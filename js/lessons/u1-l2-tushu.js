@@ -28,7 +28,7 @@ import {
 } from '../editorial-art.js?v=257';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 7;
+const SCHEMA_VER = 8;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">认识竖式除法（480 ÷ 40）</span>',
@@ -556,75 +556,55 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       return;
     }
 
-    // Step 2: EX3 310 ÷ 60
+    // Step 2: EX3 310 ÷ 60 — 2-choice place selection: whether right or wrong, directly animate & explain!
     if (stepIdx === 2) {
-      if (local.feedback?.ok) {
-        local.ex3Stage = 0;
-        runVoice([cueObj('ex3_ok_v2', {
-          subCues: [
-            { atSec: 0.10, fn: () => flashEl('#ex3-d3, #ex3-d1') },
-            { atSec: 1.43, fn: () => flashEl('#ex3-div60') },
-            { atSec: 2.52, fn: () => flashEl('#ex3-d3, #ex3-d1, #ex3-d0') },
-            { atSec: 6.41, fn: () => { local.ex3Stage = 1; render(); flashEl('#ex3-q5'); } },
-            { atSec: 8.29, fn: () => flashEl('#ex3-q5') },
-            { atSec: 8.74, fn: () => flashEl('#ex3-div60') },
-            { atSec: 9.43, fn: () => { local.ex3Stage = 2; render(); flashEl('#ex3-p3, #ex3-p0a, #ex3-p0b'); } },
-            { atSec: 12.15, fn: () => { local.ex3Stage = 3; render(); flashEl('#ex3-r1, #ex3-r0'); } }
-          ]
-        })], {
-          onDone: () => {
-            local.ex3Stage = 3;
-            local.explained[2] = true;
-            session.persist();
-          }
-        });
-      } else {
-        runVoice([cueObj('ex3_err_v2', {
-          subCues: [
-            { atSec: 2.03, fn: () => flashEl('#ex3-d3, #ex3-d1') },
-            { atSec: 2.86, fn: () => flashEl('#ex3-div60') },
-            { atSec: 5.34, fn: () => flashEl('#ex3-d3, #ex3-d1, #ex3-d0') },
-            { atSec: 6.93, fn: () => flashEl('[data-ex3-pick="ones"]') }
-          ]
-        })]);
-      }
+      local.ex3Stage = 0;
+      runVoice([cueObj('ex3_ok_v2', {
+        subCues: [
+          { atSec: 0.10, fn: () => flashEl('#ex3-d3, #ex3-d1') },
+          { atSec: 1.43, fn: () => flashEl('#ex3-div60') },
+          { atSec: 2.52, fn: () => flashEl('#ex3-d3, #ex3-d1, #ex3-d0') },
+          { atSec: 6.41, fn: () => { local.ex3Stage = 1; render(); flashEl('#ex3-q5'); } },
+          { atSec: 8.29, fn: () => flashEl('#ex3-q5') },
+          { atSec: 8.74, fn: () => flashEl('#ex3-div60') },
+          { atSec: 9.43, fn: () => { local.ex3Stage = 2; render(); flashEl('#ex3-p3, #ex3-p0a, #ex3-p0b'); } },
+          { atSec: 12.15, fn: () => { local.ex3Stage = 3; render(); flashEl('#ex3-r1, #ex3-r0'); } }
+        ]
+      })], {
+        onDone: () => {
+          local.ex3Stage = 3;
+          local.explained[2] = true;
+          session.persist();
+        }
+      });
       return;
     }
 
-    // Step 3: EX4 460 ÷ 40 Progressive bars -> enlarged transparent box packing -> 归位 -> half-box!
+    // Step 3: EX4 460 ÷ 40 — 2-choice (能/不能): whether right or wrong, directly play full packing animation & explanation!
     if (stepIdx === 3) {
-      if (local.feedback?.ok) {
-        local.ex4Anim = 1;
-        runVoice([cueObj('ex4_ok_v3', {
-          subCues: [
-            { atSec: 0.10, fn: () => { local.ex4Anim = 1; render(); flashEl('#ex4-bar-460'); } },
-            { atSec: 2.08, fn: () => flashEl('#ex4-bar-10, #ex4-boxes-row') },
-            { atSec: 3.20, fn: () => flashEl('#ex4-bar-60, #ex4-bundles-right') },
-            { atSec: 4.53, fn: () => { local.ex4Anim = 2; render(); flashEl('#ex4-tbox'); } },
-            { atSec: 7.42, fn: () => { local.ex4Anim = 3; render(); } },
-            { atSec: 8.05, fn: () => { local.ex4Anim = 4; render(); } },
-            { atSec: 8.65, fn: () => { local.ex4Anim = 5; render(); } },
-            { atSec: 9.25, fn: () => { local.ex4Anim = 6; render(); flashEl('#ex4-tbox'); } },
-            { atSec: 10.16, fn: () => { local.ex4Anim = 7; render(); flashEl('#ex4-bar-10, #ex4-box11'); } },
-            { atSec: 13.54, fn: () => flashEl('#ex4-bundles-right') },
-            { atSec: 15.81, fn: () => { local.ex4Anim = 8; render(); flashEl('#ex4-tbox'); } },
-            { atSec: 19.09, fn: () => { local.ex4Anim = 9; render(); flashEl('#ex4-tbox'); } }
-          ]
-        })], {
-          onDone: () => {
-            local.ex4Anim = 9;
-            local.explained[3] = true;
-            session.persist();
-          }
-        });
-      } else {
-        runVoice([cueObj('ex4_err_v3', {
-          subCues: [
-            { atSec: 0.10, fn: () => flashEl('#btn-ex4-stop, #ex4-bar-60, #ex4-bundles-right') },
-            { atSec: 1.85, fn: () => flashEl('#ex4-tbox') }
-          ]
-        })]);
-      }
+      local.ex4Anim = 1;
+      runVoice([cueObj('ex4_ok_v3', {
+        subCues: [
+          { atSec: 0.10, fn: () => { local.ex4Anim = 1; render(); flashEl('#ex4-bar-460'); } },
+          { atSec: 2.08, fn: () => flashEl('#ex4-bar-10, #ex4-boxes-row') },
+          { atSec: 3.20, fn: () => flashEl('#ex4-bar-60, #ex4-bundles-right') },
+          { atSec: 4.53, fn: () => { local.ex4Anim = 2; render(); flashEl('#ex4-tbox'); } },
+          { atSec: 7.42, fn: () => { local.ex4Anim = 3; render(); } },
+          { atSec: 8.05, fn: () => { local.ex4Anim = 4; render(); } },
+          { atSec: 8.65, fn: () => { local.ex4Anim = 5; render(); } },
+          { atSec: 9.25, fn: () => { local.ex4Anim = 6; render(); flashEl('#ex4-tbox'); } },
+          { atSec: 10.16, fn: () => { local.ex4Anim = 7; render(); flashEl('#ex4-bar-10, #ex4-box11'); } },
+          { atSec: 13.54, fn: () => flashEl('#ex4-bundles-right') },
+          { atSec: 15.81, fn: () => { local.ex4Anim = 8; render(); flashEl('#ex4-tbox'); } },
+          { atSec: 19.09, fn: () => { local.ex4Anim = 9; render(); flashEl('#ex4-tbox'); } }
+        ]
+      })], {
+        onDone: () => {
+          local.ex4Anim = 9;
+          local.explained[3] = true;
+          session.persist();
+        }
+      });
       return;
     }
 
@@ -939,39 +919,38 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     }
 
     if (step === 3) {
-      if (local.ex4Pick === 'yes') {
-        cleanupActive();
+      cleanupActive();
+      const isRight = local.ex4Pick === 'yes';
+      if (isRight) {
         recordResult(3, true);
         audio.correct();
-        local.ex4WrongStop = false;
-        local.ex4Packed = true;
-        local.feedback = { ok: true };
-        session.persist();
-        playStepVoice(3);
       } else {
+        if (local.scoredSteps[3] === undefined) local.scoredSteps[3] = false;
+        session.markStepResult(3, true);
         audio.gentleWrong();
-        local.ex4WrongStop = true;
-        local.feedback = { ok: false, msg: '' };
-        session.persist();
-        playStepVoice(3);
       }
+      local.ex4WrongStop = false;
+      local.ex4Packed = true;
+      local.feedback = { ok: true };
+      session.persist();
+      playStepVoice(3);
       return;
     }
 
     if (step === 2) {
-      if (local.ex3Pick === 'ones') {
-        cleanupActive();
+      cleanupActive();
+      const isRight = local.ex3Pick === 'ones';
+      if (isRight) {
         recordResult(2, true);
         audio.correct();
-        local.feedback = { ok: true };
-        session.persist();
-        playStepVoice(2);
       } else {
+        if (local.scoredSteps[2] === undefined) local.scoredSteps[2] = false;
+        session.markStepResult(2, true);
         audio.gentleWrong();
-        local.feedback = { ok: false, msg: '' };
-        session.persist();
-        playStepVoice(2);
       }
+      local.feedback = { ok: true };
+      session.persist();
+      playStepVoice(2);
       return;
     }
 
@@ -1370,19 +1349,16 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       `;
     }
 
-    // STEP 3 — 学例题4：图书仓库质检（默认极简仅题目+选项；答错或答对均呈现严格同列对齐的数量条+纸箱/书捆+透明箱引导！）
+    // STEP 3 — 学例题4：图书仓库质检（默认极简中性边框选项；提交后无论对错直接呈现完整装箱封箱动画与解说，绝不卡死重复！）
     if (step === 3) {
       const a = local.explained[3] ? 9 : local.ex4Anim;
-      const showErrVisual = !locked && local.ex4WrongStop;
-      const showVisual = (locked && a >= 1) || showErrVisual;
+      const showVisual = locked && a >= 1;
       const show11 = locked && a >= 7;
-      const showTbox = showErrVisual || (locked && ((a >= 2 && a <= 6) || a >= 8));
-      const tboxFilled = showErrVisual ? 0 : (a >= 8 ? 2 : Math.max(0, Math.min(4, a - 2)));
-      const rightCount = showErrVisual ? 6 : (a >= 8 ? 0 : (a >= 6 ? 2 : (a >= 3 ? 6 - (a - 2) : 6)));
+      const showTbox = locked && ((a >= 2 && a <= 6) || a >= 8);
+      const tboxFilled = a >= 8 ? 2 : Math.max(0, Math.min(4, a - 2));
+      const rightCount = a >= 8 ? 0 : (a >= 6 ? 2 : (a >= 3 ? 6 - (a - 2) : 6));
       const tboxLabel = (locked && a >= 8) ? '剩 20 本' : '每箱 40 本';
-      const noCls = local.ex4WrongStop
-        ? 'is-wrong'
-        : (!locked && local.ex4Pick === 'no' ? 'is-selected' : '');
+      const noCls = !locked && local.ex4Pick === 'no' ? 'is-selected' : '';
       const yesCls = locked
         ? 'is-correct'
         : (local.ex4Pick === 'yes' ? 'is-selected' : '');
@@ -1445,8 +1421,8 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
           ` : ''}
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-            <button type="button" class="u1v-shop-btn ${yesCls}" id="btn-ex4-pack" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>能</button>
-            <button type="button" class="u1v-shop-btn ${noCls}" id="btn-ex4-stop" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>不能</button>
+            <button type="button" class="u1v-choice-btn ${yesCls}" id="btn-ex4-pack" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>能</button>
+            <button type="button" class="u1v-choice-btn ${noCls}" id="btn-ex4-stop" style="min-height:${showVisual ? '40px' : '46px'};font-size:15px;" ${locked ? 'disabled' : ''}>不能</button>
           </div>
         </section>
       `;

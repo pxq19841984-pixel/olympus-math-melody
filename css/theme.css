@@ -13494,6 +13494,43 @@ body.keypad-is-open .duo-main {
   color: #7D6A4E;
   background: #FAF6EE;
 }
+.u1v-choice-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  background: #FFFFFF;
+  border: 1.8px solid #DFCFAF;
+  color: #26374E;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+.u1v-choice-btn:active { transform: scale(0.97); }
+.u1v-choice-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.u1v-choice-btn.is-selected {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+}
+.u1v-choice-btn.is-correct,
+.u1v-choice-btn.is-correct:disabled {
+  opacity: 1;
+  border-color: #27966D;
+  background: #E6F5EE;
+  color: #1B6D4E;
+}
+.u1v-choice-btn.is-wrong {
+  border-color: #E66E51;
+  background: #FEF2F0;
+  color: #B43822;
+}
 
 /* 图2 & 图5: 4 green dashed groups (generous spacing, zero crowding!) */
 .u1v-unit-lbl {
