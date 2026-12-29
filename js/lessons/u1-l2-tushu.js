@@ -587,45 +587,27 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       return;
     }
 
-    // Step 4: KN 399÷40 vs 401÷40 + side-by-side LongDivision quotient slots!
+    // Step 4: KN 399÷40 vs 401÷40 — whether right or wrong, directly explain the answer with synced digit highlights!
     if (stepIdx === 4) {
-      if (local.feedback?.ok) {
-        local.knStage = 0;
-        runVoice([cueObj('kn_ok', {
-          subCues: [
-            { atSec: 0.62, fn: () => flashEl('#kn-c1-f1, #kn-c1-f2, #kn-c2-f1, #kn-c2-f2') },
-            { atSec: 2.51, fn: () => flashEl('#kn-c1-f1, #kn-c1-f2') },
-            { atSec: 3.31, fn: () => flashEl('#kn-c1-div') },
-            { atSec: 4.00, fn: () => { local.knStage = 1; render(); flashEl('#kn-c1-slot'); } },
-            { atSec: 5.99, fn: () => flashEl('#kn-c2-f1, #kn-c2-f2') },
-            { atSec: 6.77, fn: () => flashEl('#kn-c2-div') },
-            { atSec: 7.38, fn: () => { local.knStage = 2; render(); flashEl('#kn-c2-slot1, #kn-c2-slot2'); } },
-            { atSec: 9.48, fn: () => { local.knStage = 3; render(); flashEl('#kn-card-2'); } }
-          ]
-        })], {
-          onDone: () => {
-            local.knStage = 3;
-            local.explained[4] = true;
-            session.persist();
-          }
-        });
-      } else {
-        // Show animated side-by-side vertical division comparison directly below the 2 options even on WRONG answer!
-        local.knStage = 0;
-        runVoice([cueObj('kn_err', {
-          subCues: [
-            { atSec: 0.25, fn: () => flashEl('#kn-c1-f1, #kn-c1-f2, #kn-c1-div') },
-            { atSec: 1.60, fn: () => { local.knStage = 1; render(); flashEl('#kn-c1-slot'); } },
-            { atSec: 3.10, fn: () => flashEl('#kn-c2-f1, #kn-c2-f2, #kn-c2-div') },
-            { atSec: 4.10, fn: () => { local.knStage = 2; render(); flashEl('#kn-c2-slot1, #kn-c2-slot2'); } }
-          ]
-        })], {
-          onDone: () => {
-            local.knStage = 2;
-            session.persist();
-          }
-        });
-      }
+      local.knStage = 0;
+      runVoice([cueObj('kn_ok', {
+        subCues: [
+          { atSec: 0.62, fn: () => flashEl('#kn-c1-f1, #kn-c1-f2, #kn-c2-f1, #kn-c2-f2') },
+          { atSec: 2.51, fn: () => flashEl('#kn-c1-f1, #kn-c1-f2') },
+          { atSec: 3.31, fn: () => flashEl('#kn-c1-div') },
+          { atSec: 4.00, fn: () => { local.knStage = 1; render(); flashEl('#kn-c1-slot, #kn-c1-tag'); } },
+          { atSec: 5.99, fn: () => flashEl('#kn-c2-f1, #kn-c2-f2') },
+          { atSec: 6.77, fn: () => flashEl('#kn-c2-div') },
+          { atSec: 7.38, fn: () => { local.knStage = 2; render(); flashEl('#kn-c2-slot1, #kn-c2-slot2, #kn-c2-tag'); } },
+          { atSec: 9.48, fn: () => { local.knStage = 3; render(); flashEl('#kn-card-2'); } }
+        ]
+      })], {
+        onDone: () => {
+          local.knStage = 3;
+          local.explained[4] = true;
+          session.persist();
+        }
+      });
       return;
     }
 
@@ -933,20 +915,20 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
     }
 
     if (step === 4) {
+      cleanupActive();
       local.knTried = true;
-      if (local.knPick === '401/40') {
-        cleanupActive();
+      const isRight = local.knPick === '401/40';
+      if (isRight) {
         recordResult(4, true);
         audio.correct();
-        local.feedback = { ok: true };
-        session.persist();
-        playStepVoice(4);
       } else {
+        if (local.scoredSteps[4] === undefined) local.scoredSteps[4] = false;
+        session.markStepResult(4, true);
         audio.gentleWrong();
-        local.feedback = { ok: false, msg: '' };
-        session.persist();
-        playStepVoice(4);
       }
+      local.feedback = { ok: true };
+      session.persist();
+      playStepVoice(4);
       return;
     }
 
@@ -1417,12 +1399,11 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
       `;
     }
 
-    // STEP 4 — 理知识：哪一道算式的商是两位数？（选错或选对均直接在两个选项下方呈现并排竖式商位动画演示！）
+    // STEP 4 — 理知识：哪一道算式的商是两位数？（提交后无论对错直接呈现并排竖式商位动画与完整正确解说，无需重复操作）
     if (step === 4) {
-      const checked = Boolean(local.feedback);
-      const showCompare = locked || local.knTried || (checked && !locked);
+      const showCompare = locked || local.knTried;
       const st = local.explained[4] ? 3 : local.knStage;
-      const cls1 = checked && !locked && local.knPick === '399/40' ? 'is-wrong' : (!locked && local.knPick === '399/40' ? 'is-selected' : '');
+      const cls1 = !locked && local.knPick === '399/40' ? 'is-selected' : '';
       const cls2 = locked ? 'is-correct' : (local.knPick === '401/40' ? 'is-selected' : '');
 
       return `
@@ -1442,8 +1423,8 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
 
         ${showCompare ? `
           <div id="kn-compare-box" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
-            <!-- Left card: 399 ÷ 40 (39 < 40 -> 1 blue quotient slot in ones place) -->
-            <div style="background:#FFFDF8;border:1.6px solid ${(!locked && local.knPick === '399/40') ? '#E66E51' : '#E5DAC5'};border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <!-- Left card: 399 ÷ 40 (neutral clean border, NO red frame!) -->
+            <div style="background:#FFFDF8;border:1.6px solid #E5DAC5;border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;">
               ${renderLongDivision({
                 compact: true,
                 divisor: '40',
@@ -1459,11 +1440,11 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
                   st >= 1 ? { type: 'slot', id: 'kn-c1-slot', cls: 'is-blue' } : null
                 ]
               })}
-              <span class="u1v-opt-tag is-one" style="margin:0;visibility:${st >= 1 ? 'visible' : 'hidden'};">39＜40 · 一位数</span>
+              <span id="kn-c1-tag" class="u1v-opt-tag is-one u1v-tok" style="margin:0;visibility:${st >= 1 ? 'visible' : 'hidden'};">39＜40 · 一位数</span>
             </div>
 
             <!-- Right card: 401 ÷ 40 (40 = 40 -> 2 green/mint quotient slots starting at tens place) -->
-            <div id="kn-card-2" class="u1v-tok" style="background:${locked ? '#EEF8F3' : '#FFFDF8'};border:1.8px solid ${locked ? '#27966D' : '#DFCFAF'};border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <div id="kn-card-2" class="u1v-tok" style="background:${st >= 3 ? '#EEF8F3' : '#FFFDF8'};border:1.8px solid ${st >= 3 ? '#27966D' : '#E5DAC5'};border-radius:14px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;">
               ${renderLongDivision({
                 compact: true,
                 divisor: '40',
@@ -1479,7 +1460,7 @@ export function mountUnit1Lesson2Tushu(container, ctx) {
                   st >= 2 ? { type: 'slot', id: 'kn-c2-slot2', cls: 'is-mint' } : null
                 ]
               })}
-              <span class="u1v-opt-tag is-two" style="margin:0;visibility:${st >= 2 ? 'visible' : 'hidden'};">40＝40 · 两位数</span>
+              <span id="kn-c2-tag" class="u1v-opt-tag is-two u1v-tok" style="margin:0;visibility:${st >= 2 ? 'visible' : 'hidden'};">40＝40 · 两位数</span>
             </div>
           </div>
           ${locked && st >= 3 ? `

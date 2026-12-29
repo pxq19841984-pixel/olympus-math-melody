@@ -69,7 +69,7 @@ import {
 // Lazy on-demand lesson module loaders — Home boot loads ZERO lesson JS files until a lesson is opened!
 const PLAYABLE_LESSONS = {
   't01-l1': () => import('./lessons/u1-l1-juanjiu.js?v=252').then((m) => m.mountUnit1Lesson1Juanjiu),
-  't01-l2': () => import('./lessons/u1-l2-tushu.js?v=258').then((m) => m.mountUnit1Lesson2Tushu),
+  't01-l2': () => import('./lessons/u1-l2-tushu.js?v=259').then((m) => m.mountUnit1Lesson2Tushu),
   't01-l3': () => import('./lessons/u1-l3-dushu.js?v=252').then((m) => m.mountUnit1Lesson3Dushu),
   't01-l4': () => import('./lessons/u1-l4-yanxue.js?v=252').then((m) => m.mountUnit1Lesson4Yanxue),
   't01-l5': () => import('./lessons/u1-l5-guilv.js?v=252').then((m) => m.mountUnit1Lesson5Guilv),
