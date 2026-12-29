@@ -2023,3 +2023,270 @@ export function mountDivision2Outro(container, cfg) {
     }
   };
 }
+
+// Unit 1 Lesson 3 《读书计划》 Outro — 今天的数学发现（把除数看成整十数试商：商太大↓调小 | 商太小↑调大 | 商合适✓保持 + 用原除数计算和验算）
+export function mountDivision3Outro(container, cfg) {
+  const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.zeus;
+  const sceneTitle = cfg.sceneTitle || '今天的数学发现';
+  const finishLabel = cfg.finishLabel || '完成本课';
+
+  let unlocked = Boolean(cfg.alreadyCompletedOnce);
+  let destroyed = false;
+
+  if (cfg.soundEnabled && cfg.fullCue?.audioUrl) {
+    narrationSync.preload([cfg.fullCue.audioUrl]);
+  }
+
+  const vis = { step: unlocked ? 5 : 0 };
+  let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
+  let voiceNotice = '';
+  let fallbackLine = '';
+  try { window.scrollTo(0, 0); } catch {}
+
+  container.innerHTML = `
+    <div class="duo-shell outro-shell" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">
+      <header class="outro-topbar">
+        <button class="intro-close-btn" id="btn-outro-back" type="button" aria-label="返回">✕</button>
+        <div class="outro-top-titles">
+          <div class="outro-top-kicker">${cfg.unitLabel} · 《${cfg.lessonTitle}》</div>
+          <div class="outro-top-title">${sceneTitle}</div>
+        </div>
+        <div class="u1v-voice-inline">
+          <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
+            <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
+            <span id="outro-voice-lbl">正在解说</span>
+          </button>
+          <button class="u1v-skip-btn is-dark" id="btn-outro-skip" type="button" style="display:none;">跳过</button>
+        </div>
+      </header>
+
+      <main class="outro-micro-main is-d1s" id="outro-main">
+        <div class="d1s-stack">
+          <div class="d1s-head">
+            <div class="d1s-head-sub">把除数看成整十数试商</div>
+          </div>
+
+          <!-- 3 Side-by-Side Trial-Quotient Rule Cards -->
+          <div class="d3s-trio">
+            <div id="d3s-c1" class="d3s-mini ${vis.step >= 1 ? 'is-on' : ''}">
+              <div style="font-size:13.5px;font-weight:800;color:#FAF1DD;">商太大</div>
+              <div style="font-size:20px;font-weight:900;color:#F1BD49;line-height:1.1;">↓</div>
+              <div style="font-size:15.5px;font-weight:900;color:#F1BD49;">调小</div>
+            </div>
+            <div id="d3s-c2" class="d3s-mini ${vis.step >= 2 ? 'is-on' : ''}">
+              <div style="font-size:13.5px;font-weight:800;color:#FAF1DD;">商太小</div>
+              <div style="font-size:20px;font-weight:900;color:#F1BD49;line-height:1.1;">↑</div>
+              <div style="font-size:15.5px;font-weight:900;color:#F1BD49;">调大</div>
+            </div>
+            <div id="d3s-c3" class="d3s-mini ${vis.step >= 3 ? 'is-on' : ''}">
+              <div style="font-size:13.5px;font-weight:800;color:#FAF1DD;">商合适</div>
+              <div style="font-size:20px;font-weight:900;color:#6AE6B4;line-height:1.1;">✓</div>
+              <div style="font-size:15.5px;font-weight:900;color:#6AE6B4;">保持</div>
+            </div>
+          </div>
+
+          <!-- Card 4: 原除数计算和验算 -->
+          <div id="d3s-c4" class="d1s-card ${vis.step >= 4 ? 'is-on' : ''}">
+            <div class="d1s-lbl">计算与验算</div>
+            <div class="d1s-body">
+              <div style="font-size:16.5px;font-weight:900;color:#FAF1DD;">用原除数计算和验算</div>
+              <div class="num-font" style="font-size:13.5px;color:#7CC0FA;font-weight:800;margin-top:3px;">69 × 8 ＋ 10 ＝ 562</div>
+            </div>
+          </div>
+
+          <!-- Card 5: Next Lesson Bridge -->
+          <div id="d3s-c5" class="d1s-card is-next ${vis.step >= 5 ? 'is-on' : ''}">
+            <div class="d1s-lbl">下一课 · 研学之行</div>
+            <div class="d1s-body">
+              <div style="font-size:15.5px;font-weight:900;">商是两位数时，怎样连续试商</div>
+              <div style="font-size:12px;color:rgba(250,241,221,0.78);margin-top:2px;">把今天的试商与调商方法延续到两位数商！</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="outro-fallback-bar" id="outro-fallback-bar" style="display:none;margin-top:8px;" aria-live="polite">
+          <div class="outro-fallback-notice" id="outro-fallback-notice"></div>
+          <div id="outro-fallback-text"></div>
+        </div>
+      </main>
+
+      <footer class="duo-footer outro-footer">
+        <div class="duo-footer-inner outro-footer-row">
+          ${typeof cfg.onRestart === 'function' ? `<button class="outro-restart-btn" id="btn-outro-restart" type="button" ${unlocked ? '' : 'style="display:none;"'}>↺ 重做本节</button>` : ''}
+          <button class="duo-cta-btn ${unlocked ? 'is-ok' : 'is-disabled'}" id="btn-outro-finish" type="button" ${unlocked ? '' : 'disabled'}>
+            ${unlocked ? finishLabel : '正在讲解，请观察动画…'}
+          </button>
+        </div>
+      </footer>
+    </div>
+  `;
+
+  const voiceBtn = container.querySelector('#btn-outro-voice');
+  const skipBtn = container.querySelector('#btn-outro-skip');
+  const voiceIco = container.querySelector('#outro-voice-ico');
+  const voiceLbl = container.querySelector('#outro-voice-lbl');
+  const finishBtn = container.querySelector('#btn-outro-finish');
+  const restartBtn = container.querySelector('#btn-outro-restart');
+  const fbBar = container.querySelector('#outro-fallback-bar');
+  const fbNotice = container.querySelector('#outro-fallback-notice');
+  const fbText = container.querySelector('#outro-fallback-text');
+
+  function syncFallbackBar() {
+    if (!fbBar) return;
+    const needBar = voiceMode === 'fallback' || voiceMode === 'silent';
+    fbBar.style.display = needBar && (fallbackLine || voiceNotice) ? 'block' : 'none';
+    if (fbNotice) fbNotice.textContent = voiceNotice || '';
+    if (fbText) fbText.textContent = fallbackLine || '';
+  }
+
+  function syncVoicePill() {
+    voiceBtn.classList.toggle('is-playing', voiceMode === 'playing');
+    voiceBtn.classList.toggle('is-needs-tap', voiceMode === 'blocked');
+    if (skipBtn) skipBtn.style.display = (voiceMode === 'playing' || voiceMode === 'silent' || voiceMode === 'fallback') ? '' : 'none';
+    if (voiceMode === 'playing') {
+      voiceIco.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
+      voiceLbl.textContent = '正在解说';
+    } else if (voiceMode === 'blocked') {
+      voiceIco.textContent = '▶';
+      voiceLbl.textContent = '点击播放讲解';
+    } else if (voiceMode === 'fallback' || voiceMode === 'silent') {
+      voiceIco.textContent = '✦';
+      voiceLbl.textContent = '图示回顾中';
+    } else {
+      voiceIco.textContent = '↺';
+      voiceLbl.textContent = '重听';
+    }
+    syncFallbackBar();
+  }
+
+  function syncFinishBtn() {
+    if (restartBtn) restartBtn.style.display = unlocked ? '' : 'none';
+    if (unlocked) {
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ok';
+      finishBtn.textContent = finishLabel;
+    } else if (voiceMode === 'blocked') {
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ready';
+      finishBtn.textContent = '▶ 点击播放讲解';
+    } else {
+      finishBtn.disabled = true;
+      finishBtn.className = 'duo-cta-btn is-disabled';
+      finishBtn.textContent = '正在讲解，请观察动画…';
+    }
+  }
+
+  function applyVis() {
+    if (destroyed) return;
+    [1, 2, 3, 4, 5].forEach((n) => {
+      const el = container.querySelector(`#d3s-c${n}`);
+      if (!el) return;
+      el.classList.toggle('is-on', vis.step >= n);
+      el.classList.toggle('is-hl', vis.step === n && voiceMode === 'playing');
+    });
+  }
+
+  function startSequence() {
+    if (destroyed) return;
+    vis.step = 0;
+    fallbackLine = '今天我们学会了把除数看成整十数来试商。';
+    applyVis();
+
+    const fullCue = {
+      id: cfg.fullCue?.id || 'outro_full',
+      audioUrl: cfg.fullCue?.audioUrl || '',
+      dur: cfg.fullCue?.dur || 16.46,
+      text: cfg.fullCue?.text || '',
+      postHoldMs: 300,
+      subCues: [
+        { atSec: 4.34, fn: () => { vis.step = 1; fallbackLine = '商大了就调小。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 5.68, fn: () => { vis.step = 2; fallbackLine = '商小了就调大。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 7.04, fn: () => { vis.step = 3; fallbackLine = '合适就保持不变。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 9.13, fn: () => { vis.step = 4; fallbackLine = '最后用原除数验证计算结果。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 12.04, fn: () => { vis.step = 5; fallbackLine = '下一课，我们将学习商是两位数时，怎样连续试商。'; applyVis(); syncFallbackBar(); } }
+      ]
+    };
+
+    narrationSync.run({
+      cues: [fullCue],
+      soundEnabled: Boolean(cfg.soundEnabled),
+      onStateChange: ({ mode, notice }) => {
+        if (destroyed) return;
+        voiceMode = mode;
+        voiceNotice = notice || '';
+        applyVis();
+        syncVoicePill();
+        syncFinishBtn();
+      },
+      onComplete: () => {
+        if (destroyed) return;
+        voiceMode = 'ended';
+        unlocked = true;
+        vis.step = 5;
+        applyVis();
+        syncVoicePill();
+        syncFinishBtn();
+        cfg.onCompletedOnce?.();
+      }
+    });
+  }
+
+  voiceBtn.addEventListener('click', () => {
+    audio.tap();
+    if (voiceMode === 'blocked') narrationSync.retryBlockedPlay();
+    else startSequence();
+  });
+
+  skipBtn?.addEventListener('click', () => {
+    audio.tap();
+    narrationSync.stop();
+    voiceMode = 'ended';
+    unlocked = true;
+    vis.step = 5;
+    applyVis();
+    syncVoicePill();
+    syncFinishBtn();
+    cfg.onCompletedOnce?.();
+  });
+
+  container.querySelector('#btn-outro-back')?.addEventListener('click', () => {
+    audio.tap();
+    destroyed = true;
+    narrationSync.stop();
+    cfg.onBack?.();
+  });
+
+  finishBtn.addEventListener('click', () => {
+    if (!unlocked && voiceMode === 'blocked') {
+      audio.tap();
+      narrationSync.retryBlockedPlay();
+      return;
+    }
+    if (!unlocked) return;
+    audio.tap();
+    destroyed = true;
+    narrationSync.stop();
+    cfg.onFinish?.();
+  });
+
+  if (restartBtn && typeof cfg.onRestart === 'function') {
+    restartBtn.addEventListener('click', () => {
+      audio.tap();
+      destroyed = true;
+      narrationSync.stop();
+      cfg.onRestart();
+    });
+  }
+
+  applyVis();
+  syncVoicePill();
+  syncFinishBtn();
+  startSequence();
+
+  return {
+    destroy() {
+      destroyed = true;
+      narrationSync.stop();
+    }
+  };
+}

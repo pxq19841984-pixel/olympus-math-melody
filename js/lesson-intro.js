@@ -120,13 +120,13 @@ const LESSON_INTROS = {
     unitLabel: '第一单元 · 第 3 课',
     lessonTitle: '读书计划',
     propType: 'scroll',
-    dur: 20.03,
-    starts: [0.0, 5.33, 12.48, 17.3],
+    audioRev: 2,
+    dur: 10.5,
+    starts: [0.0, 4.53, 8.31],
     lines: [
-      '欢迎回来，{NAME}。今天我们打开雅典学院的读书卷轴。',
-      '当除数不再是整十数时，先把它看成相近的整十数去试商，商大了或小了，再从容调整。',
-      '敢于先试、再精准校准，正是数学家最棒的思考习惯。',
-      '翻开卷轴，开始今天的试商挑战！'
+      '上一课，我们学会了除数是整十数的竖式计算。',
+      '今天，当除数不是整十数时，我们先试一试，',
+      '再调整，找到合适的商。'
     ]
   },
   't01-l4': {
@@ -1124,6 +1124,7 @@ function renderScenePropSVG(propType) {
    - Plays from RAM blob: ObjectURL (< 20ms start!) while preserving iOS tap gesture.
    ============================================================================ */
 const AUDIO_REV = {
+  't01-l3': 2,
   't04-l1': 4,
   't05-l1': 4,
   't05-l2': 5,

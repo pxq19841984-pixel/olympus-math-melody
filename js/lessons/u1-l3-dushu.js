@@ -1,223 +1,292 @@
-// 第一单元《整数除法（二）》· 第 3 课《读书计划》
-// 三步预习架构：① 学例题（四舍试商 · 五入调商 · 竖式验算 · 避坑诊所）→ ② 理知识 → ③ 做练习
-// 100% 对齐 2027 春北师大版四下教材 p.6–7 及预习辅材 p.11–12
+// 第一单元《整数除法（二）》· 第 3 课《读书计划》（雷霆圣殿 · 宙斯守护，t01-l3）
+// 严格遵循 2026-12-29 11:37 定稿重组方案（4例题 + 1理知识 + 3练习 = 8关）+ 《奥林匹斯数学冒险 · 样式规范 V1.5》：
+// - 学例题1 (176 ÷ 22)：纯语音＋竖式动态演示，学会把除数看成整十数试商并回到原除数验证
+// - 学例题2 (243 ÷ 27)：初商偏小（余27=除数27），不提前剧透方向，引导在商原位改9并完成竖式
+// - 学例题3 (153 ÷ 22)：初商偏大（154 > 153，绝不产生负余数），引导在商原位改6并完成竖式
+// - 学例题4 (562 ÷ 69 = 8……10)：原除数验算二选一 + 69×8=552 → +10=562 → 10<69 同步演示
+// - 理知识 (400 ÷ 58 试商6)：三选一判断（调大 / 调小 / 不调整），理解初商合适时不必强行调整
+// - 做练习1 (195 ÷ 33 → 385 ÷ 47)：独立判断调商方向，一次只展示一个竖式，原位修改
+// - 做练习2 (310 ÷ 37)：一格一数字独立竖式 + 单字自动跳转 + 3步精准错题辅导
+// - 做练习3 (2□5 ÷ 33)：逆向推理多选（4、5）+ 数轴范围与 33×8=264 边界动画解释
 
 import { audio } from '../audio.js?v=252';
-import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=265';
 import { createLessonSession } from '../lesson-session.js?v=265';
+import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=235';
 import { keypad } from '../keypad.js?v=265';
-import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
+import {
+  renderLessonShell,
+  renderVictoryScreen,
+  openNotesDialog,
+  stopAnimState
+} from '../lesson-kit.js?v=265';
+import { narrationSync } from '../narration-sync.js?v=235';
+import { mountDivision3Outro } from '../lesson-outro.js?v=266';
+import { T01_L3_AUDIO } from '../t01-l3-audio-manifest.js?v=266';
+import { renderLongDivision } from '../long-division.js?v=266';
 
-const TOTAL_STEPS = 9;
-
-const HL_SISH = '<span class="kp-text-gold">四舍</span>';
-const HL_WURU = '<span class="kp-text-gold">五入</span>';
-const HL_TEN = '<span class="kp-text-gold">整十数</span>';
-const HL_ADJ = '<span class="kp-text-gold">调商</span>';
-const HL_VER = '<span class="kp-text-gold">验算</span>';
-const HL_SSWR = '<span class="kp-text-gold">四舍五入</span>';
+const TOTAL_STEPS = 8;
+const SCHEMA_VER = 2;
 
 const STEP_KP_BANNERS = [
-  `★ 知识点 1：用“${HL_SISH}”法把除数看成${HL_TEN}试商`,
-  `★ 知识点 2：用“${HL_WURU}”法试商与${HL_ADJ}`,
-  `★ 知识点 3：有余数除法的竖式与${HL_VER}`,
-  `★ 知识点 3：避坑诊所 · 找出试商竖式的错误`,
-  `★ 理知识：总结“${HL_SSWR}”试商与${HL_ADJ}规律`,
-  `★ 做练习 · ★☆☆ 看试商情况写正确的商`,
-  `★ 做练习 · ★☆☆ 试商与调商竖式实战`,
-  `★ 做练习 · ★★☆ 综合应用（进一法）`,
-  `★ 做练习 · ★★★ 压轴思维挑战`
+  '★ 知识点 1：<span class="kp-text-gold">把除数看成整十数试商（176 ÷ 22）</span>',
+  '★ 知识点 2：<span class="kp-text-gold">试商后的调整（243 ÷ 27）</span>',
+  '★ 知识点 2：<span class="kp-text-gold">试商后的调整（153 ÷ 22）</span>',
+  '★ 知识点 3：<span class="kp-text-gold">用原除数验算（562 ÷ 69）</span>',
+  '★ 理知识：<span class="kp-text-gold">初商一定要调整吗？（400 ÷ 58）</span>',
+  '★ 做练习 1/3：<span class="kp-text-gold">独立判断调商方向 ★</span>',
+  '★ 做练习 2/3：<span class="kp-text-gold">用竖式计算 310 ÷ 37 ★★</span>',
+  '★ 做练习 3/3：<span class="kp-text-gold">逆向推理挑战（2□5 ÷ 33）★★★</span>'
 ];
 
-const SUMMARY_CHIPS = [
-  { id: 'small', text: '偏小' },
-  { id: 'orig', text: '原除数' },
-  { id: 'ten', text: '整十数' },
-  { id: 'big', text: '偏大' }
-];
-const SUMMARY_ANS = ['ten', 'big', 'small', 'orig'];
+const CUE_TEXT = {
+  ex1_ok: '妙想有一本一百七十六页的书，每天读二十二页，几天能读完？二十二接近二十，先把二十二看成二十，一百七十六里面最多有八个二十，先试商八。再用原来的除数二十二乘八，等于一百七十六，正好除尽，八天可以读完。',
+  ex2_intro: '把二十七看成三十，先试商八。八乘二十七等于二百一十六，还剩二十七页。剩下的二十七页还能再读一天，商应该改成几呢？',
+  ex2_err: '剩下的二十七页正好还能再读一天，说明原来的商八偏小了，应该把商调大成几呢？',
+  ex2_ok: '把商调大成九。九乘二十七等于二百四十三，相减得零，正好九天读完。',
+  ex3_intro: '把二十二看成二十，先试商七。七乘二十二等于一百五十四，比一百五十三还大，商应该改成几呢？',
+  ex3_err: '二十二乘七等于一百五十四，已经超过一百五十三了，说明商七太大了，应该把商调小成几呢？',
+  ex3_ok: '把商调小成六。六乘二十二等于一百三十二，一百五十三减一百三十二，余数是二十一。',
+  ex4_ok: '试商时可以把六十九看成七十，验算时必须用原除数六十九。六十九乘八等于五百五十二，再加上余数十，正好等于五百六十二。而且余数十比除数六十九小，说明计算正确。',
+  kn_err: '看一看余数五十二和除数五十八，五十二比五十八小，还能再分出一组吗？',
+  kn_ok: '五十二比五十八小，不能再分一组，所以商六是合适的，不需要调整。',
+  pr1_err_big: '三十三乘六等于一百九十八，比一百九十五大，商六偏大了，再想一想应该改成几？',
+  pr1_err_small: '余数五十六比除数四十七还大，说明商七偏小了，应该把商调大成几？',
+  pr2_err_q_small: '三十七接近四十，先试商七，三十七乘七等于二百五十九，还剩五十一，比三十七大，所以商要调大成几呢？',
+  pr2_err_q_big: '三十七乘九等于三百三十三，超过三百一十了，商九太大了，应该调小成几呢？',
+  pr2_err_prod: '商八已经对了，再仔细算一算，八乘三十七等于多少？',
+  pr2_err_rem: '乘积二百九十六算对了，再算一算三百一十减二百九十六，余数是多少？',
+  pr3_err1: '把三十三看成三十，初商是八，被除数在二百四十和二百七十之间，可能是二百四十五、二百五十五或二百六十五。',
+  pr3_err2: '商八偏大，说明被除数要比三十三乘八，也就是二百六十四小。比一比哪几个数比二百六十四小呢？',
+  pr3_ok: '三十乘八等于二百四十，三十乘九等于二百七十，所以初商八时，被除数可能是二百四十五、二百五十五、二百六十五。三十三乘八等于二百六十四。二百四十五和二百五十五都小于二百六十四，试商八偏大；二百六十五不符合条件。所以方框里可以填四或五。',
+  outro_full: '今天我们学会了把除数看成整十数来试商。商大了就调小，商小了就调大，合适就保持不变。最后用原除数验证计算结果。下一课，我们将学习商是两位数时，怎样连续试商。'
+};
 
-const DIAG_CASES = [
-  {
-    id: 'd1',
-    dvsr: '23',
-    divd: ['1', '3', '8'],
-    qPos: 2, // 0=百, 1=十, 2=个
-    qDigit: '6',
-    prod: ['1', '2', '8'],
-    rem: ['', '1', '0'],
-    ans: 'prod',
-    opts: [
-      { id: 'prod', text: '商与除数的乘积算错了（23×6=138）' },
-      { id: 'pos', text: '商 6 应该写在十位上' }
-    ]
-  },
-  {
-    id: 'd2',
-    dvsr: '30',
-    divd: ['1', '8', '0'],
-    qPos: 1, // deliberately wrong tens place
-    qDigit: '6',
-    prod: ['1', '8', '0'],
-    rem: ['', '', '0'],
-    ans: 'pos',
-    opts: [
-      { id: 'pos', text: '商 6 应该写在个位上' },
-      { id: 'rem', text: '余数比除数大了，需要调商' }
-    ]
-  },
-  {
-    id: 'd3',
-    dvsr: '47',
-    divd: ['3', '3', '0'],
-    qPos: 2,
-    qDigit: '6',
-    prod: ['2', '8', '2'],
-    rem: ['', '4', '8'],
-    ans: 'rem',
-    opts: [
-      { id: 'rem', text: '余数 48 比除数大，商小了' },
-      { id: 'big', text: '商 6 偏大了，需要调小成 5' }
-    ]
-  }
+// PR2 (310 ÷ 37 = 8 …… 14): 6 single-digit boxes in exact pen-and-paper writing order
+const PR2_KEYS = ['pr2Q', 'pr2P1', 'pr2P2', 'pr2P3', 'pr2R1', 'pr2R2'];
+const PR2_EXP = {
+  pr2Q: '8',
+  pr2P1: '2', pr2P2: '9', pr2P3: '6',
+  pr2R1: '1', pr2R2: '4'
+};
+const PR2_STEPS = [
+  { id: 1, keys: ['pr2Q'], tip: '试商调商' },
+  { id: 2, keys: ['pr2P1', 'pr2P2', 'pr2P3'], tip: '算 8 × 37' },
+  { id: 3, keys: ['pr2R1', 'pr2R2'], tip: '算 310 − 296' }
 ];
 
-const ADJUST_ITEMS = [
-  { id: 'a1', est: '20', dvsr: '22', divd: ['1', '5', '3'], q: '7', prod: ['1', '5', '4'], ans: '6' },
-  { id: 'a2', est: '30', dvsr: '33', divd: ['1', '9', '5'], q: '6', prod: ['1', '9', '8'], ans: '5' },
-  { id: 'a3', est: '60', dvsr: '58', divd: ['4', '0', '0'], q: '6', prod: ['3', '4', '8'], ans: '6' },
-  { id: 'a4', est: '50', dvsr: '47', divd: ['3', '8', '5'], q: '7', prod: ['3', '2', '9'], ans: '8' }
-];
+function cueObj(id, extra = {}) {
+  const meta = T01_L3_AUDIO[id] || {};
+  return {
+    id,
+    text: extra.text || CUE_TEXT[id] || '',
+    audioUrl: meta.url || '',
+    dur: meta.dur || 6.0,
+    ...extra
+  };
+}
+
+function makeInitialLocal() {
+  return {
+    schemaVer: SCHEMA_VER,
+    phase: 'lesson',
+    step: 0,
+    correctCount: 0,
+    scoredSteps: {},
+    challengeSolved: false,
+    feedback: null,
+    activeBlankKey: null,
+
+    narrationActive: false,
+    narrationMode: 'idle',
+    narrationSubtitle: '',
+    narrationNotice: '',
+    explained: {},
+    outroCompletedOnce: false,
+
+    // Step 0: EX1 (176 ÷ 22 pure demo)
+    ex1Stage: 0, // 0=base, 1=22->20, 2=q8 blue, 3=176+line, 4=q8 green + 0
+
+    // Step 1: EX2 (243 ÷ 27 adjust up)
+    ex2Stage: 0, // 0=base, 1=27->30, 2=q8, 3=216+line, 4=rem 27 + div 27 hl, 5=editable q8 box
+    ex2IntroDone: false,
+    ex2Q: '',
+    ex2Wrong: false,
+    ex2OkStage: 0, // 0=none, 1=q9 green, 2=243, 3=rem 0
+
+    // Step 2: EX3 (153 ÷ 22 adjust down)
+    ex3Stage: 0, // 0=base, 1=22->20, 2=q7, 3=154 red > 153, 4=editable q7 box
+    ex3IntroDone: false,
+    ex3Q: '',
+    ex3Wrong: false,
+    ex3OkStage: 0, // 0=none, 1=q6 green, 2=132+line, 3=rem 21
+
+    // Step 3: EX4 (562 ÷ 69 = 8...10 verification 2-choice)
+    ex4Pick: '', // 'orig' | 'est'
+    ex4Stage: 0, // 0=none, 1=69×8=552, 2=552+10=562, 3=10<69
+
+    // Step 4: KN (400 ÷ 58, trial 6 -> 不调整)
+    knPick: '', // 'up' | 'down' | 'keep'
+    knWrongCount: 0,
+    knWrongPick: '',
+    knStage: 0, // 0=none, 1=52<58, 2=keep ok
+
+    // Step 5: PR1 (195÷33 -> 5, then 385÷47 -> 8, one at a time!)
+    pr1Sub: 0, // 0=195÷33, 1=385÷47
+    pr1Q0: '',
+    pr1Q0Solved: false,
+    pr1Q0Wrong: false,
+    pr1Q1: '',
+    pr1Q1Solved: false,
+    pr1Q1Wrong: false,
+    pr1ErrCue: '',
+
+    // Step 6: PR2 (310 ÷ 37 = 8...14, 6 single-digit boxes + 3-step error tutor)
+    pr2Q: '',
+    pr2P1: '', pr2P2: '', pr2P3: '',
+    pr2R1: '', pr2R2: '',
+    pr2Checked: false,
+    pr2TutorStep: 0, // 0=normal, 1=q, 2=prod, 3=rem
+    pr2ErrCue: '',
+    pr2TryMode: '', // 'small' | 'big'
+
+    // Step 7: PR3 (2□5 ÷ 33 multi-select 4 & 5 + range animation)
+    pr3Picks: [], // array of digit strings e.g. ['4', '5']
+    pr3WrongCount: 0,
+    pr3ErrStage: 0, // 0=none, 1=240..270 (245/255/265), 2=33×8=264
+    pr3ErrCue: '',
+    pr3OkStage: 0 // 0=none, 1=240..270, 2=245/255/265, 3=33×8=264, 4=check 245/255✓ & 265✗
+  };
+}
 
 export function mountUnit1Lesson3Dushu(container, ctx) {
-  const { state, onBack, onComplete } = ctx;
+  const { state, onBack, onComplete, directLessonStep = null } = ctx;
 
   document.body.classList.remove('olympus-dark-body');
   audio.leaveHomeForStudy();
   audio.preloadCelebration();
 
-  const local = {
-    step: 0, // 0..8 (9 steps), 9 = Victory
-    feedback: null,
-    correctCount: 0,
-    scoredSteps: {},
-    challengeSolved: false,
+  const local = makeInitialLocal();
+  const animState = { timers: [], rafId: null };
+  let outroCtrl = null;
+  let lastEnteredStep = -1;
 
-    // Step 0: 176 ÷ 22 (四舍法试商)
-    s0Est: null, // '20' | '30'
-    s0TryQ: null, // 5 | 6 | 7 | 8 | 9
-
-    // Step 1: 243 ÷ 27 (五入法试商与调商)
-    s1Est: null, // '20' | '30'
-    s1TryQ: null, // 7 | 8 | 9
-
-    // Step 2: 562 ÷ 69 (竖式 + 验算)
-    s2Vals: { q: '', prod: '', rem: '', vsum: '' },
-    s2Active: null,
-
-    // Step 3: 避坑诊所 (3 题选错因)
-    s3Picks: {},
-
-    // Step 4: 理知识 (4 词块槽位)
-    s4Slots: [null, null, null, null],
-    s4FocusSlot: 0,
-
-    // Step 5: ★☆☆ 看试商情况写正确的商 (4 题)
-    s5Vals: { a1: '', a2: '', a3: '', a4: '' },
-    s5Active: null,
-
-    // Step 6: ★☆☆ 310 ÷ 37 完整竖式实战
-    s6Vals: { est: '', q: '', prod: '', rem: '' },
-    s6Active: null,
-
-    // Step 7: ★★☆ 研学租车 295 ÷ 48 (进一法)
-    s7Vals: { bus: '' },
-    s7Active: null,
-
-    // Step 8: ★★★ 2□5 ÷ 33 压轴挑战 (多选 4, 5)
-    s8Picks: [],
-    s8HintOpen: false
-  };
-
-  let animRafId = null;
-  let animTimers = [];
-
-  const sharedFwState = { rafId: null, timers: [] };
-  function stopCelebrationAnim() {
-    stopSharedFireworks(sharedFwState);
-    if (animRafId) {
-      cancelAnimationFrame(animRafId);
-      animRafId = null;
+  function cleanupActive() {
+    narrationSync.stop();
+    stopAnimState(animState);
+    if (outroCtrl) {
+      outroCtrl.destroy();
+      outroCtrl = null;
     }
-    animTimers.forEach((id) => clearTimeout(id));
-    animTimers = [];
+    local.narrationActive = false;
+    local.narrationMode = 'idle';
   }
 
-  function startConfetti(canvas) {
-    stopCelebrationAnim();
-    startSharedFireworks(canvas, sharedFwState);
-  }
-
-  function leaveLesson() {
-    stopCelebrationAnim();
-    audio.stopVictoryAudio();
-    keypad.close();
-    closeNotesModal();
-    session.leave();
-  }
-
-  function closeNotesModal() {
-    const mr = document.getElementById('modal-root');
-    if (mr) {
-      mr.classList.add('hidden');
-      mr.innerHTML = '';
-    }
-  }
-
-  function openNotesModal() {
-    audio.tap();
-    keypad.close();
-    const mr = document.getElementById('modal-root');
-    if (!mr) return;
-    mr.classList.remove('hidden');
-    mr.innerHTML = `
-      <div class="modal-card" style="max-width:520px;">
-        <div class="modal-head">
-          <h3>📖 本课笔记 · 读书计划</h3>
-          <button class="modal-close" id="btn-close-notes" type="button" aria-label="关闭">✕</button>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:11px;font-size:13.5px;color:#273447;line-height:1.65;">
-          <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:11px 12px;">
-            <div style="font-weight:800;color:#142845;margin-bottom:4px;">知识点 1：“<span class="kp-text-gold-light">四舍</span>”法试商</div>
-            <div>例：<strong class="num-font">176 ÷ 22 = 8</strong>（把 22 看成 20 来试商）</div>
-            <div>• 除数估小了，初商容易<strong>偏大</strong>，发现乘积比被除数大时要<strong>调小</strong>。</div>
-          </div>
-
-          <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:11px 12px;">
-            <div style="font-weight:800;color:#142845;margin-bottom:4px;">知识点 2：“<span class="kp-text-gold-light">五入</span>”法试商与调商</div>
-            <div>例：<strong class="num-font">243 ÷ 27 = 9</strong>（把 27 看成 30 试商，初商 8 余 27 偏小，调大成 9）</div>
-            <div>• 除数估大了，初商容易<strong>偏小</strong>，发现余数 ≥ 除数时要<strong>调大</strong>。</div>
-          </div>
-
-          <div style="background:#F7F1E4;border:1px solid #D9C192;border-radius:12px;padding:11px 12px;">
-            <div style="font-weight:800;color:#8D601A;margin-bottom:4px;">✦ 计算与验算铁律</div>
-            <div>• 试商后计算竖式，一定要用<strong>原除数</strong>乘商，且余数必须比除数小。</div>
-            <div class="num-font">• 验算公式：<strong>商 × 除数 + 余数 = 被除数</strong>（别忘把余数加回去！）</div>
-          </div>
-        </div>
-      </div>
-    `;
-    mr.querySelector('#btn-close-notes')?.addEventListener('click', () => {
-      audio.tap();
-      closeNotesModal();
+  function flashEl(selector) {
+    if (!selector) return;
+    container.querySelectorAll(selector).forEach((el) => {
+      el.classList.remove('u1v-sync-flash');
+      void el.offsetWidth;
+      el.classList.add('u1v-sync-flash');
     });
-    mr.onclick = (e) => {
-      if (e.target === mr) closeNotesModal();
-    };
   }
 
-  function recordStepResult(stepIdx, ok) {
+  function finishLesson() {
+    cleanupActive();
+    keypad.close();
+    local.phase = 'victory';
+    local.step = TOTAL_STEPS;
+    clearLessonDraft('t01-l3');
+    clearActiveLessonId();
+    onComplete({
+      templeId: 't01',
+      lessonId: 't01-l3',
+      coreCorrect: Math.min(4, Math.ceil((local.correctCount / TOTAL_STEPS) * 4)),
+      coreTotal: 4,
+      challengeSolved: local.challengeSolved
+    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    render();
+  }
+
+  function restartLesson() {
+    cleanupActive();
+    keypad.close();
+    clearLessonDraft('t01-l3');
+    const fresh = makeInitialLocal();
+    Object.keys(local).forEach((k) => { delete local[k]; });
+    Object.assign(local, fresh);
+    lastEnteredStep = -1;
+    session.persist();
+    render();
+  }
+
+  const session = createLessonSession({
+    lessonId: 't01-l3',
+    totalSteps: TOTAL_STEPS,
+    phaseCounts: [4, 1, 3],
+    stepLabels: [
+      '试商176÷22', '调大243÷27', '调小153÷22', '竖式验算',
+      '初商判断', '调商实战', '笔算310÷37', '逆向推理'
+    ],
+    local,
+    directLessonStep,
+    onRender: () => {
+      cleanupActive();
+      keypad.close();
+      local.activeBlankKey = null;
+      lastEnteredStep = -1;
+      render();
+    },
+    onRestart: restartLesson,
+    onVictory: () => {
+      cleanupActive();
+      keypad.close();
+      local.phase = 'outro';
+      session.persist();
+      render();
+    },
+    onLeave: () => {
+      cleanupActive();
+      keypad.close();
+      document.body.classList.add('olympus-dark-body');
+      onBack();
+    }
+  });
+
+  if (local.schemaVer !== SCHEMA_VER) {
+    clearLessonDraft('t01-l3');
+    const fresh = makeInitialLocal();
+    Object.keys(local).forEach((k) => { delete local[k]; });
+    Object.assign(local, fresh);
+    if (directLessonStep !== null) local.step = directLessonStep;
+  } else if (directLessonStep !== null) {
+    local.phase = 'lesson';
+  }
+
+  function openNotes() {
+    narrationSync.pause();
+    openNotesDialog('读书计划', `
+      <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:11px 12px;">
+        <div style="font-weight:800;color:#142845;margin-bottom:4px;">把除数看成整十数试商与调商</div>
+        <div>• <strong>商太大</strong>（乘积超过被除数）→ <strong>调小</strong>；</div>
+        <div>• <strong>商太小</strong>（余数大于或等于除数）→ <strong>调大</strong>；</div>
+        <div>• <strong>商合适</strong>（余数比除数小）→ <strong>保持不调整</strong>。</div>
+      </div>
+      <div style="background:#FFFDF8;border:1px solid #DFCFAF;border-radius:12px;padding:11px 12px;">
+        <div style="font-weight:800;color:#142845;margin-bottom:4px;">用原除数计算和验算</div>
+        <div>• 估计值只用来帮助试商，实际计算和验算（<strong>原除数 × 商 ＋ 余数 ＝ 被除数</strong>）必须使用原除数。</div>
+      </div>
+    `);
+    const obs = new MutationObserver(() => {
+      if (!document.querySelector('#modal-root:not(.hidden)')) {
+        obs.disconnect();
+        narrationSync.resume();
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true });
+  }
+
+  function recordResult(stepIdx, ok) {
     if (local.scoredSteps[stepIdx] === undefined) {
       local.scoredSteps[stepIdx] = ok;
       if (ok) local.correctCount += 1;
@@ -225,1200 +294,1473 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
     session.markStepResult(stepIdx, ok);
   }
 
-  function finishLessonVictory() {
-      local.step = TOTAL_STEPS;
-      audio.playConfettiCelebration();
-      onComplete({
-        templeId: 't01',
-        lessonId: 't01-l3',
-        coreCorrect: Math.min(4, Math.ceil((local.correctCount / TOTAL_STEPS) * 4)),
-        coreTotal: 4,
-        challengeSolved: local.challengeSolved
-      });
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      render();
+  function refreshVoicePillOnly() {
+    const pill = container.querySelector('#btn-u1v-voice');
+    const ico = container.querySelector('#u1v-voice-ico');
+    const lbl = container.querySelector('#u1v-voice-lbl');
+    const fbBar = container.querySelector('#u1v-fallback-bar');
+    if (pill && ico && lbl) {
+      const playingLike = local.narrationMode === 'playing' || (local.narrationActive && local.narrationMode !== 'blocked');
+      pill.classList.toggle('is-playing', playingLike);
+      pill.classList.toggle('is-needs-tap', local.narrationMode === 'blocked');
+      if (local.narrationMode === 'playing') {
+        ico.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
+        lbl.textContent = '正在解说';
+      } else if (playingLike) {
+        ico.textContent = '✦';
+        lbl.textContent = '图文讲解';
+      } else if (local.narrationMode === 'blocked') {
+        ico.textContent = '▶';
+        lbl.textContent = '点击播讲解';
+      } else {
+        ico.textContent = '↺';
+        lbl.textContent = '重听';
+      }
+    }
+    if (fbBar) {
+      const show = (local.narrationMode === 'fallback' || local.narrationMode === 'silent') && (local.narrationSubtitle || local.narrationNotice);
+      fbBar.style.display = show ? 'block' : 'none';
+      const nEl = fbBar.querySelector('.f2-fb-notice');
+      const tEl = fbBar.querySelector('.f2-fb-text');
+      if (nEl) nEl.textContent = local.narrationNotice || '';
+      if (tEl) tEl.textContent = local.narrationSubtitle || '';
+    }
+    const skipBtn = container.querySelector('#btn-u1v-skip');
+    if (skipBtn) skipBtn.style.display = local.narrationActive ? '' : 'none';
+    const cta = container.querySelector('#btn-u1v-cta');
+    if (cta && local.narrationActive && local.narrationMode === 'blocked') {
+      cta.disabled = false;
+      cta.className = 'duo-cta-btn is-ready';
+      cta.textContent = '▶ 点击播放讲解';
+    }
   }
 
-  function goNextStep() {
-    session.advanceNext();
-  }
-
-  function renderPhaseTabs() {
-    const s = local.step;
-    const p1State = s >= 4 ? 'is-done' : 'is-active';
-    const p2State = s > 4 ? 'is-done' : (s === 4 ? 'is-active' : '');
-    const p3State = s >= 5 ? 'is-active' : '';
-    const p1Cnt = s < 4 ? `<span class="duo-phase-cnt">${s + 1}/4</span>` : '';
-    const p3Total = TOTAL_STEPS - 5;
-    const p3Cnt = s >= 5 && s < TOTAL_STEPS ? `<span class="duo-phase-cnt">${s - 4}/${p3Total}</span>` : '';
+  function renderVoicePillHtml(stepIdx) {
+    const show = local.narrationActive
+      || (Boolean(local.explained[stepIdx]) && stepIdx !== 5 && stepIdx !== 6)
+      || (stepIdx === 1 && (local.ex2IntroDone || local.ex2Wrong))
+      || (stepIdx === 2 && (local.ex3IntroDone || local.ex3Wrong))
+      || (stepIdx === 4 && local.knWrongCount > 0)
+      || (stepIdx === 5 && !local.feedback?.ok && Boolean(local.pr1ErrCue))
+      || (stepIdx === 6 && !local.feedback?.ok && Boolean(local.pr2ErrCue))
+      || (stepIdx === 7 && Boolean(local.pr3ErrCue));
+    if (!show) return '';
+    const playingLike = local.narrationMode === 'playing' || (local.narrationActive && local.narrationMode !== 'blocked');
+    const isBlocked = local.narrationMode === 'blocked';
     return `
-      <nav class="duo-phase-strip" aria-label="三步预习阶段">
-        <div class="duo-phase-tabs">
-          <div class="duo-phase-tab ${p1State}">① 学例题${p1Cnt}</div>
-          <div class="duo-phase-tab ${p2State}">② 理知识</div>
-          <div class="duo-phase-tab ${p3State}">③ 做练习${p3Cnt}</div>
-        </div>
-      </nav>
+      <div class="u1v-voice-row">
+        <button type="button" class="mj-demeter-bubble-btn f1-voice-pill ${playingLike ? 'is-playing' : ''} ${isBlocked ? 'is-needs-tap' : ''}" id="btn-u1v-voice">
+          <span id="u1v-voice-ico">${local.narrationMode === 'playing' ? '<span class="intro-eq-bars"><i></i><i></i><i></i></span>' : (playingLike ? '✦' : (isBlocked ? '▶' : '↺'))}</span>
+          <span id="u1v-voice-lbl">${local.narrationMode === 'playing' ? '正在解说' : (playingLike ? '图文讲解' : (isBlocked ? '点击播讲解' : '重听'))}</span>
+        </button>
+        ${local.narrationActive ? `<button type="button" class="u1v-skip-btn" id="btn-u1v-skip">跳过</button>` : ''}
+      </div>
     `;
   }
 
-  function render() {
-    if (local.step >= TOTAL_STEPS) {
-      renderVictory();
+  function skipVoice(stepIdx) {
+    narrationSync.stop();
+    stopAnimState(animState);
+    local.narrationActive = false;
+    local.narrationMode = 'ended';
+    if (stepIdx === 0) {
+      local.ex1Stage = 4;
+      local.explained[0] = true;
+      local.feedback = { ok: true };
+      recordResult(0, true);
+    } else if (stepIdx === 1) {
+      if (local.feedback?.ok) {
+        local.ex2OkStage = 3;
+        local.explained[1] = true;
+      } else {
+        local.ex2Stage = 5;
+        local.ex2IntroDone = true;
+      }
+    } else if (stepIdx === 2) {
+      if (local.feedback?.ok) {
+        local.ex3OkStage = 3;
+        local.explained[2] = true;
+      } else {
+        local.ex3Stage = 4;
+        local.ex3IntroDone = true;
+      }
+    } else if (stepIdx === 3 && local.feedback?.ok) {
+      local.ex4Stage = 3;
+      local.explained[3] = true;
+    } else if (stepIdx === 4 && local.feedback?.ok) {
+      local.knStage = 2;
+      local.explained[4] = true;
+    } else if (stepIdx === 7 && local.feedback?.ok) {
+      local.pr3OkStage = 4;
+      local.explained[7] = true;
+    }
+    session.persist();
+    render();
+  }
+
+  function runVoice(cues, { onDone, preDelayMs = 60 } = {}) {
+    narrationSync.stop();
+    stopAnimState(animState);
+    local.narrationActive = true;
+    local.narrationMode = state.soundEnabled ? 'playing' : 'silent';
+    render();
+    narrationSync.run({
+      cues,
+      soundEnabled: Boolean(state.soundEnabled),
+      preDelayMs,
+      onCueStart: (cue) => {
+        local.narrationSubtitle = cue.text || '';
+        refreshVoicePillOnly();
+      },
+      onStateChange: ({ mode, notice }) => {
+        local.narrationMode = mode;
+        local.narrationNotice = notice || '';
+        refreshVoicePillOnly();
+      },
+      onComplete: () => {
+        local.narrationActive = false;
+        local.narrationMode = 'ended';
+        onDone?.();
+        render();
+      }
+    });
+  }
+
+  function playStepVoice(stepIdx, extra = '') {
+    // Step 0: EX1 176 ÷ 22 pure animation
+    if (stepIdx === 0) {
+      local.ex1Stage = 0;
+      runVoice([cueObj('ex1_ok', {
+        subCues: [
+          { atSec: 0.10, fn: () => flashEl('#l3-ex1-stem') },
+          { atSec: 5.53, fn: () => { local.ex1Stage = 1; render(); flashEl('#ex1-est, #ex1-div'); } },
+          { atSec: 12.37, fn: () => { local.ex1Stage = 2; render(); flashEl('#ex1-q8'); } },
+          { atSec: 14.84, fn: () => { local.ex1Stage = 3; render(); flashEl('#ex1-div, #ex1-q8, #ex1-p1, #ex1-p7, #ex1-p6'); } },
+          { atSec: 17.28, fn: () => { local.ex1Stage = 4; render(); flashEl('#ex1-q8, #ex1-rem0'); } }
+        ]
+      })], {
+        preDelayMs: 320,
+        onDone: () => {
+          local.ex1Stage = 4;
+          local.explained[0] = true;
+          local.feedback = { ok: true };
+          recordResult(0, true);
+          session.persist();
+        }
+      });
       return;
     }
 
-    const kpHtml = STEP_KP_BANNERS[local.step] || '';
-
-    container.innerHTML = `
-      <div class="duo-shell">
-        <header class="duo-topbar has-kp-banner">
-          <div class="duo-topbar-row1">
-            <div class="duo-topbar-left">
-              <button class="duo-close-btn" id="btn-duo-close" type="button" aria-label="返回圣山">✕</button>
-            </div>
-            <div class="duo-topbar-titles">
-              <div class="duo-topbar-unit">第一单元 · 整数除法(二)</div>
-              <div class="duo-topbar-lesson">第3课 · 读书计划</div>
-            </div>
-            <div class="duo-topbar-right">
-              <button class="duo-tool-btn is-compact" id="btn-duo-notes" type="button">笔记</button>
-            </div>
-          </div>
-          <div class="duo-kp-banner">${kpHtml}</div>
-        </header>
-
-        ${renderPhaseTabs()}
-
-        <main class="duo-main" id="duo-main"></main>
-        <footer class="duo-footer ${local.feedback ? (local.feedback.ok ? 'is-correct' : 'is-wrong') : ''}" id="duo-footer"></footer>
-      </div>
-    `;
-
-    container.querySelector('#btn-duo-close').addEventListener('click', () => {
-      audio.tap();
-      leaveLesson();
-    });
-    container.querySelector('#btn-duo-notes').addEventListener('click', openNotesModal);
-
-    const mainEl = container.querySelector('#duo-main');
-    const footerEl = container.querySelector('#duo-footer');
-
-    switch (local.step) {
-      case 0: renderStep0RoundDown176(mainEl, footerEl); break;
-      case 1: renderStep1RoundUp243(mainEl, footerEl); break;
-      case 2: renderStep2VDivAndVerify(mainEl, footerEl); break;
-      case 3: renderStep3ErrorClinic(mainEl, footerEl); break;
-      case 4: renderStep4Summary(mainEl, footerEl); break;
-      case 5: renderStep5AdjustQuotient(mainEl, footerEl); break;
-      case 6: renderStep6PracticeVDiv310(mainEl, footerEl); break;
-      case 7: renderStep7BusProblem(mainEl, footerEl); break;
-      case 8: renderStep8Challenge(mainEl, footerEl); break;
-    }
-
-    session.mountProgressNav(mainEl);
-    session.persist();
-  }
-
-  function renderFooter(footerEl, { ready, onCheck, skipLabel, onSkip }) {
-    if (local.feedback) {
-      const fb = local.feedback;
-      footerEl.innerHTML = `
-        <div class="duo-footer-inner">
-          <div class="duo-fb-head">${fb.head}</div>
-          <div class="duo-fb-msg">${fb.msg}</div>
-          <button class="duo-cta-btn ${fb.ok ? 'is-ok' : 'is-retry'}" id="btn-duo-continue" type="button">
-            ${fb.ok ? (local.step === TOTAL_STEPS - 1 ? '完成本课 ✦' : '继续') : (fb.canRetry ? '再试一次' : '继续')}
-          </button>
-        </div>
-      `;
-      footerEl.querySelector('#btn-duo-continue').addEventListener('click', () => {
-        if (!fb.ok && fb.canRetry) {
-          audio.tap();
-          local.feedback = null;
-          render();
-        } else {
-          goNextStep();
-        }
-      });
-    } else {
-      footerEl.innerHTML = `
-        <div class="duo-footer-inner">
-          <button class="duo-cta-btn ${ready ? 'is-ready' : 'is-disabled'}" id="btn-duo-check" type="button" ${ready ? '' : 'disabled'}>检查</button>
-          ${skipLabel ? `<button id="btn-duo-skip" type="button" style="font-size:13px;color:#7C8492;padding:2px 0;">${skipLabel}</button>` : ''}
-        </div>
-      `;
-      if (ready && onCheck) {
-        footerEl.querySelector('#btn-duo-check').addEventListener('click', onCheck);
-      }
-      if (skipLabel && onSkip) {
-        footerEl.querySelector('#btn-duo-skip').addEventListener('click', onSkip);
-      }
-    }
-  }
-
-  function renderVDivCells(val, cols) {
-    const s = String(val || '').trim();
-    if (!s) return `<span class="vdiv-ph">?</span>`;
-    const chars = s.slice(-cols).split('');
-    const pad = Math.max(0, cols - chars.length);
-    return `${'<span></span>'.repeat(pad)}${chars.map((c) => `<span>${c}</span>`).join('')}`;
-  }
-
-  function digits3(n) {
-    const s = String(n);
-    if (s.length === 1) return ['', '', s[0]];
-    if (s.length === 2) return ['', s[0], s[1]];
-    return [s[s.length - 3], s[s.length - 2], s[s.length - 1]];
-  }
-
-  function bindKeypadGroup(mainEl, footerEl, { attr, valsObj, activeKeyField, allFilledFn, doCheckFn }) {
-    mainEl.querySelectorAll(`[${attr}]`).forEach((btn) => {
-      btn.addEventListener('click', () => {
-        audio.tap();
-        const key = btn.getAttribute(attr);
-        local[activeKeyField] = key;
-        local.feedback = null;
-        render();
-        const freshBtn = container.querySelector(`[${attr}="${key}"]`);
-        keypad.open({
-          value: valsObj[key],
-          allowX: false,
-          anchorEl: freshBtn,
-          onChange: (val) => {
-            valsObj[key] = val;
-            const cur = container.querySelector(`[${attr}="${key}"]`);
-            if (cur) {
-              const spanCols = Number(cur.dataset.span || 0);
-              if (spanCols > 1) {
-                cur.innerHTML = renderVDivCells(val, spanCols);
-              } else {
-                cur.textContent = val || '?';
-              }
-              cur.classList.toggle('is-empty', !val);
-            }
-            renderFooter(footerEl, { ready: allFilledFn(), onCheck: doCheckFn });
-          },
-          onSubmit: () => {
-            local[activeKeyField] = null;
-            keypad.close();
-            render();
+    // Step 1: EX2 243 ÷ 27 (intro -> wait for child to change 8 to 9 -> ok completion!)
+    if (stepIdx === 1) {
+      if (local.feedback?.ok) {
+        local.ex2OkStage = 1;
+        runVoice([cueObj('ex2_ok', {
+          subCues: [
+            { atSec: 0.10, fn: () => flashEl('#ex2-q9') },
+            { atSec: 2.02, fn: () => flashEl('#ex2-q9, #ex2-div') },
+            { atSec: 3.36, fn: () => { local.ex2OkStage = 2; render(); flashEl('#ex2-p2, #ex2-p4, #ex2-p3'); } },
+            { atSec: 4.88, fn: () => { local.ex2OkStage = 3; render(); flashEl('#ex2-rem0'); } }
+          ]
+        })], {
+          onDone: () => {
+            local.ex2OkStage = 3;
+            local.explained[1] = true;
+            session.persist();
           }
         });
+      } else if (extra === 'ex2_err' || (local.ex2Wrong && extra !== 'ex2_intro')) {
+        local.ex2Stage = 5;
+        local.ex2IntroDone = true;
+        runVoice([cueObj('ex2_err', {
+          subCues: [
+            { atSec: 0.60, fn: () => flashEl('#ex2-div, #ex2-rem-row') },
+            { atSec: 4.00, fn: () => flashEl('[data-blank="ex2Q"]') }
+          ]
+        })]);
+      } else {
+        local.ex2Stage = 0;
+        runVoice([cueObj('ex2_intro', {
+          subCues: [
+            { atSec: 0.30, fn: () => { local.ex2Stage = 1; render(); flashEl('#ex2-est, #ex2-div'); } },
+            { atSec: 2.13, fn: () => { local.ex2Stage = 2; render(); flashEl('#ex2-q8-pre'); } },
+            { atSec: 4.88, fn: () => { local.ex2Stage = 3; render(); flashEl('#ex2-p216-a, #ex2-p216-b, #ex2-p216-c'); } },
+            { atSec: 6.32, fn: () => { local.ex2Stage = 4; render(); flashEl('#ex2-div, #ex2-rem-row'); } },
+            { atSec: 10.13, fn: () => { local.ex2Stage = 5; local.ex2IntroDone = true; render(); flashEl('[data-blank="ex2Q"]'); } }
+          ]
+        })], {
+          preDelayMs: 280,
+          onDone: () => {
+            local.ex2Stage = 5;
+            local.ex2IntroDone = true;
+            session.persist();
+          }
+        });
+      }
+      return;
+    }
+
+    // Step 2: EX3 153 ÷ 22 (intro -> wait for child to change 7 to 6 -> ok completion!)
+    if (stepIdx === 2) {
+      if (local.feedback?.ok) {
+        local.ex3OkStage = 1;
+        runVoice([cueObj('ex3_ok', {
+          subCues: [
+            { atSec: 0.10, fn: () => flashEl('#ex3-q6') },
+            { atSec: 1.98, fn: () => flashEl('#ex3-q6, #ex3-div') },
+            { atSec: 3.39, fn: () => { local.ex3OkStage = 2; render(); flashEl('#ex3-p1, #ex3-p3, #ex3-p2'); } },
+            { atSec: 6.71, fn: () => { local.ex3OkStage = 3; render(); flashEl('#ex3-r2, #ex3-r1'); } }
+          ]
+        })], {
+          onDone: () => {
+            local.ex3OkStage = 3;
+            local.explained[2] = true;
+            session.persist();
+          }
+        });
+      } else if (extra === 'ex3_err' || (local.ex3Wrong && extra !== 'ex3_intro')) {
+        local.ex3Stage = 4;
+        local.ex3IntroDone = true;
+        runVoice([cueObj('ex3_err', {
+          subCues: [
+            { atSec: 1.56, fn: () => flashEl('#ex3-over-row') },
+            { atSec: 3.24, fn: () => flashEl('#ex3-d1, #ex3-d5, #ex3-d3') },
+            { atSec: 4.97, fn: () => flashEl('[data-blank="ex3Q"]') }
+          ]
+        })]);
+      } else {
+        local.ex3Stage = 0;
+        runVoice([cueObj('ex3_intro', {
+          subCues: [
+            { atSec: 0.31, fn: () => { local.ex3Stage = 1; render(); flashEl('#ex3-est, #ex3-div'); } },
+            { atSec: 2.04, fn: () => { local.ex3Stage = 2; render(); flashEl('#ex3-q7-pre'); } },
+            { atSec: 4.74, fn: () => { local.ex3Stage = 3; render(); flashEl('#ex3-over-row'); } },
+            { atSec: 5.99, fn: () => flashEl('#ex3-d1, #ex3-d5, #ex3-d3, #ex3-over-row') },
+            { atSec: 7.27, fn: () => { local.ex3Stage = 4; local.ex3IntroDone = true; render(); flashEl('[data-blank="ex3Q"]'); } }
+          ]
+        })], {
+          preDelayMs: 280,
+          onDone: () => {
+            local.ex3Stage = 4;
+            local.ex3IntroDone = true;
+            session.persist();
+          }
+        });
+      }
+      return;
+    }
+
+    // Step 3: EX4 562 ÷ 69 = 8...10 verification
+    if (stepIdx === 3) {
+      local.ex4Stage = 0;
+      runVoice([cueObj('ex4_ok', {
+        subCues: [
+          { atSec: 4.10, fn: () => flashEl('[data-ex4-opt="orig"]') },
+          { atSec: 6.04, fn: () => { local.ex4Stage = 1; render(); flashEl('#ex4-v1-a, #ex4-v1-b, #ex4-v1-res'); } },
+          { atSec: 8.52, fn: () => { local.ex4Stage = 2; render(); flashEl('#ex4-v2-rem, #ex4-v2-res'); } },
+          { atSec: 12.59, fn: () => { local.ex4Stage = 3; render(); flashEl('#ex4-v3-rem'); } }
+        ]
+      })], {
+        onDone: () => {
+          local.ex4Stage = 3;
+          local.explained[3] = true;
+          session.persist();
+        }
       });
+      return;
+    }
+
+    // Step 4: KN 400 ÷ 58 (trial 6 -> 不调整)
+    if (stepIdx === 4) {
+      if (local.feedback?.ok) {
+        local.knStage = 0;
+        runVoice([cueObj('kn_ok', {
+          subCues: [
+            { atSec: 0.10, fn: () => { local.knStage = 1; render(); flashEl('#kn-r5, #kn-r2'); } },
+            { atSec: 0.78, fn: () => flashEl('#kn-div') },
+            { atSec: 3.55, fn: () => { local.knStage = 2; render(); flashEl('#kn-q6, #kn-ok-pill'); } }
+          ]
+        })], {
+          onDone: () => {
+            local.knStage = 2;
+            local.explained[4] = true;
+            session.persist();
+          }
+        });
+      } else {
+        runVoice([cueObj('kn_err', {
+          subCues: [
+            { atSec: 1.13, fn: () => flashEl('#kn-r5, #kn-r2') },
+            { atSec: 2.07, fn: () => flashEl('#kn-div') },
+            { atSec: 2.80, fn: () => flashEl('#kn-r5, #kn-r2, #kn-div') }
+          ]
+        })]);
+      }
+      return;
+    }
+
+    // Step 5: PR1 error voices
+    if (stepIdx === 5) {
+      const cid = extra || local.pr1ErrCue;
+      if (!cid) return;
+      local.pr1ErrCue = cid;
+      if (cid === 'pr1_err_big') {
+        runVoice([cueObj('pr1_err_big', {
+          subCues: [
+            { atSec: 1.50, fn: () => flashEl('#pr1-over-row') },
+            { atSec: 2.80, fn: () => flashEl('#pr1-d1, #pr1-d9, #pr1-d5') },
+            { atSec: 3.98, fn: () => flashEl('[data-blank="pr1Q0"]') }
+          ]
+        })]);
+      } else {
+        runVoice([cueObj('pr1_err_small', {
+          subCues: [
+            { atSec: 0.54, fn: () => flashEl('#pr1-rem-row') },
+            { atSec: 1.51, fn: () => flashEl('#pr1-div2') },
+            { atSec: 3.20, fn: () => flashEl('[data-blank="pr1Q1"]') }
+          ]
+        })]);
+      }
+      return;
+    }
+
+    // Step 6: PR2 310 ÷ 37 error tutoring
+    if (stepIdx === 6) {
+      const cid = extra || local.pr2ErrCue;
+      if (!cid) return;
+      local.pr2ErrCue = cid;
+      runVoice([cueObj(cid, {
+        subCues: [
+          {
+            atSec: 0.15,
+            fn: () => {
+              if (cid === 'pr2_err_q_small' || cid === 'pr2_err_q_big') {
+                flashEl('#pr2-est, #pr2-try-card, [data-blank="pr2Q"]');
+              } else if (cid === 'pr2_err_prod') {
+                flashEl('[data-blank="pr2Q"], #pr2-div37');
+              } else {
+                flashEl('#pr2-d3, #pr2-d1, #pr2-d0, [data-blank="pr2P1"], [data-blank="pr2P2"], [data-blank="pr2P3"]');
+              }
+            }
+          }
+        ]
+      })]);
+      return;
+    }
+
+    // Step 7: PR3 2□5 ÷ 33 reverse reasoning
+    if (stepIdx === 7) {
+      if (local.feedback?.ok) {
+        local.pr3OkStage = 1;
+        runVoice([cueObj('pr3_ok', {
+          subCues: [
+            { atSec: 0.10, fn: () => { local.pr3OkStage = 1; render(); flashEl('#pr3-r-240, #pr3-r-270'); } },
+            { atSec: 7.02, fn: () => { local.pr3OkStage = 2; render(); flashEl('#pr3-c-245, #pr3-c-255, #pr3-c-265'); } },
+            { atSec: 10.76, fn: () => { local.pr3OkStage = 3; render(); flashEl('#pr3-bound-264'); } },
+            { atSec: 13.68, fn: () => { local.pr3OkStage = 4; render(); flashEl('#pr3-c-245, #pr3-c-255'); } },
+            { atSec: 18.59, fn: () => flashEl('#pr3-c-265') }
+          ]
+        })], {
+          onDone: () => {
+            local.pr3OkStage = 4;
+            local.explained[7] = true;
+            session.persist();
+          }
+        });
+      } else {
+        const cid = extra || local.pr3ErrCue || 'pr3_err1';
+        local.pr3ErrCue = cid;
+        runVoice([cueObj(cid, {
+          subCues: [
+            {
+              atSec: 0.25,
+              fn: () => flashEl(cid === 'pr3_err2' ? '#pr3-bound-264' : '#pr3-r-240, #pr3-r-270, #pr3-c-245, #pr3-c-255, #pr3-c-265')
+            }
+          ]
+        })]);
+      }
+    }
+  }
+
+  function findFirstWrongPr2Step() {
+    for (const st of PR2_STEPS) {
+      const ok = st.keys.every((k) => String(local[k] || '').trim() === PR2_EXP[k]);
+      if (!ok) return st.id;
+    }
+    return 0;
+  }
+
+  function openSinglePad(key, { maxLen = 1 } = {}) {
+    if (local.feedback?.ok) return;
+    if (local.narrationActive && !local.feedback?.ok) {
+      narrationSync.stop();
+      stopAnimState(animState);
+      local.narrationActive = false;
+      local.narrationMode = 'ended';
+      if (local.step === 1) {
+        local.ex2Stage = 5;
+        local.ex2IntroDone = true;
+      } else if (local.step === 2) {
+        local.ex3Stage = 4;
+        local.ex3IntroDone = true;
+      }
+    }
+    local.activeBlankKey = key;
+    render();
+    const anchorEl = container.querySelector(`[data-blank="${key}"]`);
+    keypad.open({
+      value: String(local[key] || ''),
+      maxLen,
+      allowX: false,
+      anchorEl,
+      onChange: (val) => {
+        local[key] = val;
+        if (local.step === 1 && key === 'ex2Q') local.ex2Wrong = false;
+        if (local.step === 2 && key === 'ex3Q') local.ex3Wrong = false;
+        if (local.step === 5 && key === 'pr1Q0') local.pr1Q0Wrong = false;
+        if (local.step === 5 && key === 'pr1Q1') local.pr1Q1Wrong = false;
+        session.persist();
+        render();
+      },
+      onSubmit: () => {
+        local.activeBlankKey = null;
+        keypad.close();
+        if (local.step === 6 && local.pr2TutorStep > 0) {
+          const curStep = PR2_STEPS.find((s) => s.id === local.pr2TutorStep);
+          if (curStep && curStep.keys.every((k) => String(local[k] || '').trim() !== '')) {
+            handleCheck(6);
+            return;
+          }
+        }
+        render();
+      },
+      onClose: () => {
+        local.activeBlankKey = null;
+        render();
+      }
     });
   }
 
-  /* ========================================================================
-     STEP 1 (index 0): 知识点 1 · “四舍”法试商（教材 p.6 · 妙想读书 176 ÷ 22）
-     ======================================================================== */
-  function renderStep0RoundDown176(mainEl, footerEl) {
-    const locked = Boolean(local.feedback?.ok);
-    const estOk = local.s0Est === '20';
-    const q = local.s0TryQ;
-    const prod = q ? 22 * q : null;
-    const diff = q ? 176 - prod : null;
-    const tooBig = q !== null && prod > 176;
-    const tooSmall = q !== null && diff >= 22;
-    const exactOk = q === 8;
-
-    const pCells = prod !== null ? digits3(prod) : ['', '', ''];
-    const rCells = (diff !== null && diff >= 0) ? digits3(diff) : ['', '', ''];
-
-    let statusNote = estOk
-      ? '想一想：20 × 几 最接近 176？点下方数字试着放进竖式里算一算'
-      : '先选把除数 22 看成哪个整十数来试商';
-    let statusCls = '';
-    if (q !== null) {
-      if (tooBig) {
-        statusNote = `22 × ${q} = ${prod}，比 176 大了，说明商 ${q} 偏大，要调小！`;
-        statusCls = 'duo-vdiv-num-bad';
-      } else if (tooSmall) {
-        statusNote = `22 × ${q} = ${prod}，余数 ${diff} ≥ 22，说明商 ${q} 偏小，要调大！`;
-        statusCls = 'duo-vdiv-num-bad';
-      } else if (exactOk) {
-        statusNote = `22 × 8 = 176，余数是 0，商 8 正好！`;
-        statusCls = 'duo-vdiv-num-ok';
+  function isStepReady(step) {
+    if (local.feedback?.ok) return false;
+    switch (step) {
+      case 0: return false; // pure animation
+      case 1: return local.ex2Stage >= 5 && Boolean(local.ex2Q.trim());
+      case 2: return local.ex3Stage >= 4 && Boolean(local.ex3Q.trim());
+      case 3: return Boolean(local.ex4Pick);
+      case 4: return Boolean(local.knPick);
+      case 5: {
+        if (local.pr1Sub === 0) return Boolean(local.pr1Q0.trim());
+        return Boolean(local.pr1Q1.trim());
       }
+      case 6: {
+        if (local.pr2TutorStep > 0) {
+          const st = PR2_STEPS.find((s) => s.id === local.pr2TutorStep);
+          return Boolean(st && st.keys.every((k) => String(local[k] || '').trim() !== ''));
+        }
+        return PR2_KEYS.every((k) => String(local[k] || '').trim() !== '');
+      }
+      case 7: return Array.isArray(local.pr3Picks) && local.pr3Picks.length > 0;
+      default: return false;
+    }
+  }
+
+  function handleCheck(step) {
+    if (!isStepReady(step)) return;
+    keypad.close();
+    local.activeBlankKey = null;
+
+    // Step 1: EX2 (243 ÷ 27 -> 9)
+    if (step === 1) {
+      if (local.ex2Q.trim() === '9') {
+        cleanupActive();
+        recordResult(1, true);
+        audio.correct();
+        local.ex2Wrong = false;
+        local.feedback = { ok: true };
+        session.persist();
+        playStepVoice(1);
+      } else {
+        audio.gentleWrong();
+        local.ex2Wrong = true;
+        local.feedback = { ok: false };
+        session.persist();
+        playStepVoice(1, 'ex2_err');
+      }
+      return;
     }
 
-    const estBtnCls = (val) => {
-      if (local.s0Est !== val) return '';
-      if (val === '20') return 'correct';
-      return 'wrong';
-    };
+    // Step 2: EX3 (153 ÷ 22 -> 6)
+    if (step === 2) {
+      if (local.ex3Q.trim() === '6') {
+        cleanupActive();
+        recordResult(2, true);
+        audio.correct();
+        local.ex3Wrong = false;
+        local.feedback = { ok: true };
+        session.persist();
+        playStepVoice(2);
+      } else {
+        audio.gentleWrong();
+        local.ex3Wrong = true;
+        local.feedback = { ok: false };
+        session.persist();
+        playStepVoice(2, 'ex3_err');
+      }
+      return;
+    }
 
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">妙想读的书共 176 页，第一天看了 22 页。按这个进度，她几天可以读完？</h1>
+    // Step 3: EX4 (562 ÷ 69 = 8...10 verification 2-choice: preserve wrong ✕ + reveal ✓ + play full walkthrough)
+    if (step === 3) {
+      cleanupActive();
+      const isRight = local.ex4Pick === 'orig';
+      if (isRight) {
+        recordResult(3, true);
+        audio.correct();
+      } else {
+        if (local.scoredSteps[3] === undefined) local.scoredSteps[3] = false;
+        session.markStepResult(3, true);
+        audio.gentleWrong();
+      }
+      local.feedback = { ok: true };
+      session.persist();
+      playStepVoice(3);
+      return;
+    }
 
-      <div class="duo-stage" style="gap:11px;">
-        <div class="duo-seg-row ${!estOk && !locked ? 'is-next-row' : ''}">
-          <span style="font-size:13.5px;font-weight:700;color:#34455E;">把除数 22 看成整十数：</span>
-          <div class="duo-seg-btns">
-            <button class="duo-seg-btn ${estBtnCls('20')}" data-s0est="20" type="button" ${locked ? 'disabled' : ''}>20（四舍）</button>
-            <button class="duo-seg-btn ${estBtnCls('30')}" data-s0est="30" type="button" ${locked ? 'disabled' : ''}>30（五入）</button>
-          </div>
-        </div>
+    // Step 4: KN (400 ÷ 58 -> 不调整; 3-choice allows 1 guided retry, auto-reveals on 2nd miss so never deadlocks!)
+    if (step === 4) {
+      if (local.knPick === 'keep') {
+        cleanupActive();
+        recordResult(4, true);
+        audio.correct();
+        local.knWrongPick = '';
+        local.feedback = { ok: true };
+        session.persist();
+        playStepVoice(4);
+      } else {
+        local.knWrongCount = (local.knWrongCount || 0) + 1;
+        local.knWrongPick = local.knPick;
+        audio.gentleWrong();
+        if (local.knWrongCount >= 2) {
+          cleanupActive();
+          if (local.scoredSteps[4] === undefined) local.scoredSteps[4] = false;
+          session.markStepResult(4, true);
+          local.feedback = { ok: true };
+          session.persist();
+          playStepVoice(4);
+        } else {
+          local.feedback = { ok: false };
+          session.persist();
+          playStepVoice(4);
+        }
+      }
+      return;
+    }
 
-        <div class="duo-vdiv-card">
-          <div class="duo-vdiv-grid">
-            <div class="duo-vdiv-est">${estOk ? '<span>20</span><span class="duo-vdiv-est-arrow">↑</span>' : ''}</div>
-            <div></div>
-            <div class="duo-vdiv-pv">百</div>
-            <div class="duo-vdiv-pv">十</div>
-            <div class="duo-vdiv-pv">个</div>
+    // Step 5: PR1 (Sub 0: 195÷33 -> 5, Sub 1: 385÷47 -> 8)
+    if (step === 5) {
+      if (local.pr1Sub === 0) {
+        if (local.pr1Q0.trim() === '5') {
+          cleanupActive();
+          audio.correct();
+          local.pr1Q0Solved = true;
+          local.pr1Q0Wrong = false;
+          local.pr1ErrCue = '';
+          session.persist();
+          render();
+          // Smoothly transition to 2nd vertical division after 1.0s
+          const tId = setTimeout(() => {
+            if (local.step !== 5 || local.pr1Sub !== 0) return;
+            local.pr1Sub = 1;
+            session.persist();
+            render();
+          }, 1000);
+          animState.timers.push(tId);
+        } else {
+          audio.gentleWrong();
+          local.pr1Q0Wrong = true;
+          if (local.scoredSteps[5] === undefined) local.scoredSteps[5] = false;
+          session.persist();
+          playStepVoice(5, 'pr1_err_big');
+        }
+      } else {
+        if (local.pr1Q1.trim() === '8') {
+          cleanupActive();
+          recordResult(5, true);
+          audio.correct();
+          local.pr1Q1Solved = true;
+          local.pr1Q1Wrong = false;
+          local.pr1ErrCue = '';
+          local.explained[5] = true;
+          local.feedback = { ok: true };
+          session.persist();
+          render();
+        } else {
+          audio.gentleWrong();
+          local.pr1Q1Wrong = true;
+          if (local.scoredSteps[5] === undefined) local.scoredSteps[5] = false;
+          session.persist();
+          playStepVoice(5, 'pr1_err_small');
+        }
+      }
+      return;
+    }
 
-            <div></div><div></div>
-            <div></div>
-            <div></div>
-            <div class="${exactOk ? 'duo-vdiv-num-ok' : (q ? 'duo-vdiv-num-bad' : '')}">${q ?? '?'}</div>
-
-            <div class="duo-vdiv-bar-top"></div>
-
-            <div>22</div>
-            <div class="duo-vdiv-bracket">)</div>
-            <div>1</div><div>7</div><div>6</div>
-
-            <div></div><div></div>
-            <div class="${tooBig ? 'duo-vdiv-num-bad' : ''}">${pCells[0]}</div>
-            <div class="${tooBig ? 'duo-vdiv-num-bad' : ''}">${pCells[1]}</div>
-            <div class="${tooBig ? 'duo-vdiv-num-bad' : ''}">${pCells[2]}</div>
-
-            <div class="duo-vdiv-line"></div>
-
-            <div></div><div></div>
-            <div class="${tooSmall ? 'duo-vdiv-num-bad' : (exactOk ? 'duo-vdiv-num-ok' : '')}">${tooBig ? '' : rCells[0]}</div>
-            <div class="${tooSmall ? 'duo-vdiv-num-bad' : (exactOk ? 'duo-vdiv-num-ok' : '')}">${tooBig ? '' : rCells[1]}</div>
-            <div class="${tooSmall ? 'duo-vdiv-num-bad' : (exactOk ? 'duo-vdiv-num-ok' : '')}">${tooBig ? '×' : rCells[2]}</div>
-          </div>
-          <div class="duo-vdiv-note ${statusCls}">${statusNote}</div>
-        </div>
-
-        ${estOk ? `
-          <div class="duo-trial-row">
-            <div style="font-size:13.5px;font-weight:700;color:#34455E;">点选一个商试一试：</div>
-            <div class="duo-trial-btns">
-              ${[5, 6, 7, 8, 9].map((n) => {
-                let c = '';
-                if (q === n) {
-                  c = n === 8 ? 'correct' : 'wrong';
-                }
-                return `<button class="duo-trial-btn num-font ${c}" data-s0q="${n}" type="button" ${locked ? 'disabled' : ''}>${n}</button>`;
-              }).join('')}
-            </div>
-          </div>
-        ` : ''}
-      </div>
-    `;
-
-    mainEl.querySelectorAll('[data-s0est]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (locked) return;
-        const val = btn.dataset.s0est;
-        local.s0Est = val;
-        local.feedback = null;
-        if (val === '20') {
-          audio.tap();
+    // Step 6: PR2 (310 ÷ 37 = 8...14, 3-step guided error tutor)
+    if (step === 6) {
+      local.pr2Checked = true;
+      const firstWrong = findFirstWrongPr2Step();
+      if (firstWrong === 0) {
+        cleanupActive();
+        recordResult(6, true);
+        audio.correct();
+        local.feedback = { ok: true };
+        local.pr2TutorStep = 0;
+        local.pr2ErrCue = '';
+        local.pr2TryMode = '';
+        local.explained[6] = true;
+        session.persist();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch {}
+        render();
+      } else {
+        const prevStep = local.pr2TutorStep;
+        if (prevStep > 0 && firstWrong > prevStep) {
+          audio.correct();
         } else {
           audio.gentleWrong();
         }
-        render();
-      });
-    });
-
-    mainEl.querySelectorAll('[data-s0q]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (locked) return;
-        const n = Number(btn.dataset.s0q);
-        local.s0TryQ = n;
-        local.feedback = null;
-        if (n === 8) audio.tap();
-        else audio.gentleWrong();
-        render();
-      });
-    });
-
-    const ready = estOk && q !== null;
-    const doCheck = () => {
-      if (!ready) return;
-      const ok = q === 8;
-      recordStepResult(0, ok);
-      if (ok) {
-        audio.correct();
-        local.feedback = {
-          ok: true,
-          head: '✦ “四舍”法试商成功！',
-          msg: '22 接近 20，把 22 看成 20，想 20×8=160，再用原除数算 22×8=176，妙想 8 天读完！'
-        };
-      } else {
-        audio.gentleWrong();
-        local.feedback = {
-          ok: false,
-          canRetry: true,
-          head: tooBig ? '商偏大了，往下调一调！' : '余数比除数大，商偏小了！',
-          msg: '用原除数 22 乘商：试试把商调成 8，看看 22 × 8 等于多少。'
-        };
+        local.pr2TutorStep = firstWrong;
+        local.feedback = { ok: false };
+        let cid = 'pr2_err_rem';
+        if (firstWrong === 1) {
+          const qNum = Number(local.pr2Q);
+          if (qNum > 8) {
+            local.pr2TryMode = 'big';
+            cid = 'pr2_err_q_big';
+          } else {
+            local.pr2TryMode = 'small';
+            cid = 'pr2_err_q_small';
+          }
+        } else if (firstWrong === 2) {
+          cid = 'pr2_err_prod';
+        }
+        session.persist();
+        playStepVoice(6, cid);
       }
-      render();
-    };
-
-    renderFooter(footerEl, { ready, onCheck: doCheck });
-  }
-
-  /* ========================================================================
-     STEP 2 (index 1): 知识点 2 · “五入”法试商与调商（教材 p.6 · 笑笑读书 243 ÷ 27）
-     ======================================================================== */
-  function renderStep1RoundUp243(mainEl, footerEl) {
-    const locked = Boolean(local.feedback?.ok);
-    const estOk = local.s1Est === '30';
-    const q = local.s1TryQ;
-    const prod = q ? 27 * q : null;
-    const diff = q ? 243 - prod : null;
-    const tooSmall = q !== null && diff >= 27;
-    const exactOk = q === 9;
-
-    const pCells = prod !== null ? digits3(prod) : ['', '', ''];
-    const rCells = diff !== null ? digits3(diff) : ['', '', ''];
-
-    let statusNote = estOk
-      ? '想 30 × 8 = 240，先点 8 试一试，观察余数是不是比除数小！'
-      : '先选把除数 27 看成哪个整十数来试商';
-    let statusCls = '';
-    if (q !== null) {
-      if (tooSmall) {
-        statusNote = `27 × ${q} = ${prod}，余数 ${diff} ≥ 27，说明商 ${q} 偏小了，需要调大！`;
-        statusCls = 'duo-vdiv-num-bad';
-      } else if (exactOk) {
-        statusNote = `调商 9：27 × 9 = 243，余数为 0，正好读完！`;
-        statusCls = 'duo-vdiv-num-ok';
-      }
+      return;
     }
 
-    const estBtnCls = (val) => {
-      if (local.s1Est !== val) return '';
-      return val === '30' ? 'correct' : 'wrong';
-    };
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">笑笑读的书共 243 页，第一天看了 27 页。按这个进度，她几天可以读完？</h1>
-
-      <div class="duo-stage" style="gap:11px;">
-        <div class="duo-seg-row ${!estOk && !locked ? 'is-next-row' : ''}">
-          <span style="font-size:13.5px;font-weight:700;color:#34455E;">把除数 27 看成整十数：</span>
-          <div class="duo-seg-btns">
-            <button class="duo-seg-btn ${estBtnCls('20')}" data-s1est="20" type="button" ${locked ? 'disabled' : ''}>20（四舍）</button>
-            <button class="duo-seg-btn ${estBtnCls('30')}" data-s1est="30" type="button" ${locked ? 'disabled' : ''}>30（五入）</button>
-          </div>
-        </div>
-
-        <div class="duo-vdiv-card">
-          <div class="duo-vdiv-grid">
-            <div class="duo-vdiv-est">${estOk ? '<span>30</span><span class="duo-vdiv-est-arrow">↑</span>' : ''}</div>
-            <div></div>
-            <div class="duo-vdiv-pv">百</div>
-            <div class="duo-vdiv-pv">十</div>
-            <div class="duo-vdiv-pv">个</div>
-
-            <div></div><div></div>
-            <div></div>
-            <div></div>
-            <div class="${exactOk ? 'duo-vdiv-num-ok' : (q ? 'duo-vdiv-num-bad' : '')}">${q ?? '?'}</div>
-
-            <div class="duo-vdiv-bar-top"></div>
-
-            <div>27</div>
-            <div class="duo-vdiv-bracket">)</div>
-            <div>2</div><div>4</div><div>3</div>
-
-            <div></div><div></div>
-            <div>${pCells[0]}</div>
-            <div>${pCells[1]}</div>
-            <div>${pCells[2]}</div>
-
-            <div class="duo-vdiv-line"></div>
-
-            <div></div><div></div>
-            <div class="${tooSmall ? 'duo-vdiv-num-bad' : (exactOk ? 'duo-vdiv-num-ok' : '')}">${rCells[0]}</div>
-            <div class="${tooSmall ? 'duo-vdiv-num-bad' : (exactOk ? 'duo-vdiv-num-ok' : '')}">${rCells[1]}</div>
-            <div class="${tooSmall ? 'duo-vdiv-num-bad' : (exactOk ? 'duo-vdiv-num-ok' : '')}">${rCells[2]}</div>
-          </div>
-          <div class="duo-vdiv-note ${statusCls}">${statusNote}</div>
-        </div>
-
-        ${estOk ? `
-          <div class="duo-trial-row">
-            <div style="font-size:13.5px;font-weight:700;color:#34455E;">点选试商与调商：</div>
-            <div class="duo-trial-btns cols-3">
-              ${[7, 8, 9].map((n) => {
-                let c = '';
-                if (q === n) c = n === 9 ? 'correct' : 'wrong';
-                return `<button class="duo-trial-btn num-font ${c}" data-s1q="${n}" type="button" ${locked ? 'disabled' : ''}>${n}</button>`;
-              }).join('')}
-            </div>
-          </div>
-        ` : ''}
-      </div>
-    `;
-
-    mainEl.querySelectorAll('[data-s1est]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (locked) return;
-        const val = btn.dataset.s1est;
-        local.s1Est = val;
-        local.feedback = null;
-        if (val === '30') audio.tap();
-        else audio.gentleWrong();
-        render();
-      });
-    });
-
-    mainEl.querySelectorAll('[data-s1q]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (locked) return;
-        const n = Number(btn.dataset.s1q);
-        local.s1TryQ = n;
-        local.feedback = null;
-        if (n === 9) audio.tap();
-        else audio.gentleWrong();
-        render();
-      });
-    });
-
-    const ready = estOk && q !== null;
-    const doCheck = () => {
-      if (!ready) return;
-      const ok = q === 9;
-      recordStepResult(1, ok);
-      if (ok) {
+    // Step 7: PR3 (2□5 ÷ 33 multi-select 4 & 5)
+    if (step === 7) {
+      const sorted = [...local.pr3Picks].sort().join(',');
+      if (sorted === '4,5') {
+        cleanupActive();
+        recordResult(7, true);
+        local.challengeSolved = true;
         audio.correct();
-        local.feedback = {
-          ok: true,
-          head: '✦ 发现关键规律啦！',
-          msg: '“五入”法把 27 估大成 30，初商 8 会偏小（还余 27），调大 1 改成商 9 就正好，笑笑 9 天读完！'
-        };
+        local.pr3ErrCue = '';
+        local.feedback = { ok: true };
+        session.persist();
+        playStepVoice(7);
       } else {
         audio.gentleWrong();
-        local.feedback = {
-          ok: false,
-          canRetry: true,
-          head: '余数还没有比除数 27 小哦',
-          msg: '用 27 看成 30 估大了，初商偏小，点一下 9 调大商试试！'
-        };
+        local.pr3WrongCount = (local.pr3WrongCount || 0) + 1;
+        local.feedback = { ok: false };
+        if (local.pr3WrongCount === 1) {
+          local.pr3ErrStage = 1;
+          session.persist();
+          playStepVoice(7, 'pr3_err1');
+        } else {
+          local.pr3ErrStage = 2;
+          session.persist();
+          playStepVoice(7, 'pr3_err2');
+        }
       }
-      render();
-    };
-
-    renderFooter(footerEl, { ready, onCheck: doCheck });
-  }
-
-  /* ========================================================================
-     STEP 3 (index 2): 知识点 3 · 有余数除法的竖式与验算（教材 p.7 · 562 ÷ 69）
-     ======================================================================== */
-  function renderStep2VDivAndVerify(mainEl, footerEl) {
-    const v = local.s2Vals;
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-
-    const order = ['q', 'prod', 'rem', 'vsum'];
-    const nextHintKey = (!checked && !locked && !local.s2Active)
-      ? order.find((k) => !v[k].trim())
-      : null;
-
-    const bCls = (key, exp) => {
-      if (checked) return v[key] === exp ? 'is-correct' : 'is-wrong';
-      if (local.s2Active === key) return 'is-active';
-      if (nextHintKey === key) return 'is-next-hint';
-      return v[key] ? '' : 'is-empty';
-    };
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">用竖式计算 562 ÷ 69，并完成有余数除法的验算。</h1>
-
-      <div class="duo-stage" style="gap:11px;">
-        <div class="duo-vdiv-card">
-          <div class="duo-vdiv-grid">
-            <div class="duo-vdiv-est"><span>70</span><span class="duo-vdiv-est-arrow">↑</span></div>
-            <div></div>
-            <div class="duo-vdiv-pv">百</div>
-            <div class="duo-vdiv-pv">十</div>
-            <div class="duo-vdiv-pv">个</div>
-
-            <div></div><div></div>
-            <div></div>
-            <div></div>
-            <button class="duo-vdiv-blank ${bCls('q', '8')}" data-s2k="q" type="button" ${locked ? 'disabled' : ''}>${v.q || '?'}</button>
-
-            <div class="duo-vdiv-bar-top"></div>
-
-            <div>69</div>
-            <div class="duo-vdiv-bracket">)</div>
-            <div>5</div><div>6</div><div>2</div>
-
-            <div></div><div></div>
-            <button class="duo-vdiv-blank is-wide is-span-3 ${bCls('prod', '552')}" data-s2k="prod" data-span="3" style="grid-column:3 / 6;" type="button" ${locked ? 'disabled' : ''}>${renderVDivCells(v.prod, 3)}</button>
-
-            <div class="duo-vdiv-line"></div>
-
-            <div></div><div></div>
-            <div></div>
-            <button class="duo-vdiv-blank is-wide is-span-2 ${bCls('rem', '10')}" data-s2k="rem" data-span="2" style="grid-column:4 / 6;" type="button" ${locked ? 'disabled' : ''}>${renderVDivCells(v.rem, 2)}</button>
-          </div>
-          <div class="duo-vdiv-note">把 69 看成 70 试商，再用原除数 69 乘商哦</div>
-        </div>
-
-        <div class="duo-method-card">
-          <div class="duo-method-head">
-            <span class="duo-method-title">验算（商 × 除数 + 余数 = 被除数）</span>
-          </div>
-          <div class="duo-method-body num-font" style="font-size:17px;">
-            69 × <strong>${v.q || '?'}</strong> + <strong>${v.rem || '?'}</strong> =
-            <button class="duo-inline-blank ${bCls('vsum', '562')}" data-s2k="vsum" type="button" style="min-width:58px;" ${locked ? 'disabled' : ''}>${v.vsum || '?'}</button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    const allFilled = () => Boolean(v.q.trim() && v.prod.trim() && v.rem.trim() && v.vsum.trim());
-    const doCheck = () => {
-      if (!allFilled()) return;
-      keypad.close();
-      const ok = v.q.trim() === '8' && v.prod.trim() === '552' && v.rem.trim() === '10' && v.vsum.trim() === '562';
-      recordStepResult(2, ok);
-      if (ok) {
-        audio.correct();
-        local.feedback = {
-          ok: true,
-          head: '✦ 竖式与验算全部正确！',
-          msg: '562 ÷ 69 = 8 …… 10，验算 69 × 8 + 10 = 552 + 10 = 562，验算时一定别忘把余数加回去！'
-        };
-      } else {
-        audio.gentleWrong();
-        local.feedback = {
-          ok: false,
-          canRetry: true,
-          head: '再检查一下红框里的数字哦',
-          msg: '把 69 看成 70，想 70×8=560，用原除数算 69×8=552，562−552=10，验算 552+10=562。'
-        };
-      }
-      render();
-    };
-
-    bindKeypadGroup(mainEl, footerEl, {
-      attr: 'data-s2k',
-      valsObj: local.s2Vals,
-      activeKeyField: 's2Active',
-      allFilledFn: allFilled,
-      doCheckFn: doCheck
-    });
-
-    renderFooter(footerEl, { ready: allFilled(), onCheck: doCheck });
-  }
-
-  /* ========================================================================
-     STEP 4 (index 3): 知识点 3 巩固 · 避坑诊所（教材 p.7 试一试 · 算的对吗）
-     ======================================================================== */
-  function renderStep3ErrorClinic(mainEl, footerEl) {
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-
-    const nextDiagId = (!checked && !locked)
-      ? DIAG_CASES.find((c) => !local.s3Picks[c.id])?.id
-      : null;
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">下面 3 道竖式都算错了，请为每一题选出真正错在哪里。</h1>
-
-      <div class="duo-diag-list">
-        ${DIAG_CASES.map((item) => {
-          const picked = local.s3Picks[item.id];
-          const qCols = ['', '', ''];
-          qCols[item.qPos] = item.qDigit;
-          return `
-            <div class="duo-diag-card ${nextDiagId === item.id ? 'is-next-row' : ''}">
-              <div class="duo-mini-vdiv" aria-label="竖式 ${item.divd.join('')} 除以 ${item.dvsr}">
-                <div></div><div></div>
-                <div>${qCols[0]}</div><div>${qCols[1]}</div><div>${qCols[2]}</div>
-                <div class="mv-bar"></div>
-                <div>${item.dvsr}</div><div class="mv-br">)</div>
-                <div>${item.divd[0]}</div><div>${item.divd[1]}</div><div>${item.divd[2]}</div>
-                <div></div><div></div>
-                <div>${item.prod[0]}</div><div>${item.prod[1]}</div><div>${item.prod[2]}</div>
-                <div class="mv-line"></div>
-                <div></div><div></div>
-                <div>${item.rem[0]}</div><div>${item.rem[1]}</div><div>${item.rem[2]}</div>
-              </div>
-
-              <div class="duo-diag-opts">
-                ${item.opts.map((opt) => {
-                  let cls = '';
-                  if (checked) {
-                    if (picked === opt.id) cls = opt.id === item.ans ? 'correct' : 'wrong';
-                  } else if (picked === opt.id) {
-                    cls = 'selected';
-                  }
-                  return `<button class="duo-diag-opt ${cls}" data-did="${item.id}" data-dopt="${opt.id}" type="button" ${locked ? 'disabled' : ''}>${opt.text}</button>`;
-                }).join('')}
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
-
-    mainEl.querySelectorAll('[data-did]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (locked) return;
-        audio.tap();
-        local.s3Picks[btn.dataset.did] = btn.dataset.dopt;
-        local.feedback = null;
-        render();
-      });
-    });
-
-    const allPicked = DIAG_CASES.every((c) => Boolean(local.s3Picks[c.id]));
-    const doCheck = () => {
-      if (!allPicked) return;
-      const ok = DIAG_CASES.every((c) => local.s3Picks[c.id] === c.ans);
-      recordStepResult(3, ok);
-      if (ok) {
-        audio.correct();
-        local.feedback = {
-          ok: true,
-          head: '✦ 火眼金睛！3 大避坑点全揪出来啦！',
-          msg: '笔算三步查：① 商的数位对齐；② 用原除数算乘积别算错；③ 余数必须比除数小！'
-        };
-      } else {
-        audio.gentleWrong();
-        local.feedback = {
-          ok: false,
-          canRetry: true,
-          head: '还有一处错因没找准，再仔细看看竖式！',
-          msg: '第 1 题 23×6=138 不是 128；第 2 题商 6 写错在了十位；第 3 题余数 48＞47。'
-        };
-      }
-      render();
-    };
-
-    renderFooter(footerEl, { ready: allPicked, onCheck: doCheck });
-  }
-
-  /* ========================================================================
-     STEP 5 (index 4): 第二步 · 理知识（总结“四舍五入”试商与调商规律）
-     ======================================================================== */
-  function renderStep4Summary(mainEl, footerEl) {
-    const slots = local.s4Slots;
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-    const chipText = (id) => SUMMARY_CHIPS.find((c) => c.id === id)?.text || '';
-
-    if (!locked && !checked && (local.s4FocusSlot === null || local.s4FocusSlot < 0 || slots[local.s4FocusSlot])) {
-      const nextEmpty = slots.findIndex((s) => !s);
-      local.s4FocusSlot = nextEmpty >= 0 ? nextEmpty : -1;
     }
-
-    const renderSlot = (idx) => {
-      const val = slots[idx];
-      const isFocused = !checked && !locked && local.s4FocusSlot === idx;
-      let cls = '';
-      if (checked) cls = val === SUMMARY_ANS[idx] ? 'is-correct' : 'is-wrong';
-      else if (val) cls = isFocused ? 'is-filled is-focus' : 'is-filled';
-      else if (isFocused) cls = 'is-focus';
-      const label = val ? chipText(val) : (isFocused ? '▼ 填这里' : '待填');
-      return `<button class="duo-word-slot ${cls}" data-slot="${idx}" type="button" ${locked ? 'disabled' : ''}>${label}</button>`;
-    };
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">把除数是两位数的试商与调商规律补充完整</h1>
-
-      <div class="duo-stage" style="gap:16px;">
-        <div class="duo-summary-card">
-          <div class="duo-summary-item">
-            <span class="duo-summary-num">1</span>除数是两位数的除法，一般按“四舍五入”法，把除数看成接近的${renderSlot(0)}来试商。
-          </div>
-          <div class="duo-summary-item">
-            <span class="duo-summary-num">2</span>用“四舍”法试商时，除数估小了，初商容易${renderSlot(1)}，需要调小。
-          </div>
-          <div class="duo-summary-item">
-            <span class="duo-summary-num">3</span>用“五入”法试商时，除数估大了，初商容易${renderSlot(2)}，需要调大。
-          </div>
-          <div class="duo-summary-item">
-            <span class="duo-summary-num">4</span>试商后，计算竖式一定要用${renderSlot(3)}乘商，且余数必须比除数小。
-          </div>
-        </div>
-
-        <div class="duo-word-bank">
-          ${SUMMARY_CHIPS.map((c) => {
-            const used = slots.includes(c.id);
-            return `<button class="duo-word-chip ${used ? 'is-used' : ''}" data-chip="${c.id}" type="button" ${locked || used ? 'disabled' : ''}>${c.text}</button>`;
-          }).join('')}
-        </div>
-      </div>
-    `;
-
-    mainEl.querySelectorAll('[data-slot]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (locked) return;
-        const idx = Number(btn.dataset.slot);
-        audio.tap();
-        local.feedback = null;
-        if (slots[idx]) slots[idx] = null;
-        local.s4FocusSlot = idx;
-        render();
-      });
-    });
-
-    mainEl.querySelectorAll('[data-chip]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (locked) return;
-        audio.tap();
-        local.feedback = null;
-        const cid = btn.dataset.chip;
-        let targetIdx = local.s4FocusSlot;
-        if (targetIdx == null || targetIdx < 0 || slots[targetIdx]) {
-          targetIdx = slots.findIndex((s) => !s);
-        }
-        if (targetIdx >= 0) {
-          slots[targetIdx] = cid;
-          const nextEmpty = slots.findIndex((s) => !s);
-          local.s4FocusSlot = nextEmpty >= 0 ? nextEmpty : -1;
-          render();
-        }
-      });
-    });
-
-    const allFilled = slots.every(Boolean);
-    const doCheck = () => {
-      if (!allFilled) return;
-      const ok = slots.every((cid, idx) => cid === SUMMARY_ANS[idx]);
-      recordStepResult(4, ok);
-      if (ok) {
-        audio.correct();
-        local.feedback = {
-          ok: true,
-          head: '✦ 试商心法整理完成！',
-          msg: '记住口诀：「四舍商易大要调小，五入商易小要调大，竖式相乘用原除数！」下面进入练习！'
-        };
-      } else {
-        audio.gentleWrong();
-        local.feedback = {
-          ok: false,
-          canRetry: true,
-          head: '有词块放错位置啦，点击红框可以撤回重填',
-          msg: '提示：四舍把除数估小了→初商容易偏大；五入把除数估大了→初商容易偏小。'
-        };
-      }
-      render();
-    };
-
-    renderFooter(footerEl, { ready: allFilled, onCheck: doCheck });
   }
 
   /* ========================================================================
-     STEP 6 (index 5): 第三步 · ★☆☆ 根据试商情况写正确的商（辅材 p.12 第 3 题）
+     RENDER EACH STEP (100% Unified LongDivision + V1.5 Rules)
      ======================================================================== */
-  function renderStep5AdjustQuotient(mainEl, footerEl) {
-    const v = local.s5Vals;
+  function renderStepBody(step) {
     const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
 
-    const order = ADJUST_ITEMS.map((it) => it.id);
-    const nextHintKey = (!checked && !locked && !local.s5Active)
-      ? order.find((k) => !v[k].trim())
-      : null;
-
-    const bCls = (key, exp) => {
-      if (checked) return v[key] === exp ? 'is-correct' : 'is-wrong';
-      if (local.s5Active === key) return 'is-active';
-      if (nextHintKey === key) return 'is-next-hint';
-      return v[key] ? '' : 'is-empty';
-    };
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">根据下面 4 道竖式的试商情况，写出每一题正确的商。</h1>
-
-      <div class="duo-adjust-grid">
-        ${ADJUST_ITEMS.map((item) => `
-          <div class="duo-adjust-item">
-            <div class="duo-mini-vdiv">
-              <div class="mv-est">(${item.est})</div><div></div>
-              <div></div><div></div><div>${item.q}</div>
-              <div class="mv-bar"></div>
-              <div>${item.dvsr}</div><div class="mv-br">)</div>
-              <div>${item.divd[0]}</div><div>${item.divd[1]}</div><div>${item.divd[2]}</div>
-              <div></div><div></div>
-              <div>${item.prod[0]}</div><div>${item.prod[1]}</div><div>${item.prod[2]}</div>
-              <div class="mv-line"></div>
-            </div>
-
-            <div class="duo-adjust-ans">
-              <span>正确商</span>
-              <button class="duo-inline-blank ${bCls(item.id, item.ans)}" data-s5k="${item.id}" type="button" style="min-width:44px;height:34px;font-size:17px;" ${locked ? 'disabled' : ''}>${v[item.id] || '?'}</button>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    `;
-
-    const allFilled = () => ADJUST_ITEMS.every((it) => Boolean(v[it.id].trim()));
-    const doCheck = () => {
-      if (!allFilled()) return;
-      keypad.close();
-      const ok = ADJUST_ITEMS.every((it) => v[it.id].trim() === it.ans);
-      recordStepResult(5, ok);
-      if (ok) {
-        audio.correct();
-        local.feedback = {
-          ok: true,
-          head: '✦ 调商判断又快又准！',
-          msg: '154＞153 调小成 6；198＞195 调小成 5；400−348=52＜58 正好商 6；385−329=56＞47 调大成 8！'
-        };
-      } else {
-        audio.gentleWrong();
-        local.feedback = {
-          ok: false,
-          canRetry: true,
-          head: '再看看红框对应的竖式哦',
-          msg: '乘积比被除数大就调小 1；算完余数还比除数大就调大 1；余数小于除数就不用调！'
-        };
+    // STEP 0 — 学例题1：176 ÷ 22（纯教学演示，无多余Tab与文字）
+    if (step === 0) {
+      const st = locked ? 4 : local.ex1Stage;
+      const rows = [];
+      if (st >= 3) {
+        const pColor = st >= 4 ? '#26374E' : '#5996C9';
+        rows.push({
+          type: 'digits',
+          cells: [
+            { ch: '1', id: 'ex1-p1', color: pColor },
+            { ch: '7', id: 'ex1-p7', color: pColor },
+            { ch: '6', id: 'ex1-p6', color: pColor }
+          ]
+        });
+        rows.push({ type: 'line' });
       }
-      render();
-    };
-
-    bindKeypadGroup(mainEl, footerEl, {
-      attr: 'data-s5k',
-      valsObj: local.s5Vals,
-      activeKeyField: 's5Active',
-      allFilledFn: allFilled,
-      doCheckFn: doCheck
-    });
-
-    renderFooter(footerEl, { ready: allFilled(), onCheck: doCheck });
-  }
-
-  /* ========================================================================
-     STEP 7 (index 6): 第三步 · ★☆☆ 试商与调商竖式实战（辅材 p.12 第 2 题 · 310 ÷ 37）
-     ======================================================================== */
-  function renderStep6PracticeVDiv310(mainEl, footerEl) {
-    const v = local.s6Vals;
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-
-    const order = ['est', 'q', 'prod', 'rem'];
-    const nextHintKey = (!checked && !locked && !local.s6Active)
-      ? order.find((k) => !v[k].trim())
-      : null;
-
-    const bCls = (key, exp) => {
-      if (checked) return v[key] === exp ? 'is-correct' : 'is-wrong';
-      if (local.s6Active === key) return 'is-active';
-      if (nextHintKey === key) return 'is-next-hint';
-      return v[key] ? '' : 'is-empty';
-    };
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">先填出把 37 看成几十来试商，再用竖式计算 310 ÷ 37。</h1>
-
-      <div class="duo-stage">
-        <div class="duo-vdiv-card">
-          <div class="duo-vdiv-grid">
-            <div style="display:flex;flex-direction:column;align-items:center;gap:1px;">
-              <button class="duo-vdiv-blank ${bCls('est', '40')}" data-s6k="est" type="button" style="min-width:40px;height:26px;font-size:14px;" ${locked ? 'disabled' : ''}>${v.est || '?'}</button>
-              <span class="duo-vdiv-est-arrow">↑</span>
-            </div>
-            <div></div>
-            <div class="duo-vdiv-pv">百</div>
-            <div class="duo-vdiv-pv">十</div>
-            <div class="duo-vdiv-pv">个</div>
-
-            <div></div><div></div>
-            <div></div>
-            <div></div>
-            <button class="duo-vdiv-blank ${bCls('q', '8')}" data-s6k="q" type="button" ${locked ? 'disabled' : ''}>${v.q || '?'}</button>
-
-            <div class="duo-vdiv-bar-top"></div>
-
-            <div>37</div>
-            <div class="duo-vdiv-bracket">)</div>
-            <div>3</div><div>1</div><div>0</div>
-
-            <div></div><div></div>
-            <button class="duo-vdiv-blank is-wide is-span-3 ${bCls('prod', '296')}" data-s6k="prod" data-span="3" style="grid-column:3 / 6;" type="button" ${locked ? 'disabled' : ''}>${renderVDivCells(v.prod, 3)}</button>
-
-            <div class="duo-vdiv-line"></div>
-
-            <div></div><div></div>
-            <div></div>
-            <button class="duo-vdiv-blank is-wide is-span-2 ${bCls('rem', '14')}" data-s6k="rem" data-span="2" style="grid-column:4 / 6;" type="button" ${locked ? 'disabled' : ''}>${renderVDivCells(v.rem, 2)}</button>
-          </div>
-          <div class="duo-vdiv-note">小习惯：试商后，计算要用原除数 37 乘商哦！</div>
-        </div>
-      </div>
-    `;
-
-    const allFilled = () => Boolean(v.est.trim() && v.q.trim() && v.prod.trim() && v.rem.trim());
-    const doCheck = () => {
-      if (!allFilled()) return;
-      keypad.close();
-      const ok = v.est.trim() === '40' && v.q.trim() === '8' && v.prod.trim() === '296' && v.rem.trim() === '14';
-      recordStepResult(6, ok);
-      if (ok) {
-        audio.correct();
-        local.feedback = {
-          ok: true,
-          head: '✦ 完美调商！竖式一气呵成！',
-          msg: '把 37 看成 40 试商，初商 7 时 37×7=259 余 51＞37，调大成商 8：37×8=296，余 14！'
-        };
-      } else {
-        audio.gentleWrong();
-        local.feedback = {
-          ok: false,
-          canRetry: true,
-          head: '再核对一下竖式里的红框哦',
-          msg: '37 用五入法看成 40，初商 7 偏小，调成 8：37 × 8 = 296，310 − 296 = 14。'
-        };
+      if (st >= 4) {
+        rows.push({
+          type: 'digits',
+          cells: [null, null, { ch: '0', id: 'ex1-rem0', color: '#27966D' }]
+        });
       }
-      render();
-    };
 
-    bindKeypadGroup(mainEl, footerEl, {
-      attr: 'data-s6k',
-      valsObj: local.s6Vals,
-      activeKeyField: 's6Active',
-      allFilledFn: allFilled,
-      doCheckFn: doCheck
-    });
-
-    renderFooter(footerEl, { ready: allFilled(), onCheck: doCheck });
-  }
-
-  /* ========================================================================
-     STEP 8 (index 7): 第三步 · ★★☆ 综合应用（辅材 p.12 第 4 题 · 研学租车）
-     ======================================================================== */
-  function renderStep7BusProblem(mainEl, footerEl) {
-    const v = local.s7Vals;
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-    const showVisualExplain = Boolean(local.feedback && !local.feedback.ok);
-
-    const bCls = () => {
-      if (checked) return v.bus === '7' ? 'is-correct' : 'is-wrong';
-      if (local.s7Active === 'bus') return 'is-active';
-      return v.bus ? '' : 'is-empty';
-    };
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">开心小学组织研学活动，共有 295 人参加。每辆客车限乘客 48 人，如果全租客车，至少需要租多少辆？</h1>
-
-      <div class="duo-stage" style="gap:11px;">
-        <div class="duo-dual-card">
-          <div class="duo-dual-label">至少需要租客车</div>
-          <div class="num-font" style="display:flex;align-items:center;gap:6px;font-weight:800;color:#182942;">
-            <button class="duo-inline-blank ${bCls()}" data-s7k="bus" type="button" style="min-width:60px;height:40px;font-size:19px;" ${locked ? 'disabled' : ''}>${v.bus || '?'}</button>
-            <span>辆</span>
-          </div>
-        </div>
-
-        ${showVisualExplain ? `
-          <div style="background:rgba(255,255,255,0.68);border:1px dashed #C7B48E;border-radius:14px;padding:11px 12px;font-size:12.5px;color:#273447;">
-            <div style="font-weight:800;color:#8D601A;margin-bottom:6px;">✦ 图解“进一法”（剩下的同学也要上车！）</div>
-            <div style="display:flex;border-radius:9px;overflow:hidden;border:1.5px solid #C5A66E;font-size:11.5px;font-weight:700;text-align:center;">
-              <div style="flex:288;background:#EFE6D4;color:#5D4722;padding:6px 4px;">6 辆车坐满 288 人<br><span class="num-font">48 × 6 = 288</span></div>
-              <div style="flex:85;background:#1A3A63;color:#FFE49E;padding:6px 4px;">剩 7 人<br><span class="num-font">+1 辆 = 7 辆</span></div>
-            </div>
-          </div>
-        ` : ''}
-      </div>
-    `;
-
-    const allFilled = () => Boolean(v.bus.trim());
-    const doCheck = () => {
-      if (!allFilled()) return;
-      keypad.close();
-      const ok = v.bus.trim() === '7';
-      recordStepResult(7, ok);
-      if (ok) {
-        audio.correct();
-        local.feedback = {
-          ok: true,
-          head: '✦ 太细心了！一个同学也没落下！',
-          msg: '把 48 看成 50 试商，295 ÷ 48 = 6（辆）…… 7（人），剩下的 7 人还需多租 1 辆，共 7 辆！'
-        };
-      } else {
-        audio.gentleWrong();
-        local.feedback = {
-          ok: false,
-          canRetry: true,
-          head: '看看算完还剩几个人没上车？',
-          msg: '295 ÷ 48 = 6（辆）…… 7（人），6 辆车只能坐 288 人，剩下的 7 人还得再租 1 辆哦！'
-        };
-      }
-      render();
-    };
-
-    bindKeypadGroup(mainEl, footerEl, {
-      attr: 'data-s7k',
-      valsObj: local.s7Vals,
-      activeKeyField: 's7Active',
-      allFilledFn: allFilled,
-      doCheckFn: doCheck
-    });
-
-    renderFooter(footerEl, { ready: allFilled(), onCheck: doCheck });
-  }
-
-  /* ========================================================================
-     STEP 9 (index 8): 第三步 · ★★★ 压轴思维挑战（辅材 p.12 第 5 题 · 2□5 ÷ 33）
-     ======================================================================== */
-  function renderStep8Challenge(mainEl, footerEl) {
-    const locked = Boolean(local.feedback?.ok);
-    const checked = Boolean(local.feedback);
-    const digits = ['2', '3', '4', '5', '6', '7'];
-    const correctSet = new Set(['4', '5']);
-
-    mainEl.innerHTML = `
-      <h1 class="duo-prompt-stem">算式 2□5 ÷ 33，把 33 看成 30 来试商，初商 8，商偏大。□ 里的数字可能是几？（可多选）</h1>
-
-      <div class="duo-stage" style="gap:12px;">
-        <div class="duo-trial-btns cols-6">
-          ${digits.map((d) => {
-            const isPicked = local.s8Picks.includes(d);
-            let cls = '';
-            if (checked) {
-              if (isPicked && correctSet.has(d)) cls = 'correct';
-              else if (isPicked && !correctSet.has(d)) cls = 'wrong';
-            } else if (isPicked) {
-              cls = 'selected';
-            }
-            return `<button class="duo-trial-btn num-font ${cls}" data-s8d="${d}" type="button" ${locked ? 'disabled' : ''}>${d}</button>`;
-          }).join('')}
-        </div>
-
-        ${!locked ? `
-          <div style="text-align:center;">
-            ${local.s8HintOpen
-              ? `<div class="hint-box" style="margin-top:0;text-align:left;">💡 分两步推理：① 把 33 看成 30 初商是 8，说明 <strong class="num-font">30 × 8 = 240 ≤ 2□5 ＜ 30 × 9 = 270</strong>（□ 可能是 4、5、6）；② 商 8 偏大，说明 <strong class="num-font">33 × 8 = 264 ＞ 2□5</strong>！把 4、5、6 逐个比一比吧。</div>`
-              : `<button id="btn-s8-hint" type="button" style="font-size:13.5px;font-weight:700;color:#9C6F23;padding:4px 12px;">💡 需要一点提示？</button>`}
-          </div>
-        ` : ''}
-      </div>
-    `;
-
-    mainEl.querySelectorAll('[data-s8d]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (locked) return;
-        audio.tap();
-        const d = btn.dataset.s8d;
-        const idx = local.s8Picks.indexOf(d);
-        if (idx >= 0) local.s8Picks.splice(idx, 1);
-        else local.s8Picks.push(d);
-        local.feedback = null;
-        render();
-      });
-    });
-
-    mainEl.querySelector('#btn-s8-hint')?.addEventListener('click', () => {
-      audio.tap();
-      local.s8HintOpen = true;
-      render();
-    });
-
-    const hasPick = local.s8Picks.length > 0;
-    const doCheck = () => {
-      if (!hasPick) return;
-      const sorted = [...local.s8Picks].sort().join(',');
-      const ok = sorted === '4,5';
-      recordStepResult(8, ok);
-      local.challengeSolved = ok;
-      if (ok) {
-        audio.correct();
-        local.feedback = {
-          ok: true,
-          head: '⚡ 太强了！压轴范围推理全对！',
-          msg: '初商 8 需满足 240 ≤ 2□5 ＜ 270（4、5、6），又因 33×8=264 ＞ 2□5（商偏大），排除 6，所以可能是 4 或 5！'
-        };
-      } else {
-        audio.gentleWrong();
-        local.feedback = {
-          ok: false,
-          canRetry: true,
-          head: '再结合两个条件筛一筛哦！',
-          msg: '既要让 2□5 ÷ 30 初商是 8（≥240 且 ＜270），又要满足 33×8=264 ＞ 2□5（商 8 偏大），想想 265 行不行？'
-        };
-      }
-      render();
-    };
-
-    renderFooter(footerEl, {
-      ready: hasPick,
-      onCheck: doCheck
-    });
-  }
-
-  /* ========================================================================
-     VICTORY SCREEN — Opulent Scroll Medallion + Colorful Confetti + Clean Harp
-     ======================================================================== */
-  function renderVictory() {
-    const earnedStars = 3;
-    const earnedEnergy = local.challengeSolved ? 30 : 20;
-
-    container.innerHTML = `
-      <div class="duo-shell" style="position:relative;justify-content:center;padding:20px 18px;background-color:#091424;background-image:linear-gradient(180deg, rgba(7,15,29,0.42) 0%, rgba(10,21,38,0.28) 50%, rgba(7,15,29,0.58) 100%), url('./assets/processed/olympus_backdrop_dark.webp?v=230');background-size:cover;background-position:center;overflow:hidden;">
-        <canvas id="victory-confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;" aria-hidden="true"></canvas>
-
-        <section class="victory-card" style="position:relative;z-index:4;max-width:440px;width:100%;margin:0 auto;padding:24px 20px 22px;background:linear-gradient(160deg, rgba(11,23,43,0.78) 0%, rgba(18,36,64,0.66) 100%);border:0.75px solid rgba(235,202,134,0.42);box-shadow:0 18px 46px rgba(4,10,22,0.58), inset 0 0.5px 0 rgba(255,244,210,0.14);">
-          <div style="display:flex;justify-content:center;margin:0 auto 6px;">
-            ${renderOrnateVictoryMedalSVG('scroll', 'u1l3')}
-          </div>
-          <div style="font-size:12px;letter-spacing:0.12em;color:#F3D282;margin-bottom:4px;">第 03 课通关 · 《读书计划》勋章已点亮</div>
-          <h2 class="victory-title">太棒了 ${state.studentName}！</h2>
-          <p style="margin:0;font-size:13.5px;color:rgba(250,242,227,0.88);">《读书计划》学例题 · 理知识 · 做练习 9 关全通</p>
-
-          <div class="victory-stats">
-            <div class="v-stat-box" style="background:rgba(255,255,255,0.08);">
-              <div class="v-stat-num num-font">${local.correctCount}/${TOTAL_STEPS}</div>
-              <div class="v-stat-label">首次答对</div>
-            </div>
-            <div class="v-stat-box" style="background:rgba(255,255,255,0.08);">
-              <div class="v-stat-num num-font">+${earnedStars} ★</div>
-              <div class="v-stat-label">智慧星星</div>
-            </div>
-            <div class="v-stat-box" style="background:rgba(255,255,255,0.08);">
-              <div class="v-stat-num num-font">+${earnedEnergy} ⚡</div>
-              <div class="v-stat-label">神殿能量</div>
-            </div>
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;">
-            <button class="btn-gold btn-full-width" id="btn-v-home" type="button">返回奥林匹斯圣山</button>
-            <button class="icon-pill" id="btn-v-notes" type="button" style="height:40px;justify-content:center;width:100%;">📖 回看本课笔记</button>
+      return `
+        <h2 class="duo-prompt-stem" id="l3-ex1-stem">妙想有一本 176 页的书，每天读 22 页，几天能读完？</h2>
+        <section class="u1v-card is-white" style="padding:14px 12px;">
+          ${renderVoicePillHtml(0)}
+          <div style="display:flex;flex-direction:column;align-items:center;padding:6px 0 4px;">
+            <div id="ex1-est" class="u1l3-est-badge u1v-tok num-font" style="visibility:${st >= 1 ? 'visible' : 'hidden'};">22 → 20</div>
+            ${renderLongDivision({
+              divisor: '22',
+              divisorId: 'ex1-div',
+              dividend: [
+                { ch: '1' },
+                { ch: '7' },
+                { ch: '6' }
+              ],
+              quotient: [
+                null,
+                null,
+                st >= 2 ? { ch: '8', id: 'ex1-q8', pill: st >= 4 ? 'green' : 'blue' } : null
+              ],
+              rows
+            })}
           </div>
         </section>
+      `;
+    }
+
+    // STEP 1 — 学例题2：243 ÷ 27（初商8偏小，余27=除数27，直接在原位改商9！）
+    if (step === 1) {
+      const st = locked ? 5 : local.ex2Stage;
+      const okSt = local.explained[1] ? 3 : local.ex2OkStage;
+      const showEditableQ = !locked && st >= 5;
+      const qBlankCls = local.activeBlankKey === 'ex2Q'
+        ? 'is-active'
+        : (local.ex2Wrong ? 'is-wrong is-frac-pulse' : 'is-frac-pulse');
+
+      const rows = [];
+      if (locked) {
+        if (okSt >= 2) {
+          rows.push({
+            type: 'digits',
+            cells: [
+              { ch: '2', id: 'ex2-p2', color: '#26374E' },
+              { ch: '4', id: 'ex2-p4', color: '#26374E' },
+              { ch: '3', id: 'ex2-p3', color: '#26374E' }
+            ]
+          });
+          rows.push({ type: 'line' });
+        }
+        if (okSt >= 3) {
+          rows.push({
+            type: 'digits',
+            cells: [null, null, { ch: '0', id: 'ex2-rem0', color: '#27966D' }]
+          });
+        }
+      } else {
+        if (st >= 3) {
+          rows.push({
+            type: 'digits',
+            cells: [
+              { ch: '2', id: 'ex2-p216-a', color: '#26374E' },
+              { ch: '1', id: 'ex2-p216-b', color: '#26374E' },
+              { ch: '6', id: 'ex2-p216-c', color: '#26374E' }
+            ]
+          });
+          rows.push({ type: 'line' });
+        }
+        if (st >= 4) {
+          rows.push({
+            type: 'digits',
+            rowId: 'ex2-rem-row',
+            cells: [
+              null,
+              { ch: '2', pill: 'blue' },
+              { ch: '7', pill: 'blue' }
+            ]
+          });
+        }
+      }
+
+      return `
+        <h2 class="duo-prompt-stem">笑笑有一本 243 页的书，每天读 27 页，几天能读完？</h2>
+        <section class="u1v-card is-white" style="padding:14px 12px;">
+          ${renderVoicePillHtml(1)}
+          <div style="display:flex;flex-direction:column;align-items:center;padding:6px 0 4px;">
+            <div id="ex2-est" class="u1l3-est-badge u1v-tok num-font" style="visibility:${st >= 1 ? 'visible' : 'hidden'};">27 → 30</div>
+            ${renderLongDivision({
+              divisor: '27',
+              divisorId: 'ex2-div',
+              divisorPill: (!locked && st >= 4) ? 'blue' : '',
+              dividend: [
+                { ch: '2' },
+                { ch: '4' },
+                { ch: '3' }
+              ],
+              quotient: [
+                null,
+                null,
+                locked
+                  ? { ch: '9', id: 'ex2-q9', pill: 'green' }
+                  : (showEditableQ
+                    ? { type: 'blank', key: 'ex2Q', val: local.ex2Q || '8', cls: qBlankCls }
+                    : (st >= 2 ? { ch: '8', id: 'ex2-q8-pre', pill: 'blue' } : null))
+              ],
+              rows
+            })}
+          </div>
+        </section>
+      `;
+    }
+
+    // STEP 2 — 学例题3：153 ÷ 22（初商7偏大，154>153 不做减法绝无负余数，直接在原位改商6！）
+    if (step === 2) {
+      const st = locked ? 4 : local.ex3Stage;
+      const okSt = local.explained[2] ? 3 : local.ex3OkStage;
+      const showEditableQ = !locked && st >= 4;
+      const qBlankCls = local.activeBlankKey === 'ex3Q'
+        ? 'is-active'
+        : (local.ex3Wrong ? 'is-wrong is-frac-pulse' : 'is-frac-pulse');
+
+      const rows = [];
+      if (locked) {
+        if (okSt >= 2) {
+          rows.push({
+            type: 'digits',
+            cells: [
+              { ch: '1', id: 'ex3-p1', color: '#26374E' },
+              { ch: '3', id: 'ex3-p3', color: '#26374E' },
+              { ch: '2', id: 'ex3-p2', color: '#26374E' }
+            ]
+          });
+          rows.push({ type: 'line' });
+        }
+        if (okSt >= 3) {
+          rows.push({
+            type: 'digits',
+            cells: [
+              null,
+              { ch: '2', id: 'ex3-r2', color: '#27966D' },
+              { ch: '1', id: 'ex3-r1', color: '#27966D' }
+            ]
+          });
+        }
+      } else if (st >= 3) {
+        rows.push({
+          type: 'digits',
+          rowId: 'ex3-over-row',
+          pillBg: 'red',
+          cells: [
+            { ch: '1' },
+            { ch: '5' },
+            { ch: '4' }
+          ]
+        });
+      }
+
+      return `
+        <h2 class="duo-prompt-stem">计算 153 ÷ 22 时，先试商 7。正确的商是几？</h2>
+        <section class="u1v-card is-white" style="padding:14px 12px;">
+          ${renderVoicePillHtml(2)}
+          <div style="display:flex;flex-direction:column;align-items:center;padding:6px 0 4px;">
+            <div id="ex3-est" class="u1l3-est-badge u1v-tok num-font" style="visibility:${st >= 1 ? 'visible' : 'hidden'};">22 → 20</div>
+            ${renderLongDivision({
+              divisor: '22',
+              divisorId: 'ex3-div',
+              dividend: [
+                { ch: '1', id: 'ex3-d1' },
+                { ch: '5', id: 'ex3-d5' },
+                { ch: '3', id: 'ex3-d3' }
+              ],
+              quotient: [
+                null,
+                null,
+                locked
+                  ? { ch: '6', id: 'ex3-q6', pill: 'green' }
+                  : (showEditableQ
+                    ? { type: 'blank', key: 'ex3Q', val: local.ex3Q || '7', cls: qBlankCls }
+                    : (st >= 2 ? { ch: '7', id: 'ex3-q7-pre', pill: 'blue' } : null))
+              ],
+              rows
+            })}
+            ${(!locked && st >= 3) ? `
+              <div class="num-font" style="margin-top:8px;font-size:14px;font-weight:900;color:#C2452D;">154 ＞ 153</div>
+            ` : ''}
+          </div>
+        </section>
+      `;
+    }
+
+    // STEP 3 — 学例题4：562 ÷ 69 = 8……10（用原除数验算，默认极简2选1 + 答后步步核验动画）
+    if (step === 3) {
+      const st = local.explained[3] ? 3 : local.ex4Stage;
+      const pickedEstWrong = locked && local.ex4Pick === 'est';
+      const clsOrig = locked ? 'is-correct' : (local.ex4Pick === 'orig' ? 'is-selected' : '');
+      const clsEst = pickedEstWrong ? 'is-wrong' : (!locked && local.ex4Pick === 'est' ? 'is-selected' : '');
+
+      return `
+        <h2 class="duo-prompt-stem">562 ÷ 69 ＝ 8……10，哪一道算式可以用来验算？</h2>
+        <section class="u1v-card is-white" style="padding:14px 12px;">
+          ${renderVoicePillHtml(3)}
+
+          <div style="display:flex;flex-direction:column;gap:9px;margin-top:4px;">
+            <button type="button" class="u1v-choice-btn ${clsOrig} num-font" data-ex4-opt="orig" style="font-size:18px;font-weight:900;min-height:50px;" ${locked ? 'disabled' : ''}>
+              ${locked ? '✓ ' : ''}69 × 8 ＋ 10
+            </button>
+            <button type="button" class="u1v-choice-btn ${clsEst} num-font" data-ex4-opt="est" style="font-size:18px;font-weight:900;min-height:50px;" ${locked ? 'disabled' : ''}>
+              ${pickedEstWrong ? '✗ ' : ''}70 × 8 ＋ 10
+            </button>
+          </div>
+
+          ${locked && st >= 1 ? `
+            <div class="num-font" style="margin-top:12px;padding:12px 10px;border-radius:12px;background:#FAF6EE;border:1.4px solid #E5DAC5;display:flex;flex-direction:column;align-items:center;gap:7px;">
+              <div style="font-size:16.5px;font-weight:900;color:#26374E;display:flex;align-items:center;gap:4px;">
+                <span id="ex4-v1-a" class="u1v-tok" style="background:#E3F0FB;color:#2463A6;">69</span>
+                <span>×</span>
+                <span id="ex4-v1-b" class="u1v-tok" style="background:#E3F0FB;color:#2463A6;">8</span>
+                <span>＝</span>
+                <span id="ex4-v1-res" class="u1v-tok" style="color:#1B6D4E;">552</span>
+              </div>
+              ${st >= 2 ? `
+                <div style="font-size:16.5px;font-weight:900;color:#26374E;display:flex;align-items:center;gap:4px;">
+                  <span>552 ＋</span>
+                  <span id="ex4-v2-rem" class="u1v-tok" style="background:#FBF1DF;color:#8A5828;">10</span>
+                  <span>＝</span>
+                  <span id="ex4-v2-res" class="u1v-tok" style="background:#E6F5EE;color:#1B6D4E;">562 ✓</span>
+                </div>
+              ` : ''}
+              ${st >= 3 ? `
+                <div id="ex4-v3-rem" class="u1v-tok" style="margin-top:2px;padding:3px 12px;border-radius:999px;background:#E6F5EE;border:1.2px solid #27966D;color:#1B6D4E;font-size:13px;font-weight:900;">
+                  余数 10 ＜ 除数 69 ✓
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    // STEP 4 — 理知识：400 ÷ 58 试商 6，需要怎样调整？（调大 / 调小 / 不调整）
+    if (step === 4) {
+      const st = local.explained[4] ? 2 : local.knStage;
+      const showCompareHl = local.knWrongCount > 0 || st >= 1;
+      const clsFor = (k) => {
+        if (locked) {
+          if (k === 'keep') return 'is-correct';
+          if (local.knWrongPick === k) return 'is-wrong';
+          return '';
+        }
+        if (local.knWrongPick === k && local.knPick === k) return 'is-wrong';
+        return local.knPick === k ? 'is-selected' : '';
+      };
+
+      return `
+        <h2 class="duo-prompt-stem">计算 400 ÷ 58 时，试商 6，需要怎样调整？</h2>
+        <section class="u1v-card is-white" style="padding:14px 12px;">
+          ${renderVoicePillHtml(4)}
+          <div style="display:flex;flex-direction:column;align-items:center;padding:4px 0 12px;">
+            ${renderLongDivision({
+              divisor: '58',
+              divisorId: 'kn-div',
+              divisorPill: showCompareHl ? 'blue' : '',
+              dividend: [
+                { ch: '4' },
+                { ch: '0' },
+                { ch: '0' }
+              ],
+              quotient: [
+                null,
+                null,
+                { ch: '6', id: 'kn-q6', pill: (locked && st >= 2) ? 'green' : '', color: (locked && st >= 2) ? '' : '#5996C9' }
+              ],
+              rows: [
+                { type: 'digits', cells: [{ ch: '3' }, { ch: '4' }, { ch: '8' }] },
+                { type: 'line' },
+                {
+                  type: 'digits',
+                  cells: [
+                    null,
+                    { ch: '5', id: 'kn-r5', pill: showCompareHl ? 'tan' : '' },
+                    { ch: '2', id: 'kn-r2', pill: showCompareHl ? 'tan' : '' }
+                  ]
+                }
+              ]
+            })}
+            ${(locked && st >= 2) ? `
+              <div id="kn-ok-pill" class="u1v-tok num-font" style="margin-top:10px;padding:3px 12px;border-radius:999px;background:#E6F5EE;border:1.2px solid #27966D;color:#1B6D4E;font-size:13px;font-weight:900;">
+                52 ＜ 58 · 商 6 合适，不需要调整 ✓
+              </div>
+            ` : ''}
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px;">
+            <button type="button" class="u1v-choice-btn ${clsFor('up')}" data-kn-opt="up" style="min-height:44px;font-size:14.5px;" ${locked ? 'disabled' : ''}>${locked && local.knWrongPick === 'up' ? '✗ ' : ''}调大</button>
+            <button type="button" class="u1v-choice-btn ${clsFor('down')}" data-kn-opt="down" style="min-height:44px;font-size:14.5px;" ${locked ? 'disabled' : ''}>${locked && local.knWrongPick === 'down' ? '✗ ' : ''}调小</button>
+            <button type="button" class="u1v-choice-btn ${clsFor('keep')}" data-kn-opt="keep" style="min-height:44px;font-size:14.5px;" ${locked ? 'disabled' : ''}>${locked ? '✓ ' : ''}不调整</button>
+          </div>
+        </section>
+      `;
+    }
+
+    // STEP 5 — 做练习 1/3：195 ÷ 33 → 385 ÷ 47（独立判断调商方向，一次只展示 1 个竖式！）
+    if (step === 5) {
+      const sub = local.pr1Sub || 0;
+      const isSub0 = sub === 0;
+      const solved0 = local.pr1Q0Solved;
+      const solved1 = locked || local.pr1Q1Solved;
+
+      const q0Cls = local.activeBlankKey === 'pr1Q0'
+        ? 'is-active'
+        : (local.pr1Q0Wrong ? 'is-wrong is-frac-pulse' : 'is-frac-pulse');
+      const q1Cls = local.activeBlankKey === 'pr1Q1'
+        ? 'is-active'
+        : (local.pr1Q1Wrong ? 'is-wrong is-frac-pulse' : 'is-frac-pulse');
+
+      const rows0 = solved0
+        ? [
+            { type: 'digits', cells: [{ ch: '1' }, { ch: '6' }, { ch: '5' }] },
+            { type: 'line' },
+            { type: 'digits', cells: [null, { ch: '3', color: '#27966D' }, { ch: '0', color: '#27966D' }] }
+          ]
+        : [
+            { type: 'digits', rowId: 'pr1-over-row', pillBg: 'red', cells: [{ ch: '1' }, { ch: '9' }, { ch: '8' }] }
+          ];
+
+      const rows1 = solved1
+        ? [
+            { type: 'digits', cells: [{ ch: '3' }, { ch: '7' }, { ch: '6' }] },
+            { type: 'line' },
+            { type: 'digits', cells: [null, null, { ch: '9', color: '#27966D' }] }
+          ]
+        : [
+            { type: 'digits', cells: [{ ch: '3' }, { ch: '2' }, { ch: '9' }] },
+            { type: 'line' },
+            { type: 'digits', rowId: 'pr1-rem-row', cells: [null, { ch: '5', pill: 'blue' }, { ch: '6', pill: 'blue' }] }
+          ];
+
+      return `
+        <h2 class="duo-prompt-stem">根据试商情况，把商改正确。</h2>
+        <section class="u1v-card is-white" style="padding:14px 12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+            <span class="num-font" style="padding:2px 10px;border-radius:999px;background:#FAF1DD;border:1px solid #DFCFAF;color:#7D6034;font-size:12px;font-weight:900;">
+              第 ${isSub0 ? '1' : '2'} / 2 题
+            </span>
+            <div>${renderVoicePillHtml(5)}</div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;">
+            ${isSub0 ? `
+              <div class="u1l3-est-badge num-font">33 → 30</div>
+              ${renderLongDivision({
+                divisor: '33',
+                dividend: [{ ch: '1', id: 'pr1-d1' }, { ch: '9', id: 'pr1-d9' }, { ch: '5', id: 'pr1-d5' }],
+                quotient: [
+                  null,
+                  null,
+                  solved0
+                    ? { ch: '5', pill: 'green' }
+                    : { type: 'blank', key: 'pr1Q0', val: local.pr1Q0 || '6', cls: q0Cls }
+                ],
+                rows: rows0
+              })}
+              ${!solved0 ? `<div class="num-font" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#C2452D;">198 ＞ 195</div>` : ''}
+            ` : `
+              <div class="u1l3-est-badge num-font">47 → 50</div>
+              ${renderLongDivision({
+                divisor: '47',
+                divisorId: 'pr1-div2',
+                divisorPill: !solved1 ? 'blue' : '',
+                dividend: [{ ch: '3' }, { ch: '8' }, { ch: '5' }],
+                quotient: [
+                  null,
+                  null,
+                  solved1
+                    ? { ch: '8', pill: 'green' }
+                    : { type: 'blank', key: 'pr1Q1', val: local.pr1Q1 || '7', cls: q1Cls }
+                ],
+                rows: rows1
+              })}
+              ${!solved1 ? `<div class="num-font" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#2463A6;">余数 56 ＞ 47</div>` : ''}
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    // STEP 6 — 做练习 2/3：310 ÷ 37（一格一数字独立竖式 + 单字自动跳转 + 3步错题辅导）
+    if (step === 6) {
+      const tutorStep = local.pr2TutorStep || 0;
+      const curTutorObj = PR2_STEPS.find((s) => s.id === tutorStep) || null;
+      const firstEmpty = PR2_KEYS.find((k) => !local[k]);
+
+      const blankFor = (k, stepOrder) => {
+        const owner = PR2_STEPS.find((s) => s.keys.includes(k));
+        let cls = '';
+        if (locked) {
+          cls = 'is-correct';
+        } else if (tutorStep > 0) {
+          if (owner.id < tutorStep) {
+            cls = 'is-correct';
+          } else if (owner.id === tutorStep) {
+            const isExactOk = String(local[k] || '').trim() === PR2_EXP[k];
+            const firstBadInStep = owner.keys.find((x) => String(local[x] || '').trim() !== PR2_EXP[x]);
+            if (local.activeBlankKey === k) cls = 'is-active';
+            else if (isExactOk) cls = 'is-correct';
+            else cls = `is-wrong ${k === firstBadInStep ? 'is-frac-pulse' : ''}`.trim();
+          } else if (local.activeBlankKey === k) {
+            cls = 'is-active';
+          }
+        } else {
+          if (local.activeBlankKey === k) cls = 'is-active';
+          else if (!local.activeBlankKey && firstEmpty === k) cls = 'is-frac-pulse';
+        }
+        return {
+          type: 'blank',
+          key: k,
+          val: local[k],
+          cls,
+          stepOrder,
+          disabled: locked || (tutorStep > 0 && owner.id < tutorStep)
+        };
+      };
+
+      return `
+        <h2 class="duo-prompt-stem">用竖式计算 310 ÷ 37。</h2>
+        <section class="u1v-card is-white" style="padding:14px 12px;">
+          ${renderVoicePillHtml(6)}
+
+          ${!locked && curTutorObj ? `
+            <div class="b2-float-wrap" style="margin:0 0 8px;">
+              <div class="b2-float-tip" style="--tip-arrow:50%;">
+                <span class="b2-float-tag">第 ${curTutorObj.id} 步</span>
+                <span class="b2-float-txt">${curTutorObj.tip}</span>
+              </div>
+            </div>
+          ` : ''}
+
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            ${!locked && tutorStep === 1 ? `<div id="pr2-est" class="u1l3-est-badge u1v-tok num-font">37 → 40</div>` : ''}
+            ${renderLongDivision({
+              divisor: '37',
+              divisorId: 'pr2-div37',
+              dividend: [
+                { ch: '3', id: 'pr2-d3' },
+                { ch: '1', id: 'pr2-d1' },
+                { ch: '0', id: 'pr2-d0' }
+              ],
+              quotient: [null, null, blankFor('pr2Q', 1)],
+              rows: [
+                { type: 'digits', cells: [blankFor('pr2P1', 2), blankFor('pr2P2', 3), blankFor('pr2P3', 4)] },
+                { type: 'line' },
+                { type: 'digits', cells: [null, blankFor('pr2R1', 5), blankFor('pr2R2', 6)] }
+              ]
+            })}
+
+            ${!locked && tutorStep === 1 && local.pr2TryMode ? `
+              <div id="pr2-try-card" class="u1v-tok num-font" style="margin-top:10px;padding:7px 12px;border-radius:10px;background:#FAF6EE;border:1.4px solid #E5B477;font-size:13px;font-weight:900;color:#8A5828;">
+                ${local.pr2TryMode === 'big'
+                  ? '试商 9：37 × 9 ＝ 333 ＞ 310（商偏大）'
+                  : '试商 7：37 × 7 ＝ 259，余 51 ＞ 37（商偏小）'}
+              </div>
+            ` : ''}
+          </div>
+        </section>
+      `;
+    }
+
+    // STEP 7 — 做练习 3/3：2□5 ÷ 33（逆向推理多选 4、5 + 数轴范围与 264 边界动画！）
+    const picks = Array.isArray(local.pr3Picks) ? local.pr3Picks : [];
+    const sortedPicks = [...picks].sort();
+    const boxDisplay = locked ? '4、5' : (sortedPicks.length ? sortedPicks.join('、') : '?');
+    const rangeStage = locked ? (local.explained[7] ? 4 : local.pr3OkStage) : local.pr3ErrStage;
+    const showRange = rangeStage >= 1;
+    const showCands = locked ? rangeStage >= 2 : rangeStage >= 1;
+    const showBound264 = locked ? rangeStage >= 3 : rangeStage >= 2;
+    const showVerdict = locked && rangeStage >= 4;
+
+    return `
+      <h2 class="duo-prompt-stem">计算 2□5 ÷ 33，把 33 看成 30 来试商，初商 8，商偏大。□ 里可以填哪些数字？</h2>
+      <section class="u1v-card is-white" style="padding:14px 12px;">
+        ${renderVoicePillHtml(7)}
+
+        <div class="num-font" style="display:flex;align-items:center;justify-content:center;gap:5px;font-size:23px;font-weight:900;color:#1A2B44;padding:4px 0 2px;">
+          <span>2</span>
+          <span style="min-width:40px;height:40px;padding:0 8px;border-radius:10px;border:2px solid ${locked ? '#27966D' : '#5996C9'};background:${locked ? '#E6F5EE' : '#EBF4FC'};color:${locked ? '#1B6D4E' : '#2463A6'};font-size:${boxDisplay.length > 1 ? '17px' : '21px'};display:inline-flex;align-items:center;justify-content:center;">${boxDisplay}</span>
+          <span>5 ÷ 33</span>
+        </div>
+        ${!locked ? `<div style="text-align:center;font-size:12px;font-weight:800;color:#8D7E67;margin-top:2px;">点击下方数字选择（可多选）</div>` : ''}
+
+        <div class="u1l3-digit-grid num-font">
+          ${['2', '3', '4', '5', '6', '7'].map((d) => {
+            const picked = picks.includes(d);
+            const isAns = d === '4' || d === '5';
+            let cls = '';
+            if (locked) {
+              cls = isAns ? 'is-correct' : '';
+            } else if (picked) {
+              cls = 'is-selected';
+            }
+            return `<button type="button" class="u1l3-digit-btn ${cls}" data-pr3-digit="${d}" ${locked ? 'disabled' : ''}>${locked && isAns ? `✓ ${d}` : d}</button>`;
+          }).join('')}
+        </div>
+
+        ${showRange ? `
+          <div class="num-font" style="margin-top:12px;padding:10px;border-radius:12px;background:#FAF6EE;border:1.4px solid #E5DAC5;display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:900;color:#2463A6;">
+              <span id="pr3-r-240" class="u1v-tok" style="background:#E3F0FB;padding:2px 7px;">30 × 8 ＝ 240</span>
+              <span style="color:#8D7E67;">───</span>
+              <span id="pr3-r-270" class="u1v-tok" style="background:#E3F0FB;padding:2px 7px;">30 × 9 ＝ 270</span>
+            </div>
+
+            ${showCands ? `
+              <div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:6px;">
+                ${[
+                  { num: '245', id: 'pr3-c-245', ok: true },
+                  { num: '255', id: 'pr3-c-255', ok: true },
+                  { num: '265', id: 'pr3-c-265', ok: false }
+                ].map((c) => {
+                  const bg = showVerdict ? (c.ok ? '#E6F5EE' : '#F2EFE8') : '#FFFFFF';
+                  const bd = showVerdict ? (c.ok ? '#27966D' : '#D5CBB8') : '#DFCFAF';
+                  const col = showVerdict ? (c.ok ? '#1B6D4E' : '#9B8F7E') : '#26374E';
+                  return `
+                    <div id="${c.id}" class="u1v-tok" style="padding:5px 4px;border-radius:9px;background:${bg};border:1.4px solid ${bd};color:${col};font-size:13.5px;font-weight:900;${showVerdict && !c.ok ? 'text-decoration:line-through;' : ''}">
+                      ${c.num}${showVerdict ? (c.ok ? ' ✓' : ' ✗') : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+
+            ${showBound264 ? `
+              <div id="pr3-bound-264" class="u1v-tok" style="align-self:center;padding:3px 11px;border-radius:999px;background:#FDECE8;border:1.3px solid #E46B4D;color:#B43822;font-size:13px;font-weight:900;">
+                原除数边界：33 × 8 ＝ 264（商偏大需 ＜ 264）
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+      </section>
+    `;
+  }
+
+  function renderOutro() {
+    cleanupActive();
+    document.body.classList.add('olympus-dark-body');
+    outroCtrl = mountDivision3Outro(container, {
+      god: 'zeus',
+      unitLabel: '第一单元 · 第 3 课',
+      lessonTitle: '读书计划',
+      sceneTitle: '今天的数学发现',
+      finishLabel: '完成本课',
+      soundEnabled: Boolean(state.soundEnabled),
+      alreadyCompletedOnce: Boolean(local.outroCompletedOnce),
+      fullCue: cueObj('outro_full'),
+      onCompletedOnce: () => {
+        local.outroCompletedOnce = true;
+        session.persist();
+      },
+      onRestart: () => {
+        document.body.classList.remove('olympus-dark-body');
+        restartLesson();
+      },
+      onBack: () => {
+        document.body.classList.remove('olympus-dark-body');
+        session.leave();
+      },
+      onFinish: () => {
+        document.body.classList.remove('olympus-dark-body');
+        finishLesson();
+      }
+    });
+  }
+
+  function render() {
+    if (local.phase === 'outro') {
+      renderOutro();
+      return;
+    }
+
+    if (local.phase === 'victory' || local.step >= TOTAL_STEPS) {
+      cleanupActive();
+      document.body.classList.remove('olympus-dark-body');
+      renderVictoryScreen(container, {
+        badgeKey: 'scroll',
+        kickerText: '雷霆圣殿 · 第 03 课勋章已点亮',
+        studentName: state.studentName,
+        subText: '太棒了！你已经掌握了四舍五入试商、调商与原除数验算！',
+        correctCount: local.correctCount,
+        totalSteps: TOTAL_STEPS,
+        earnedStars: 3,
+        earnedEnergy: local.challengeSolved ? 30 : 20,
+        animState,
+        fireworkPreset: 'compact-lively',
+        onHome: () => { cleanupActive(); document.body.classList.add('olympus-dark-body'); onBack(); },
+        onRestart: restartLesson,
+        onNotes: openNotes
+      });
+      return;
+    }
+
+    document.body.classList.remove('olympus-dark-body');
+    const step = Math.max(0, Math.min(TOTAL_STEPS - 1, local.step || 0));
+    local.step = step;
+
+    const { mainEl, footerEl } = renderLessonShell(container, {
+      unitHeader: '第一单元 · 整数除法(二)',
+      lessonSub: '第3课 · 读书计划',
+      kpBanner: STEP_KP_BANNERS[step] || STEP_KP_BANNERS[0],
+      step,
+      totalSteps: TOTAL_STEPS,
+      phaseCounts: [4, 1, 3],
+      session,
+      onBack: () => session.leave(),
+      onNotes: openNotes
+    });
+
+    mainEl.classList.add('f1-main');
+    const isOk = Boolean(local.feedback?.ok);
+    const ready = isStepReady(step);
+
+    mainEl.innerHTML = renderStepBody(step);
+
+    let ctaClass = 'is-disabled';
+    let ctaText = '检查';
+    let ctaDisabled = true;
+
+    if (local.narrationActive && local.narrationMode === 'blocked') {
+      ctaClass = 'is-ready';
+      ctaText = '▶ 点击播放讲解';
+      ctaDisabled = false;
+    } else if (local.narrationActive && (isOk || step === 0 || (step === 1 && !local.ex2IntroDone) || (step === 2 && !local.ex3IntroDone))) {
+      ctaClass = 'is-disabled';
+      ctaText = '正在讲解，请观察动画…';
+      ctaDisabled = true;
+    } else if (isOk) {
+      ctaClass = 'is-ok';
+      ctaText = '继续';
+      ctaDisabled = false;
+    } else if (ready) {
+      ctaClass = 'is-ready';
+      ctaText = '检查';
+      ctaDisabled = false;
+    }
+
+    footerEl.innerHTML = `
+      <div class="duo-footer-inner">
+        <div class="u1v-footer-fb" id="u1v-fallback-bar" style="display:none;">
+          <div class="f2-fb-notice"></div>
+          <div class="f2-fb-text"></div>
+        </div>
+        <button type="button" class="duo-cta-btn ${ctaClass}" id="btn-u1v-cta" ${ctaDisabled ? 'disabled' : ''}>${ctaText}</button>
       </div>
     `;
 
-    startConfetti(container.querySelector('#victory-confetti-canvas'));
-
-    container.querySelector('#btn-v-home').addEventListener('click', () => {
+    // Bottom CTA
+    footerEl.querySelector('#btn-u1v-cta')?.addEventListener('click', () => {
       audio.tap();
-      leaveLesson();
+      if (local.narrationActive && local.narrationMode === 'blocked') {
+        narrationSync.retryBlockedPlay();
+        return;
+      }
+      if (isOk) {
+        cleanupActive();
+        keypad.close();
+        local.activeBlankKey = null;
+        local.feedback = null;
+        session.advanceNext();
+      } else {
+        handleCheck(step);
+      }
     });
-    container.querySelector('#btn-v-notes').addEventListener('click', openNotesModal);
+
+    // Voice pill & Skip
+    container.querySelector('#btn-u1v-voice')?.addEventListener('click', () => {
+      audio.tap();
+      if (local.narrationMode === 'blocked') narrationSync.retryBlockedPlay();
+      else if (step === 1 && !isOk) playStepVoice(1, 'ex2_intro');
+      else if (step === 2 && !isOk) playStepVoice(2, 'ex3_intro');
+      else playStepVoice(step);
+    });
+    container.querySelector('#btn-u1v-skip')?.addEventListener('click', () => {
+      audio.tap();
+      skipVoice(step);
+    });
+
+    // Step 3: EX4 options
+    container.querySelectorAll('[data-ex4-opt]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (isOk) return;
+        audio.tap();
+        local.ex4Pick = b.dataset.ex4Opt;
+        local.feedback = null;
+        render();
+      });
+    });
+
+    // Step 4: KN 3-choice options
+    container.querySelectorAll('[data-kn-opt]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (isOk) return;
+        audio.tap();
+        local.knPick = b.dataset.knOpt;
+        local.knWrongPick = '';
+        local.feedback = null;
+        render();
+      });
+    });
+
+    // Step 7: PR3 multi-select digits
+    container.querySelectorAll('[data-pr3-digit]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (isOk) return;
+        audio.tap();
+        const d = b.dataset.pr3Digit;
+        const cur = Array.isArray(local.pr3Picks) ? [...local.pr3Picks] : [];
+        const idx = cur.indexOf(d);
+        if (idx >= 0) cur.splice(idx, 1);
+        else cur.push(d);
+        local.pr3Picks = cur;
+        local.feedback = null;
+        render();
+      });
+    });
+
+    // Single-digit numeric blanks (EX2, EX3, PR1, PR2)
+    container.querySelectorAll('[data-blank]').forEach((b) => {
+      b.addEventListener('click', () => {
+        audio.tap();
+        openSinglePad(b.dataset.blank, { maxLen: 1 });
+      });
+    });
+
+    refreshVoicePillOnly();
+    session.persist();
+
+    // Auto-start teaching demos on first entry to EX1 (pure demo), EX2 (first-half demo), EX3 (first-half demo)
+    if (lastEnteredStep !== step) {
+      lastEnteredStep = step;
+      if (step === 0 && !local.explained[0] && !local.narrationActive) {
+        playStepVoice(0);
+      } else if (step === 1 && !local.ex2IntroDone && !isOk && !local.narrationActive) {
+        playStepVoice(1, 'ex2_intro');
+      } else if (step === 2 && !local.ex3IntroDone && !isOk && !local.narrationActive) {
+        playStepVoice(2, 'ex3_intro');
+      }
+    }
   }
 
-  window.scrollTo({ top: 0, behavior: 'instant' });
-  const session = createLessonSession({
-    lessonId: 't01-l3',
-    templeId: 't01',
-    totalSteps: TOTAL_STEPS,
-    optionalSteps: [TOTAL_STEPS - 1],
-    local,
-    onRender: render,
-    onVictory: finishLessonVictory,
-    onLeave: () => {
-      document.body.classList.add('olympus-dark-body');
-      onBack();
-    }
-  });
-
   render();
+
+  return {
+    destroy() {
+      cleanupActive();
+      session.destroy();
+      keypad.close();
+    }
+  };
 }

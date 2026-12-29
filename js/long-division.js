@@ -24,6 +24,7 @@
 export function renderLongDivision({
   divisor,
   divisorId = '',
+  divisorPill = '',
   dividend = [],
   placeHeaders = null,
   quotient = null,
@@ -114,7 +115,7 @@ export function renderLongDivision({
 
       <!-- Dividend row with SEAMLESS continuous SVG division roof + arc -->
       <div class="ld-row ld-main-row">
-        <div class="ld-divisor"><span ${divisorId ? `id="${divisorId}"` : ''} class="u1v-tok">${divisor}</span></div>
+        <div class="ld-divisor"><span ${divisorId ? `id="${divisorId}"` : ''} class="u1v-tok ${divisorPill ? `u1v-vdiv-pill is-${divisorPill}` : ''}">${divisor}</span></div>
         <div class="ld-bracket-host" style="width:${totalBracketW}px;height:${roofH}px;">
           ${bracketSvg}
           <div class="ld-dividend-cells">
@@ -135,10 +136,10 @@ export function renderLongDivision({
           `;
         }
         return `
-          <div class="ld-row ld-calc-row">
+          <div class="ld-row ld-calc-row ${r.rowCls || ''}" ${r.rowId ? `id="${r.rowId}"` : ''}>
             <div class="ld-div-spacer"></div>
             <div class="ld-arc-spacer"></div>
-            ${(r.cells || []).map(renderCell).join('')}
+            ${r.pillBg ? `<div class="ld-row-pill is-${r.pillBg}" style="width:${barSpanW}px;">${(r.cells || []).map(renderCell).join('')}</div>` : (r.cells || []).map(renderCell).join('')}
             ${r.note ? `<div ${r.noteId ? `id="${r.noteId}"` : ''} class="ld-row-note u1v-tok" ${r.noteColor ? `style="color:${r.noteColor};"` : ''}>${r.note}</div>` : ''}
           </div>
         `;

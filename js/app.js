@@ -47,7 +47,7 @@ import {
   showLessonIntroOverlay,
   preloadLessonIntroAudio,
   preloadPriorityIntroAudios
-} from './lesson-intro.js?v=235';
+} from './lesson-intro.js?v=266';
 
 // Prevent accidental double-tap / two-finger pinch zoom on iOS Safari, iPadOS & WeChat WebView
 // (Does NOT block single-finger rapid taps on keypad, pixel grid, or buttons.)
@@ -69,8 +69,8 @@ import {
 // Lazy on-demand lesson module loaders — Home boot loads ZERO lesson JS files until a lesson is opened!
 const PLAYABLE_LESSONS = {
   't01-l1': () => import('./lessons/u1-l1-juanjiu.js?v=265').then((m) => m.mountUnit1Lesson1Juanjiu),
-  't01-l2': () => import('./lessons/u1-l2-tushu.js?v=265').then((m) => m.mountUnit1Lesson2Tushu),
-  't01-l3': () => import('./lessons/u1-l3-dushu.js?v=265').then((m) => m.mountUnit1Lesson3Dushu),
+  't01-l2': () => import('./lessons/u1-l2-tushu.js?v=266').then((m) => m.mountUnit1Lesson2Tushu),
+  't01-l3': () => import('./lessons/u1-l3-dushu.js?v=266').then((m) => m.mountUnit1Lesson3Dushu),
   't01-l4': () => import('./lessons/u1-l4-yanxue.js?v=265').then((m) => m.mountUnit1Lesson4Yanxue),
   't01-l5': () => import('./lessons/u1-l5-guilv.js?v=265').then((m) => m.mountUnit1Lesson5Guilv),
   't01-l6': () => import('./lessons/u1-l6-fuxi.js?v=265').then((m) => m.mountUnit1Lesson6Fuxi),
