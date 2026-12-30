@@ -485,7 +485,7 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v276）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code>、<code>js/lesson-kit.js</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v277）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code>、<code>js/lesson-kit.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
@@ -1805,9 +1805,9 @@
         </div>
 
         <div class="ds-spec-chips" style="margin-top:12px;">
-          <div class="ds-spec-chip"><strong>竖式输入铁律（V1.5 §3.3）</strong>一位数字对应一个方框（禁止长框填多位数）；输入 1 位数字后按 <code>data-step-order</code> 数学计算顺序自动定位下一空并删除「下一空」按钮；末空填完自动收起键盘停止呼吸、解锁底栏「检查」（绝不提前判对错）。</div>
-          <div class="ds-spec-chip"><strong>信息合并铁律</strong>能在原位元素上变色/变形表达的，绝不另起重复框；图形已标数值，绝不在图上方重复说明；按钮对错仅用红绿色区分，不加 <code>✓</code>/<code>×</code> 图标。</div>
-          <div class="ds-spec-chip"><strong>版本记录</strong>V1.5（v276）：《研学旅行》全套 9 关 + 开场 + 深蓝总结接入，新增单字竖式数学顺序自动跳空与末空静默解锁、估算双单格 <code>divisorEstimateBlanks</code> 及虚线位值框 <code>pairPill</code>。</div>
+          <div class="ds-spec-chip"><strong>竖式自动定位铁律（V1.5 §3.3）</strong>一位数字一格；除法试商<strong>从高位向低位</strong>，乘积与减法<strong>从个位向高位</strong>（如 5×26 依次填 0→3→1），落下数字自动呈现不重复填；输入即按 <code>data-step-order</code> 自动跳空、删除「下一空」按钮，末空填完收起键盘解锁「检查」。</div>
+          <div class="ds-spec-chip"><strong>弱网 / 无网降级铁律</strong>有网自动预缓存本课语音；无网且无缓存时，<strong>绝不整段倾倒语音文案</strong>且不反复提示网络异常，动画流程不变，在吸底按钮上方 <code>.u1v-footer-fb</code> 以分步精简字幕同步展示，语音胶囊 <code>DS-07</code> 显示为「重看」。</div>
+          <div class="ds-spec-chip"><strong>版本记录</strong>V1.5（v277）：《研学旅行》严格对齐 <code>DS-07</code> 语音胶囊与吸底分步精简字幕；全站竖式乘积与减法升级为「个位→高位」真实笔算跳空顺序并接入本课语音后台预缓存。</div>
         </div>
       </section>
     `;

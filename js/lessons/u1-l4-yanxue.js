@@ -77,12 +77,13 @@ const CUE_TEXT = {
   outro_full: '今天，我们学会了商是两位数的除法竖式。先看被除数前两位，确定商从十位写起；再一位一位试商和调整商；个位不够商一时，别忘写零占位。解决实际问题时，还要读懂余数的含义。下一课找规律，我们将探索商不变的奇妙规律。'
 };
 
-// EX3 (650 ÷ 26 = 25): 12 single-digit blanks in exact mathematical calculation order
+// EX3 (650 ÷ 26 = 25): 12 single-digit blanks following strict V1.5 mathematical digit order:
+// 估算(3→0) → 商十位(2) → 乘积52从个位向高位(2→5) → 减法13从个位向高位(3→1) → 商个位(5) → 乘积130从个位向高位(0→3→1) → 余数(0)
 const EX3_KEYS = [
   'ex3Est1', 'ex3Est2',
-  'ex3Q1', 'ex3P1a', 'ex3P1b',
-  'ex3R1a', 'ex3R1b',
-  'ex3Q2', 'ex3P2a', 'ex3P2b', 'ex3P2c', 'ex3Rem'
+  'ex3Q1', 'ex3P1b', 'ex3P1a',
+  'ex3R1b', 'ex3R1a',
+  'ex3Q2', 'ex3P2c', 'ex3P2b', 'ex3P2a', 'ex3Rem'
 ];
 const EX3_EXP = {
   ex3Est1: '3', ex3Est2: '0',
@@ -93,27 +94,65 @@ const EX3_EXP = {
 const EX3_STEPS = [
   { id: 1, keys: ['ex3Est1', 'ex3Est2'], cue: 'ex3_err_est', tip: '把 26 看成整十数' },
   { id: 2, keys: ['ex3Q1'], cue: 'ex3_err_q1', tip: '确定商的十位' },
-  { id: 3, keys: ['ex3P1a', 'ex3P1b'], cue: 'ex3_err_p1', tip: '算 2 × 26' },
-  { id: 4, keys: ['ex3R1a', 'ex3R1b'], cue: 'ex3_err_r1', tip: '算 65 − 52' },
+  { id: 3, keys: ['ex3P1b', 'ex3P1a'], cue: 'ex3_err_p1', tip: '算 2 × 26（从个位写起）' },
+  { id: 4, keys: ['ex3R1b', 'ex3R1a'], cue: 'ex3_err_r1', tip: '算 65 − 52（从个位算起）' },
   { id: 5, keys: ['ex3Q2'], cue: 'ex3_err_q2', tip: '130 ÷ 26 试商调商' },
-  { id: 6, keys: ['ex3P2a', 'ex3P2b', 'ex3P2c', 'ex3Rem'], cue: 'ex3_err_p2', tip: '算 5 × 26 与余数' }
+  { id: 6, keys: ['ex3P2c', 'ex3P2b', 'ex3P2a', 'ex3Rem'], cue: 'ex3_err_p2', tip: '算 5 × 26（从个位写起）与余数' }
 ];
 
-// PR2 (323 ÷ 16 = 20……3): 5 single-digit blanks in exact mathematical calculation order
-const PR2_KEYS = ['pr2Q1', 'pr2P1a', 'pr2P1b', 'pr2Q2', 'pr2Rem'];
+// PR2 (323 ÷ 16 = 20……3): 5 single-digit blanks following strict V1.5 mathematical digit order:
+// 商十位(2) → 乘积32从个位向高位(2→3) → 商个位(0) → 余数(3)
+const PR2_KEYS = ['pr2Q1', 'pr2P1b', 'pr2P1a', 'pr2Q2', 'pr2Rem'];
 const PR2_EXP = { pr2Q1: '2', pr2P1a: '3', pr2P1b: '2', pr2Q2: '0', pr2Rem: '3' };
 const PR2_STEPS = [
   { id: 1, keys: ['pr2Q1'], cue: 'pr2_err_q1', tip: '算 32 ÷ 16 的十位商' },
-  { id: 2, keys: ['pr2P1a', 'pr2P1b'], cue: 'pr2_err_p1', tip: '算 2 × 16' },
+  { id: 2, keys: ['pr2P1b', 'pr2P1a'], cue: 'pr2_err_p1', tip: '算 2 × 16（从个位写起）' },
   { id: 3, keys: ['pr2Q2'], cue: 'pr2_err_q2', tip: '个位不够商 1 写 0 占位' },
   { id: 4, keys: ['pr2Rem'], cue: 'pr2_err_r', tip: '确认余数' }
 ];
 
 const CMP_ITEMS = [
-  { id: 'c1', left: '263 ÷ 27', right: '10', ans: '<', mul: '27 × 10 ＝ 270 ＞ 263' },
-  { id: 'c2', left: '602 ÷ 21', right: '20', ans: '>', mul: '21 × 20 ＝ 420 ＜ 602' },
-  { id: 'c3', left: '487 ÷ 18', right: '30', ans: '<', mul: '18 × 30 ＝ 540 ＞ 487' }
+  { id: 'c1', left: '263 ÷ 27', right: '10', ans: '<', mul: '27 × 10 ＝ 270', sub: '263 比 270 小，所以商比 10 小。' },
+  { id: 'c2', left: '602 ÷ 21', right: '20', ans: '>', mul: '21 × 20 ＝ 420', sub: '602 比 420 大，所以商比 20 大。' },
+  { id: 'c3', left: '487 ÷ 18', right: '30', ans: '<', mul: '18 × 30 ＝ 540', sub: '487 比 540 小，所以商比 30 小。' }
 ];
+
+// Concise single-line subtitles for offline / no-cache fallback (NEVER dump full voiceover paragraph!)
+const SHORT_CAP = {
+  ex1_intro: '先看前两位 64 ≥ 24，商从十位写起。',
+  ex1_err_big: '3 × 24 ＝ 72 ＞ 64，商 3 大了，往回调小。',
+  ex1_err_small: '64 − 24 ＝ 40 ＞ 24，商 1 小了，往回调大。',
+  ex1_ok: '2 × 24 ＝ 48，64 − 48 ＝ 16。',
+  ex2_intro: '剩 16 个十，落个位 8 成 168 人。',
+  ex2_err_8: '8 × 24 ＝ 192 ＞ 168，商 8 大了，往回调小。',
+  ex2_err_big: '9 × 24 ＝ 216 ＞ 168，商 9 太大了，往回调小。',
+  ex2_err_small: '余数不比 24 小，商偏小了，往回调大。',
+  ex2_ok: '7 × 24 ＝ 168，648 ÷ 24 ＝ 27（辆客车）。',
+  ex3_err_est: '26 接近整十数 30（五入法）。',
+  ex3_err_q1: '前两位 65 ÷ 26，商的十位应填 2。',
+  ex3_err_p1: '算 2 × 26，先写个位 2，再写十位 5。',
+  ex3_err_r1: '算 65 − 52，先算个位 5−2，再算十位 6−5。',
+  ex3_err_q2: '130 ÷ 26 试商 4 余 26，够再分一组，调大为 5。',
+  ex3_err_p2: '算 5 × 26，从个位向高位依次写 0、3、1，余 0。',
+  ex3_ok: '26 看成 30，十位商 2 余 13，落 0 得 130。',
+  ex4_err: '看虚线框里的 1、24、12 分别对齐什么数位。',
+  ex4_ok: '十位 1 表示先装满 10 箱。',
+  kn_err_1: '落下的 3 ＜ 32，不够商 1。',
+  kn_err_omit: '不写 0，商 20 会变成 2，数位含义就变了。',
+  kn_ok: '十位除尽，落个位 3。',
+  pr1_err: '用除数乘右边整十数，和被除数比大小。',
+  pr1_ok: '27 × 10 ＝ 270，263 比 270 小，商比 10 小。',
+  pr2_err_q1: '前两位 32 ÷ 16，十位商 2。',
+  pr2_err_p1: '算 2 × 16，先写个位 2，再写十位 3。',
+  pr2_err_q2: '个位 3 ＜ 16 不够商 1，写 0 占位。',
+  pr2_err_r: '最后还剩 3，余数是 3。',
+  pr2_ok: '32 ÷ 16 商 2 除尽，个位写 0 占位，余 3。',
+  pr3_err_28: '940 ÷ 34 ＝ 27……22，剩 22 千克装不满 1 袋。',
+  pr3_err: '算 940 ÷ 34，装不满 1 袋的余数要舍去。',
+  pr3_ok: '940 ÷ 34 ＝ 27（袋）……22（千克）。',
+  pr4_err: '先用 83 × 9 还原被除数，再除以 38。',
+  pr4_ok: '先还原被除数：83 × 9 ＝ 747。'
+};
 
 function digitsToCells(num, cols = 3, opts = {}) {
   const str = String(Math.max(0, Math.round(num)));
@@ -134,7 +173,7 @@ function cueObj(id, extra = {}) {
   const meta = T01_L4_AUDIO[id] || {};
   return {
     id,
-    text: extra.text || CUE_TEXT[id] || '',
+    text: extra.text || SHORT_CAP[id] || CUE_TEXT[id] || '',
     audioUrl: meta.url || '',
     dur: meta.dur || 6.0,
     ...extra
@@ -155,7 +194,7 @@ function makeInitialLocal() {
     narrationActive: false,
     narrationMode: 'idle',
     narrationSubtitle: '',
-    narrationNotice: '',
+    lastNarrationOffline: false,
     explained: {},
     outroCompletedOnce: false,
 
@@ -199,6 +238,7 @@ function makeInitialLocal() {
     pr1Picks: {},
     pr1Checked: false,
     pr1OkStage: 0,
+    pr1ActiveRow: -1,
 
     // Step 6: PR2 (323 ÷ 16 = 20……3, 5 single-digit blanks)
     pr2Q1: '', pr2P1a: '', pr2P1b: '', pr2Q2: '', pr2Rem: '',
@@ -225,6 +265,10 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
   document.body.classList.remove('olympus-dark-body');
   audio.leaveHomeForStudy();
   audio.preloadCelebration();
+  // Proactively cache current lesson's Zeus audio in background while online for smooth offline playback
+  if (state.soundEnabled) {
+    narrationSync.preloadBackground(Object.values(T01_L4_AUDIO).map((m) => m.url).filter(Boolean));
+  }
 
   const local = makeInitialLocal();
   const animState = { timers: [], rafId: null };
@@ -263,39 +307,47 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     session.markStepResult(stepIdx, ok);
   }
 
+  function setStepSub(text) {
+    local.narrationSubtitle = text || '';
+    syncVoicePillDom();
+  }
+
   function syncVoicePillDom() {
-    const pill = container.querySelector('#u1v-voice-pill');
-    const skipBtn = container.querySelector('#u1v-skip-btn');
+    const pill = container.querySelector('#btn-u1v-voice');
+    const skipBtn = container.querySelector('#btn-u1v-skip');
     const ico = container.querySelector('#u1v-voice-ico');
     const lbl = container.querySelector('#u1v-voice-lbl');
-    const fb = container.querySelector('#u1v-sub-bar');
-    const fbText = container.querySelector('#u1v-sub-text');
-    const fbNotice = container.querySelector('#u1v-sub-notice');
+    const fbBar = container.querySelector('#u1v-fallback-bar');
 
-    if (pill) {
-      pill.classList.toggle('is-playing', local.narrationMode === 'playing');
-      pill.classList.toggle('is-blocked', local.narrationMode === 'blocked');
-    }
-    if (ico && lbl) {
+    const playingLike = local.narrationMode === 'playing' || (local.narrationActive && local.narrationMode !== 'blocked');
+    const isOfflineMode = local.narrationMode === 'fallback' || local.narrationMode === 'silent';
+
+    if (pill && ico && lbl) {
+      pill.classList.toggle('is-playing', playingLike);
+      pill.classList.toggle('is-needs-tap', local.narrationMode === 'blocked');
       if (local.narrationMode === 'playing') {
-        ico.innerHTML = '<span class="u1v-eq"><i></i><i></i><i></i></span>';
-        lbl.textContent = '解说中';
+        ico.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
+        lbl.textContent = '正在解说';
+      } else if (playingLike) {
+        ico.textContent = '✦';
+        lbl.textContent = '图文讲解';
       } else if (local.narrationMode === 'blocked') {
         ico.textContent = '▶';
-        lbl.textContent = '点击播放';
+        lbl.textContent = '点击播讲解';
       } else {
         ico.textContent = '↺';
-        lbl.textContent = '重听';
+        lbl.textContent = local.lastNarrationOffline ? '重看' : '重听';
       }
     }
     if (skipBtn) {
       skipBtn.style.display = (local.narrationActive && local.narrationMode !== 'blocked') ? '' : 'none';
     }
-    if (fb) {
-      const showSub = (local.narrationMode === 'fallback' || local.narrationMode === 'silent') && Boolean(local.narrationSubtitle);
-      fb.style.display = showSub ? 'block' : 'none';
-      if (fbText) fbText.textContent = local.narrationSubtitle || '';
-      if (fbNotice) fbNotice.textContent = local.narrationNotice || '';
+    if (fbBar) {
+      // Offline / no-cache fallback: concise step-synced subtitle right above the sticky bottom CTA (NO alarming network banner!)
+      const show = isOfflineMode && Boolean(local.narrationSubtitle);
+      fbBar.style.display = show ? 'block' : 'none';
+      const tEl = fbBar.querySelector('.f2-fb-text');
+      if (tEl) tEl.textContent = local.narrationSubtitle || '';
     }
   }
 
@@ -303,16 +355,20 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     narrationSync.stop();
     local.narrationActive = true;
     local.narrationMode = state.soundEnabled ? 'playing' : 'silent';
+    local.lastNarrationOffline = !state.soundEnabled;
     local.narrationSubtitle = cues[0]?.text || '';
-    local.narrationNotice = '';
     syncVoicePillDom();
 
     narrationSync.run({
       cues,
       soundEnabled: Boolean(state.soundEnabled),
-      onStateChange: ({ mode, notice }) => {
+      onStateChange: ({ mode }) => {
         local.narrationMode = mode;
-        local.narrationNotice = notice || '';
+        if (mode === 'fallback' || mode === 'silent') {
+          local.lastNarrationOffline = true;
+        } else if (mode === 'playing') {
+          local.lastNarrationOffline = false;
+        }
         syncVoicePillDom();
       },
       onCueStart: (cue) => {
@@ -323,7 +379,6 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
         local.narrationActive = false;
         local.narrationMode = 'ended';
         local.narrationSubtitle = '';
-        local.narrationNotice = '';
         syncVoicePillDom();
         onDone?.();
       }
@@ -339,15 +394,17 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
       cueObj('ex1_intro', {
         onEnter: () => {
           local.ex1Stage = 0;
+          setStepSub('先看前两位 64 ≥ 24，商从十位写起。');
           render();
           flashIds(['ex1-d6', 'ex1-d4', 'ex1-div24']);
         },
         subCues: [
           { atSec: 4.74, fn: () => flashIds(['ex1-d6', 'ex1-d4', 'ex1-div24']) },
-          { atSec: 8.70, fn: () => { local.ex1Stage = 1; render(); flashIds(['ex1-est']); } },
-          { atSec: 10.42, fn: () => { local.ex1Stage = 2; render(); flashIds(['ex1-q3']); } },
-          { atSec: 12.00, fn: () => { local.ex1Stage = 3; render(); flashIds(['ex1-div24', 'ex1-q3']); } },
-          { atSec: 15.10, fn: () => { flashIds(['ex1-p72']); } }
+          { atSec: 8.70, fn: () => { local.ex1Stage = 1; setStepSub('把 24 看成 20 来试商。'); render(); flashIds(['ex1-est']); } },
+          { atSec: 10.42, fn: () => { local.ex1Stage = 2; setStepSub('先在十位试商 3。'); render(); flashIds(['ex1-q3']); } },
+          { atSec: 12.00, fn: () => { local.ex1Stage = 3; setStepSub('用原除数 24 检验：3 × 24 ＝ 72 ＞ 64，商 3 大了。'); render(); flashIds(['ex1-div24', 'ex1-q3']); } },
+          { atSec: 15.10, fn: () => { flashIds(['ex1-p72']); } },
+          { atSec: 19.20, fn: () => { setStepSub('商的十位应该填几？'); } }
         ]
       })
     ], {
@@ -364,13 +421,13 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     render();
     playStepVoice([
       cueObj('ex1_ok', {
-        onEnter: () => flashIds(['ex1-q2']),
+        onEnter: () => { setStepSub('2 × 24 ＝ 48，64 − 48 ＝ 16。'); flashIds(['ex1-q2']); },
         subCues: [
           { atSec: 1.90, fn: () => flashIds(['ex1-p48']) },
           { atSec: 4.02, fn: () => flashIds(['ex1-r16']) },
-          { atSec: 6.90, fn: () => { local.ex1OkStage = 2; render(); flashIds(['ex1-q2', 'ex1-pv-2']); } },
-          { atSec: 9.13, fn: () => flashIds(['ex1-p48', 'ex1-pv-48']) },
-          { atSec: 11.95, fn: () => flashIds(['ex1-r16', 'ex1-pv-16']) }
+          { atSec: 6.90, fn: () => { local.ex1OkStage = 2; setStepSub('十位上的 2 表示 20 辆车。'); render(); flashIds(['ex1-q2', 'ex1-pv-2']); } },
+          { atSec: 9.13, fn: () => { setStepSub('竖式中的 48 表示 480 人。'); flashIds(['ex1-p48', 'ex1-pv-48']); } },
+          { atSec: 11.95, fn: () => { setStepSub('剩下的 16 个十表示 160 人。'); flashIds(['ex1-r16', 'ex1-pv-16']); } }
         ]
       })
     ], {
@@ -388,9 +445,9 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     render();
     playStepVoice([
       cueObj('ex2_intro', {
-        onEnter: () => flashIds(['ex2-r1', 'ex2-r6']),
+        onEnter: () => { setStepSub('还剩 16 个十。'); flashIds(['ex2-r1', 'ex2-r6']); },
         subCues: [
-          { atSec: 2.08, fn: () => { local.ex2Stage = 1; render(); flashIds(['ex2-d8', 'ex2-drop8']); } },
+          { atSec: 2.08, fn: () => { local.ex2Stage = 1; setStepSub('落个位 8，变成 168 人，接着算 168 ÷ 24。'); render(); flashIds(['ex2-d8', 'ex2-drop8']); } },
           { atSec: 3.67, fn: () => flashIds(['ex2-r1', 'ex2-r6', 'ex2-drop8']) }
         ]
       })
@@ -408,10 +465,10 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     render();
     playStepVoice([
       cueObj('ex2_ok', {
-        onEnter: () => flashIds(['ex2-q2-ok', 'ex2-p168']),
+        onEnter: () => { setStepSub('7 × 24 ＝ 168，正好除尽。'); flashIds(['ex2-q2-ok', 'ex2-p168']); },
         subCues: [
           { atSec: 2.90, fn: () => flashIds(['ex2-rem0']) },
-          { atSec: 4.50, fn: () => flashIds(['ex2-res-chip']) }
+          { atSec: 4.50, fn: () => { setStepSub('648 ÷ 24 ＝ 27，一共需要 27 辆客车。'); flashIds(['ex2-res-chip']); } }
         ]
       })
     ], {
@@ -429,10 +486,10 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     render();
     playStepVoice([
       cueObj('ex3_ok', {
-        onEnter: () => flashIds(['ex3-est-wrap']),
+        onEnter: () => { setStepSub('26 看成 30，十位商 2 余 13，落 0 得 130。'); flashIds(['ex3-est-wrap']); },
         subCues: [
-          { atSec: 7.55, fn: () => { local.ex3OkStage = 2; render(); flashIds(['ex3-trial-card']); } },
-          { atSec: 18.55, fn: () => flashIds(['ex3-trial-card']) }
+          { atSec: 7.55, fn: () => { local.ex3OkStage = 2; setStepSub('130 ÷ 26 先试商 4，4 × 26 ＝ 104，余 26。'); render(); flashIds(['ex3-trial-card']); } },
+          { atSec: 18.55, fn: () => { setStepSub('余数 26 够再分一组，商调大为 5，结果是 25。'); flashIds(['ex3-trial-card']); } }
         ]
       })
     ], {
@@ -449,10 +506,11 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     render();
     playStepVoice([
       cueObj('ex4_ok', {
+        onEnter: () => setStepSub('十位上的 1 表示先装满 10 箱。'),
         subCues: [
-          { atSec: 1.55, fn: () => flashIds(['ex4-q1']) },
-          { atSec: 4.87, fn: () => flashIds(['ex4-box-24']) },
-          { atSec: 9.75, fn: () => flashIds(['ex4-box-12']) }
+          { atSec: 1.55, fn: () => { setStepSub('十位上的 1 表示先装满 10 箱。'); flashIds(['ex4-q1']); } },
+          { atSec: 4.87, fn: () => { setStepSub('24 对齐百位和十位，表示装走 240 个苹果。'); flashIds(['ex4-box-24']); } },
+          { atSec: 9.75, fn: () => { setStepSub('余下的 12 也在百位和十位，表示还剩 120 个。'); flashIds(['ex4-box-12']); } }
         ]
       })
     ], {
@@ -469,11 +527,11 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     render();
     playStepVoice([
       cueObj('kn_ok', {
-        onEnter: () => flashIds(['kn-p64']),
+        onEnter: () => { setStepSub('十位刚好除尽，落个位 3。'); flashIds(['kn-p64']); },
         subCues: [
           { atSec: 1.77, fn: () => flashIds(['kn-d3', 'kn-r3']) },
-          { atSec: 5.79, fn: () => flashIds(['kn-q0']) },
-          { atSec: 7.88, fn: () => { local.knOkStage = 2; render(); flashIds(['kn-q2', 'kn-q0', 'kn-cmp-box']); } }
+          { atSec: 5.79, fn: () => { setStepSub('3 ＜ 32 不够商 1，个位写 0 占位。'); flashIds(['kn-q0']); } },
+          { atSec: 7.88, fn: () => { local.knOkStage = 2; setStepSub('不写 0，商 20 会变成 2，数位含义就变了。'); render(); flashIds(['kn-q2', 'kn-q0', 'kn-cmp-box']); } }
         ]
       })
     ], {
@@ -488,17 +546,20 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
 
   function playPr1Ok() {
     local.pr1OkStage = 1;
+    local.pr1ActiveRow = 0;
     render();
     playStepVoice([
       cueObj('pr1_ok', {
+        onEnter: () => { setStepSub(CMP_ITEMS[0].sub); },
         subCues: [
-          { atSec: 1.38, fn: () => flashIds(['pr1-mul-c1']) },
-          { atSec: 7.03, fn: () => flashIds(['pr1-mul-c2']) },
-          { atSec: 13.50, fn: () => flashIds(['pr1-mul-c3']) }
+          { atSec: 1.38, fn: () => { local.pr1ActiveRow = 0; setStepSub(CMP_ITEMS[0].sub); render(); flashIds(['pr1-row-c1', 'pr1-mul-c1']); } },
+          { atSec: 7.03, fn: () => { local.pr1ActiveRow = 1; setStepSub(CMP_ITEMS[1].sub); render(); flashIds(['pr1-row-c2', 'pr1-mul-c2']); } },
+          { atSec: 13.50, fn: () => { local.pr1ActiveRow = 2; setStepSub(CMP_ITEMS[2].sub); render(); flashIds(['pr1-row-c3', 'pr1-mul-c3']); } }
         ]
       })
     ], {
       onDone: () => {
+        local.pr1ActiveRow = -1;
         local.explained[5] = true;
         session.persist();
         render();
@@ -510,7 +571,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     render();
     playStepVoice([
       cueObj('pr2_ok', {
-        onEnter: () => flashIds(['pr2-div16'])
+        onEnter: () => { setStepSub('32 ÷ 16 商 2 除尽，个位写 0 占位，余 3。'); flashIds(['pr2-div16']); }
       })
     ], {
       onDone: () => {
@@ -525,9 +586,10 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     render();
     playStepVoice([
       cueObj('pr3_ok', {
+        onEnter: () => setStepSub('940 ÷ 34 ＝ 27（袋）……22（千克）。'),
         subCues: [
-          { atSec: 6.50, fn: () => flashIds(['pr3-bar-full']) },
-          { atSec: 9.56, fn: () => flashIds(['pr3-bar-rem']) }
+          { atSec: 6.50, fn: () => { setStepSub('27 袋共装 918 千克。'); flashIds(['pr3-bar-full']); } },
+          { atSec: 9.56, fn: () => { setStepSub('剩 22 千克装不满 1 袋，最多装满 27 袋。'); flashIds(['pr3-bar-rem']); } }
         ]
       })
     ], {
@@ -544,9 +606,10 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     render();
     playStepVoice([
       cueObj('pr4_ok', {
+        onEnter: () => setStepSub('① 先还原被除数：83 × 9 ＝ 747。'),
         subCues: [
           { atSec: 1.47, fn: () => flashIds(['pr4-s1']) },
-          { atSec: 6.25, fn: () => { local.pr4OkStage = 2; render(); flashIds(['pr4-s2']); } }
+          { atSec: 6.25, fn: () => { local.pr4OkStage = 2; setStepSub('② 再算 747 ÷ 38 ＝ 19……25。'); render(); flashIds(['pr4-s2']); } }
         ]
       })
     ], {
@@ -564,7 +627,6 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     local.narrationActive = false;
     local.narrationMode = 'ended';
     local.narrationSubtitle = '';
-    local.narrationNotice = '';
     const s = local.step;
     if (s === 0) {
       if (!local.feedback?.ok) { local.ex1Stage = 3; local.ex1IntroDone = true; }
@@ -579,7 +641,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     } else if (s === 4 && local.feedback?.ok) {
       local.knOkStage = 2; local.explained[4] = true;
     } else if (s === 5 && local.feedback?.ok) {
-      local.pr1OkStage = 1; local.explained[5] = true;
+      local.pr1OkStage = 1; local.pr1ActiveRow = -1; local.explained[5] = true;
     } else if (s === 6 && local.feedback?.ok) {
       local.explained[6] = true;
     } else if (s === 7 && local.feedback?.ok) {
@@ -640,19 +702,16 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
 
   function renderVoicePillHtml(stepIdx) {
     if (!hasVoiceForStep(stepIdx)) return '';
+    const playingLike = local.narrationMode === 'playing' || (local.narrationActive && local.narrationMode !== 'blocked');
+    const isBlocked = local.narrationMode === 'blocked';
+    const replayLbl = local.lastNarrationOffline ? '重看' : '重听';
     return `
-      <div class="u1v-voice-bar">
-        <div class="u1v-voice-inline">
-          <button id="u1v-voice-pill" class="u1v-voice-pill ${local.narrationMode === 'playing' ? 'is-playing' : ''}" type="button">
-            <span id="u1v-voice-ico">${local.narrationMode === 'playing' ? '<span class="u1v-eq"><i></i><i></i><i></i></span>' : '↺'}</span>
-            <span id="u1v-voice-lbl">${local.narrationMode === 'playing' ? '解说中' : '重听'}</span>
-          </button>
-          <button id="u1v-skip-btn" class="u1v-skip-btn" type="button" style="${local.narrationActive && local.narrationMode !== 'blocked' ? '' : 'display:none;'}">跳过</button>
-        </div>
-      </div>
-      <div id="u1v-sub-bar" class="u1v-sub-bar" style="display:none;">
-        <div id="u1v-sub-notice" class="u1v-sub-notice"></div>
-        <div id="u1v-sub-text"></div>
+      <div class="u1v-voice-row">
+        <button type="button" class="mj-demeter-bubble-btn f1-voice-pill ${playingLike ? 'is-playing' : ''} ${isBlocked ? 'is-needs-tap' : ''}" id="btn-u1v-voice">
+          <span id="u1v-voice-ico">${local.narrationMode === 'playing' ? '<span class="intro-eq-bars"><i></i><i></i><i></i></span>' : (playingLike ? '✦' : (isBlocked ? '▶' : '↺'))}</span>
+          <span id="u1v-voice-lbl">${local.narrationMode === 'playing' ? '正在解说' : (playingLike ? '图文讲解' : (isBlocked ? '点击播讲解' : replayLbl))}</span>
+        </button>
+        <button type="button" class="u1v-skip-btn" id="btn-u1v-skip" style="${local.narrationActive && !isBlocked ? '' : 'display:none;'}">跳过</button>
       </div>
     `;
   }
@@ -923,10 +982,10 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
               dividend: [{ ch: '6' }, { ch: '5' }, { ch: '0' }],
               quotient: [null, makeBlank('ex3Q1', 3), makeBlank('ex3Q2', 8)],
               rows: [
-                { type: 'digits', cells: [makeBlank('ex3P1a', 4), makeBlank('ex3P1b', 5), null] },
+                { type: 'digits', cells: [makeBlank('ex3P1a', 5), makeBlank('ex3P1b', 4), null] },
                 { type: 'line' },
-                { type: 'digits', cells: [makeBlank('ex3R1a', 6), makeBlank('ex3R1b', 7), { ch: '0', color: '#5996C9' }] },
-                { type: 'digits', cells: [makeBlank('ex3P2a', 9), makeBlank('ex3P2b', 10), makeBlank('ex3P2c', 11)] },
+                { type: 'digits', cells: [makeBlank('ex3R1a', 7), makeBlank('ex3R1b', 6), { ch: '0', color: '#5996C9' }] },
+                { type: 'digits', cells: [makeBlank('ex3P2a', 11), makeBlank('ex3P2b', 10), makeBlank('ex3P2c', 9)] },
                 { type: 'line' },
                 { type: 'digits', cells: [null, null, makeBlank('ex3Rem', 12)] }
               ]
@@ -1058,29 +1117,38 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
         <section class="u1v-card is-white" style="padding:13px 11px;">
           ${renderVoicePillHtml(5)}
           <div class="u1l4-cmp-stack">
-            ${CMP_ITEMS.map((item) => {
+            ${CMP_ITEMS.map((item, idx) => {
               const picked = local.pr1Picks[item.id] || '';
               const rowOk = checked && picked === item.ans;
               const rowWrong = checked && picked !== item.ans;
+              const isFocusExplain = locked && local.pr1ActiveRow === idx;
+              const dimOther = locked && local.pr1ActiveRow >= 0 && local.pr1ActiveRow !== idx;
               let rowCls = '';
               if (rowOk) rowCls = 'is-correct';
               else if (rowWrong) rowCls = 'is-wrong';
               else if (nextRowId === item.id) rowCls = 'is-next';
+              const showDetail = locked && (local.pr1ActiveRow < 0 || isFocusExplain);
               return `
-                <div class="u1l4-cmp-row ${rowCls}">
-                  <span class="u1l4-cmp-expr num-font">${item.left}</span>
-                  <div class="u1l4-cmp-btns">
-                    ${['<', '=', '>'].map((sym) => {
-                      let bCls = '';
-                      if (checked && picked === sym) bCls = sym === item.ans ? 'is-correct' : 'is-wrong';
-                      else if (picked === sym) bCls = 'is-selected';
-                      const lbl = sym === '<' ? '＜' : (sym === '>' ? '＞' : '＝');
-                      return `<button type="button" class="u1l4-sym-btn num-font ${bCls}" data-pr1-id="${item.id}" data-pr1-sym="${sym}" ${locked ? 'disabled' : ''}>${lbl}</button>`;
-                    }).join('')}
+                <div id="pr1-row-${item.id}" class="u1v-tok u1l4-cmp-row ${rowCls}" style="${dimOther ? 'opacity:0.55;' : ''}flex-direction:column;align-items:stretch;gap:6px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                    <span class="u1l4-cmp-expr num-font">${item.left}</span>
+                    <div class="u1l4-cmp-btns">
+                      ${['<', '=', '>'].map((sym) => {
+                        let bCls = '';
+                        if (checked && picked === sym) bCls = sym === item.ans ? 'is-correct' : 'is-wrong';
+                        else if (picked === sym) bCls = 'is-selected';
+                        const lbl = sym === '<' ? '＜' : (sym === '>' ? '＞' : '＝');
+                        return `<button type="button" class="u1l4-sym-btn num-font ${bCls}" data-pr1-id="${item.id}" data-pr1-sym="${sym}" ${locked ? 'disabled' : ''}>${lbl}</button>`;
+                      }).join('')}
+                    </div>
+                    <span class="u1l4-cmp-right num-font">${item.right}</span>
                   </div>
-                  <span class="u1l4-cmp-right num-font">${item.right}</span>
+                  ${showDetail ? `
+                    <div id="pr1-mul-${item.id}" class="u1v-tok" style="display:block;width:100%;padding-top:5px;border-top:1px dashed rgba(39,150,109,0.28);text-align:center;">
+                      <div class="num-font" style="font-size:13px;font-weight:900;color:#1B6D4E;">${item.mul}</div>
+                    </div>
+                  ` : ''}
                 </div>
-                ${locked ? `<div id="pr1-mul-${item.id}" class="u1v-tok num-font" style="margin:-4px 4px 2px;font-size:12px;font-weight:800;color:#1B6D4E;text-align:right;">${item.mul}</div>` : ''}
               `;
             }).join('')}
           </div>
@@ -1153,7 +1221,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
               dividend: [{ ch: '3' }, { ch: '2' }, { ch: '3' }],
               quotient: [null, makeBlank('pr2Q1', 1), makeBlank('pr2Q2', 4)],
               rows: [
-                { type: 'digits', cells: [makeBlank('pr2P1a', 2), makeBlank('pr2P1b', 3), null] },
+                { type: 'digits', cells: [makeBlank('pr2P1a', 3), makeBlank('pr2P1b', 2), null] },
                 { type: 'line' },
                 { type: 'digits', cells: [null, null, makeBlank('pr2Rem', 5)] }
               ]
@@ -1446,13 +1514,13 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
   }
 
   function bindStepInteractions(mainEl) {
-    // Voice pill & skip
-    mainEl.querySelector('#u1v-voice-pill')?.addEventListener('click', () => {
+    // DS-07 Official Voice pill & skip
+    mainEl.querySelector('#btn-u1v-voice')?.addEventListener('click', () => {
       audio.tap();
       if (local.narrationMode === 'blocked') narrationSync.retryBlockedPlay();
       else replayCurrentStepVoice();
     });
-    mainEl.querySelector('#u1v-skip-btn')?.addEventListener('click', () => {
+    mainEl.querySelector('#btn-u1v-skip')?.addEventListener('click', () => {
       audio.tap();
       skipCurrentNarration();
     });
@@ -1713,6 +1781,9 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     footerEl.className = `duo-footer ${locked ? 'is-correct' : ''}`;
     footerEl.innerHTML = `
       <div class="duo-footer-inner">
+        <div class="u1v-footer-fb" id="u1v-fallback-bar" style="display:none;">
+          <div class="f2-fb-text"></div>
+        </div>
         <button class="duo-cta-btn ${ctaState}" id="btn-u1v-cta" type="button" ${(!locked && !ready) ? 'disabled' : ''}>${ctaText}</button>
       </div>
     `;
