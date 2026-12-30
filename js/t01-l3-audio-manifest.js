@@ -1,4 +1,4 @@
-// Auto-generated Zeus (zh-CN-YunyangNeural, rate=-4%, pitch=-4Hz) audio manifest for t01-l3 《读书计划》 (v4 — 讲清试商/验商/调商原理)
+// Auto-generated Zeus (zh-CN-YunyangNeural, rate=-4%, pitch=-4Hz) audio manifest for t01-l3 《读书计划》 (v5 — PR3 不重复规则精简版)
 export const T01_L3_AUDIO = {
   'ex1_ok': { url: './assets/audio/t01-l3/ex1_ok.mp3?ar=4', dur: 29.71 },
   'ex2_intro': { url: './assets/audio/t01-l3/ex2_intro.mp3?ar=4', dur: 31.82 },
@@ -23,12 +23,13 @@ export const T01_L3_AUDIO = {
   'pr2_err_q_big': { url: './assets/audio/t01-l3/pr2_err_q_big.mp3?ar=1', dur: 6.88 },
   'pr2_err_prod': { url: './assets/audio/t01-l3/pr2_err_prod.mp3?ar=1', dur: 4.77 },
   'pr2_err_rem': { url: './assets/audio/t01-l3/pr2_err_rem.mp3?ar=1', dur: 6.19 },
-  'pr3_d2': { url: './assets/audio/t01-l3/pr3_d2.mp3?ar=2', dur: 21.78 },
-  'pr3_d3': { url: './assets/audio/t01-l3/pr3_d3.mp3?ar=2', dur: 21.90 },
-  'pr3_d4': { url: './assets/audio/t01-l3/pr3_d4.mp3?ar=2', dur: 27.45 },
-  'pr3_d5': { url: './assets/audio/t01-l3/pr3_d5.mp3?ar=2', dur: 27.40 },
-  'pr3_d6': { url: './assets/audio/t01-l3/pr3_d6.mp3?ar=2', dur: 29.32 },
-  'pr3_d7': { url: './assets/audio/t01-l3/pr3_d7.mp3?ar=2', dur: 25.44 },
+  'pr3_rule_once': { url: './assets/audio/t01-l3/pr3_rule_once.mp3?ar=5', dur: 5.30 },
+  'pr3_d2': { url: './assets/audio/t01-l3/pr3_d2.mp3?ar=5', dur: 12.38 },
+  'pr3_d3': { url: './assets/audio/t01-l3/pr3_d3.mp3?ar=5', dur: 12.50 },
+  'pr3_d4': { url: './assets/audio/t01-l3/pr3_d4.mp3?ar=5', dur: 21.26 },
+  'pr3_d5': { url: './assets/audio/t01-l3/pr3_d5.mp3?ar=5', dur: 21.17 },
+  'pr3_d6': { url: './assets/audio/t01-l3/pr3_d6.mp3?ar=5', dur: 21.82 },
+  'pr3_d7': { url: './assets/audio/t01-l3/pr3_d7.mp3?ar=5', dur: 14.76 },
   'pr3_more': { url: './assets/audio/t01-l3/pr3_more.mp3?ar=2', dur: 5.81 },
   'pr3_done': { url: './assets/audio/t01-l3/pr3_done.mp3?ar=2', dur: 10.50 },
   'outro_full': { url: './assets/audio/t01-l3/outro_full.mp3?ar=1', dur: 16.46 }

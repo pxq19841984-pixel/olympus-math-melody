@@ -21,7 +21,7 @@ import {
 } from '../lesson-kit.js?v=265';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision3Outro } from '../lesson-outro.js?v=266';
-import { T01_L3_AUDIO } from '../t01-l3-audio-manifest.js?v=273';
+import { T01_L3_AUDIO } from '../t01-l3-audio-manifest.js?v=275';
 import { renderLongDivision } from '../long-division.js?v=273';
 
 const TOTAL_STEPS = 8;
@@ -62,12 +62,13 @@ const CUE_TEXT = {
   pr2_err_q_big: '三十七乘九等于三百三十三，超过三百一十了，商九太大了，应该调小成几呢？',
   pr2_err_prod: '商八已经对了，再仔细算一算，八乘三十七等于多少？',
   pr2_err_rem: '乘积二百九十六算对了，再算一算三百一十减二百九十六，余数是多少？',
-  pr3_d2: '题目已经告诉我们，先试商八，所以这里的八不需要修改。填入二以后，被除数是二百二十五。把三十三看成三十，八乘三十等于二百四十，比二百二十五还大，说明二百二十五除以三十不能试商八。所以方框里不能填二，请换一个数字试试。',
-  pr3_d3: '题目已经告诉我们，先试商八，所以这里的八不需要修改。填入三以后，被除数是二百三十五。把三十三看成三十，八乘三十等于二百四十，比二百三十五还大，说明二百三十五除以三十不能试商八。所以方框里不能填三，请换一个数字试试。',
-  pr3_d7: '题目已经告诉我们，先试商八，所以这里的八不需要修改。填入七以后，被除数是二百七十五。把三十三看成三十，八乘三十等于二百四十。二百七十五减二百四十还剩三十五，三十五比三十大，说明试商八太小了，不符合题目条件。所以方框里不能填七，请换一个数字试试。',
-  pr3_d6: '题目已经给出试商八，不需要修改。填入六以后，被除数是二百六十五。先把三十三看成三十，八乘三十等于二百四十，还剩二十五，比三十小，可以试商八。再换回原来的除数三十三检验，八乘三十三等于二百六十四，没有超过二百六十五，说明商八没有太大，不符合第二个条件。所以方框里不能填六，请换一个数字试试。',
-  pr3_d4: '题目已经给出试商八，不需要修改。填入四以后，被除数是二百四十五。先把三十三看成三十，八乘三十等于二百四十，还剩五，比三十小，可以试商八。再换回原来的除数三十三检验，八乘三十三等于二百六十四，比二百四十五还大，说明商八太大了。两个条件都符合，所以方框里可以填四。',
-  pr3_d5: '题目已经给出试商八，不需要修改。填入五以后，被除数是二百五十五。先把三十三看成三十，八乘三十等于二百四十，还剩十五，比三十小，可以试商八。再换回原来的除数三十三检验，八乘三十三等于二百六十四，比二百五十五还大，说明商八太大了。两个条件都符合，所以方框里可以填五。',
+  pr3_rule_once: '题目已经给出了试商八，所以我们只需要改变方框里的数字。',
+  pr3_d2: '填入二，被除数就是二百二十五。先用三十试商，八乘三十等于二百四十，比二百二十五大，说明二不符合要求，请换一个数字试试。',
+  pr3_d3: '填入三，被除数就是二百三十五。先用三十试商，八乘三十等于二百四十，比二百三十五大，说明三不符合要求，请换一个数字试试。',
+  pr3_d7: '填入七，被除数就是二百七十五。先用三十试商，八乘三十等于二百四十，还剩三十五，比三十大，试商八太小了，说明七不符合要求，请换一个数字试试。',
+  pr3_d6: '填入六，被除数就是二百六十五。先用三十试商，八乘三十等于二百四十，还剩二十五，比三十小，可以试商八。再用三十三检验，八乘三十三等于二百六十四，没有超过二百六十五，商八没有偏大，说明六不符合要求，请换一个数字试试。',
+  pr3_d4: '填入四，被除数就是二百四十五。先用三十试商，八乘三十等于二百四十，还剩五，比三十小，可以试商八。再用三十三检验，八乘三十三等于二百六十四，比二百四十五大，商八偏大，两个条件都符合，所以方框里可以填四。',
+  pr3_d5: '填入五，被除数就是二百五十五。先用三十试商，八乘三十等于二百四十，还剩十五，比三十小，可以试商八。再用三十三检验，八乘三十三等于二百六十四，比二百五十五大，商八偏大，两个条件都符合，所以方框里可以填五。',
   pr3_more: '已经找到一个正确答案啦，再试试其他数字，把另一个答案也找出来吧。',
   pr3_done: '太棒了，四和五都找到了！方框里可以填四或五，对应的算式是二百四十五除以三十三和二百五十五除以三十三。',
   outro_full: '今天我们学会了把除数看成整十数来试商。商大了就调小，商小了就调大，合适就保持不变。最后用原除数验证计算结果。下一课，我们将学习商是两位数时，怎样连续试商。'
@@ -187,7 +188,8 @@ function makeInitialLocal() {
     pr3CheckedDigit: '', // digit most recently checked
     pr3CheckStage: 0,    // synced animation stage inside the single vertical division
     pr3Verdict: '',      // '' | 'wrong' | 'right'
-    pr3Found: []         // found correct digits subset of ['4', '5']
+    pr3Found: [],        // found correct digits subset of ['4', '5']
+    pr3RuleExplained: false // 仅首次操作解释一次「固定试商8」，后续不再重复啰嗦
   };
 }
 
@@ -752,51 +754,66 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       };
 
       const cues = [];
+      if (!local.pr3RuleExplained) {
+        local.pr3RuleExplained = true;
+        session.persist();
+        cues.push(cueObj('pr3_rule_once', {
+          subCues: [
+            { atSec: 1.17, fn: () => flashEl('#pr3-q8') },
+            { atSec: 3.75, fn: () => flashEl('#pr3-box') }
+          ]
+        }));
+      }
       if (d === '2' || d === '3') {
+        const tDiv = d === '2' ? 3.62 : 3.68;
+        const tMul = d === '2' ? 4.79 : 4.84;
+        const tProd = d === '2' ? 6.12 : 6.17;
+        const tVerd = d === '2' ? 8.98 : 9.06;
         cues.push(cueObj(`pr3_d${d}`, {
           subCues: [
-            { atSec: 1.70, fn: () => flashEl('#pr3-q8') },
-            { atSec: 5.68, fn: () => flashEl('#pr3-d2, #pr3-box, #pr3-d5') },
-            { atSec: 8.92, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-est, #pr3-div'); } },
-            { atSec: 10.43, fn: () => flashEl('#pr3-q8, #pr3-div') },
-            { atSec: 11.78, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row'); } },
-            { atSec: 18.59, fn: () => { local.pr3CheckStage = 3; applyVerdict(); } }
+            { atSec: 0.44, fn: () => flashEl('#pr3-d2, #pr3-box, #pr3-d5') },
+            { atSec: tDiv, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-est, #pr3-div'); } },
+            { atSec: tMul, fn: () => flashEl('#pr3-q8, #pr3-div') },
+            { atSec: tProd, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row'); } },
+            { atSec: tVerd, fn: () => { local.pr3CheckStage = 3; applyVerdict(); } }
           ]
         }));
       } else if (d === '7') {
         cues.push(cueObj('pr3_d7', {
           subCues: [
-            { atSec: 1.70, fn: () => flashEl('#pr3-q8') },
-            { atSec: 5.70, fn: () => flashEl('#pr3-d2, #pr3-box, #pr3-d5') },
-            { atSec: 9.04, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-est, #pr3-div'); } },
-            { atSec: 12.08, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row'); } },
-            { atSec: 15.53, fn: () => { local.pr3CheckStage = 3; render(); flashEl('#pr3-rem-row, #pr3-div'); } },
-            { atSec: 22.19, fn: () => { local.pr3CheckStage = 4; applyVerdict(); } }
+            { atSec: 0.51, fn: () => flashEl('#pr3-d2, #pr3-box, #pr3-d5') },
+            { atSec: 3.71, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-est, #pr3-div'); } },
+            { atSec: 6.26, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row'); } },
+            { atSec: 7.50, fn: () => { local.pr3CheckStage = 3; render(); flashEl('#pr3-rem-row, #pr3-div'); } },
+            { atSec: 11.37, fn: () => { local.pr3CheckStage = 4; applyVerdict(); } }
           ]
         }));
       } else if (d === '6') {
         cues.push(cueObj('pr3_d6', {
           subCues: [
-            { atSec: 1.12, fn: () => flashEl('#pr3-q8') },
-            { atSec: 3.67, fn: () => flashEl('#pr3-d2, #pr3-box, #pr3-d5') },
-            { atSec: 7.12, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-est, #pr3-div'); } },
-            { atSec: 10.00, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row, #pr3-rem-row'); } },
-            { atSec: 15.08, fn: () => { local.pr3CheckStage = 3; render(); flashEl('#pr3-div'); } },
-            { atSec: 18.91, fn: () => { local.pr3CheckStage = 4; render(); flashEl('#pr3-prod-row, #pr3-rem-row'); } },
-            { atSec: 26.11, fn: () => { local.pr3CheckStage = 5; applyVerdict(); } }
+            { atSec: 0.49, fn: () => flashEl('#pr3-d2, #pr3-box, #pr3-d5') },
+            { atSec: 3.59, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-est, #pr3-div'); } },
+            { atSec: 6.07, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row, #pr3-rem-row'); } },
+            { atSec: 10.77, fn: () => { local.pr3CheckStage = 3; render(); flashEl('#pr3-div'); } },
+            { atSec: 13.62, fn: () => { local.pr3CheckStage = 4; render(); flashEl('#pr3-prod-row, #pr3-rem-row'); } },
+            { atSec: 18.42, fn: () => { local.pr3CheckStage = 5; applyVerdict(); } }
           ]
         }));
       } else {
         // d === '4' or '5'
+        const tDiv = d === '4' ? 3.68 : 3.63;
+        const tProd1 = d === '4' ? 6.15 : 6.09;
+        const tBack = d === '4' ? 10.77 : 10.86;
+        const tProd2 = d === '4' ? 13.53 : 13.59;
+        const tVerd = d === '4' ? 19.26 : 19.17;
         cues.push(cueObj(`pr3_d${d}`, {
           subCues: [
-            { atSec: 1.12, fn: () => flashEl('#pr3-q8') },
-            { atSec: 3.67, fn: () => flashEl('#pr3-d2, #pr3-box, #pr3-d5') },
-            { atSec: 7.12, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-est, #pr3-div'); } },
-            { atSec: 10.01, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row, #pr3-rem-row'); } },
-            { atSec: 14.84, fn: () => { local.pr3CheckStage = 3; render(); flashEl('#pr3-div'); } },
-            { atSec: 18.70, fn: () => { local.pr3CheckStage = 4; render(); flashEl('#pr3-prod-row'); } },
-            { atSec: 25.69, fn: () => { local.pr3CheckStage = 5; applyVerdict(); } }
+            { atSec: 0.49, fn: () => flashEl('#pr3-d2, #pr3-box, #pr3-d5') },
+            { atSec: tDiv, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-est, #pr3-div'); } },
+            { atSec: tProd1, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row, #pr3-rem-row'); } },
+            { atSec: tBack, fn: () => { local.pr3CheckStage = 3; render(); flashEl('#pr3-div'); } },
+            { atSec: tProd2, fn: () => { local.pr3CheckStage = 4; render(); flashEl('#pr3-prod-row'); } },
+            { atSec: tVerd, fn: () => { local.pr3CheckStage = 5; applyVerdict(); } }
           ]
         }));
         if (willFinish) {
