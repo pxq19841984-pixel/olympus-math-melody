@@ -13,7 +13,7 @@
 import { audio } from '../audio.js?v=252';
 import { createLessonSession } from '../lesson-session.js?v=265';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=235';
-import { keypad } from '../keypad.js?v=276';
+import { keypad } from '../keypad.js?v=279';
 import {
   renderLessonShell,
   renderVictoryScreen,
@@ -914,7 +914,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
 
       return `
         <h2 class="duo-prompt-stem">还有多少人没有安排座位？接着计算 648 ÷ 24，完成竖式。</h2>
-        <section class="u1v-card is-white" style="padding:14px 12px;">
+        <section class="u1v-card is-white" style="padding:14px 12px 24px;">
           ${renderVoicePillHtml(1)}
           <div style="display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;">
             ${renderLongDivision({
@@ -945,7 +945,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
           </div>
 
           ${locked ? `
-            <div style="display:flex;justify-content:center;margin-top:8px;">
+            <div style="display:flex;justify-content:center;margin:14px 0 2px;">
               <span id="ex2-res-chip" class="u1v-tok num-font" style="padding:6px 14px;border-radius:10px;background:#E6F5EE;border:1.4px solid #27966D;color:#1B6D4E;font-size:14px;font-weight:900;">648 ÷ 24 ＝ 27（辆客车）</span>
             </div>
           ` : ''}
@@ -1131,8 +1131,9 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
           </div>
 
           ${(locked && local.knOkStage >= 2) || (checked && pick === 'omit') ? `
-            <div id="kn-cmp-box" class="u1v-tok num-font" style="margin:6px 0 4px;padding:8px 10px;border-radius:11px;background:${locked ? '#E6F5EE' : '#FCEEEB'};border:1.4px solid ${locked ? '#27966D' : '#E46B4D'};color:${locked ? '#1B6D4E' : '#A6331D'};font-size:12.5px;font-weight:800;text-align:center;">
-              写 0：商是 20（2 个十）｜ 不写 0：商变成 2（数位含义改变）
+            <div id="kn-cmp-box" class="u1v-tok num-font" style="display:block;width:100%;margin:6px 0 6px;padding:9px 12px;border-radius:11px;background:${locked ? '#E6F5EE' : '#FCEEEB'};border:1.4px solid ${locked ? '#27966D' : '#E46B4D'};color:${locked ? '#1B6D4E' : '#A6331D'};font-size:12.5px;font-weight:800;text-align:center;line-height:1.6;">
+              <div>写 0：商是 20（2 个十）</div>
+              <div>不写 0：商变成 2（数位含义改变）</div>
             </div>
           ` : ''}
 
@@ -1244,7 +1245,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
 
       return `
         <h2 class="duo-prompt-stem">用竖式计算 323 ÷ 16。</h2>
-        <section class="u1v-card is-white" style="padding:14px 12px;">
+        <section class="u1v-card is-white" style="padding:14px 12px 22px;">
           ${renderVoicePillHtml(6)}
 
           ${!locked && curTutorObj ? `
@@ -1272,7 +1273,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
           </div>
 
           ${locked ? `
-            <div style="display:flex;justify-content:center;margin-top:8px;">
+            <div style="display:flex;justify-content:center;margin:12px 0 2px;">
               <span class="num-font" style="padding:6px 14px;border-radius:10px;background:#E6F5EE;border:1.4px solid #27966D;color:#1B6D4E;font-size:14px;font-weight:900;">323 ÷ 16 ＝ 20 …… 3</span>
             </div>
           ` : ''}

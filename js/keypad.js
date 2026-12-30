@@ -28,6 +28,8 @@ class ClassicalKeypad {
     this._anchorAttr = null;
     this._editedAnchors = new Set();
     this._hopping = false;
+    this._scrollYBeforeOpen = null;
+    this._didAutoScroll = false;
     this.onChange = null;
     this.onSubmit = null;
     this.onClose = null;
@@ -165,6 +167,8 @@ class ClassicalKeypad {
     }
     if (!this.isOpen && !this._hopping) {
       this._editedAnchors.clear();
+      this._scrollYBeforeOpen = window.scrollY;
+      this._didAutoScroll = false;
     }
     this._hopping = false;
     this.isOpen = true;
@@ -194,21 +198,44 @@ class ClassicalKeypad {
     if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
       requestAnimationFrame(() => {
         const keypadH = this.el.offsetHeight || 295;
-        const visibleBottom = window.innerHeight - keypadH - 18;
-        const focusCard = anchorEl.closest('.duo-dual-card, .duo-adjust-item, .duo-method-card, .duo-pattern-card, .duo-vdiv-card, .f1-ex1-compare, .f1-frac-input-card, .f1-pr3-input-card, .f2-dual-frac-card, .f2-inline-ans-row') || anchorEl;
+        const topbar = document.querySelector('.duo-topbar');
+        const topSafe = (topbar ? topbar.getBoundingClientRect().bottom : 96) + 10;
+        const visibleBottom = window.innerHeight - keypadH - 14;
+        const availH = Math.max(140, visibleBottom - topSafe);
+
+        const ldWrap = anchorEl.closest('.ld-wrap');
+        const focusCard = ldWrap
+          || anchorEl.closest('.duo-dual-card, .duo-adjust-item, .duo-method-card, .duo-pattern-card, .duo-vdiv-card, .f1-ex1-compare, .f1-frac-input-card, .f1-pr3-input-card, .f2-dual-frac-card, .f2-inline-ans-row')
+          || anchorEl;
         const cardRect = focusCard.getBoundingClientRect();
         const btnRect = anchorEl.getBoundingClientRect();
 
-        if (cardRect.height <= visibleBottom - 92) {
+        let delta = 0;
+        if (cardRect.height <= availH) {
+          // Whole vertical division / card fits cleanly above keypad — bring ALL of it into view!
           if (cardRect.bottom > visibleBottom) {
-            const delta = cardRect.bottom - visibleBottom + 14;
-            window.scrollBy({ top: delta, behavior: 'smooth' });
-          } else if (cardRect.top < 92) {
-            window.scrollBy({ top: cardRect.top - 96, behavior: 'smooth' });
+            delta = cardRect.bottom - visibleBottom + 10;
+          } else if (cardRect.top < topSafe) {
+            delta = cardRect.top - topSafe;
+          }
+        } else if (ldWrap) {
+          // Tall vertical division on compact phone: push top of vertical division up under topbar,
+          // and if active blank is near the bottom rows, push further so active blank + context stay visible!
+          if (btnRect.bottom > visibleBottom - 28) {
+            delta = btnRect.bottom - (visibleBottom - 28);
+          } else if (cardRect.top > topSafe + 8 && cardRect.bottom > visibleBottom) {
+            delta = Math.min(cardRect.top - (topSafe + 4), cardRect.bottom - visibleBottom + 10);
+          } else if (btnRect.top < topSafe + 6) {
+            delta = btnRect.top - (topSafe + 10);
           }
         } else if (btnRect.bottom > visibleBottom - 44) {
-          const targetTop = Math.max(96, Math.round((visibleBottom - btnRect.height - 44) * 0.52));
-          window.scrollBy({ top: btnRect.top - targetTop, behavior: 'smooth' });
+          const targetTop = Math.max(topSafe, Math.round((visibleBottom - btnRect.height - 44) * 0.52));
+          delta = btnRect.top - targetTop;
+        }
+
+        if (Math.abs(delta) > 4) {
+          this._didAutoScroll = true;
+          window.scrollBy({ top: delta, behavior: 'smooth' });
         }
       });
     }
@@ -230,6 +257,14 @@ class ClassicalKeypad {
     this._anchorAttr = null;
     if (!this._hopping) {
       this._editedAnchors.clear();
+      if (this._didAutoScroll && this._scrollYBeforeOpen !== null) {
+        const restoreY = this._scrollYBeforeOpen;
+        this._didAutoScroll = false;
+        this._scrollYBeforeOpen = null;
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: restoreY, behavior: 'smooth' });
+        });
+      }
     }
     if (typeof this.onClose === 'function') {
       this.onClose();
