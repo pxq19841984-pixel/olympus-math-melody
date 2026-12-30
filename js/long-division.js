@@ -27,6 +27,7 @@ export function renderLongDivision({
   divisorPill = '',
   divisorEstimate = '',
   divisorEstimateId = '',
+  divisorEstimateBlanks = null,
   divisorEstimateVisible = true,
   divisorEstimateFaded = false,
   dividend = [],
@@ -98,18 +99,35 @@ export function renderLongDivision({
 
   const gridStyle = `--ld-col:${colW}px;--ld-cols:${cols};--ld-arc:${arcW}px;--ld-gap:${divGap}px;--ld-fs:${fontSize}px;`;
 
-  const hasDivEst = Boolean(divisorEstimate);
-  const divEstHtml = hasDivEst ? `
+  const hasDivEstBlanks = Array.isArray(divisorEstimateBlanks) && divisorEstimateBlanks.length > 0;
+  const hasDivEst = Boolean(divisorEstimate) || hasDivEstBlanks;
+  const divEstHtml = hasDivEstBlanks ? `
+    <span class="ld-div-est is-blanks num-font ${divisorEstimateFaded ? 'is-faded' : ''}" style="visibility:${divisorEstimateVisible ? 'visible' : 'hidden'};">
+      <span ${divisorEstimateId ? `id="${divisorEstimateId}"` : ''} class="ld-div-est-blanks-row u1v-tok">
+        <span class="ld-div-est-lbl">看成</span>
+        ${divisorEstimateBlanks.map((b) => `
+          <button type="button"
+            class="ld-digit-blank is-est-mini ${b.cls || ''}"
+            data-blank="${b.key}"
+            ${b.stepOrder ? `data-step-order="${b.stepOrder}"` : ''}
+            ${b.disabled ? 'disabled' : ''}>${b.val !== '' && b.val !== undefined ? b.val : '?'}</button>
+        `).join('')}
+      </span>
+      <svg class="ld-div-est-arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M6 1.2 L6 9.8 M2.8 6.8 L6 10.2 L9.2 6.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+  ` : (hasDivEst ? `
     <span class="ld-div-est num-font ${divisorEstimateFaded ? 'is-faded' : ''}" style="visibility:${divisorEstimateVisible ? 'visible' : 'hidden'};">
       <span ${divisorEstimateId ? `id="${divisorEstimateId}"` : ''} class="ld-div-est-pill u1v-tok">${divisorEstimate}</span>
       <svg class="ld-div-est-arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
         <path d="M6 1.2 L6 9.8 M2.8 6.8 L6 10.2 L9.2 6.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </span>
-  ` : '';
+  ` : '');
 
   return `
-    <div class="ld-wrap num-font ${compact ? 'is-compact' : ''} ${showGuides ? 'is-guides' : ''} ${hasDivEst ? 'has-div-est' : ''}" style="${gridStyle}">
+    <div class="ld-wrap num-font ${compact ? 'is-compact' : ''} ${showGuides ? 'is-guides' : ''} ${hasDivEst ? 'has-div-est' : ''} ${hasDivEstBlanks ? 'has-div-est-blanks' : ''}" style="${gridStyle}">
       ${placeHeaders ? `
         <div class="ld-row ld-hdr-row">
           <div class="ld-div-spacer"></div>
@@ -154,11 +172,21 @@ export function renderLongDivision({
             </div>
           `;
         }
+        let cellsHtml;
+        if (r.pillBg) {
+          cellsHtml = `<div class="ld-row-pill is-${r.pillBg}" style="width:${barSpanW}px;">${(r.cells || []).map(renderCell).join('')}</div>`;
+        } else if (r.pairPill && Array.isArray(r.cells) && r.cells.length >= 2) {
+          const pairW = 2 * colW;
+          const rest = r.cells.slice(2).map(renderCell).join('');
+          cellsHtml = `<div ${r.pairPillId ? `id="${r.pairPillId}"` : ''} class="ld-pair-pill is-${r.pairPill} u1v-tok" style="width:${pairW}px;">${renderCell(r.cells[0])}${renderCell(r.cells[1])}</div>${rest}`;
+        } else {
+          cellsHtml = (r.cells || []).map(renderCell).join('');
+        }
         return `
           <div class="ld-row ld-calc-row ${r.rowCls || ''}" ${r.rowId ? `id="${r.rowId}"` : ''}>
             <div class="ld-div-spacer"></div>
             <div class="ld-arc-spacer"></div>
-            ${r.pillBg ? `<div class="ld-row-pill is-${r.pillBg}" style="width:${barSpanW}px;">${(r.cells || []).map(renderCell).join('')}</div>` : (r.cells || []).map(renderCell).join('')}
+            ${cellsHtml}
             ${r.note ? `<div ${r.noteId ? `id="${r.noteId}"` : ''} class="ld-row-note u1v-tok" ${r.noteColor ? `style="color:${r.noteColor};"` : ''}>${r.note}</div>` : ''}
           </div>
         `;

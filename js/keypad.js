@@ -316,8 +316,9 @@ class ClassicalKeypad {
     }
     this._syncSubmitBtn(isDigit);
 
-    // Site-wide V1.5 UX: for single-digit multi-box forms (e.g. vertical division blanks),
-    // automatically focus the next empty/wrong blank right after typing without pressing "下一空 →"!
+    // Site-wide V1.5 UX (Section 3.3): for single-digit multi-box forms (e.g. vertical division blanks),
+    // automatically focus the next empty/wrong blank in mathematical stepOrder without pressing "下一空 →";
+    // when all blanks are filled, close cleanly so breathing stops and bottom "检查" is revealed (never auto-judge!).
     if (this.autoAdvance && isDigit && this.value.length >= this.maxLen) {
       this._autoAdvanceTimer = setTimeout(() => {
         this._autoAdvanceTimer = null;
@@ -327,8 +328,10 @@ class ClassicalKeypad {
           this._hopping = true;
           nextBlank.click();
           this._hopping = false;
+        } else {
+          this.close();
         }
-      }, 85);
+      }, 95);
     }
   }
 }

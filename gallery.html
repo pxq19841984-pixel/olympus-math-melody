@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>奥林匹斯数学冒险 · 样式规范（V1.5）</title>
   <!-- Direct single-source production stylesheet: ZERO duplicated component CSS! -->
-  <link rel="stylesheet" href="./css/theme.css?v=273"/>
+  <link rel="stylesheet" href="./css/theme.css?v=276"/>
   <style>
     :root {
       --ds-bg: #FAF6EE;
@@ -485,7 +485,7 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v275）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code>、<code>js/lesson-kit.js</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v276）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code>、<code>js/lesson-kit.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
@@ -538,8 +538,8 @@
   </aside>
 
   <script type="module">
-    import { keypad } from './js/keypad.js?v=265';
-    import { renderLongDivision } from './js/long-division.js?v=253';
+    import { keypad } from './js/keypad.js?v=276';
+    import { renderLongDivision } from './js/long-division.js?v=276';
     import { startVictoryConfetti, stopAnimState } from './js/lesson-kit.js?v=265';
     import { renderOrnateVictoryMedalSVG } from './js/olympus-svgs.js?v=235';
     import {
@@ -1798,16 +1798,16 @@
               <tr><td><code>DS-09</code></td><td>多解法自动导览组件</td><td><code>css/theme.css</code> + <code>narrationSync</code></td><td><code>.u1v-ex4-stage</code> / <code>.u1v-method-tabs</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 例4</td></tr>
               <tr><td><code>DS-10</code></td><td>语音逐词同步单次闪烁</td><td><code>css/theme.css</code></td><td><code>.u1v-tok</code> + <code>.u1v-sync-flash</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站所有解说算式/图形</td></tr>
               <tr><td><code>DS-11</code></td><td>学习进度纯数字题号弹窗</td><td><code>js/lesson-session.js</code></td><td><code>.duo-step-chips</code> / <code>.duo-step-chip</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站 24 课</td></tr>
-              <tr><td><code>DS-12</code></td><td>课后深蓝结构化总结</td><td><code>js/lesson-outro.js</code></td><td><code>mountDivision1Outro</code> / <code>mountDivision2Outro</code> / <code>mountFraction3Outro</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1–L2 / U6L1–L3</td></tr>
-              <tr><td><code>DS-13</code></td><td>通用竖式除法组件 LongDivision</td><td><code>js/long-division.js</code> + <code>css/theme.css</code></td><td><code>renderLongDivision</code> (<code>.ld-*</code>)</td><td><span class="art-tag is-ok">已验收</span></td><td>U1L2 起全站唯一调用</td></tr>
+              <tr><td><code>DS-12</code></td><td>课后深蓝结构化总结</td><td><code>js/lesson-outro.js</code></td><td><code>mountDivision1Outro</code> – <code>mountDivision4Outro</code> / <code>mountFraction3Outro</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1–L4 / U6L1–L3</td></tr>
+              <tr><td><code>DS-13</code></td><td>通用竖式除法组件 LongDivision</td><td><code>js/long-division.js</code> + <code>css/theme.css</code></td><td><code>renderLongDivision</code> (<code>.ld-*</code>, <code>divisorEstimateBlanks</code>, <code>pairPill</code>)</td><td><span class="art-tag is-ok">已验收</span></td><td>U1L2–L4 起全站唯一调用</td></tr>
             </tbody>
           </table>
         </div>
 
         <div class="ds-spec-chips" style="margin-top:12px;">
-          <div class="ds-spec-chip"><strong>信息合并铁律</strong>能在原位元素上变色/变形表达的，绝不另起重复框；图形已标数值，绝不在图上方重复说明。</div>
-          <div class="ds-spec-chip"><strong>解说与推理铁律</strong>简单知识轻交互、核心知识深交互、解说绝不跳过关键推理（如 <code>(81-1)÷2=40</code>），说到哪亮到哪。</div>
-          <div class="ds-spec-chip"><strong>版本记录</strong>V1.2（v240）：新增逐词同步闪烁 <code>.u1v-sync-flash</code>、多解法自动导览、无缝气泡尖角、深蓝未选单选框、纯数字进度弹窗。</div>
+          <div class="ds-spec-chip"><strong>竖式输入铁律（V1.5 §3.3）</strong>一位数字对应一个方框（禁止长框填多位数）；输入 1 位数字后按 <code>data-step-order</code> 数学计算顺序自动定位下一空并删除「下一空」按钮；末空填完自动收起键盘停止呼吸、解锁底栏「检查」（绝不提前判对错）。</div>
+          <div class="ds-spec-chip"><strong>信息合并铁律</strong>能在原位元素上变色/变形表达的，绝不另起重复框；图形已标数值，绝不在图上方重复说明；按钮对错仅用红绿色区分，不加 <code>✓</code>/<code>×</code> 图标。</div>
+          <div class="ds-spec-chip"><strong>版本记录</strong>V1.5（v276）：《研学旅行》全套 9 关 + 开场 + 深蓝总结接入，新增单字竖式数学顺序自动跳空与末空静默解锁、估算双单格 <code>divisorEstimateBlanks</code> 及虚线位值框 <code>pairPill</code>。</div>
         </div>
       </section>
     `;

@@ -7,7 +7,7 @@
 
 import { audio } from './audio.js?v=230';
 import { narrationSync } from './narration-sync.js?v=230';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=230';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=276';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
@@ -134,13 +134,13 @@ const LESSON_INTROS = {
     unitLabel: '第一单元 · 第 4 课',
     lessonTitle: '研学旅行',
     propType: 'compass',
-    dur: 20.64,
-    starts: [0.0, 6.73, 14.33, 18.79],
+    audioRev: 2,
+    dur: 13.25,
+    starts: [0.1, 3.37],
+    stageTimes: [3.37, 7.53],
     lines: [
-      '{NAME}，出发的号角吹响了！全年级要去研学旅行，正需要你来当总调度员。',
-      '大巴车能坐多少人、还剩几名同学、一共要派几辆车，每一步都藏着除法和余数的真实意义。',
-      '把算式和现实场景连在一起，你就是最靠谱的领航员。',
-      '握紧罗盘，发车出发！'
+      '上一课，我们学会了试商和调商。',
+      '今天，我们要继续学习怎样一位一位地计算商，完成除数是两位数的除法竖式，解决研学旅行中的实际问题。'
     ]
   },
   't01-l5': {
@@ -609,25 +609,34 @@ function renderScenePropSVG(propType) {
       `;
 
     case 'compass':
-      // 研学旅行: 2 full buses (40, 40) -> 3rd bus arrives for remaining 16 -> 需要3辆车
+      // 研学旅行: 同位 3 阶段动态竖式预览 648 ÷ 24（stage 0 先定十位商2 -> stage 1 落个位8成168 -> stage 2 个位商7得27辆）
       return `
-        <div class="intro-micro-card" aria-hidden="true">
-          <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px;">
-            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-              <svg viewBox="0 0 32 24" width="30" height="22"><rect x="2" y="4" width="28" height="14" rx="4" fill="rgba(247,212,122,0.2)" stroke="#F7D47A" stroke-width="1.6"/><line x1="2" y1="11" x2="30" y2="11" stroke="rgba(247,212,122,0.55)" stroke-width="1.2"/><circle cx="9" cy="19.5" r="2.3" fill="#F7D47A"/><circle cx="23" cy="19.5" r="2.3" fill="#F7D47A"/></svg>
-              <span class="num-font im-gold" style="font-size:12px;font-weight:900;">40</span>
-            </div>
-            <div style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-              <svg viewBox="0 0 32 24" width="30" height="22"><rect x="2" y="4" width="28" height="14" rx="4" fill="rgba(247,212,122,0.2)" stroke="#F7D47A" stroke-width="1.6"/><line x1="2" y1="11" x2="30" y2="11" stroke="rgba(247,212,122,0.55)" stroke-width="1.2"/><circle cx="9" cy="19.5" r="2.3" fill="#F7D47A"/><circle cx="23" cy="19.5" r="2.3" fill="#F7D47A"/></svg>
-              <span class="num-font im-gold" style="font-size:12px;font-weight:900;">40</span>
-            </div>
-            <div class="im-s1" style="display:flex;flex-direction:column;align-items:center;gap:3px;">
-              <svg viewBox="0 0 32 24" width="30" height="22"><rect x="2" y="4" width="28" height="14" rx="4" fill="rgba(142,197,245,0.22)" stroke="#8EC5F5" stroke-width="1.6"/><line x1="2" y1="11" x2="30" y2="11" stroke="rgba(142,197,245,0.55)" stroke-width="1.2"/><circle cx="9" cy="19.5" r="2.3" fill="#8EC5F5"/><circle cx="23" cy="19.5" r="2.3" fill="#8EC5F5"/></svg>
-              <span class="num-font im-blue" style="font-size:12px;font-weight:900;">16</span>
-            </div>
-          </div>
-          <div class="im-sub num-font im-s1">96 ÷ 40 = 2 …… 16</div>
-          <div class="im-pill-gold im-s2">需要 3 辆车</div>
+        <div class="intro-micro-card im-compass-vdiv" aria-hidden="true">
+          <svg class="im-vd-svg num-font" viewBox="0 0 132 108" width="128" height="104">
+            <!-- 商位：十位 2（stage 0+）与 个位 7（stage 2） -->
+            <text x="84" y="18" text-anchor="middle" fill="#5CE0A8" font-size="15.5" font-weight="900">2</text>
+            <text class="im-cv-st2" x="108" y="18" text-anchor="middle" fill="#5CE0A8" font-size="15.5" font-weight="900">7</text>
+            <!-- 无缝连续除号 -->
+            <path d="M 39 44 Q 45 34 46 23 L 122 23" fill="none" stroke="#F4EFE6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- 原除数 24 & 被除数 6 4 8 -->
+            <text x="20" y="40" text-anchor="middle" fill="#F4EFE6" font-size="15.5" font-weight="900">24</text>
+            <text x="60" y="40" text-anchor="middle" fill="#F4EFE6" font-size="15.5" font-weight="900">6</text>
+            <text x="84" y="40" text-anchor="middle" fill="#F4EFE6" font-size="15.5" font-weight="900">4</text>
+            <text x="108" y="40" text-anchor="middle" fill="#F4EFE6" font-size="15.5" font-weight="900">8</text>
+            <!-- 十位乘积 48 + 横线 + 16 -->
+            <text x="60" y="61" text-anchor="middle" fill="#F4EFE6" font-size="15" font-weight="800">4</text>
+            <text x="84" y="61" text-anchor="middle" fill="#F4EFE6" font-size="15" font-weight="800">8</text>
+            <line x1="48" y1="67" x2="122" y2="67" stroke="#F4EFE6" stroke-width="1.7" stroke-linecap="round"/>
+            <text x="60" y="85" text-anchor="middle" fill="#F2C063" font-size="15" font-weight="900">1</text>
+            <text x="84" y="85" text-anchor="middle" fill="#F2C063" font-size="15" font-weight="900">6</text>
+            <!-- stage 1: 落 8 -->
+            <text class="im-cv-st1" x="108" y="85" text-anchor="middle" fill="#7CC0F5" font-size="15" font-weight="900">8</text>
+            <!-- stage 2: 结果标签 27 辆车 -->
+            <g class="im-cv-st2">
+              <rect x="46" y="92" width="74" height="15" rx="7.5" fill="rgba(92,224,168,0.18)" stroke="#5CE0A8" stroke-width="1"/>
+              <text x="83" y="102.5" text-anchor="middle" fill="#5CE0A8" font-size="9.5" font-weight="900">共 27 辆车</text>
+            </g>
+          </svg>
         </div>
       `;
 
@@ -1156,6 +1165,7 @@ function renderScenePropSVG(propType) {
    ============================================================================ */
 const AUDIO_REV = {
   't01-l3': 4,
+  't01-l4': 2,
   't04-l1': 4,
   't05-l1': 4,
   't05-l2': 5,

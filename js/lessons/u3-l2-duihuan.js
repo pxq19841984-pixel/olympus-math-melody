@@ -12,7 +12,7 @@
 import { audio } from '../audio.js?v=252';
 import { startVictoryConfetti as startSharedFireworks, stopAnimState as stopSharedFireworks } from '../lesson-kit.js?v=265';
 import { createLessonSession } from '../lesson-session.js?v=265';
-import { keypad } from '../keypad.js?v=265';
+import { keypad } from '../keypad.js?v=276';
 import { renderOrnateVictoryMedalSVG } from '../olympus-svgs.js?v=230';
 import {
   renderEditorialBottleSVG,
