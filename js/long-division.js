@@ -25,6 +25,9 @@ export function renderLongDivision({
   divisor,
   divisorId = '',
   divisorPill = '',
+  divisorEstimate = '',
+  divisorEstimateId = '',
+  divisorEstimateVisible = true,
   dividend = [],
   placeHeaders = null,
   quotient = null,
@@ -94,8 +97,18 @@ export function renderLongDivision({
 
   const gridStyle = `--ld-col:${colW}px;--ld-cols:${cols};--ld-arc:${arcW}px;--ld-gap:${divGap}px;--ld-fs:${fontSize}px;`;
 
+  const hasDivEst = Boolean(divisorEstimate);
+  const divEstHtml = hasDivEst ? `
+    <span class="ld-div-est num-font" style="visibility:${divisorEstimateVisible ? 'visible' : 'hidden'};">
+      <span ${divisorEstimateId ? `id="${divisorEstimateId}"` : ''} class="ld-div-est-pill u1v-tok">${divisorEstimate}</span>
+      <svg class="ld-div-est-arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M6 1.2 L6 9.8 M2.8 6.8 L6 10.2 L9.2 6.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+  ` : '';
+
   return `
-    <div class="ld-wrap num-font ${compact ? 'is-compact' : ''} ${showGuides ? 'is-guides' : ''}" style="${gridStyle}">
+    <div class="ld-wrap num-font ${compact ? 'is-compact' : ''} ${showGuides ? 'is-guides' : ''} ${hasDivEst ? 'has-div-est' : ''}" style="${gridStyle}">
       ${placeHeaders ? `
         <div class="ld-row ld-hdr-row">
           <div class="ld-div-spacer"></div>
@@ -115,7 +128,12 @@ export function renderLongDivision({
 
       <!-- Dividend row with SEAMLESS continuous SVG division roof + arc -->
       <div class="ld-row ld-main-row">
-        <div class="ld-divisor"><span ${divisorId ? `id="${divisorId}"` : ''} class="u1v-tok ${divisorPill ? `u1v-vdiv-pill is-${divisorPill}` : ''}">${divisor}</span></div>
+        <div class="ld-divisor">
+          <span class="ld-div-anchor">
+            ${divEstHtml}
+            <span ${divisorId ? `id="${divisorId}"` : ''} class="u1v-tok ${divisorPill ? `u1v-vdiv-pill is-${divisorPill}` : ''}">${divisor}</span>
+          </span>
+        </div>
         <div class="ld-bracket-host" style="width:${totalBracketW}px;height:${roofH}px;">
           ${bracketSvg}
           <div class="ld-dividend-cells">

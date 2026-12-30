@@ -5,7 +5,7 @@
 // - 学例题3 (153 ÷ 22)：初商偏大（154 > 153，绝不产生负余数），引导在商原位改6并完成竖式
 // - 学例题4 (562 ÷ 69 = 8……10)：原除数验算二选一 + 69×8=552 → +10=562 → 10<69 同步演示
 // - 理知识 (400 ÷ 58 试商6)：三选一判断（调大 / 调小 / 不调整），理解初商合适时不必强行调整
-// - 做练习1 (195 ÷ 33 → 385 ÷ 47)：独立判断调商方向，一次只展示一个竖式，原位修改
+// - 做练习1 (195 ÷ 33、385 ÷ 47)：同屏纵向双小题卡片（除数正上方「看成30 / 看成50 ↓」标注，答对保留不消失，底部依次「检查第1题 → 检查第2题 → 继续」）
 // - 做练习2 (310 ÷ 37)：一格一数字独立竖式 + 单字自动跳转 + 3步精准错题辅导
 // - 做练习3 (2□5 ÷ 33)：固定灰色试商 8 + 同屏单竖式逐个试填验证（不留按钮红绿历史、答对答错仅用颜色不加叉号）
 
@@ -22,7 +22,7 @@ import {
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision3Outro } from '../lesson-outro.js?v=266';
 import { T01_L3_AUDIO } from '../t01-l3-audio-manifest.js?v=271';
-import { renderLongDivision } from '../long-division.js?v=266';
+import { renderLongDivision } from '../long-division.js?v=272';
 
 const TOTAL_STEPS = 8;
 const SCHEMA_VER = 3;
@@ -916,7 +916,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       case 3: return Boolean(local.ex4Pick);
       case 4: return Boolean(local.knPick);
       case 5: {
-        if (local.pr1Sub === 0) return Boolean(local.pr1Q0.trim());
+        if (!local.pr1Q0Solved) return Boolean(local.pr1Q0.trim());
         return Boolean(local.pr1Q1.trim());
       }
       case 6: {
@@ -1034,9 +1034,9 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       return;
     }
 
-    // Step 5: PR1 (Sub 0: 195÷33 -> 5, Sub 1: 385÷47 -> 8)
+    // Step 5: PR1 (同屏纵向双小题：第1题 195÷33 -> 5，答对保留并激活第2题 385÷47 -> 8)
     if (step === 5) {
-      if (local.pr1Sub === 0) {
+      if (!local.pr1Q0Solved) {
         const qStr = local.pr1Q0.trim();
         if (qStr === '5') {
           cleanupActive();
@@ -1044,16 +1044,12 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
           local.pr1Q0Solved = true;
           local.pr1Q0Wrong = false;
           local.pr1ErrCue = '';
+          local.pr1Sub = 1;
           session.persist();
           render();
-          // Smoothly transition to 2nd vertical division after 1.0s
-          const tId = setTimeout(() => {
-            if (local.step !== 5 || local.pr1Sub !== 0) return;
-            local.pr1Sub = 1;
-            session.persist();
-            render();
-          }, 1000);
-          animState.timers.push(tId);
+          try {
+            container.querySelector('#pr1-card-2')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch {}
         } else {
           audio.gentleWrong();
           local.pr1Q0Wrong = true;
@@ -1176,10 +1172,12 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         <section class="u1v-card is-white" style="padding:14px 12px;">
           ${renderVoicePillHtml(0)}
           <div style="display:flex;flex-direction:column;align-items:center;padding:6px 0 4px;">
-            <div id="ex1-est" class="u1l3-est-badge u1v-tok num-font" style="visibility:${st >= 1 ? 'visible' : 'hidden'};">22 → 20</div>
             ${renderLongDivision({
               divisor: '22',
               divisorId: 'ex1-div',
+              divisorEstimate: '看成20',
+              divisorEstimateId: 'ex1-est',
+              divisorEstimateVisible: st >= 1,
               dividend: [
                 { ch: '1' },
                 { ch: '7' },
@@ -1269,11 +1267,13 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         <section class="u1v-card is-white" style="padding:14px 12px;">
           ${renderVoicePillHtml(1)}
           <div style="display:flex;flex-direction:column;align-items:center;padding:6px 0 4px;">
-            <div id="ex2-est" class="u1l3-est-badge u1v-tok num-font" style="visibility:${st >= 1 ? 'visible' : 'hidden'};">27 → 30</div>
             ${renderLongDivision({
               divisor: '27',
               divisorId: 'ex2-div',
               divisorPill: divPill,
+              divisorEstimate: '看成30',
+              divisorEstimateId: 'ex2-est',
+              divisorEstimateVisible: st >= 1,
               dividend: [
                 { ch: '2' },
                 { ch: '4' },
@@ -1370,11 +1370,13 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         <section class="u1v-card is-white" style="padding:14px 12px;">
           ${renderVoicePillHtml(2)}
           <div style="display:flex;flex-direction:column;align-items:center;padding:6px 0 4px;">
-            <div id="ex3-est" class="u1l3-est-badge u1v-tok num-font" style="visibility:${st >= 1 ? 'visible' : 'hidden'};">22 → 20</div>
             ${renderLongDivision({
               divisor: '22',
               divisorId: 'ex3-div',
               divisorPill: divPill,
+              divisorEstimate: '看成20',
+              divisorEstimateId: 'ex3-est',
+              divisorEstimateVisible: st >= 1,
               dividend: [
                 { ch: '1', id: 'ex3-d1' },
                 { ch: '5', id: 'ex3-d5' },
@@ -1508,19 +1510,20 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       `;
     }
 
-    // STEP 5 — 做练习 1/3：195 ÷ 33 → 385 ÷ 47（改商立即清除旧积，错答按真实乘积/余数显示！）
+    // STEP 5 — 做练习 1/3：195 ÷ 33 & 385 ÷ 47（同屏纵向双小题卡片 + 除数正上方「看成30 / 看成50 ↓」）
     if (step === 5) {
-      const sub = local.pr1Sub || 0;
-      const isSub0 = sub === 0;
-      const solved0 = local.pr1Q0Solved;
+      const solved0 = locked || local.pr1Q0Solved;
       const solved1 = locked || local.pr1Q1Solved;
+      const card2Active = solved0 && !solved1;
 
       const q0Cls = local.activeBlankKey === 'pr1Q0'
         ? 'is-active'
         : (local.pr1Q0Wrong ? 'is-wrong is-frac-pulse' : 'is-frac-pulse');
-      const q1Cls = local.activeBlankKey === 'pr1Q1'
-        ? 'is-active'
-        : (local.pr1Q1Wrong ? 'is-wrong is-frac-pulse' : 'is-frac-pulse');
+      const q1Cls = !solved0
+        ? 'is-waiting'
+        : (local.activeBlankKey === 'pr1Q1'
+          ? 'is-active'
+          : (local.pr1Q1Wrong ? 'is-wrong is-frac-pulse' : 'is-frac-pulse'));
 
       let rows0 = [];
       let div0Pill = '';
@@ -1536,7 +1539,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         const prod = qNum * 33;
         if (prod > 195) {
           rows0 = [{ type: 'digits', rowId: 'pr1-over-row', pillBg: 'red', cells: digitsToCells(prod, 3) }];
-          cmp0Html = `<div class="num-font" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#C2452D;">${prod} ＞ 195</div>`;
+          cmp0Html = `<div class="num-font" style="margin-top:6px;font-size:13.5px;font-weight:900;color:#C2452D;">${prod} ＞ 195</div>`;
         } else {
           const rem = 195 - prod;
           div0Pill = 'blue';
@@ -1545,11 +1548,11 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
             { type: 'line' },
             { type: 'digits', rowId: 'pr1-rem-row', cells: digitsToCells(rem, 3, { pill: 'blue' }) }
           ];
-          cmp0Html = `<div class="num-font" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#2463A6;">余数 ${rem} ＞ 33</div>`;
+          cmp0Html = `<div class="num-font" style="margin-top:6px;font-size:13.5px;font-weight:900;color:#2463A6;">余数 ${rem} ＞ 33</div>`;
         }
       } else if (!local.pr1Q0Edited) {
         rows0 = [{ type: 'digits', rowId: 'pr1-over-row', pillBg: 'red', cells: [{ ch: '1' }, { ch: '9' }, { ch: '8' }] }];
-        cmp0Html = `<div class="num-font" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#C2452D;">198 ＞ 195</div>`;
+        cmp0Html = `<div class="num-font" style="margin-top:6px;font-size:13.5px;font-weight:900;color:#C2452D;">198 ＞ 195</div>`;
       }
 
       let rows1 = [];
@@ -1561,12 +1564,19 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
           { type: 'line' },
           { type: 'digits', cells: [null, null, { ch: '9', color: '#27966D' }] }
         ];
+      } else if (!solved0) {
+        // Card 2 waiting calmly while Card 1 is active: clear vertical division, no distracting blue highlight
+        rows1 = [
+          { type: 'digits', cells: [{ ch: '3' }, { ch: '2' }, { ch: '9' }] },
+          { type: 'line' },
+          { type: 'digits', cells: [null, { ch: '5', color: '#C2452D' }, { ch: '6', color: '#C2452D' }] }
+        ];
       } else if (local.pr1Q1Wrong && local.pr1Q1.trim() !== '') {
         const qNum = Number(local.pr1Q1.trim());
         const prod = qNum * 47;
         if (prod > 385) {
           rows1 = [{ type: 'digits', rowId: 'pr1-over-row', pillBg: 'red', cells: digitsToCells(prod, 3) }];
-          cmp1Html = `<div class="num-font" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#C2452D;">${prod} ＞ 385</div>`;
+          cmp1Html = `<div class="num-font" style="margin-top:6px;font-size:13.5px;font-weight:900;color:#C2452D;">${prod} ＞ 385</div>`;
         } else {
           const rem = 385 - prod;
           div1Pill = 'blue';
@@ -1575,7 +1585,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
             { type: 'line' },
             { type: 'digits', rowId: 'pr1-rem-row', cells: digitsToCells(rem, 3, { pill: 'blue' }) }
           ];
-          cmp1Html = `<div class="num-font" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#2463A6;">余数 ${rem} ＞ 47</div>`;
+          cmp1Html = `<div class="num-font" style="margin-top:6px;font-size:13.5px;font-weight:900;color:#2463A6;">余数 ${rem} ＞ 47</div>`;
         }
       } else if (!local.pr1Q1Edited) {
         div1Pill = 'blue';
@@ -1584,26 +1594,24 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
           { type: 'line' },
           { type: 'digits', rowId: 'pr1-rem-row', cells: [null, { ch: '5', pill: 'blue' }, { ch: '6', pill: 'blue' }] }
         ];
-        cmp1Html = `<div class="num-font" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#2463A6;">余数 56 ＞ 47</div>`;
+        cmp1Html = `<div class="num-font" style="margin-top:6px;font-size:13.5px;font-weight:900;color:#2463A6;">余数 56 ＞ 47</div>`;
       }
 
       return `
         <h2 class="duo-prompt-stem">根据试商情况，把商改正确。</h2>
-        <section class="u1v-card is-white" style="padding:14px 12px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-            <span class="num-font" style="padding:2px 10px;border-radius:999px;background:#FAF1DD;border:1px solid #DFCFAF;color:#7D6034;font-size:12px;font-weight:900;">
-              第 ${isSub0 ? '1' : '2'} / 2 题
-            </span>
-            <div>${renderVoicePillHtml(5)}</div>
-          </div>
-
-          <div style="display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;">
-            ${isSub0 ? `
-              <div class="u1l3-est-badge num-font">33 → 30</div>
+        <div class="u1l3-pr1-stack">
+          <section id="pr1-card-1" class="u1l3-pr1-card ${solved0 ? 'is-done' : 'is-active'}">
+            <div class="u1l3-pr1-head">
+              <span class="u1l3-pr1-label ${solved0 ? 'is-done' : ''}">第1题</span>
+              <div>${!solved0 ? renderVoicePillHtml(5) : ''}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;padding:2px 0;">
               ${renderLongDivision({
                 divisor: '33',
                 divisorId: 'pr1-div1',
                 divisorPill: div0Pill,
+                divisorEstimate: '看成30',
+                divisorEstimateId: 'pr1-est1',
                 dividend: [{ ch: '1', id: 'pr1-d1' }, { ch: '9', id: 'pr1-d9' }, { ch: '5', id: 'pr1-d5' }],
                 quotient: [
                   null,
@@ -1615,26 +1623,41 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
                 rows: rows0
               })}
               ${cmp0Html}
-            ` : `
-              <div class="u1l3-est-badge num-font">47 → 50</div>
+            </div>
+          </section>
+
+          <section id="pr1-card-2" class="u1l3-pr1-card ${solved1 ? 'is-done' : (card2Active ? 'is-active' : 'is-waiting')}">
+            <div class="u1l3-pr1-head">
+              <span class="u1l3-pr1-label ${solved1 ? 'is-done' : ''}">第2题</span>
+              <div>${card2Active ? renderVoicePillHtml(5) : ''}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:center;padding:2px 0;">
               ${renderLongDivision({
                 divisor: '47',
                 divisorId: 'pr1-div2',
                 divisorPill: div1Pill,
+                divisorEstimate: '看成50',
+                divisorEstimateId: 'pr1-est2',
                 dividend: [{ ch: '3', id: 'pr1-s2-d3' }, { ch: '8', id: 'pr1-s2-d8' }, { ch: '5', id: 'pr1-s2-d5' }],
                 quotient: [
                   null,
                   null,
                   solved1
                     ? { ch: '8', pill: 'green' }
-                    : { type: 'blank', key: 'pr1Q1', val: local.pr1Q1Edited ? local.pr1Q1 : (local.pr1Q1 || '7'), cls: q1Cls }
+                    : {
+                        type: 'blank',
+                        key: 'pr1Q1',
+                        val: solved0 ? (local.pr1Q1Edited ? local.pr1Q1 : (local.pr1Q1 || '7')) : '7',
+                        cls: q1Cls,
+                        disabled: !solved0
+                      }
                 ],
                 rows: rows1
               })}
               ${cmp1Html}
-            `}
-          </div>
-        </section>
+            </div>
+          </section>
+        </div>
       `;
     }
 
@@ -1690,10 +1713,11 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
           ` : ''}
 
           <div style="display:flex;flex-direction:column;align-items:center;">
-            ${!locked && tutorStep === 1 ? `<div id="pr2-est" class="u1l3-est-badge u1v-tok num-font">37 → 40</div>` : ''}
             ${renderLongDivision({
               divisor: '37',
               divisorId: 'pr2-div37',
+              divisorEstimate: (!locked && tutorStep === 1) ? '看成40' : '',
+              divisorEstimateId: 'pr2-est',
               dividend: [
                 { ch: '3', id: 'pr2-d3' },
                 { ch: '1', id: 'pr2-d1' },
@@ -1963,7 +1987,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
     mainEl.innerHTML = renderStepBody(step);
 
     let ctaClass = 'is-disabled';
-    let ctaText = '检查';
+    let ctaText = step === 5 ? (local.pr1Q0Solved ? '检查第2题' : '检查第1题') : '检查';
     let ctaDisabled = true;
 
     if (local.narrationActive && local.narrationMode === 'blocked') {
@@ -1980,7 +2004,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       ctaDisabled = false;
     } else if (ready) {
       ctaClass = 'is-ready';
-      ctaText = '检查';
+      ctaText = step === 5 ? (local.pr1Q0Solved ? '检查第2题' : '检查第1题') : '检查';
       ctaDisabled = false;
     }
 

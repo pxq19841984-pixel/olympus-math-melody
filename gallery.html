@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>奥林匹斯数学冒险 · 样式规范（V1.5）</title>
   <!-- Direct single-source production stylesheet: ZERO duplicated component CSS! -->
-  <link rel="stylesheet" href="./css/theme.css?v=270"/>
+  <link rel="stylesheet" href="./css/theme.css?v=272"/>
   <style>
     :root {
       --ds-bg: #FAF6EE;
@@ -485,11 +485,11 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v270）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code>、<code>js/lesson-kit.js</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v272）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code>、<code>js/lesson-kit.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
-          <a class="back-link" href="./index.html?v=270">返回课程首页 →</a>
+          <a class="back-link" href="./index.html?v=272">返回课程首页 →</a>
         </div>
       </div>
 
@@ -1325,6 +1325,8 @@
               <tr><td><strong>局部修改不毁教学流程</strong></td><td>修改题干、判定或排版时，严禁擅自删减已确认的完整数学推导与动画步骤，改完必核对「题干、答案、语音、图示、动画」五者一致</td></tr>
               <tr><td><strong>最高原则：三无体验</strong></td><td>全站遵循「操作无歧义、解说无断层、理解无障碍」：语音提问必有操作入口、数字必交代来源、改商立即清除旧乘积且绝不出现与当前数字矛盾的残留算式</td></tr>
               <tr><td><strong>单焦点临时高亮与无叉号</strong></td><td>逐个试填验证类题目全程保留同一个竖式（固定已知灰色条件，单数位框只放单数字替换）；答对答错仅用绿/红颜色区分、不加叉号或对勾；试填按钮仅短暂高亮、不保留历史红绿状态也不持续闪烁</td></tr>
+              <tr><td><strong>短小连续计算同屏纵向排列</strong></td><td>多道同构短计算小题（2–3 题）同屏纵向堆叠呈现，避免原位替换造成误判；已完成题保留绿色完整竖式不消失不闪烁，下一题呼吸激活，底部按钮依次显示「检查第1题 → 检查第2题 → 继续」</td></tr>
+              <tr><td><strong>除数正上方「看成XX ↓」标注</strong></td><td>四舍五入试商竖式统一在原除数正上方放置浅蓝胶囊「看成XX」配向下箭头指向原除数（保留原除数不变），节省纵向空间并直观建立对应关系</td></tr>
             </tbody>
           </table>
         </div>
