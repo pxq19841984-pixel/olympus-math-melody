@@ -28,6 +28,7 @@ export function renderLongDivision({
   divisorEstimate = '',
   divisorEstimateId = '',
   divisorEstimateVisible = true,
+  divisorEstimateFaded = false,
   dividend = [],
   placeHeaders = null,
   quotient = null,
@@ -99,7 +100,7 @@ export function renderLongDivision({
 
   const hasDivEst = Boolean(divisorEstimate);
   const divEstHtml = hasDivEst ? `
-    <span class="ld-div-est num-font" style="visibility:${divisorEstimateVisible ? 'visible' : 'hidden'};">
+    <span class="ld-div-est num-font ${divisorEstimateFaded ? 'is-faded' : ''}" style="visibility:${divisorEstimateVisible ? 'visible' : 'hidden'};">
       <span ${divisorEstimateId ? `id="${divisorEstimateId}"` : ''} class="ld-div-est-pill u1v-tok">${divisorEstimate}</span>
       <svg class="ld-div-est-arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
         <path d="M6 1.2 L6 9.8 M2.8 6.8 L6 10.2 L9.2 6.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>

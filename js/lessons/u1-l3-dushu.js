@@ -21,11 +21,11 @@ import {
 } from '../lesson-kit.js?v=265';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision3Outro } from '../lesson-outro.js?v=266';
-import { T01_L3_AUDIO } from '../t01-l3-audio-manifest.js?v=271';
-import { renderLongDivision } from '../long-division.js?v=272';
+import { T01_L3_AUDIO } from '../t01-l3-audio-manifest.js?v=273';
+import { renderLongDivision } from '../long-division.js?v=273';
 
 const TOTAL_STEPS = 8;
-const SCHEMA_VER = 3;
+const SCHEMA_VER = 4;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">把除数看成整十数试商（176 ÷ 22）</span>',
@@ -39,26 +39,26 @@ const STEP_KP_BANNERS = [
 ];
 
 const CUE_TEXT = {
-  ex1_ok: '妙想有一本一百七十六页的书，每天读二十二页，几天能读完？二十二接近二十，先把二十二看成二十，一百七十六里面最多有八个二十，先试商八。再用原来的除数二十二乘八，等于一百七十六，正好除尽，八天可以读完。',
-  ex2_intro: '把二十七看成三十，先试商八。八乘二十七等于二百一十六，还剩二十七页。剩下的二十七页还能再读一天，商应该改成几呢？',
-  ex2_err: '剩下的二十七页正好还能再读一天，说明原来的商八偏小了，应该调大成几呢？',
+  ex1_ok: '妙想有一本一百七十六页的书，每天读二十二页，几天能读完？二十二接近二十，先把二十二看成二十来试商，计算起来更方便。一百七十六里面最多有八个二十，所以先试商八。注意，二十只是用来帮助我们试商的，真正计算时还是要用原来的除数二十二。八乘二十二等于一百七十六，正好除尽，说明商八合适，八天可以读完。',
+  ex2_intro: '二十七接近三十，把二十七看成三十来试商，计算起来更方便。三十乘八等于二百四十，三十乘九等于二百七十，所以先试商八。注意，三十只是用来帮助试商的，真正计算时还是要用原来的除数二十七。八乘二十七等于二百一十六，二百四十三减二百一十六，还剩二十七。剩下的二十七还够再分一组，说明商八小了，应该调大成几呢？',
+  ex2_err: '剩下的二十七还够再分一组，说明商八小了，应该调大成几呢？',
   ex2_err_smaller: '如果调小了，算出来的余数比除数二十七更大了。刚才商八就已经偏小，应该调大成几呢？',
-  ex2_ok: '商要调大成九。九乘二十七等于二百四十三，相减得零，正好九天读完。',
-  ex3_intro: '把二十二看成二十，先试商七。七乘二十二等于一百五十四，比一百五十三还大，商应该改成几呢？',
+  ex2_ok: '商要调大成九。九乘二十七等于二百四十三，相减得到零，说明商九正好合适，九天能读完。',
+  ex3_intro: '二十二接近二十，先把二十二看成二十来试商，先试商七。再用原来的除数二十二检验，七乘二十二等于一百五十四，比一百五十三还大，说明商七大了，应该调小成几呢？',
   ex3_err: '二十二乘七等于一百五十四，已经超过一百五十三了，说明商七太大了，应该调小成几呢？',
   ex3_err_small: '这样算出来的余数比除数二十二还大，说明调得太小了。试商七只偏大了一点点，应该调成几呢？',
   ex3_err_bigger: '如果调得更大，乘积超过一百五十三更多了。刚才商七就已经太大了，应该调小成几呢？',
-  ex3_ok: '商要调小成六。六乘二十二等于一百三十二，一百五十三减一百三十二，余数是二十一。',
+  ex3_ok: '商要调小成六。六乘二十二等于一百三十二，一百五十三减一百三十二，余数是二十一，比二十二小，说明商六合适。',
   ex4_ok: '试商时可以把六十九看成七十，验算时必须用原除数六十九。六十九乘八等于五百五十二，再加上余数十，正好等于五百六十二。而且余数十比除数六十九小，说明计算正确。',
   kn_err: '看一看余数五十二和除数五十八，五十二比五十八小，还能再分出一组吗？',
-  kn_ok: '五十二比五十八小，不能再分一组，所以商六是合适的，不需要调整。',
-  pr1_err_big: '三十三乘六等于一百九十八，比一百九十五大，商六偏大了，再想一想应该改成几？',
+  kn_ok: '六乘五十八等于三百四十八，剩下五十二。五十二比五十八小，不够再分一组，所以商六合适，不需要调整。',
+  pr1_err_big: '用原来的除数三十三检验，六乘三十三等于一百九十八，比一百九十五大，说明商六大了，应该调小成几呢？',
   pr1_err_big_toosmall: '这样算出来的余数比三十三还大，说明调得太小了。刚才商六偏大一点点，应该改成几呢？',
   pr1_err_big_more: '如果调得更大，乘积超过一百九十五更多了。刚才商六就已经偏大，应该调小成几呢？',
-  pr1_err_small: '余数五十六比除数四十七还大，说明商七偏小了，应该调大成几呢？',
+  pr1_err_small: '用原来的除数四十七检验，七乘四十七等于三百二十九，还剩五十六。五十六里面还够再分出一个四十七，说明商七小了，应该调大成几呢？',
   pr1_err_small_toobig: '九乘四十七等于四百二十三，超过三百八十五了，说明商九太大了。再想一想，应该改成几呢？',
   pr1_err_small_less: '如果调小了，余数比四十七更大了。刚才商七就已经偏小，应该调大成几呢？',
-  pr2_err_q_small: '三十七接近四十，先试商七，三十七乘七等于二百五十九，还剩五十一，比三十七大，所以商要调大成几呢？',
+  pr2_err_q_small: '把三十七看成四十，先试商七。再用原来的除数三十七检验，七乘三十七等于二百五十九，还剩五十一，够再分一组，说明商七小了，应该调大成几呢？',
   pr2_err_q_big: '三十七乘九等于三百三十三，超过三百一十了，商九太大了，应该调小成几呢？',
   pr2_err_prod: '商八已经对了，再仔细算一算，八乘三十七等于多少？',
   pr2_err_rem: '乘积二百九十六算对了，再算一算三百一十减二百九十六，余数是多少？',
@@ -397,7 +397,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
     local.narrationActive = false;
     local.narrationMode = 'ended';
     if (stepIdx === 0) {
-      local.ex1Stage = 4;
+      local.ex1Stage = 5;
       local.explained[0] = true;
       local.feedback = { ok: true };
       recordResult(0, true);
@@ -406,7 +406,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         local.ex2OkStage = 3;
         local.explained[1] = true;
       } else {
-        local.ex2Stage = 5;
+        local.ex2Stage = 6;
         local.ex2IntroDone = true;
       }
     } else if (stepIdx === 2) {
@@ -414,7 +414,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         local.ex3OkStage = 3;
         local.explained[2] = true;
       } else {
-        local.ex3Stage = 4;
+        local.ex3Stage = 5;
         local.ex3IntroDone = true;
       }
     } else if (stepIdx === 3 && local.feedback?.ok) {
@@ -476,21 +476,22 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
   }
 
   function playStepVoice(stepIdx, extra = '') {
-    // Step 0: EX1 176 ÷ 22 pure animation
+    // Step 0: EX1 176 ÷ 22 pure animation (试商看成20 -> 试商8 -> 20淡出回归原除数22 -> 176 -> 余0)
     if (stepIdx === 0) {
       local.ex1Stage = 0;
       runVoice([cueObj('ex1_ok', {
         subCues: [
           { atSec: 0.10, fn: () => flashEl('#l3-ex1-stem') },
-          { atSec: 5.53, fn: () => { local.ex1Stage = 1; render(); flashEl('#ex1-est, #ex1-div'); } },
-          { atSec: 12.37, fn: () => { local.ex1Stage = 2; render(); flashEl('#ex1-q8'); } },
-          { atSec: 14.84, fn: () => { local.ex1Stage = 3; render(); flashEl('#ex1-div, #ex1-q8, #ex1-p1, #ex1-p7, #ex1-p6'); } },
-          { atSec: 17.28, fn: () => { local.ex1Stage = 4; render(); flashEl('#ex1-q8, #ex1-rem0'); } }
+          { atSec: 7.29, fn: () => { local.ex1Stage = 1; render(); flashEl('#ex1-est, #ex1-div'); } },
+          { atSec: 14.66, fn: () => { local.ex1Stage = 2; render(); flashEl('#ex1-q8'); } },
+          { atSec: 19.10, fn: () => { local.ex1Stage = 3; render(); flashEl('#ex1-div, #ex1-q8'); } },
+          { atSec: 23.07, fn: () => { local.ex1Stage = 4; render(); flashEl('#ex1-div, #ex1-q8, #ex1-p1, #ex1-p7, #ex1-p6'); } },
+          { atSec: 25.44, fn: () => { local.ex1Stage = 5; render(); flashEl('#ex1-q8, #ex1-rem0'); } }
         ]
       })], {
         preDelayMs: 320,
         onDone: () => {
-          local.ex1Stage = 4;
+          local.ex1Stage = 5;
           local.explained[0] = true;
           local.feedback = { ok: true };
           recordResult(0, true);
@@ -500,7 +501,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       return;
     }
 
-    // Step 1: EX2 243 ÷ 27 (intro -> wait for child to change 8 to 9 -> ok completion!)
+    // Step 1: EX2 243 ÷ 27 (看成30 -> 试商8 -> 30淡出回归原除数27 -> 216 -> 243-216=27 -> 等孩子调大到9 -> 9×27=243 余0)
     if (stepIdx === 1) {
       if (local.feedback?.ok) {
         local.ex2OkStage = 1;
@@ -508,8 +509,8 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
           subCues: [
             { atSec: 0.10, fn: () => flashEl('#ex2-q9') },
             { atSec: 2.03, fn: () => flashEl('#ex2-q9, #ex2-div') },
-            { atSec: 3.37, fn: () => { local.ex2OkStage = 2; render(); flashEl('#ex2-p2, #ex2-p4, #ex2-p3'); } },
-            { atSec: 4.90, fn: () => { local.ex2OkStage = 3; render(); flashEl('#ex2-rem0'); } }
+            { atSec: 3.39, fn: () => { local.ex2OkStage = 2; render(); flashEl('#ex2-p2, #ex2-p4, #ex2-p3'); } },
+            { atSec: 4.97, fn: () => { local.ex2OkStage = 3; render(); flashEl('#ex2-rem0'); } }
           ]
         })], {
           onDone: () => {
@@ -521,12 +522,12 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       } else if (extra === 'ex2_err' || extra === 'ex2_err_smaller' || (local.ex2Wrong && extra !== 'ex2_intro')) {
         const cid = (extra === 'ex2_err' || extra === 'ex2_err_smaller') ? extra : (local.ex2ErrCue || 'ex2_err');
         local.ex2ErrCue = cid;
-        local.ex2Stage = 5;
+        local.ex2Stage = 6;
         local.ex2IntroDone = true;
         runVoice([cueObj(cid, {
           subCues: [
             { atSec: 0.60, fn: () => flashEl('#ex2-div, #ex2-rem-row') },
-            { atSec: 4.00, fn: () => flashEl('[data-blank="ex2Q"]') }
+            { atSec: 3.80, fn: () => flashEl('[data-blank="ex2Q"]') }
           ]
         })]);
       } else {
@@ -537,16 +538,17 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         local.ex2Stage = 0;
         runVoice([cueObj('ex2_intro', {
           subCues: [
-            { atSec: 0.30, fn: () => { local.ex2Stage = 1; render(); flashEl('#ex2-est, #ex2-div'); } },
-            { atSec: 2.13, fn: () => { local.ex2Stage = 2; render(); flashEl('#ex2-q8-pre'); } },
-            { atSec: 4.88, fn: () => { local.ex2Stage = 3; render(); flashEl('#ex2-p216-a, #ex2-p216-b, #ex2-p216-c'); } },
-            { atSec: 6.32, fn: () => { local.ex2Stage = 4; render(); flashEl('#ex2-div, #ex2-rem-row'); } },
-            { atSec: 10.13, fn: () => { local.ex2Stage = 5; local.ex2IntroDone = true; render(); flashEl('[data-blank="ex2Q"]'); } }
+            { atSec: 1.72, fn: () => { local.ex2Stage = 1; render(); flashEl('#ex2-est, #ex2-div'); } },
+            { atSec: 10.87, fn: () => { local.ex2Stage = 2; render(); flashEl('#ex2-q8-pre'); } },
+            { atSec: 15.36, fn: () => { local.ex2Stage = 3; render(); flashEl('#ex2-div, #ex2-q8-pre'); } },
+            { atSec: 19.47, fn: () => { local.ex2Stage = 4; render(); flashEl('#ex2-div, #ex2-q8-pre, #ex2-p216-a, #ex2-p216-b, #ex2-p216-c'); } },
+            { atSec: 22.10, fn: () => { local.ex2Stage = 5; render(); flashEl('#ex2-rem-row'); } },
+            { atSec: 26.07, fn: () => { local.ex2Stage = 6; local.ex2IntroDone = true; render(); flashEl('#ex2-div, #ex2-rem-row, [data-blank="ex2Q"]'); } }
           ]
         })], {
           preDelayMs: 280,
           onDone: () => {
-            local.ex2Stage = 5;
+            local.ex2Stage = 6;
             local.ex2IntroDone = true;
             session.persist();
           }
@@ -555,7 +557,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       return;
     }
 
-    // Step 2: EX3 153 ÷ 22 (intro -> wait for child to change 7 to 6 -> ok completion!)
+    // Step 2: EX3 153 ÷ 22 (看成20 -> 试商7 -> 20淡出回归原除数22 -> 154>153 -> 等孩子调小到6)
     if (stepIdx === 2) {
       if (local.feedback?.ok) {
         local.ex3OkStage = 1;
@@ -563,8 +565,9 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
           subCues: [
             { atSec: 0.10, fn: () => flashEl('#ex3-q6') },
             { atSec: 2.06, fn: () => flashEl('#ex3-q6, #ex3-div') },
-            { atSec: 3.46, fn: () => { local.ex3OkStage = 2; render(); flashEl('#ex3-p1, #ex3-p3, #ex3-p2'); } },
-            { atSec: 6.78, fn: () => { local.ex3OkStage = 3; render(); flashEl('#ex3-r2, #ex3-r1'); } }
+            { atSec: 3.44, fn: () => { local.ex3OkStage = 2; render(); flashEl('#ex3-p1, #ex3-p3, #ex3-p2'); } },
+            { atSec: 6.63, fn: () => { local.ex3OkStage = 3; render(); flashEl('#ex3-r2, #ex3-r1'); } },
+            { atSec: 8.02, fn: () => flashEl('#ex3-r2, #ex3-r1, #ex3-div') }
           ]
         })], {
           onDone: () => {
@@ -578,7 +581,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
           ? extra
           : (local.ex3ErrCue || 'ex3_err');
         local.ex3ErrCue = cid;
-        local.ex3Stage = 4;
+        local.ex3Stage = 5;
         local.ex3IntroDone = true;
         runVoice([cueObj(cid, {
           subCues: cid === 'ex3_err_small'
@@ -600,16 +603,16 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         local.ex3Stage = 0;
         runVoice([cueObj('ex3_intro', {
           subCues: [
-            { atSec: 0.31, fn: () => { local.ex3Stage = 1; render(); flashEl('#ex3-est, #ex3-div'); } },
-            { atSec: 2.04, fn: () => { local.ex3Stage = 2; render(); flashEl('#ex3-q7-pre'); } },
-            { atSec: 4.74, fn: () => { local.ex3Stage = 3; render(); flashEl('#ex3-over-row'); } },
-            { atSec: 5.99, fn: () => flashEl('#ex3-d1, #ex3-d5, #ex3-d3, #ex3-over-row') },
-            { atSec: 7.27, fn: () => { local.ex3Stage = 4; local.ex3IntroDone = true; render(); flashEl('[data-blank="ex3Q"]'); } }
+            { atSec: 1.91, fn: () => { local.ex3Stage = 1; render(); flashEl('#ex3-est, #ex3-div'); } },
+            { atSec: 4.31, fn: () => { local.ex3Stage = 2; render(); flashEl('#ex3-q7-pre'); } },
+            { atSec: 5.92, fn: () => { local.ex3Stage = 3; render(); flashEl('#ex3-div, #ex3-q7-pre'); } },
+            { atSec: 8.37, fn: () => { local.ex3Stage = 4; render(); flashEl('#ex3-over-row, #ex3-d1, #ex3-d5, #ex3-d3'); } },
+            { atSec: 12.45, fn: () => { local.ex3Stage = 5; local.ex3IntroDone = true; render(); flashEl('[data-blank="ex3Q"]'); } }
           ]
         })], {
           preDelayMs: 280,
           onDone: () => {
-            local.ex3Stage = 4;
+            local.ex3Stage = 5;
             local.ex3IntroDone = true;
             session.persist();
           }
@@ -644,9 +647,10 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         local.knStage = 0;
         runVoice([cueObj('kn_ok', {
           subCues: [
-            { atSec: 0.10, fn: () => { local.knStage = 1; render(); flashEl('#kn-r5, #kn-r2'); } },
-            { atSec: 0.78, fn: () => flashEl('#kn-div') },
-            { atSec: 3.55, fn: () => { local.knStage = 2; render(); flashEl('#kn-q6, #kn-ok-pill'); } }
+            { atSec: 0.10, fn: () => flashEl('#kn-q6, #kn-div, #kn-p3, #kn-p4, #kn-p8') },
+            { atSec: 2.41, fn: () => { local.knStage = 1; render(); flashEl('#kn-r5, #kn-r2'); } },
+            { atSec: 4.00, fn: () => flashEl('#kn-r5, #kn-r2, #kn-div') },
+            { atSec: 7.49, fn: () => { local.knStage = 2; render(); flashEl('#kn-q6, #kn-ok-pill'); } }
           ]
         })], {
           onDone: () => {
@@ -848,10 +852,10 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       local.narrationActive = false;
       local.narrationMode = 'ended';
       if (local.step === 1) {
-        local.ex2Stage = 5;
+        local.ex2Stage = 6;
         local.ex2IntroDone = true;
       } else if (local.step === 2) {
-        local.ex3Stage = 4;
+        local.ex3Stage = 5;
         local.ex3IntroDone = true;
       }
     }
@@ -911,8 +915,8 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
     if (local.feedback?.ok) return false;
     switch (step) {
       case 0: return false; // pure animation
-      case 1: return local.ex2Stage >= 5 && Boolean(local.ex2Q.trim());
-      case 2: return local.ex3Stage >= 4 && Boolean(local.ex3Q.trim());
+      case 1: return local.ex2Stage >= 6 && Boolean(local.ex2Q.trim());
+      case 2: return local.ex3Stage >= 5 && Boolean(local.ex3Q.trim());
       case 3: return Boolean(local.ex4Pick);
       case 4: return Boolean(local.knPick);
       case 5: {
@@ -1144,26 +1148,26 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
   function renderStepBody(step) {
     const locked = Boolean(local.feedback?.ok);
 
-    // STEP 0 — 学例题1：176 ÷ 22（纯教学演示，无多余Tab与文字）
+    // STEP 0 — 学例题1：176 ÷ 22（看成20淡出回归原除数22，纯教学演示）
     if (step === 0) {
-      const st = locked ? 4 : local.ex1Stage;
+      const st = locked ? 5 : local.ex1Stage;
       const rows = [];
-      if (st >= 3) {
-        const pColor = st >= 4 ? '#26374E' : '#5996C9';
+      if (st >= 4) {
+        const pPill = st === 4 ? 'blue' : '';
         rows.push({
           type: 'digits',
           cells: [
-            { ch: '1', id: 'ex1-p1', color: pColor },
-            { ch: '7', id: 'ex1-p7', color: pColor },
-            { ch: '6', id: 'ex1-p6', color: pColor }
+            { ch: '1', id: 'ex1-p1', pill: pPill },
+            { ch: '7', id: 'ex1-p7', pill: pPill },
+            { ch: '6', id: 'ex1-p6', pill: pPill }
           ]
         });
         rows.push({ type: 'line' });
       }
-      if (st >= 4) {
+      if (st >= 5) {
         rows.push({
           type: 'digits',
-          cells: [null, null, { ch: '0', id: 'ex1-rem0', color: '#27966D' }]
+          cells: [null, null, { ch: '0', id: 'ex1-rem0', pill: 'green' }]
         });
       }
 
@@ -1175,9 +1179,11 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
             ${renderLongDivision({
               divisor: '22',
               divisorId: 'ex1-div',
+              divisorPill: (st === 1 || st === 3 || st === 4) ? 'blue' : '',
               divisorEstimate: '看成20',
               divisorEstimateId: 'ex1-est',
               divisorEstimateVisible: st >= 1,
+              divisorEstimateFaded: st >= 3,
               dividend: [
                 { ch: '1' },
                 { ch: '7' },
@@ -1186,7 +1192,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
               quotient: [
                 null,
                 null,
-                st >= 2 ? { ch: '8', id: 'ex1-q8', pill: st >= 4 ? 'green' : 'blue' } : null
+                st >= 2 ? { ch: '8', id: 'ex1-q8', pill: st >= 5 ? 'green' : 'blue' } : null
               ],
               rows
             })}
@@ -1195,11 +1201,11 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       `;
     }
 
-    // STEP 1 — 学例题2：243 ÷ 27（初商8偏小，余27=除数27，修改商时立即清除旧积216/27！）
+    // STEP 1 — 学例题2：243 ÷ 27（看成30 -> 试商8 -> 30淡出回归27 -> 216 -> 243-216=27 红余数 -> 孩子原位改9！）
     if (step === 1) {
-      const st = locked ? 5 : local.ex2Stage;
+      const st = locked ? 6 : local.ex2Stage;
       const okSt = local.explained[1] ? 3 : local.ex2OkStage;
-      const showEditableQ = !locked && st >= 5;
+      const showEditableQ = !locked && st >= 6;
       const qBlankCls = local.activeBlankKey === 'ex2Q'
         ? 'is-active'
         : (local.ex2Wrong ? 'is-wrong is-frac-pulse' : 'is-frac-pulse');
@@ -1212,14 +1218,16 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       const rows = [];
       let divPill = '';
       let cmpHtml = '';
+      let dividendCells = [{ ch: '2' }, { ch: '4' }, { ch: '3' }];
+
       if (locked) {
         if (okSt >= 2) {
           rows.push({
             type: 'digits',
             cells: [
-              { ch: '2', id: 'ex2-p2', color: '#26374E' },
-              { ch: '4', id: 'ex2-p4', color: '#26374E' },
-              { ch: '3', id: 'ex2-p3', color: '#26374E' }
+              { ch: '2', id: 'ex2-p2', pill: okSt === 2 ? 'blue' : '' },
+              { ch: '4', id: 'ex2-p4', pill: okSt === 2 ? 'blue' : '' },
+              { ch: '3', id: 'ex2-p3', pill: okSt === 2 ? 'blue' : '' }
             ]
           });
           rows.push({ type: 'line' });
@@ -1227,36 +1235,46 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         if (okSt >= 3) {
           rows.push({
             type: 'digits',
-            cells: [null, null, { ch: '0', id: 'ex2-rem0', color: '#27966D' }]
+            cells: [null, null, { ch: '0', id: 'ex2-rem0', pill: 'green' }]
           });
         }
       } else if (showWrongCalc) {
         divPill = 'blue';
         rows.push({ type: 'digits', cells: digitsToCells(wrongProd, 3, { color: '#26374E' }) });
         rows.push({ type: 'line' });
-        rows.push({ type: 'digits', rowId: 'ex2-rem-row', cells: digitsToCells(wrongRem, 3, { pill: 'blue' }) });
-        cmpHtml = `<div class="num-font" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#2463A6;">余数 ${wrongRem} ${wrongRem === 27 ? '＝' : '＞'} 27</div>`;
+        rows.push({ type: 'digits', rowId: 'ex2-rem-row', cells: digitsToCells(wrongRem, 3, { pill: 'red' }) });
+        cmpHtml = `<div class="num-font" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#C2452D;">余数 ${wrongRem} ${wrongRem === 27 ? '＝' : '＞'} 27</div>`;
       } else if (showInitTrial) {
-        if (st >= 3) {
+        if (st === 1 || st === 3 || st === 4 || st === 6) {
+          divPill = 'blue';
+        }
+        if (st === 5) {
+          dividendCells = [
+            { ch: '2', pill: 'blue' },
+            { ch: '4', pill: 'blue' },
+            { ch: '3', pill: 'blue' }
+          ];
+        }
+        if (st >= 4) {
+          const pPill = (st === 4 || st === 5) ? 'blue' : '';
           rows.push({
             type: 'digits',
             cells: [
-              { ch: '2', id: 'ex2-p216-a', color: '#26374E' },
-              { ch: '1', id: 'ex2-p216-b', color: '#26374E' },
-              { ch: '6', id: 'ex2-p216-c', color: '#26374E' }
+              { ch: '2', id: 'ex2-p216-a', pill: pPill },
+              { ch: '1', id: 'ex2-p216-b', pill: pPill },
+              { ch: '6', id: 'ex2-p216-c', pill: pPill }
             ]
           });
-          rows.push({ type: 'line' });
         }
-        if (st >= 4) {
-          divPill = 'blue';
+        if (st >= 5) {
+          rows.push({ type: 'line' });
           rows.push({
             type: 'digits',
             rowId: 'ex2-rem-row',
             cells: [
               null,
-              { ch: '2', pill: 'blue' },
-              { ch: '7', pill: 'blue' }
+              { ch: '2', pill: 'red' },
+              { ch: '7', pill: 'red' }
             ]
           });
         }
@@ -1274,11 +1292,8 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
               divisorEstimate: '看成30',
               divisorEstimateId: 'ex2-est',
               divisorEstimateVisible: st >= 1,
-              dividend: [
-                { ch: '2' },
-                { ch: '4' },
-                { ch: '3' }
-              ],
+              divisorEstimateFaded: st >= 3,
+              dividend: dividendCells,
               quotient: [
                 null,
                 null,
@@ -1296,11 +1311,11 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       `;
     }
 
-    // STEP 2 — 学例题3：153 ÷ 22（初商7偏大，修改商后立即清除旧积154；错答按真实乘积/余数展示，绝无负余数！）
+    // STEP 2 — 学例题3：153 ÷ 22（看成20 -> 试商7 -> 20淡出回归22 -> 154>153 -> 孩子原位改6！）
     if (step === 2) {
-      const st = locked ? 4 : local.ex3Stage;
+      const st = locked ? 5 : local.ex3Stage;
       const okSt = local.explained[2] ? 3 : local.ex3OkStage;
-      const showEditableQ = !locked && st >= 4;
+      const showEditableQ = !locked && st >= 5;
       const qBlankCls = local.activeBlankKey === 'ex3Q'
         ? 'is-active'
         : (local.ex3Wrong ? 'is-wrong is-frac-pulse' : 'is-frac-pulse');
@@ -1351,18 +1366,21 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
           rows.push({ type: 'digits', rowId: 'ex3-rem-row', cells: digitsToCells(wrongRem, 3, { pill: 'blue' }) });
           cmpHtml = `<div class="num-font" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#2463A6;">余数 ${wrongRem} ＞ 22</div>`;
         }
-      } else if (showInitTrial && st >= 3) {
-        rows.push({
-          type: 'digits',
-          rowId: 'ex3-over-row',
-          pillBg: 'red',
-          cells: [
-            { ch: '1' },
-            { ch: '5' },
-            { ch: '4' }
-          ]
-        });
-        cmpHtml = `<div class="num-font" style="margin-top:8px;font-size:14px;font-weight:900;color:#C2452D;">154 ＞ 153</div>`;
+      } else if (showInitTrial) {
+        if (st === 1 || st === 3) divPill = 'blue';
+        if (st >= 4) {
+          rows.push({
+            type: 'digits',
+            rowId: 'ex3-over-row',
+            pillBg: 'red',
+            cells: [
+              { ch: '1' },
+              { ch: '5' },
+              { ch: '4' }
+            ]
+          });
+          cmpHtml = `<div class="num-font" style="margin-top:8px;font-size:14px;font-weight:900;color:#C2452D;">154 ＞ 153</div>`;
+        }
       }
 
       return `
@@ -1377,6 +1395,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
               divisorEstimate: '看成20',
               divisorEstimateId: 'ex3-est',
               divisorEstimateVisible: st >= 1,
+              divisorEstimateFaded: st >= 3,
               dividend: [
                 { ch: '1', id: 'ex3-d1' },
                 { ch: '5', id: 'ex3-d5' },
@@ -1482,7 +1501,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
                 { ch: '6', id: 'kn-q6', pill: (locked && st >= 2) ? 'green' : '', color: (locked && st >= 2) ? '' : '#5996C9' }
               ],
               rows: [
-                { type: 'digits', cells: [{ ch: '3' }, { ch: '4' }, { ch: '8' }] },
+                { type: 'digits', cells: [{ ch: '3', id: 'kn-p3' }, { ch: '4', id: 'kn-p4' }, { ch: '8', id: 'kn-p8' }] },
                 { type: 'line' },
                 {
                   type: 'digits',

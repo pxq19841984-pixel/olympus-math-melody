@@ -120,13 +120,15 @@ const LESSON_INTROS = {
     unitLabel: '第一单元 · 第 3 课',
     lessonTitle: '读书计划',
     propType: 'scroll',
-    audioRev: 2,
-    dur: 10.5,
-    starts: [0.0, 4.53, 8.31],
+    audioRev: 3,
+    dur: 23.74,
+    starts: [0.0, 4.53, 9.39, 14.84, 20.36],
     lines: [
       '上一课，我们学会了除数是整十数的竖式计算。',
-      '今天，当除数不是整十数时，我们先试一试，',
-      '再调整，找到合适的商。'
+      '当除数不是整十数时，我们很难一下子找到合适的商。',
+      '可以先把除数看成与它接近的整十数，这样口算就容易多了。',
+      '先试出一个商，再用原来的除数检验，看看商是否需要调整。',
+      '今天，我们就来学习这种计算方法。'
     ]
   },
   't01-l4': {
@@ -1124,7 +1126,7 @@ function renderScenePropSVG(propType) {
    - Plays from RAM blob: ObjectURL (< 20ms start!) while preserving iOS tap gesture.
    ============================================================================ */
 const AUDIO_REV = {
-  't01-l3': 2,
+  't01-l3': 3,
   't04-l1': 4,
   't05-l1': 4,
   't05-l2': 5,

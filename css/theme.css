@@ -14896,6 +14896,11 @@ div.u1v-tok[style*="background: #"].u1v-sync-flash {
   line-height: 1;
   pointer-events: none;
   z-index: 2;
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+.ld-div-est.is-faded {
+  opacity: 0;
 }
 .ld-div-est-pill {
   display: inline-flex;
