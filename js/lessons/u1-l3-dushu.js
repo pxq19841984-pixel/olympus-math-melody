@@ -748,7 +748,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         }
         session.persist();
         render();
-        flashEl(isRight ? '#pr3-box, #pr3-found-bar' : '#pr3-box');
+        flashEl(isRight ? `#pr3-box, [data-pr3-digit="${d}"], #pr3-found-bar` : '#pr3-box');
       };
 
       const cues = [];
@@ -757,9 +757,9 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
           subCues: [
             { atSec: 1.70, fn: () => flashEl('#pr3-q8') },
             { atSec: 5.68, fn: () => flashEl('#pr3-d2, #pr3-box, #pr3-d5') },
-            { atSec: 8.92, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-div'); } },
+            { atSec: 8.92, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-est, #pr3-div'); } },
             { atSec: 10.43, fn: () => flashEl('#pr3-q8, #pr3-div') },
-            { atSec: 11.78, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row, #pr3-cmp'); } },
+            { atSec: 11.78, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row'); } },
             { atSec: 18.59, fn: () => { local.pr3CheckStage = 3; applyVerdict(); } }
           ]
         }));
@@ -768,9 +768,9 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
           subCues: [
             { atSec: 1.70, fn: () => flashEl('#pr3-q8') },
             { atSec: 5.70, fn: () => flashEl('#pr3-d2, #pr3-box, #pr3-d5') },
-            { atSec: 9.04, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-div'); } },
+            { atSec: 9.04, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-est, #pr3-div'); } },
             { atSec: 12.08, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row'); } },
-            { atSec: 15.53, fn: () => { local.pr3CheckStage = 3; render(); flashEl('#pr3-rem-row, #pr3-div, #pr3-cmp'); } },
+            { atSec: 15.53, fn: () => { local.pr3CheckStage = 3; render(); flashEl('#pr3-rem-row, #pr3-div'); } },
             { atSec: 22.19, fn: () => { local.pr3CheckStage = 4; applyVerdict(); } }
           ]
         }));
@@ -779,10 +779,10 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
           subCues: [
             { atSec: 1.12, fn: () => flashEl('#pr3-q8') },
             { atSec: 3.67, fn: () => flashEl('#pr3-d2, #pr3-box, #pr3-d5') },
-            { atSec: 7.12, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-div'); } },
-            { atSec: 10.00, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row, #pr3-rem-row, #pr3-cmp'); } },
+            { atSec: 7.12, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-est, #pr3-div'); } },
+            { atSec: 10.00, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row, #pr3-rem-row'); } },
             { atSec: 15.08, fn: () => { local.pr3CheckStage = 3; render(); flashEl('#pr3-div'); } },
-            { atSec: 18.91, fn: () => { local.pr3CheckStage = 4; render(); flashEl('#pr3-prod-row, #pr3-rem-row, #pr3-cmp'); } },
+            { atSec: 18.91, fn: () => { local.pr3CheckStage = 4; render(); flashEl('#pr3-prod-row, #pr3-rem-row'); } },
             { atSec: 26.11, fn: () => { local.pr3CheckStage = 5; applyVerdict(); } }
           ]
         }));
@@ -792,10 +792,10 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
           subCues: [
             { atSec: 1.12, fn: () => flashEl('#pr3-q8') },
             { atSec: 3.67, fn: () => flashEl('#pr3-d2, #pr3-box, #pr3-d5') },
-            { atSec: 7.12, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-div'); } },
-            { atSec: 10.01, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row, #pr3-rem-row, #pr3-cmp'); } },
+            { atSec: 7.12, fn: () => { local.pr3CheckStage = 1; render(); flashEl('#pr3-est, #pr3-div'); } },
+            { atSec: 10.01, fn: () => { local.pr3CheckStage = 2; render(); flashEl('#pr3-prod-row, #pr3-rem-row'); } },
             { atSec: 14.84, fn: () => { local.pr3CheckStage = 3; render(); flashEl('#pr3-div'); } },
-            { atSec: 18.70, fn: () => { local.pr3CheckStage = 4; render(); flashEl('#pr3-prod-row, #pr3-cmp'); } },
+            { atSec: 18.70, fn: () => { local.pr3CheckStage = 4; render(); flashEl('#pr3-prod-row'); } },
             { atSec: 25.69, fn: () => { local.pr3CheckStage = 5; applyVerdict(); } }
           ]
         }));
@@ -810,7 +810,7 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         } else if (!alreadyDone) {
           cues.push(cueObj('pr3_more', {
             subCues: [
-              { atSec: 0.40, fn: () => flashEl('#pr3-found-bar') }
+              { atSec: 0.40, fn: () => flashEl(`[data-pr3-digit="${d}"]`) }
             ]
           }));
         }
@@ -1762,27 +1762,24 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
       `;
     }
 
-    // STEP 7 — 做练习 3/3：2□5 ÷ 33（固定灰色试商 8 · 同屏单竖式逐个试填验证）
+    // STEP 7 — 做练习 3/3：2□5 ÷ 33（极简 UI：除数正上方 33→30 ↓ 淡出回归 33，已找到按钮直接标绿，零冗余文案！）
     const d = local.pr3Digit || '';
     const st = local.pr3CheckStage || 0;
     const found = Array.isArray(local.pr3Found) ? local.pr3Found : [];
     const bothFound = found.includes('4') && found.includes('5');
     const fullNum = d ? Number(`2${d}5`) : 0;
 
-    // Single persistent vertical division state (divisor switches 33 -> 30 -> 33 in place!)
     let divisor = '33';
     let divisorPill = '';
-    let statusText = bothFound ? '已全部找到：4 和 5' : '试商 8 已给出';
-    let statusDone = bothFound;
+    let divEstVisible = false;
+    let divEstFaded = false;
     const rows = [];
-    let cmpHtml = '';
 
     if (d && st >= 1) {
       if (d === '2' || d === '3') {
         divisor = '30';
         divisorPill = 'blue';
-        statusText = '先把 33 看成 30';
-        statusDone = false;
+        divEstVisible = true;
         if (st >= 2) {
           rows.push({
             type: 'digits',
@@ -1790,13 +1787,11 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
             pillBg: 'red',
             cells: [{ ch: '2' }, { ch: '4' }, { ch: '0' }]
           });
-          cmpHtml = `<div id="pr3-cmp" class="num-font u1v-tok" style="margin-top:8px;font-size:14px;font-weight:900;color:#C2452D;">240 ＞ ${fullNum}</div>`;
         }
       } else if (d === '7') {
         divisor = '30';
         divisorPill = 'blue';
-        statusText = '先把 33 看成 30';
-        statusDone = false;
+        divEstVisible = true;
         if (st >= 2) {
           rows.push({
             type: 'digits',
@@ -1811,30 +1806,26 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
             rowId: 'pr3-rem-row',
             cells: [null, { ch: '3', pill: 'red' }, { ch: '5', pill: 'red' }]
           });
-          cmpHtml = `<div id="pr3-cmp" class="num-font u1v-tok" style="margin-top:6px;font-size:13.5px;font-weight:900;color:#C2452D;">余数 35 ＞ 30</div>`;
         }
       } else if (d === '6') {
         if (st <= 2) {
           divisor = '30';
           divisorPill = 'blue';
-          statusText = '先把 33 看成 30';
-          statusDone = false;
+          divEstVisible = true;
           if (st >= 2) {
             rows.push({ type: 'digits', rowId: 'pr3-prod-row', cells: [{ ch: '2' }, { ch: '4' }, { ch: '0' }] });
             rows.push({ type: 'line' });
             rows.push({ type: 'digits', rowId: 'pr3-rem-row', cells: [null, { ch: '2', pill: 'blue' }, { ch: '5', pill: 'blue' }] });
-            cmpHtml = `<div id="pr3-cmp" class="num-font u1v-tok" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#2463A6;">25 ＜ 30（可以试商 8）</div>`;
           }
         } else {
           divisor = '33';
           divisorPill = 'blue';
-          statusText = '换回原除数 33 检验';
-          statusDone = false;
+          divEstVisible = true;
+          divEstFaded = true;
           if (st >= 4) {
             rows.push({ type: 'digits', rowId: 'pr3-prod-row', cells: [{ ch: '2' }, { ch: '6' }, { ch: '4' }] });
             rows.push({ type: 'line' });
             rows.push({ type: 'digits', rowId: 'pr3-rem-row', cells: [null, null, { ch: '1', color: '#C2452D' }] });
-            cmpHtml = `<div id="pr3-cmp" class="num-font u1v-tok" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#C2452D;">264 ＜ 265（商 8 没有太大）</div>`;
           }
         }
       } else if (d === '4' || d === '5') {
@@ -1842,19 +1833,17 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
         if (st <= 2) {
           divisor = '30';
           divisorPill = 'blue';
-          statusText = '先把 33 看成 30';
-          statusDone = false;
+          divEstVisible = true;
           if (st >= 2) {
             rows.push({ type: 'digits', rowId: 'pr3-prod-row', cells: [{ ch: '2' }, { ch: '4' }, { ch: '0' }] });
             rows.push({ type: 'line' });
             rows.push({ type: 'digits', rowId: 'pr3-rem-row', cells: digitsToCells(rem30, 3, { pill: 'green' }) });
-            cmpHtml = `<div id="pr3-cmp" class="num-font u1v-tok" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#1B6D4E;">${rem30} ＜ 30（可以试商 8）</div>`;
           }
         } else {
           divisor = '33';
           divisorPill = 'blue';
-          statusText = bothFound && st >= 5 ? '已全部找到：4 和 5' : '换回原除数 33 检验';
-          statusDone = bothFound && st >= 5;
+          divEstVisible = true;
+          divEstFaded = true;
           if (st >= 4) {
             rows.push({
               type: 'digits',
@@ -1862,7 +1851,6 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
               pillBg: 'red',
               cells: [{ ch: '2' }, { ch: '6' }, { ch: '4' }]
             });
-            cmpHtml = `<div id="pr3-cmp" class="num-font u1v-tok" style="margin-top:8px;font-size:13.5px;font-weight:900;color:#C2452D;">264 ＞ ${fullNum}（商 8 太大）</div>`;
           }
         }
       }
@@ -1873,19 +1861,22 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
     else if (local.pr3Verdict === 'wrong') boxCls += ' is-wrong';
     else if (local.pr3Verdict === 'right') boxCls += ' is-correct';
 
-    return `
-      <h2 class="duo-prompt-stem">计算 2□5 ÷ 33 时，先把 33 看成 30 试商，得到的商是 8；再用 33 检验，发现 8 太大。□ 里可以填哪些数字？</h2>
-      <section class="u1v-card is-white" style="padding:11px 12px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;min-height:26px;margin-bottom:2px;">
-          <span class="u1l3-pr3-status num-font ${statusDone ? 'is-done' : ''}">${statusText}</span>
-          <div>${renderVoicePillHtml(7)}</div>
-        </div>
+    const voicePill7 = renderVoicePillHtml(7);
 
-        <div style="display:flex;flex-direction:column;align-items:center;padding:2px 0 4px;">
+    return `
+      <h2 class="duo-prompt-stem">计算 2□5 ÷ 33 时，把 33 看成 30 来试商，试出的商是 8；再用原来的 33 检验，发现商 8 偏大。请找出所有可以填入 □ 的数字。</h2>
+      <section class="u1v-card is-white" style="padding:12px 12px 14px;">
+        ${voicePill7 ? `<div style="display:flex;justify-content:flex-end;margin-bottom:2px;">${voicePill7}</div>` : ''}
+
+        <div style="display:flex;flex-direction:column;align-items:center;padding:${voicePill7 ? '0' : '6px'} 0 8px;">
           ${renderLongDivision({
             divisor,
             divisorId: 'pr3-div',
             divisorPill,
+            divisorEstimate: '33 → 30',
+            divisorEstimateId: 'pr3-est',
+            divisorEstimateVisible: divEstVisible,
+            divisorEstimateFaded: divEstFaded,
             dividend: [
               { ch: '2', id: 'pr3-d2' },
               { ch: d || '?', id: 'pr3-box', cls: boxCls },
@@ -1898,27 +1889,21 @@ export function mountUnit1Lesson3Dushu(container, ctx) {
             ],
             rows
           })}
-          ${cmpHtml}
         </div>
 
-        ${found.length > 0 ? `
-          <div id="pr3-found-bar" class="u1l3-pr3-found u1v-tok num-font" style="margin-top:7px;padding:6px 10px;">
-            ${bothFound ? `
-              <div>方框里可以填 4 或 5</div>
-              <div class="u1l3-pr3-eqs">
-                <span id="pr3-ans-245" class="u1l3-pr3-eq-chip u1v-tok">245 ÷ 33</span>
-                <span id="pr3-ans-255" class="u1l3-pr3-eq-chip u1v-tok">255 ÷ 33</span>
-              </div>
-            ` : `
-              <div>已找到：${found.join('、')}</div>
-            `}
+        ${bothFound ? `
+          <div id="pr3-found-bar" class="u1l3-pr3-found u1v-tok num-font" style="margin:2px 0 8px;padding:7px 10px;">
+            <div>方框里可以填 4 或 5</div>
+            <div class="u1l3-pr3-eqs">
+              <span id="pr3-ans-245" class="u1l3-pr3-eq-chip u1v-tok">245 ÷ 33</span>
+              <span id="pr3-ans-255" class="u1l3-pr3-eq-chip u1v-tok">255 ÷ 33</span>
+            </div>
           </div>
         ` : ''}
 
-        ${!locked ? `<div style="text-align:center;font-size:12px;font-weight:800;color:#7D6E59;margin-top:7px;">点击一个数字，填入方框</div>` : ''}
-        <div class="u1l3-digit-grid u1l3-pr3-grid num-font">
+        <div class="u1l3-digit-grid u1l3-pr3-grid num-font" style="margin-top:4px;">
           ${['2', '3', '4', '5', '6', '7'].map((digit) => `
-            <button type="button" class="u1l3-digit-btn" data-pr3-digit="${digit}" ${locked ? 'disabled' : ''}>${digit}</button>
+            <button type="button" class="u1l3-digit-btn ${found.includes(digit) ? 'is-found' : ''}" data-pr3-digit="${digit}" ${locked ? 'disabled' : ''}>${digit}</button>
           `).join('')}
         </div>
       </section>

@@ -14475,10 +14475,79 @@ div.u1v-tok[style*="background: #"].u1v-sync-flash {
   margin-top: 7px;
 }
 .u1l3-pr3-grid .u1l3-digit-btn {
-  height: 40px;
-  font-size: 17px;
-  border-radius: 10px;
+  height: 42px;
+  font-size: 17.5px;
+  border-radius: 11px;
 }
+.u1l3-digit-btn.is-found,
+.u1l3-digit-btn.is-found:disabled {
+  opacity: 1;
+  border-color: #27966D;
+  background: #E6F5EE;
+  color: #1B6D4E;
+}
+/* Intro modal 3-stage vertical division micro-demo (t01-l3 《读书计划》) */
+.im-scroll-vdiv {
+  gap: 2px;
+  padding: 6px 8px 4px;
+}
+.im-vd-badge {
+  position: relative;
+  height: 16px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.im-vd-lbl {
+  position: absolute;
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #F2C777;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.im-vd-svg {
+  display: block;
+  overflow: visible;
+}
+.im-vd-est,
+.im-vd-q5,
+.im-vd-q6,
+.im-vd-verify,
+.im-vd-adjust {
+  transition: opacity 0.32s ease;
+}
+#intro-prop-wrap[data-stage="0"] .im-vd-lbl.is-st0,
+#intro-prop-wrap:not([data-stage]) .im-vd-lbl.is-st0 { opacity: 1; }
+#intro-prop-wrap[data-stage="1"] .im-vd-lbl.is-st1 { opacity: 1; }
+#intro-prop-wrap[data-stage="2"] .im-vd-lbl.is-st2 { opacity: 1; }
+
+#intro-prop-wrap[data-stage="0"] .im-vd-est,
+#intro-prop-wrap:not([data-stage]) .im-vd-est { opacity: 1; }
+#intro-prop-wrap[data-stage="1"] .im-vd-est,
+#intro-prop-wrap[data-stage="2"] .im-vd-est { opacity: 0; }
+
+#intro-prop-wrap[data-stage="0"] .im-vd-q5,
+#intro-prop-wrap:not([data-stage]) .im-vd-q5,
+#intro-prop-wrap[data-stage="1"] .im-vd-q5 { opacity: 1; }
+#intro-prop-wrap[data-stage="2"] .im-vd-q5 { opacity: 0; }
+
+#intro-prop-wrap[data-stage="0"] .im-vd-q6,
+#intro-prop-wrap:not([data-stage]) .im-vd-q6,
+#intro-prop-wrap[data-stage="1"] .im-vd-q6 { opacity: 0; }
+#intro-prop-wrap[data-stage="2"] .im-vd-q6 { opacity: 1; }
+
+#intro-prop-wrap[data-stage="0"] .im-vd-verify,
+#intro-prop-wrap:not([data-stage]) .im-vd-verify,
+#intro-prop-wrap[data-stage="2"] .im-vd-verify { opacity: 0; }
+#intro-prop-wrap[data-stage="1"] .im-vd-verify { opacity: 1; }
+
+#intro-prop-wrap[data-stage="0"] .im-vd-adjust,
+#intro-prop-wrap:not([data-stage]) .im-vd-adjust,
+#intro-prop-wrap[data-stage="1"] .im-vd-adjust { opacity: 0; }
+#intro-prop-wrap[data-stage="2"] .im-vd-adjust { opacity: 1; }
 .ld-row-pill {
   display: inline-flex;
   align-items: center;

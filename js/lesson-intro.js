@@ -120,15 +120,13 @@ const LESSON_INTROS = {
     unitLabel: '第一单元 · 第 3 课',
     lessonTitle: '读书计划',
     propType: 'scroll',
-    audioRev: 3,
-    dur: 23.74,
-    starts: [0.0, 4.53, 9.39, 14.84, 20.36],
+    audioRev: 4,
+    dur: 10.85,
+    starts: [0.0, 6.34],
+    stageTimes: [6.34, 8.22],
     lines: [
-      '上一课，我们学会了除数是整十数的竖式计算。',
-      '当除数不是整十数时，我们很难一下子找到合适的商。',
-      '可以先把除数看成与它接近的整十数，这样口算就容易多了。',
-      '先试出一个商，再用原来的除数检验，看看商是否需要调整。',
-      '今天，我们就来学习这种计算方法。'
+      '除数不是整十数时，可以先把它看成接近的整十数，让试商更容易。',
+      '再用原来的除数检验，如果商不合适，就调整。'
     ]
   },
   't01-l4': {
@@ -655,17 +653,48 @@ function renderScenePropSVG(propType) {
       `;
 
     case 'scroll':
-      // 读书计划: 156 ÷ 26 -> 26 ≈ 30 -> 5 → 6 (试商 → 调商)
+      // 读书计划: 同位 3 阶段动态竖式演示 156 ÷ 26（stage 0 试商看成30商5 -> stage 1 验商26×5=130余26 -> stage 2 调商6得156余0）
       return `
-        <div class="intro-micro-card" aria-hidden="true">
-          <div class="im-row num-font" style="font-size:14px;">156 ÷ <span class="im-gold">26</span></div>
-          <div class="im-sub num-font im-s1">26 ≈ <span class="im-blue">30</span></div>
-          <div class="im-row num-font im-s1" style="font-size:15px;">
-            <span class="im-gold im-strike-s2">5</span>
-            <span class="im-dim im-s2">→</span>
-            <span class="im-mint im-s2" style="font-size:17px;">6</span>
+        <div class="intro-micro-card im-scroll-vdiv" aria-hidden="true">
+          <div class="im-vd-badge">
+            <span class="im-vd-lbl is-st0">试商</span>
+            <span class="im-vd-lbl is-st1">验商</span>
+            <span class="im-vd-lbl is-st2">调商</span>
           </div>
-          <div class="im-sub im-s2" style="color:#F5D482;">试商 → 调商</div>
+          <svg class="im-vd-svg num-font" viewBox="0 0 132 104" width="128" height="100">
+            <!-- 看成30 + 竖线（仅 stage 0 显示，验商时淡出） -->
+            <g class="im-vd-est">
+              <text x="20" y="13" text-anchor="middle" fill="#7CC0F5" font-size="11" font-weight="800">看成30</text>
+              <line x1="20" y1="17" x2="20" y2="25" stroke="#7CC0F5" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+            <!-- 商位（stage 0/1 琥珀金 5，stage 2 翠绿 6） -->
+            <text class="im-vd-q5" x="108" y="21" text-anchor="middle" fill="#F2C063" font-size="16" font-weight="900">5</text>
+            <text class="im-vd-q6" x="108" y="21" text-anchor="middle" fill="#5CE0A8" font-size="16" font-weight="900">6</text>
+            <!-- 无缝连续除号 -->
+            <path d="M 39 49 Q 45 39 46 27 L 122 27" fill="none" stroke="#F4EFE6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- 原除数 26 & 被除数 1 5 6 -->
+            <text x="20" y="45" text-anchor="middle" fill="#F4EFE6" font-size="16" font-weight="900">26</text>
+            <text x="60" y="45" text-anchor="middle" fill="#F4EFE6" font-size="16" font-weight="900">1</text>
+            <text x="84" y="45" text-anchor="middle" fill="#F4EFE6" font-size="16" font-weight="900">5</text>
+            <text x="108" y="45" text-anchor="middle" fill="#F4EFE6" font-size="16" font-weight="900">6</text>
+            <!-- stage 1 验商：130 / 横线 / 珊瑚红余数 26 -->
+            <g class="im-vd-verify">
+              <text x="60" y="69" text-anchor="middle" fill="#F4EFE6" font-size="16" font-weight="900">1</text>
+              <text x="84" y="69" text-anchor="middle" fill="#F4EFE6" font-size="16" font-weight="900">3</text>
+              <text x="108" y="69" text-anchor="middle" fill="#F4EFE6" font-size="16" font-weight="900">0</text>
+              <line x1="48" y1="76" x2="122" y2="76" stroke="#F4EFE6" stroke-width="1.8" stroke-linecap="round"/>
+              <text x="84" y="96" text-anchor="middle" fill="#F28574" font-size="16" font-weight="900">2</text>
+              <text x="108" y="96" text-anchor="middle" fill="#F28574" font-size="16" font-weight="900">6</text>
+            </g>
+            <!-- stage 2 调商：156 / 横线 / 翠绿余数 0 -->
+            <g class="im-vd-adjust">
+              <text x="60" y="69" text-anchor="middle" fill="#F4EFE6" font-size="16" font-weight="900">1</text>
+              <text x="84" y="69" text-anchor="middle" fill="#F4EFE6" font-size="16" font-weight="900">5</text>
+              <text x="108" y="69" text-anchor="middle" fill="#F4EFE6" font-size="16" font-weight="900">6</text>
+              <line x1="48" y1="76" x2="122" y2="76" stroke="#F4EFE6" stroke-width="1.8" stroke-linecap="round"/>
+              <text x="108" y="96" text-anchor="middle" fill="#5CE0A8" font-size="16" font-weight="900">0</text>
+            </g>
+          </svg>
         </div>
       `;
 
@@ -1126,7 +1155,7 @@ function renderScenePropSVG(propType) {
    - Plays from RAM blob: ObjectURL (< 20ms start!) while preserving iOS tap gesture.
    ============================================================================ */
 const AUDIO_REV = {
-  't01-l3': 3,
+  't01-l3': 4,
   't04-l1': 4,
   't05-l1': 4,
   't05-l2': 5,
@@ -1323,12 +1352,17 @@ export function showLessonIntroOverlay({ lessonId, studentName = 'Melody', sound
   // Sync visual micro-demo stages cleanly to narration progress (4 stages for quad_rails, exact line starts for artemis_fraction_intro, 3 stages for others!)
   const isFourStage = cfg.propType === 'quad_rails';
   const isExactLineStage = (cfg.propType === 'artemis_fraction_intro' || cfg.propType === 'artemis_fraction2_intro' || cfg.propType === 'artemis_fraction3_intro') && Array.isArray(cfg.starts) && cfg.starts.length >= 3;
-  const stageT1 = isExactLineStage
-    ? cfg.starts[1]
-    : (isFourStage ? totalDur * 0.22 : Math.max(1.8, Math.min(totalDur * 0.34, (cfg.starts && cfg.starts[1]) ? cfg.starts[1] * 0.72 : totalDur * 0.25)));
-  const stageT2 = isExactLineStage
-    ? cfg.starts[2]
-    : (isFourStage ? totalDur * 0.48 : Math.max(stageT1 + 2.0, Math.min(totalDur * 0.68, (cfg.starts && cfg.starts[2]) ? cfg.starts[2] * 0.85 : totalDur * 0.56)));
+  const hasCustomStages = Array.isArray(cfg.stageTimes) && cfg.stageTimes.length >= 2;
+  const stageT1 = hasCustomStages
+    ? cfg.stageTimes[0]
+    : (isExactLineStage
+      ? cfg.starts[1]
+      : (isFourStage ? totalDur * 0.22 : Math.max(1.8, Math.min(totalDur * 0.34, (cfg.starts && cfg.starts[1]) ? cfg.starts[1] * 0.72 : totalDur * 0.25))));
+  const stageT2 = hasCustomStages
+    ? cfg.stageTimes[1]
+    : (isExactLineStage
+      ? cfg.starts[2]
+      : (isFourStage ? totalDur * 0.48 : Math.max(stageT1 + 2.0, Math.min(totalDur * 0.68, (cfg.starts && cfg.starts[2]) ? cfg.starts[2] * 0.85 : totalDur * 0.56))));
   const stageT3 = totalDur * 0.74;
   let curStage = -1;
 
