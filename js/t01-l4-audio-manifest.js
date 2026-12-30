@@ -135,5 +135,13 @@ export const T01_L4_AUDIO = {
   "pr4_ok": {
     "url": "./assets/audio/t01-l4/pr4_ok.mp3?v=276",
     "dur": 13.61
+  },
+  "pr3_brief": {
+    "url": "./assets/audio/t01-l4/pr3_brief.mp3?v=278",
+    "dur": 10.18
+  },
+  "pr4_anim": {
+    "url": "./assets/audio/t01-l4/pr4_anim.mp3?v=278",
+    "dur": 23.45
   }
 };

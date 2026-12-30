@@ -22,11 +22,11 @@ import {
 } from '../lesson-kit.js?v=265';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision4Outro } from '../lesson-outro.js?v=276';
-import { T01_L4_AUDIO } from '../t01-l4-audio-manifest.js?v=276';
+import { T01_L4_AUDIO } from '../t01-l4-audio-manifest.js?v=278';
 import { renderLongDivision } from '../long-division.js?v=276';
 
 const TOTAL_STEPS = 9;
-const SCHEMA_VER = 5;
+const SCHEMA_VER = 6;
 
 const STEP_KP_BANNERS = [
   '★ 知识点 1：<span class="kp-text-gold">商是两位数的试商（648 ÷ 24 定十位）</span>',
@@ -69,11 +69,8 @@ const CUE_TEXT = {
   pr2_err_q2: '十位三十二刚好除尽，落下来的三比十六小，不够商一，商的个位别忘了写零占位哦。',
   pr2_err_r: '商二十已经对了，再看一看最后剩下多少没有分完？',
   pr2_ok: '太棒了！三十二除以十六在十位商二，正好除尽；个位的三不够除以十六，在个位写零占位，余数是三。所以三百二十三除以十六等于二十余三。',
-  pr3_err_28: '九百四十除以三十四，商是二十七，余数是二十二。剩下的二十二千克不到三十四千克，装不满一袋。题目问的是最多可以装满多少袋，所以不能再加一袋哦。',
-  pr3_err: '列竖式算一算九百四十除以三十四。注意题目问的是最多可以装满多少袋，装不满一袋的余数要舍去哦。',
-  pr3_ok: '完全正确！九百四十除以三十四，商是二十七，余数是二十二。二十七袋一共装了九百一十八千克，剩下的二十二千克，装不满一袋，所以最多可以装满二十七袋。',
-  pr4_err: '被除数没有看错。可以先根据错误的算式，用八十三乘九，算出原来的被除数，再用它除以正确的除数三十八。',
-  pr4_ok: '太厉害了！先用八十三乘九，算出原来的被除数是七百四十七；再用七百四十七除以正确的除数三十八，得到正确的商是十九，余数是二十五。',
+  pr3_brief: '九百四十除以三十四，商二十七，余二十二。剩下二十二千克，不够装满一袋，所以最多可以装满二十七袋。',
+  pr4_anim: '依依把三十八错看成了八十三，算出来的商是九。原来的被除数是多少呢？因为没有余数，所以用八十三乘九，得到原来的被除数七百四十七。被除数没有变，现在把错误的八十三换回正确的三十八，重新计算。所以正确的商是十九，余数是二十五。',
   outro_full: '今天，我们学会了商是两位数的除法竖式。先看被除数前两位，确定商从十位写起；再一位一位试商和调整商；个位不够商一时，别忘写零占位。解决实际问题时，还要读懂余数的含义。下一课找规律，我们将探索商不变的奇妙规律。'
 };
 
@@ -147,12 +144,13 @@ const SHORT_CAP = {
   pr2_err_q2: '个位 3 ＜ 16 不够商 1，写 0 占位。',
   pr2_err_r: '最后还剩 3，余数是 3。',
   pr2_ok: '32 ÷ 16 商 2 除尽，个位写 0 占位，余 3。',
-  pr3_err_28: '940 ÷ 34 ＝ 27……22，剩 22 千克装不满 1 袋。',
-  pr3_err: '算 940 ÷ 34，装不满 1 袋的余数要舍去。',
-  pr3_ok: '940 ÷ 34 ＝ 27（袋）……22（千克）。',
-  pr4_err: '先用 83 × 9 还原被除数，再除以 38。',
-  pr4_ok: '先还原被除数：83 × 9 ＝ 747。'
+  pr3_brief: '940 ÷ 34 ＝ 27（袋）…… 22（千克）。',
+  pr4_anim: '依依把 38 错看成了 83，算出来的商是 9。原来的被除数是多少呢？'
 };
+
+// PR4 (错中求解: 19 余 25): 4 single-digit boxes for zero-friction auto-advance (NO 「下一空」 button!)
+const PR4_KEYS = ['pr4Q1', 'pr4Q2', 'pr4R1', 'pr4R2'];
+const PR4_EXP = { pr4Q1: '1', pr4Q2: '9', pr4R1: '2', pr4R2: '5' };
 
 function digitsToCells(num, cols = 3, opts = {}) {
   const str = String(Math.max(0, Math.round(num)));
@@ -249,13 +247,12 @@ function makeInitialLocal() {
     // Step 7: PR3 (940 ÷ 34 小麦装袋 去尾法)
     pr3Bags: '',
     pr3Checked: false,
-    pr3ErrCue: '',
 
     // Step 8: PR4 (★★★ 错中求解 83×9=747 -> 747÷38=19……25)
-    pr4Quot: '',
-    pr4Rem: '',
+    pr4Q1: '', pr4Q2: '', pr4R1: '', pr4R2: '',
     pr4Checked: false,
-    pr4OkStage: 0
+    pr4AnimActive: false,
+    pr4AnimStage: 0 // 0=inputs, 1=?÷83=9, 2=747÷83=9 & 83×9=747, 3=747÷38 vdiv, 4=747÷38=19 rem25
   };
 }
 
@@ -582,41 +579,82 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     });
   }
 
-  function playPr3Ok() {
+  function playPr3Brief(isOk) {
     render();
     playStepVoice([
-      cueObj('pr3_ok', {
-        onEnter: () => setStepSub('940 ÷ 34 ＝ 27（袋）……22（千克）。'),
+      cueObj('pr3_brief', {
+        onEnter: () => { setStepSub('940 ÷ 34 ＝ 27（袋）…… 22（千克）。'); flashIds(['pr3-eq']); },
         subCues: [
-          { atSec: 6.50, fn: () => { setStepSub('27 袋共装 918 千克。'); flashIds(['pr3-bar-full']); } },
-          { atSec: 9.56, fn: () => { setStepSub('剩 22 千克装不满 1 袋，最多装满 27 袋。'); flashIds(['pr3-bar-rem']); } }
+          { atSec: 2.06, fn: () => { setStepSub('商 27，装满 27 袋。'); flashIds(['pr3-bar-full', 'pr3-cap-full']); } },
+          { atSec: 3.15, fn: () => { setStepSub('余 22 千克，不够装满一袋。'); flashIds(['pr3-bar-rem', 'pr3-cap-rem']); } },
+          { atSec: 7.70, fn: () => { setStepSub('所以最多可以装满 27 袋。'); flashIds(['pr3-ans-box']); } }
         ]
       })
     ], {
       onDone: () => {
-        local.explained[7] = true;
-        session.persist();
+        if (isOk) {
+          local.explained[7] = true;
+          session.persist();
+        }
         render();
       }
     });
   }
 
-  function playPr4Ok() {
-    local.pr4OkStage = 1;
+  function playPr4Anim(isOk) {
+    local.pr4AnimActive = true;
+    local.pr4AnimStage = 1;
     render();
     playStepVoice([
-      cueObj('pr4_ok', {
-        onEnter: () => setStepSub('① 先还原被除数：83 × 9 ＝ 747。'),
+      cueObj('pr4_anim', {
+        onEnter: () => {
+          local.pr4AnimStage = 1;
+          setStepSub('依依把 38 错看成了 83，算出来的商是 9。原来的被除数是多少呢？');
+          render();
+          flashIds(['pr4-pill-q', 'pr4-pill-83']);
+        },
         subCues: [
-          { atSec: 1.47, fn: () => flashIds(['pr4-s1']) },
-          { atSec: 6.25, fn: () => { local.pr4OkStage = 2; setStepSub('② 再算 747 ÷ 38 ＝ 19……25。'); render(); flashIds(['pr4-s2']); } }
+          {
+            atSec: 7.10,
+            fn: () => {
+              local.pr4AnimStage = 2;
+              setStepSub('因为没有余数，用 83 × 9 得到原来的被除数 747。');
+              render();
+              flashIds(['pr4-pill-747', 'pr4-mul-747']);
+            }
+          },
+          {
+            atSec: 13.26,
+            fn: () => {
+              local.pr4AnimStage = 3;
+              setStepSub('被除数没有变，把错误的 83 换回正确的 38，重新计算。');
+              render();
+              flashIds(['pr4-pill-747', 'pr4-pill-38']);
+            }
+          },
+          {
+            atSec: 19.39,
+            fn: () => {
+              local.pr4AnimStage = 4;
+              setStepSub('所以正确的商是 19，余数是 25。');
+              render();
+              flashIds(['pr4-res-19', 'pr4-res-25']);
+            }
+          }
         ]
       })
     ], {
       onDone: () => {
-        local.pr4OkStage = 2;
-        local.explained[8] = true;
-        session.persist();
+        if (isOk) {
+          local.pr4AnimActive = true;
+          local.pr4AnimStage = 4;
+          local.explained[8] = true;
+          session.persist();
+        } else {
+          // After wrong-check full animation, restore the two answer boxes cleanly to guide retry!
+          local.pr4AnimActive = false;
+          local.pr4AnimStage = 0;
+        }
         render();
       }
     });
@@ -646,8 +684,15 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
       local.explained[6] = true;
     } else if (s === 7 && local.feedback?.ok) {
       local.explained[7] = true;
-    } else if (s === 8 && local.feedback?.ok) {
-      local.pr4OkStage = 2; local.explained[8] = true;
+    } else if (s === 8) {
+      if (local.feedback?.ok) {
+        local.pr4AnimActive = true;
+        local.pr4AnimStage = 4;
+        local.explained[8] = true;
+      } else {
+        local.pr4AnimActive = false;
+        local.pr4AnimStage = 0;
+      }
     }
     session.persist();
     render();
@@ -679,11 +724,9 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
       if (local.feedback?.ok) playPr2Ok();
       else if (local.pr2ErrCue) playStepVoice([cueObj(local.pr2ErrCue)]);
     } else if (s === 7) {
-      if (local.feedback?.ok) playPr3Ok();
-      else if (local.pr3ErrCue) playStepVoice([cueObj(local.pr3ErrCue)]);
+      if (local.feedback?.ok || local.pr3Checked) playPr3Brief(Boolean(local.feedback?.ok));
     } else if (s === 8) {
-      if (local.feedback?.ok) playPr4Ok();
-      else if (local.pr4Checked) playStepVoice([cueObj('pr4_err')]);
+      if (local.feedback?.ok || local.pr4Checked) playPr4Anim(Boolean(local.feedback?.ok));
     }
   }
 
@@ -695,7 +738,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     if (stepIdx === 4) return Boolean(local.knErrCue);
     if (stepIdx === 5) return Boolean(local.pr1Checked);
     if (stepIdx === 6) return Boolean(local.pr2ErrCue);
-    if (stepIdx === 7) return Boolean(local.pr3ErrCue);
+    if (stepIdx === 7) return Boolean(local.pr3Checked);
     if (stepIdx === 8) return Boolean(local.pr4Checked);
     return false;
   }
@@ -934,7 +977,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
           if (owner.id < tutorStep) cls = 'is-correct';
           else if (owner.id === tutorStep) {
             if (local.activeBlankKey === k) cls = 'is-active';
-            else if (local[k] !== EX3_EXP[k]) cls = 'is-wrong is-frac-pulse';
+            else if (local[k] !== EX3_EXP[k]) cls = (!local.activeBlankKey && firstEmpty === k) ? 'is-wrong is-frac-pulse' : 'is-wrong';
             else cls = 'is-correct';
           } else if (local.activeBlankKey === k) {
             cls = 'is-active';
@@ -1130,7 +1173,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
               const showDetail = locked && (local.pr1ActiveRow < 0 || isFocusExplain);
               return `
                 <div id="pr1-row-${item.id}" class="u1v-tok u1l4-cmp-row ${rowCls}" style="${dimOther ? 'opacity:0.55;' : ''}flex-direction:column;align-items:stretch;gap:6px;">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                  <div class="u1l4-cmp-top">
                     <span class="u1l4-cmp-expr num-font">${item.left}</span>
                     <div class="u1l4-cmp-btns">
                       ${['<', '=', '>'].map((sym) => {
@@ -1144,8 +1187,8 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
                     <span class="u1l4-cmp-right num-font">${item.right}</span>
                   </div>
                   ${showDetail ? `
-                    <div id="pr1-mul-${item.id}" class="u1v-tok" style="display:block;width:100%;padding-top:5px;border-top:1px dashed rgba(39,150,109,0.28);text-align:center;">
-                      <div class="num-font" style="font-size:13px;font-weight:900;color:#1B6D4E;">${item.mul}</div>
+                    <div id="pr1-mul-${item.id}" class="u1l4-cmp-mul-row">
+                      <div class="u1l4-cmp-mul-val u1v-tok num-font">${item.mul}</div>
                     </div>
                   ` : ''}
                 </div>
@@ -1180,7 +1223,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
           if (owner.id < tutorStep) cls = 'is-correct';
           else if (owner.id === tutorStep) {
             if (local.activeBlankKey === k) cls = 'is-active';
-            else if (local[k] !== PR2_EXP[k]) cls = 'is-wrong is-frac-pulse';
+            else if (local[k] !== PR2_EXP[k]) cls = (!local.activeBlankKey && firstEmpty === k) ? 'is-wrong is-frac-pulse' : 'is-wrong';
             else cls = 'is-correct';
           } else if (local.activeBlankKey === k) {
             cls = 'is-active';
@@ -1237,77 +1280,157 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
       `;
     }
 
-    // STEP 7 — ③ 做练习 3/4：940 千克小麦装袋（去尾法）
+    // STEP 7 — ③ 做练习 3/4：940 千克小麦装袋（去尾法 · 真实比例色条 + 先算式后填答）
     if (s === 7) {
       const val = local.pr3Bags;
       const checked = local.pr3Checked;
       let bCls = '';
       if (locked) bCls = 'is-correct';
-      else if (checked) bCls = 'is-wrong is-frac-pulse';
+      else if (checked) bCls = local.activeBlankKey === 'pr3Bags' ? 'is-active' : 'is-wrong is-frac-pulse';
       else if (local.activeBlankKey === 'pr3Bags') bCls = 'is-active';
       else if (val === '') bCls = 'is-frac-pulse';
 
-      const showBar = locked || checked;
+      const showVisual = locked || checked;
       return `
         <h2 class="duo-prompt-stem">收获了 940 千克小麦，每袋装 34 千克，最多可以装满多少袋？</h2>
-        <section class="u1v-card is-white" style="padding:14px 12px;">
+        <section class="u1v-card is-white" style="padding:16px 14px;">
           ${renderVoicePillHtml(7)}
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;background:#FAF6EE;border:1.5px solid #E5DAC5;">
-            <span style="font-size:15px;font-weight:800;color:#26374E;">最多可以装满</span>
-            <div class="num-font" style="display:flex;align-items:center;gap:6px;font-size:16px;font-weight:900;color:#26374E;">
-              <button type="button" class="f2-int-box ${bCls}" data-blank="pr3Bags" data-step-order="1" style="min-width:68px;height:40px;font-size:20px;" ${locked ? 'disabled' : ''}>${val !== '' ? val : '?'}</button>
-              <span>袋</span>
-            </div>
-          </div>
 
-          ${showBar ? `
-            <div class="u1l4-wheat-bar num-font">
-              <div id="pr3-bar-full" class="u1l4-wheat-full u1v-tok">装满 27 袋（918 千克）<br>34 × 27 ＝ 918</div>
-              <div id="pr3-bar-rem" class="u1l4-wheat-rem u1v-tok">剩 22 千克<br>装不满 1 袋</div>
-            </div>
-            <div class="num-font" style="margin-top:8px;text-align:center;font-size:13px;font-weight:800;color:#26374E;">
+          ${showVisual ? `
+            <div id="pr3-eq" class="u1v-tok num-font" style="display:block;text-align:center;font-size:15.5px;font-weight:900;color:#26374E;margin-top:2px;">
               940 ÷ 34 ＝ 27（袋）…… 22（千克）
             </div>
+            <div class="u1l4-wheat-track num-font">
+              <div id="pr3-bar-full" class="u1l4-wheat-full u1v-tok">27袋</div>
+              <div id="pr3-bar-rem" class="u1l4-wheat-rem u1v-tok" aria-label="剩22千克"></div>
+            </div>
+            <div class="u1l4-wheat-caps">
+              <span id="pr3-cap-full" class="u1v-tok" style="color:#6C5D49;">装满的27袋</span>
+              <span id="pr3-cap-rem" class="u1v-tok" style="color:#91613F;">剩22千克</span>
+            </div>
           ` : ''}
+
+          <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:${showVisual ? '18px' : '12px'};padding:${showVisual ? '2px 0 4px' : '10px 0'};">
+            <span style="font-size:15.5px;font-weight:900;color:#26374E;">最多可以装满</span>
+            <button type="button" id="pr3-ans-box" class="f2-int-box num-font ${bCls}" data-blank="pr3Bags" data-step-order="1" style="width:54px;min-width:54px;height:44px;font-size:20px;" ${locked ? 'disabled' : ''}>${val !== '' ? val : '?'}</button>
+            <span style="font-size:15.5px;font-weight:900;color:#26374E;">袋</span>
+          </div>
         </section>
       `;
     }
 
-    // STEP 8 — ③ 做练习 4/4：★★★ 错中求解（除数 38 错看 83，商 9 无余）
+    // STEP 8 — ③ 做练习 4/4：★★★ 错中求解（4 阶段错误算式→正确算式演变动画 + 4 单字自动跳空框）
     const checked8 = local.pr4Checked;
-    const firstEmpty8 = !locked ? (local.pr4Quot === '' ? 'pr4Quot' : (local.pr4Rem === '' ? 'pr4Rem' : null)) : null;
-    const cls8 = (k, exp) => {
+    const animOn = Boolean(local.pr4AnimActive && local.pr4AnimStage > 0);
+    const st8 = local.pr4AnimStage || 0;
+    const firstEmpty8 = !locked
+      ? PR4_KEYS.find((k) => (checked8 ? local[k] !== PR4_EXP[k] : local[k] === ''))
+      : null;
+
+    const cls8 = (k) => {
       if (locked) return 'is-correct';
-      if (checked8) return local[k] === exp ? 'is-correct' : 'is-wrong is-frac-pulse';
       if (local.activeBlankKey === k) return 'is-active';
+      if (checked8) {
+        if (local[k] === PR4_EXP[k]) return 'is-correct';
+        return (!local.activeBlankKey && firstEmpty8 === k) ? 'is-wrong is-frac-pulse' : 'is-wrong';
+      }
       if (!local.activeBlankKey && firstEmpty8 === k) return 'is-frac-pulse';
       return '';
     };
 
+    const renderAnimCard = () => {
+      if (st8 === 1) {
+        return `
+          <div class="u1l4-pr4-stage num-font">
+            <div class="u1l4-pr4-eq">
+              <span id="pr4-pill-q" class="u1l4-pr4-pill is-blue u1v-tok">?</span>
+              <span>÷</span>
+              <span id="pr4-pill-83" class="u1l4-pr4-pill is-red u1v-tok">83</span>
+              <span>＝</span>
+              <span>9</span>
+            </div>
+          </div>
+        `;
+      }
+      if (st8 === 2) {
+        return `
+          <div class="u1l4-pr4-stage num-font">
+            <div class="u1l4-pr4-eq">
+              <span id="pr4-pill-747" class="u1l4-pr4-pill is-green u1v-tok">747</span>
+              <span>÷</span>
+              <span class="u1l4-pr4-pill is-red">83</span>
+              <span>＝</span>
+              <span>9</span>
+            </div>
+            <div style="font-size:16px;font-weight:900;color:#5996C9;line-height:1;">↓</div>
+            <div id="pr4-mul-747" class="u1v-tok" style="font-size:18px;font-weight:900;color:#1B6D4E;">83 × 9 ＝ 747</div>
+          </div>
+        `;
+      }
+      if (st8 === 3) {
+        return `
+          <div class="u1l4-pr4-stage num-font" style="padding:10px 10px 12px;">
+            <div class="u1l4-pr4-eq" style="margin-bottom:2px;">
+              <span id="pr4-pill-747" class="u1l4-pr4-pill is-green u1v-tok">747</span>
+              <span>÷</span>
+              <span id="pr4-pill-38" class="u1l4-pr4-pill is-green u1v-tok">38</span>
+              <span>＝</span>
+              <span style="color:#1B6D4E;">?</span>
+            </div>
+            ${renderLongDivision({
+              divisor: '38',
+              compact: true,
+              dividend: [{ ch: '7' }, { ch: '4' }, { ch: '7' }],
+              quotient: [null, { ch: '1' }, { ch: '9' }],
+              rows: [
+                { type: 'digits', cells: [{ ch: '3' }, { ch: '8' }, null] },
+                { type: 'line' },
+                { type: 'digits', cells: [{ ch: '3' }, { ch: '6' }, { ch: '7' }] },
+                { type: 'digits', cells: [{ ch: '3' }, { ch: '4' }, { ch: '2' }] },
+                { type: 'line' },
+                { type: 'digits', cells: [null, { ch: '2' }, { ch: '5' }] }
+              ]
+            })}
+          </div>
+        `;
+      }
+      return `
+        <div class="u1l4-pr4-stage num-font">
+          <div class="u1l4-pr4-eq">
+            <span class="u1l4-pr4-pill is-green">747</span>
+            <span>÷</span>
+            <span class="u1l4-pr4-pill is-green">38</span>
+            <span>＝</span>
+            <span id="pr4-res-19" class="u1v-tok" style="color:#1B6D4E;">19</span>
+          </div>
+          <div id="pr4-res-25" class="u1v-tok" style="font-size:15px;font-weight:900;color:#1B6D4E;">余数是 25</div>
+        </div>
+      `;
+    };
+
+    const showInputs = !animOn || locked;
     return `
       <h2 class="duo-prompt-stem">依依在计算一道除法算式时，把除数 38 错看成了 83，得到的商是 9，没有余数。这道题正确的商和余数各是多少？</h2>
       <section class="u1v-card is-white" style="padding:14px 12px;">
         ${renderVoicePillHtml(8)}
-        <div style="display:flex;flex-direction:column;gap:9px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:13px;background:#FAF6EE;border:1.5px solid #E5DAC5;">
-            <span style="font-size:15px;font-weight:800;color:#26374E;">正确的商是</span>
-            <button type="button" class="f2-int-box num-font ${cls8('pr4Quot', '19')}" data-blank="pr4Quot" data-step-order="1" style="min-width:68px;height:38px;font-size:19px;" ${locked ? 'disabled' : ''}>${local.pr4Quot !== '' ? local.pr4Quot : '?'}</button>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:13px;background:#FAF6EE;border:1.5px solid #E5DAC5;">
-            <span style="font-size:15px;font-weight:800;color:#26374E;">正确的余数是</span>
-            <button type="button" class="f2-int-box num-font ${cls8('pr4Rem', '25')}" data-blank="pr4Rem" data-step-order="2" style="min-width:68px;height:38px;font-size:19px;" ${locked ? 'disabled' : ''}>${local.pr4Rem !== '' ? local.pr4Rem : '?'}</button>
-          </div>
-        </div>
 
-        ${locked || checked8 ? `
-          <div class="u1l4-pr4-steps num-font">
-            <div id="pr4-s1" class="u1l4-pr4-step u1v-tok ${locked ? 'is-hl' : ''}">
-              <span>① 还原被除数</span>
-              <span>${locked ? '83 × 9 ＝ 747' : '83 × 9 ＝ ?'}</span>
+        ${animOn ? renderAnimCard() : ''}
+
+        ${showInputs ? `
+          <div style="display:flex;flex-direction:column;gap:9px;margin-top:${animOn ? '10px' : '0'};">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:13px;background:#FAF6EE;border:1.5px solid #E5DAC5;">
+              <span style="font-size:15px;font-weight:800;color:#26374E;">正确的商是</span>
+              <div class="u1l4-pr4-digit-pair num-font">
+                <button type="button" class="f2-int-box ${cls8('pr4Q1')}" data-blank="pr4Q1" data-step-order="1" ${locked ? 'disabled' : ''}>${local.pr4Q1 !== '' ? local.pr4Q1 : '?'}</button>
+                <button type="button" class="f2-int-box ${cls8('pr4Q2')}" data-blank="pr4Q2" data-step-order="2" ${locked ? 'disabled' : ''}>${local.pr4Q2 !== '' ? local.pr4Q2 : '?'}</button>
+              </div>
             </div>
-            <div id="pr4-s2" class="u1l4-pr4-step u1v-tok ${locked && local.pr4OkStage >= 2 ? 'is-hl' : ''}">
-              <span>② 用正确除数计算</span>
-              <span>${locked ? '747 ÷ 38 ＝ 19 …… 25' : '被除数 ÷ 38'}</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:13px;background:#FAF6EE;border:1.5px solid #E5DAC5;">
+              <span style="font-size:15px;font-weight:800;color:#26374E;">正确的余数是</span>
+              <div class="u1l4-pr4-digit-pair num-font">
+                <button type="button" class="f2-int-box ${cls8('pr4R1')}" data-blank="pr4R1" data-step-order="3" ${locked ? 'disabled' : ''}>${local.pr4R1 !== '' ? local.pr4R1 : '?'}</button>
+                <button type="button" class="f2-int-box ${cls8('pr4R2')}" data-blank="pr4R2" data-step-order="4" ${locked ? 'disabled' : ''}>${local.pr4R2 !== '' ? local.pr4R2 : '?'}</button>
+              </div>
             </div>
           </div>
         ` : ''}
@@ -1328,7 +1451,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     if (s === 5) return CMP_ITEMS.every((it) => Boolean(local.pr1Picks[it.id]));
     if (s === 6) return PR2_KEYS.every((k) => local[k] !== '');
     if (s === 7) return local.pr3Bags !== '';
-    if (s === 8) return local.pr4Quot !== '' && local.pr4Rem !== '';
+    if (s === 8) return !local.pr4AnimActive && PR4_KEYS.every((k) => local[k] !== '');
     return false;
   }
 
@@ -1482,33 +1605,29 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
       recordStep(7, ok);
       if (ok) {
         audio.correct();
-        local.pr3ErrCue = '';
         local.feedback = { ok: true };
-        playPr3Ok();
+        playPr3Brief(true);
       } else {
         audio.gentleWrong();
-        local.pr3ErrCue = local.pr3Bags === '28' ? 'pr3_err_28' : 'pr3_err';
         local.feedback = { ok: false };
-        render();
-        playStepVoice([cueObj(local.pr3ErrCue)]);
+        playPr3Brief(false);
       }
       return;
     }
 
     if (s === 8) {
       local.pr4Checked = true;
-      const ok = local.pr4Quot === '19' && local.pr4Rem === '25';
+      const ok = PR4_KEYS.every((k) => local[k] === PR4_EXP[k]);
       recordStep(8, ok);
       local.challengeSolved = ok;
       if (ok) {
         audio.correct();
         local.feedback = { ok: true };
-        playPr4Ok();
+        playPr4Anim(true);
       } else {
         audio.gentleWrong();
         local.feedback = { ok: false };
-        render();
-        playStepVoice([cueObj('pr4_err')]);
+        playPr4Anim(false);
       }
     }
   }
@@ -1581,9 +1700,9 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
         audio.tap();
         local.activeBlankKey = key;
 
-        // Multi-digit ordinary number inputs vs single-digit vertical-division boxes
-        const isWholeNum = key === 'pr3Bags' || key === 'pr4Quot' || key === 'pr4Rem';
-        const maxLen = isWholeNum ? 3 : 1;
+        // Single-box whole-number input (pr3Bags only) vs single-digit auto-advance boxes (vertical division & PR4!)
+        const isSingleWhole = key === 'pr3Bags';
+        const maxLen = isSingleWhole ? 3 : 1;
 
         // Highlight active box immediately without tearing down DOM before keypad opens
         mainEl.querySelectorAll('[data-blank]').forEach((b) => {
@@ -1594,7 +1713,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
         keypad.open({
           value: local[key] || '',
           maxLen,
-          autoAdvance: !isWholeNum,
+          autoAdvance: !isSingleWhole,
           anchorEl: btn,
           onChange: (val) => {
             local[key] = val;
@@ -1606,11 +1725,9 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
               return;
             }
             if (key === 'pr3Bags') {
-              local.pr3Checked = false;
               local.feedback = null;
             }
-            if (key === 'pr4Quot' || key === 'pr4Rem') {
-              local.pr4Checked = false;
+            if (PR4_KEYS.includes(key)) {
               local.feedback = null;
             }
             btn.textContent = val !== '' ? val : '?';
