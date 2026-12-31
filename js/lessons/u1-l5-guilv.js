@@ -25,7 +25,7 @@ import {
 } from '../lesson-kit.js?v=265';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision5Outro } from '../lesson-outro.js?v=282';
-import { T01_L5_AUDIO } from '../t01-l5-audio-manifest.js?v=285';
+import { T01_L5_AUDIO } from '../t01-l5-audio-manifest.js?v=287';
 
 const TOTAL_STEPS = 9;
 const SCHEMA_VER = 3;
@@ -432,21 +432,21 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
       cueObj('ex1_ok', {
         onEnter: () => setStepSub('12 × 10 ＝ 120，3 × 10 ＝ 30，商依然是 4。'),
         subCues: [
-          { atSec: 2.15, fn: () => flashIds(['s0-n1']) },
-          { atSec: 2.65, fn: () => flashIds(['s0-a1']) },
+          { atSec: 2.10, fn: () => flashIds(['s0-n1']) },
+          { atSec: 2.50, fn: () => flashIds(['s0-a1']) },
           { atSec: 3.40, fn: () => flashIds(['s0-n2']) },
-          { atSec: 4.55, fn: () => flashIds(['s0-d1']) },
-          { atSec: 5.05, fn: () => flashIds(['s0-a2']) },
-          { atSec: 5.90, fn: () => flashIds(['s0-d2']) },
-          { atSec: 7.70, fn: () => flashIds(['s0-q2']) },
-          { atSec: 9.65, fn: () => { setStepSub('120 × 20 ＝ 2400，30 × 20 ＝ 600，商还是 4。'); flashIds(['s0-n2']); } },
-          { atSec: 10.50, fn: () => flashIds(['s0-b-m1']) },
-          { atSec: 11.65, fn: () => flashIds(['s0-n3']) },
-          { atSec: 12.78, fn: () => flashIds(['s0-d2']) },
-          { atSec: 13.45, fn: () => flashIds(['s0-b-m2']) },
-          { atSec: 14.50, fn: () => flashIds(['s0-d3']) },
-          { atSec: 15.88, fn: () => flashIds(['s0-q3']) },
-          { atSec: 21.05, fn: () => { setStepSub('被除数和除数同时乘相同的数，商不变。'); flashIds(['s0-q1', 's0-q2', 's0-q3', 's0-opt-same']); } }
+          { atSec: 4.80, fn: () => flashIds(['s0-d1']) },
+          { atSec: 5.18, fn: () => flashIds(['s0-a2']) },
+          { atSec: 6.15, fn: () => flashIds(['s0-d2']) },
+          { atSec: 8.00, fn: () => flashIds(['s0-q2']) },
+          { atSec: 9.90, fn: () => { setStepSub('120 × 20 ＝ 2400，30 × 20 ＝ 600，商还是 4。'); flashIds(['s0-n2']); } },
+          { atSec: 10.85, fn: () => flashIds(['s0-b-m1']) },
+          { atSec: 11.90, fn: () => flashIds(['s0-n3']) },
+          { atSec: 13.05, fn: () => flashIds(['s0-d2']) },
+          { atSec: 13.65, fn: () => flashIds(['s0-b-m2']) },
+          { atSec: 14.75, fn: () => flashIds(['s0-d3']) },
+          { atSec: 16.15, fn: () => flashIds(['s0-q3']) },
+          { atSec: 21.30, fn: () => { setStepSub('被除数和除数同时乘相同的数，商不变。'); flashIds(['s0-q1', 's0-q2', 's0-q3', 's0-opt-same']); } }
         ]
       })
     ], {

@@ -5,8 +5,8 @@ export const T01_L5_AUDIO = {
     "dur": 6.41
   },
   "ex1_ok": {
-    "url": "./assets/audio/t01-l5/ex1_ok.mp3?v=282",
-    "dur": 22.42
+    "url": "./assets/audio/t01-l5/ex1_ok.mp3?v=287",
+    "dur": 22.66
   },
   "ex2_err": {
     "url": "./assets/audio/t01-l5/ex2_err.mp3?v=282",
