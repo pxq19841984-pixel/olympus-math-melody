@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>奥林匹斯数学冒险 · 样式规范（V1.5）</title>
   <!-- Direct single-source production stylesheet: ZERO duplicated component CSS! -->
-  <link rel="stylesheet" href="./css/theme.css?v=286"/>
+  <link rel="stylesheet" href="./css/theme.css?v=288"/>
   <style>
     :root {
       --ds-bg: #FAF6EE;
@@ -485,7 +485,7 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v286）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code>、<code>js/lesson-kit.js</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v289）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code>、<code>js/lesson-kit.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
@@ -925,13 +925,21 @@
             <p class="art-note">脱实物进入简洁数学树图，按「换单位 → 拆分法 → 想乘法」顺序自动切换 3 个 Tab，拆分法箭头直标「÷60元」，讲到哪步亮哪步。</p>
           </article>
 
-          <!-- Voice-Visual Word-Level Sync Flash Demo (PR1 V1.2) -->
+          <!-- Voice-Visual Word-Level Sync Flash Demo (DS-10 Mandatory Master: U1L1 Step 1) -->
           <article class="art-card">
             <div class="art-meta">
-              <span class="art-title">语音逐词同步闪烁组件（说到哪，亮到哪）</span>
+              <span class="art-title">语音解说高亮规范（全站强制执行 · 母版：U1L1 例1）</span>
               <button type="button" class="ds-pill is-on" id="demo-sync-play">▶ 试播逐词闪烁</button>
             </div>
             <section class="u1v-card is-white" style="margin:0;display:flex;flex-direction:column;gap:8px;">
+              <div style="padding:8px 10px;border-radius:10px;background:#FAF6EE;border:1.2px solid #E5DAC5;display:flex;align-items:center;justify-content:center;gap:6px;font-size:19px;font-weight:900;color:#26374E;" class="num-font">
+                <span style="font-size:11px;font-weight:800;color:#91613F;margin-right:4px;">母版</span>
+                <span id="ds-sf-80" class="u1v-tok">80</span>
+                <span>÷</span>
+                <span id="ds-sf-20" class="u1v-tok">20</span>
+                <span>＝</span>
+                <span id="ds-sf-4" class="u1v-tok" style="color:#27966D;">4</span>
+              </div>
               <div class="u1v-pr1-cmp-row is-ok num-font">
                 <div>70 × <span id="ds-sf-5" class="u1v-tok" style="color:#27966D;">5</span> = <span id="ds-sf-350" class="u1v-tok">350</span> <span id="ds-sf-lt" class="u1v-tok" style="color:#27966D;">＜ 360</span></div>
                 <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" style="flex-shrink:0;"><path d="M4.5 10.5 L8.3 14.3 L15.8 6.2" fill="none" stroke="#27966D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -943,8 +951,9 @@
               <div class="num-font" style="text-align:center;font-size:14.5px;font-weight:900;color:#27966D;">最大能填 <span id="ds-sf-win" class="u1v-tok">5</span></div>
             </section>
             <div class="ds-rule-list">
-              <div class="ds-rule-ok">✓ 区分两类动效与统一图标：对勾 / 叉号统一使用 <code>stroke-width: 2.6</code> 圆角端点 SVG（禁止混用粗细不一的 Unicode 符号）；色块呼吸引导<strong>操作</strong>，单次柔和高亮引导<strong>听解说看重点</strong>。</div>
-              <div class="ds-rule-no">✕ 禁止事项：禁止整张卡片齐闪、禁止持续闪烁、禁止提前或滞后触发高亮。</div>
+              <div class="ds-rule-ok">✓ <strong>指定母版（第一单元第1课·学例题第1题）</strong>：柔和的淡黄色背景 + 轻微光晕、无明显粗描边；保留数字原来的颜色、字号及位置；语音讲到哪个数字，就同步高亮哪个数字。</div>
+              <div class="ds-rule-ok">✓ <strong>全站与跨年级强制复用</strong>：后续所有章节、五年级及其他年级统一直接调用 <code>.u1v-tok</code> + <code>.u1v-sync-flash</code> / <code>.is-voice-hl</code>，颜色、透明度、圆角、动画节奏直接从原有组件提取，不自行定义。</div>
+              <div class="ds-rule-no">✕ <strong>严禁混用与重设计</strong>：语音高亮、输入框呼吸、答对标绿、答错标红四种状态不得混用；不允许重新设计同类样式，禁止粗黄描边、整卡齐闪或持续闪烁。</div>
             </div>
           </article>
 
@@ -1799,10 +1808,11 @@
               <tr><td><code>DS-07</code></td><td>语音胶囊与智能跳过</td><td><code>css/theme.css</code> + <code>js/narration-sync.js</code></td><td><code>.f1-voice-pill</code> + <code>.u1v-skip-btn</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 / U6L3 / Outro</td></tr>
               <tr><td><code>DS-08</code></td><td>原位红绿反馈与合并图示</td><td><code>css/theme.css</code></td><td><code>.u1v-pr2-col-grid</code> / <code>.f2-int-box.is-correct|.is-wrong</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 练2 中国结</td></tr>
               <tr><td><code>DS-09</code></td><td>多解法自动导览组件</td><td><code>css/theme.css</code> + <code>narrationSync</code></td><td><code>.u1v-ex4-stage</code> / <code>.u1v-method-tabs</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 例4</td></tr>
-              <tr><td><code>DS-10</code></td><td>语音逐词同步单次闪烁</td><td><code>css/theme.css</code></td><td><code>.u1v-tok</code> + <code>.u1v-sync-flash</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站所有解说算式/图形</td></tr>
+              <tr><td><code>DS-10</code></td><td>语音解说柔和单次高亮（全站强制）</td><td><code>css/theme.css</code></td><td><code>.u1v-tok</code> + <code>.u1v-sync-flash</code> / <code>.is-voice-hl</code></td><td><span class="art-tag is-ok">强制母版</span></td><td>U1L1 例1 · 全站与后续年级唯一复用</td></tr>
               <tr><td><code>DS-11</code></td><td>学习进度纯数字题号弹窗</td><td><code>js/lesson-session.js</code></td><td><code>.duo-step-chips</code> / <code>.duo-step-chip</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站 24 课</td></tr>
               <tr><td><code>DS-12</code></td><td>课后深蓝结构化总结</td><td><code>js/lesson-outro.js</code></td><td><code>mountDivision1Outro</code> – <code>mountDivision5Outro</code> / <code>mountFraction3Outro</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1–L5 / U6L1–L3</td></tr>
               <tr><td><code>DS-13</code></td><td>通用竖式除法组件 LongDivision</td><td><code>js/long-division.js</code> + <code>css/theme.css</code></td><td><code>renderLongDivision</code> (<code>.ld-*</code>, <code>divisorEstimateBlanks</code>, <code>pairPill</code>)</td><td><span class="art-tag is-ok">已验收</span></td><td>U1L2–L4 起全站唯一调用</td></tr>
+              <tr><td><code>DS-14</code></td><td>运算气泡对应动画组件</td><td><code>css/theme.css</code></td><td><code>.u1l5-op-anim</code> / <code>.u1l5-op-pill</code> (<code>÷3</code> / <code>×3</code>)</td><td><span class="art-tag is-ok">已验收</span></td><td>U1L5 练2 · 商不变/积规律/运算律</td></tr>
             </tbody>
           </table>
         </div>
@@ -1811,7 +1821,8 @@
           <div class="ds-spec-chip"><strong>竖式自动定位铁律（V1.5 §3.3）</strong>一位数字一格；除法试商<strong>从高位向低位</strong>，乘积与减法<strong>从个位向高位</strong>（如 5×26 依次填 0→3→1），落下数字自动呈现不重复填；输入即按 <code>data-step-order</code> 自动跳空、删除「下一空」按钮，末空填完收起键盘解锁「检查」。</div>
           <div class="ds-spec-chip"><strong>弱网 / 无网降级铁律</strong>有网自动预缓存本课语音；无网且无缓存时，<strong>绝不整段倾倒语音文案</strong>且不反复提示网络异常，动画流程不变，在吸底按钮上方 <code>.u1v-footer-fb</code> 以分步精简字幕同步展示，语音胶囊 <code>DS-07</code> 显示为「重看」。</div>
           <div class="ds-spec-chip"><strong>统一解说触发铁律（全局规范）</strong>记录当前题完整解说是否已播放完毕（<code>fullExplained</code>）：首次答错播放完整纠错解说与动画，播完后保留图示最终状态；孩子修改正确后<strong>绝不重复播放</strong>，仅将答案变绿并直接激活「继续/总结」（若之前跳过仍保留「重听」入口）。</div>
-          <div class="ds-spec-chip"><strong>版本记录</strong>V1.5（v286）：新增通用运算气泡对应动画规范（<code>.u1l5-op-anim</code>，<code>÷3</code> / <code>×3</code> 飞出保留形成对应关系），升级 U1L5 做练习 2 两道小题卡片内同步动画演示。</div>
+          <div class="ds-spec-chip"><strong>语音解说高亮规范（全站强制执行 · 母版 U1L1 例1）</strong>柔和淡黄背景 + 轻微光晕、无明显粗描边；保留数字原有颜色、字号与位置；讲到哪个数字同步高亮哪个数字；<strong>语音高亮 / 输入框呼吸 / 答对标绿 / 答错标红</strong>四态严禁混用；后续所有章节、五年级及其他年级统一直接提取复用 <code>.u1v-sync-flash</code> / <code>.is-voice-hl</code>，禁止重设计同类样式。</div>
+          <div class="ds-spec-chip"><strong>版本记录</strong>V1.5（v289）：正式锁定「语音解说高亮规范（全站强制执行 · 指定母版：第一单元第1课学例题第1题）」并登记 <code>DS-14</code> 运算气泡对应动画组件，基础交互样式全站与跨年级统一锁定复用。</div>
         </div>
       </section>
     `;
@@ -2289,7 +2300,7 @@
     document.getElementById('demo-sync-play')?.addEventListener('click', () => {
       syncTimers.forEach((t) => clearTimeout(t));
       syncTimers.length = 0;
-      const seq = ['ds-sf-5', 'ds-sf-350', 'ds-sf-lt', 'ds-sf-6', 'ds-sf-420', 'ds-sf-gt', 'ds-sf-win'];
+      const seq = ['ds-sf-80', 'ds-sf-20', 'ds-sf-4', 'ds-sf-5', 'ds-sf-350', 'ds-sf-lt', 'ds-sf-6', 'ds-sf-420', 'ds-sf-gt', 'ds-sf-win'];
       seq.forEach((id, idx) => {
         syncTimers.push(setTimeout(() => {
           const el = document.getElementById(id);
