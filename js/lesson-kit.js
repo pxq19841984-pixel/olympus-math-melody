@@ -3,7 +3,7 @@
 // and unflattened 3D victory medal celebration 100% consistent across all lessons.
 
 import { audio } from './audio.js?v=252';
-import { keypad } from './keypad.js?v=279';
+import { keypad } from './keypad.js?v=280';
 import { renderOrnateVictoryMedalSVG } from './olympus-svgs.js?v=230';
 
 const GEOMETRIC_FW_COLORS = ['#3FE87F', '#59C8FF', '#F9CA4B', '#C47AFF', '#FF5AC8', '#FF8566'];

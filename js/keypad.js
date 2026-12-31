@@ -194,13 +194,16 @@ class ClassicalKeypad {
     document.body.classList.add('keypad-is-open');
     this.backdrop?.classList.remove('hidden');
     this.el.classList.remove('hidden');
+    // Force synchronous layout reflow so keypad height & expanded scrollHeight are exact on iOS/WeChat WKWebView
+    void document.body.offsetHeight;
 
     if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
-      requestAnimationFrame(() => {
-        const keypadH = this.el.offsetHeight || 295;
+      const scrollAnchorIntoView = () => {
+        if (!this.isOpen || !anchorEl.isConnected) return;
+        const keypadH = this.el.offsetHeight || 298;
         const topbar = document.querySelector('.duo-topbar');
-        const topSafe = (topbar ? topbar.getBoundingClientRect().bottom : 96) + 10;
-        const visibleBottom = window.innerHeight - keypadH - 14;
+        const topSafe = (topbar ? topbar.getBoundingClientRect().bottom : 96) + 8;
+        const visibleBottom = window.innerHeight - keypadH - 12;
         const availH = Math.max(140, visibleBottom - topSafe);
 
         const ldWrap = anchorEl.closest('.ld-wrap');
@@ -211,33 +214,44 @@ class ClassicalKeypad {
         const btnRect = anchorEl.getBoundingClientRect();
 
         let delta = 0;
-        if (cardRect.height <= availH) {
-          // Whole vertical division / card fits cleanly above keypad — bring ALL of it into view!
+        if (ldWrap) {
+          // Vertical division: ALWAYS lift the division right beneath the sticky topbar so the whole calculation is visible above the keypad!
+          if (cardRect.height <= availH) {
+            if (cardRect.bottom > visibleBottom) {
+              delta = cardRect.bottom - visibleBottom + 8;
+            } else if (cardRect.top < topSafe) {
+              delta = cardRect.top - topSafe;
+            }
+          } else {
+            // Compact mobile viewport (e.g. WeChat 375x640): pin division top cleanly beneath topbar,
+            // and nudge further up whenever the active blank approaches the keypad edge!
+            if (btnRect.bottom > visibleBottom - 20) {
+              delta = btnRect.bottom - (visibleBottom - 20);
+            } else if (cardRect.top > topSafe + 4) {
+              delta = cardRect.top - topSafe;
+            } else if (btnRect.top < topSafe) {
+              delta = btnRect.top - (topSafe + 6);
+            }
+          }
+        } else if (cardRect.height <= availH) {
           if (cardRect.bottom > visibleBottom) {
             delta = cardRect.bottom - visibleBottom + 10;
           } else if (cardRect.top < topSafe) {
             delta = cardRect.top - topSafe;
           }
-        } else if (ldWrap) {
-          // Tall vertical division on compact phone: push top of vertical division up under topbar,
-          // and if active blank is near the bottom rows, push further so active blank + context stay visible!
-          if (btnRect.bottom > visibleBottom - 28) {
-            delta = btnRect.bottom - (visibleBottom - 28);
-          } else if (cardRect.top > topSafe + 8 && cardRect.bottom > visibleBottom) {
-            delta = Math.min(cardRect.top - (topSafe + 4), cardRect.bottom - visibleBottom + 10);
-          } else if (btnRect.top < topSafe + 6) {
-            delta = btnRect.top - (topSafe + 10);
-          }
-        } else if (btnRect.bottom > visibleBottom - 44) {
-          const targetTop = Math.max(topSafe, Math.round((visibleBottom - btnRect.height - 44) * 0.52));
+        } else if (btnRect.bottom > visibleBottom - 40) {
+          const targetTop = Math.max(topSafe, Math.round((visibleBottom - btnRect.height - 40) * 0.52));
           delta = btnRect.top - targetTop;
         }
 
-        if (Math.abs(delta) > 4) {
+        if (Math.abs(delta) > 6) {
           this._didAutoScroll = true;
-          window.scrollBy({ top: delta, behavior: 'smooth' });
+          const targetY = Math.max(0, Math.round(window.scrollY + delta));
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
         }
-      });
+      };
+
+      requestAnimationFrame(scrollAnchorIntoView);
     }
   }
 

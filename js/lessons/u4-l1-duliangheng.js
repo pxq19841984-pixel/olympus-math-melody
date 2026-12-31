@@ -3,7 +3,7 @@
 
 import { audio } from '../audio.js?v=252';
 import { createLessonSession } from '../lesson-session.js?v=265';
-import { keypad } from '../keypad.js?v=279';
+import { keypad } from '../keypad.js?v=280';
 import {
   renderLessonShell,
   renderFooterBar,

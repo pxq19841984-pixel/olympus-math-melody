@@ -15267,7 +15267,7 @@ div.u1v-tok[style*="background: #"].u1v-sync-flash {
    V1.5 LongDivision Extensions & U1L4 《研学旅行》 Clean Official Styling
    ========================================================================== */
 .ld-wrap.has-div-est-blanks {
-  padding-top: 44px;
+  padding-top: 0;
   padding-left: 34px;
 }
 .ld-div-est.is-blanks {
@@ -15528,5 +15528,33 @@ div.u1v-tok[style*="background: #"].u1v-sync-flash {
   min-width: 44px;
   height: 42px;
   font-size: 20px;
+}
+.u1l4-vdiv-tight .u1v-voice-row {
+  margin-bottom: 0;
+  position: relative;
+  z-index: 2;
+}
+.u1l4-vdiv-tight .ld-wrap {
+  gap: 2px;
+}
+.u1l4-vdiv-tight .ld-row {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.u1l4-vdiv-tight .ld-digit {
+  height: 23px;
+}
+.u1l4-vdiv-tight .ld-digit-blank {
+  height: 27px;
+  width: 30px;
+  font-size: 16.5px;
+}
+.u1l4-vdiv-tight .ld-digit-blank.is-est-mini {
+  height: 24px;
+  width: 24px;
+  font-size: 14px;
+}
+.u1l4-vdiv-tight .ld-line-row {
+  margin: 1px 0;
 }
 

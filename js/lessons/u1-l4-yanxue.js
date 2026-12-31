@@ -13,7 +13,7 @@
 import { audio } from '../audio.js?v=252';
 import { createLessonSession } from '../lesson-session.js?v=265';
 import { clearLessonDraft, clearActiveLessonId } from '../storage.js?v=235';
-import { keypad } from '../keypad.js?v=279';
+import { keypad } from '../keypad.js?v=280';
 import {
   renderLessonShell,
   renderVictoryScreen,
@@ -194,6 +194,7 @@ function makeInitialLocal() {
     narrationSubtitle: '',
     lastNarrationOffline: false,
     explained: {},
+    fullExplained: {},
     outroCompletedOnce: false,
 
     // Step 0: EX1 (648 ÷ 24 十位)
@@ -251,8 +252,8 @@ function makeInitialLocal() {
     // Step 8: PR4 (★★★ 错中求解 83×9=747 -> 747÷38=19……25)
     pr4Q1: '', pr4Q2: '', pr4R1: '', pr4R2: '',
     pr4Checked: false,
-    pr4AnimActive: false,
-    pr4AnimStage: 0 // 0=inputs, 1=?÷83=9, 2=747÷83=9 & 83×9=747, 3=747÷38 vdiv, 4=747÷38=19 rem25
+    pr4AnimPlaying: false,
+    pr4AnimStage: 0 // 0=none, 1=?÷83=9, 2=747÷83=9 & 83×9=747, 3=747÷38 vdiv, 4=747÷38=19 rem25 (retained after playback!)
   };
 }
 
@@ -592,17 +593,16 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
       })
     ], {
       onDone: () => {
-        if (isOk) {
-          local.explained[7] = true;
-          session.persist();
-        }
+        local.fullExplained[7] = true;
+        if (isOk) local.explained[7] = true;
+        session.persist();
         render();
       }
     });
   }
 
   function playPr4Anim(isOk) {
-    local.pr4AnimActive = true;
+    local.pr4AnimPlaying = true;
     local.pr4AnimStage = 1;
     render();
     playStepVoice([
@@ -645,16 +645,12 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
       })
     ], {
       onDone: () => {
-        if (isOk) {
-          local.pr4AnimActive = true;
-          local.pr4AnimStage = 4;
-          local.explained[8] = true;
-          session.persist();
-        } else {
-          // After wrong-check full animation, restore the two answer boxes cleanly to guide retry!
-          local.pr4AnimActive = false;
-          local.pr4AnimStage = 0;
-        }
+        // Unified rule: mark full explanation completed, KEEP final Stage 4 visual intact, and restore answer boxes without replaying!
+        local.pr4AnimPlaying = false;
+        local.pr4AnimStage = 4;
+        local.fullExplained[8] = true;
+        if (isOk) local.explained[8] = true;
+        session.persist();
         render();
       }
     });
@@ -682,17 +678,14 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
       local.pr1OkStage = 1; local.pr1ActiveRow = -1; local.explained[5] = true;
     } else if (s === 6 && local.feedback?.ok) {
       local.explained[6] = true;
-    } else if (s === 7 && local.feedback?.ok) {
-      local.explained[7] = true;
+    } else if (s === 7) {
+      local.fullExplained[7] = true;
+      if (local.feedback?.ok) local.explained[7] = true;
     } else if (s === 8) {
-      if (local.feedback?.ok) {
-        local.pr4AnimActive = true;
-        local.pr4AnimStage = 4;
-        local.explained[8] = true;
-      } else {
-        local.pr4AnimActive = false;
-        local.pr4AnimStage = 0;
-      }
+      local.pr4AnimPlaying = false;
+      local.pr4AnimStage = 4;
+      local.fullExplained[8] = true;
+      if (local.feedback?.ok) local.explained[8] = true;
     }
     session.persist();
     render();
@@ -914,9 +907,9 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
 
       return `
         <h2 class="duo-prompt-stem">还有多少人没有安排座位？接着计算 648 ÷ 24，完成竖式。</h2>
-        <section class="u1v-card is-white" style="padding:14px 12px 24px;">
+        <section class="u1v-card is-white u1l4-vdiv-tight" style="padding:10px 12px 16px;">
           ${renderVoicePillHtml(1)}
-          <div style="display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;">
+          <div style="display:flex;flex-direction:column;align-items:center;padding:0 0 2px;">
             ${renderLongDivision({
               divisor: '24',
               divisorId: 'ex2-div24',
@@ -945,8 +938,8 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
           </div>
 
           ${locked ? `
-            <div style="display:flex;justify-content:center;margin:14px 0 2px;">
-              <span id="ex2-res-chip" class="u1v-tok num-font" style="padding:6px 14px;border-radius:10px;background:#E6F5EE;border:1.4px solid #27966D;color:#1B6D4E;font-size:14px;font-weight:900;">648 ÷ 24 ＝ 27（辆客车）</span>
+            <div style="display:flex;justify-content:center;margin:8px 0 0;">
+              <span id="ex2-res-chip" class="u1v-tok num-font" style="padding:5px 14px;border-radius:10px;background:#E6F5EE;border:1.4px solid #27966D;color:#1B6D4E;font-size:14px;font-weight:900;">648 ÷ 24 ＝ 27（辆客车）</span>
             </div>
           ` : ''}
         </section>
@@ -1003,7 +996,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
 
       return `
         <h2 class="duo-prompt-stem">先把 26 看成接近的整十数，再用竖式计算 650 ÷ 26。</h2>
-        <section class="u1v-card is-white" style="padding:12px 10px 14px;">
+        <section class="u1v-card is-white u1l4-vdiv-tight" style="padding:10px 10px 12px;">
           ${renderVoicePillHtml(2)}
 
           ${!locked && curTutorObj ? `
@@ -1036,7 +1029,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
           </div>
 
           ${locked && local.ex3OkStage >= 2 ? `
-            <div id="ex3-trial-card" class="u1v-tok num-font" style="margin-top:10px;padding:8px 11px;border-radius:11px;background:#EBF4FC;border:1.4px solid #5996C9;color:#1F5B8E;font-size:12.5px;font-weight:800;text-align:center;">
+            <div id="ex3-trial-card" class="u1v-tok num-font" style="display:block;width:100%;margin-top:8px;padding:8px 12px;border-radius:11px;background:#EBF4FC;border:1.4px solid #5996C9;color:#1F5B8E;font-size:12.5px;font-weight:800;text-align:left;line-height:1.5;">
               个位 130 ÷ 26：试商 4（4×26＝104，余 26）→ 调大为 5，650 ÷ 26 ＝ 25
             </div>
           ` : ''}
@@ -1322,8 +1315,9 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
 
     // STEP 8 — ③ 做练习 4/4：★★★ 错中求解（4 阶段错误算式→正确算式演变动画 + 4 单字自动跳空框）
     const checked8 = local.pr4Checked;
-    const animOn = Boolean(local.pr4AnimActive && local.pr4AnimStage > 0);
     const st8 = local.pr4AnimStage || 0;
+    const showVisualCard = st8 > 0;
+    const showInputs = !local.pr4AnimPlaying || locked;
     const firstEmpty8 = !locked
       ? PR4_KEYS.find((k) => (checked8 ? local[k] !== PR4_EXP[k] : local[k] === ''))
       : null;
@@ -1409,16 +1403,15 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
       `;
     };
 
-    const showInputs = !animOn || locked;
     return `
       <h2 class="duo-prompt-stem">依依在计算一道除法算式时，把除数 38 错看成了 83，得到的商是 9，没有余数。这道题正确的商和余数各是多少？</h2>
       <section class="u1v-card is-white" style="padding:14px 12px;">
         ${renderVoicePillHtml(8)}
 
-        ${animOn ? renderAnimCard() : ''}
+        ${showVisualCard ? renderAnimCard() : ''}
 
         ${showInputs ? `
-          <div style="display:flex;flex-direction:column;gap:9px;margin-top:${animOn ? '10px' : '0'};">
+          <div style="display:flex;flex-direction:column;gap:9px;margin-top:${showVisualCard ? '10px' : '0'};">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:13px;background:#FAF6EE;border:1.5px solid #E5DAC5;">
               <span style="font-size:15px;font-weight:800;color:#26374E;">正确的商是</span>
               <div class="u1l4-pr4-digit-pair num-font">
@@ -1452,7 +1445,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     if (s === 5) return CMP_ITEMS.every((it) => Boolean(local.pr1Picks[it.id]));
     if (s === 6) return PR2_KEYS.every((k) => local[k] !== '');
     if (s === 7) return local.pr3Bags !== '';
-    if (s === 8) return !local.pr4AnimActive && PR4_KEYS.every((k) => local[k] !== '');
+    if (s === 8) return !local.pr4AnimPlaying && PR4_KEYS.every((k) => local[k] !== '');
     return false;
   }
 
@@ -1607,11 +1600,23 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
       if (ok) {
         audio.correct();
         local.feedback = { ok: true };
-        playPr3Brief(true);
+        // Unified narration rule: if full explanation already played/skipped on wrong attempt, do NOT replay!
+        if (local.fullExplained[7]) {
+          local.explained[7] = true;
+          session.persist();
+          render();
+        } else {
+          playPr3Brief(true);
+        }
       } else {
         audio.gentleWrong();
         local.feedback = { ok: false };
-        playPr3Brief(false);
+        if (local.fullExplained[7]) {
+          // Already explained once — keep final diagram & guide cleanly without replaying full narration
+          render();
+        } else {
+          playPr3Brief(false);
+        }
       }
       return;
     }
@@ -1624,11 +1629,27 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
       if (ok) {
         audio.correct();
         local.feedback = { ok: true };
-        playPr4Anim(true);
+        // Unified narration rule: if full 4-stage animation already played/skipped, just turn boxes green & unlock CTA!
+        if (local.fullExplained[8]) {
+          local.pr4AnimPlaying = false;
+          local.pr4AnimStage = 4;
+          local.explained[8] = true;
+          session.persist();
+          render();
+        } else {
+          playPr4Anim(true);
+        }
       } else {
         audio.gentleWrong();
         local.feedback = { ok: false };
-        playPr4Anim(false);
+        if (local.fullExplained[8]) {
+          // Keep final Stage 4 visual intact & mark only wrong digits red without replaying full 4-stage animation
+          local.pr4AnimPlaying = false;
+          local.pr4AnimStage = 4;
+          render();
+        } else {
+          playPr4Anim(false);
+        }
       }
     }
   }
