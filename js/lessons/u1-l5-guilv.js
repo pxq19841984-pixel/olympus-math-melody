@@ -25,10 +25,10 @@ import {
 } from '../lesson-kit.js?v=265';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision5Outro } from '../lesson-outro.js?v=282';
-import { T01_L5_AUDIO } from '../t01-l5-audio-manifest.js?v=282';
+import { T01_L5_AUDIO } from '../t01-l5-audio-manifest.js?v=285';
 
 const TOTAL_STEPS = 9;
-const SCHEMA_VER = 2;
+const SCHEMA_VER = 3;
 
 const HL_MUL = '<span class="kp-text-gold">同时乘</span>';
 const HL_DIV = '<span class="kp-text-gold">同时除以</span>';
@@ -56,9 +56,9 @@ const SUMMARY_CHIPS = [
 const SUMMARY_ANS = ['sameNum', 'noZero', 'unchanged', 'sameCnt'];
 
 const PV_MODES = [
-  { id: 'ones', expr: '8 ÷ 2', colIdx: 3, cue: 'ex3_pv_ones', desc: '8 个一，每份 2 个一 → 分成 4 份，商是 4' },
-  { id: 'tens', expr: '80 ÷ 20', colIdx: 2, cue: 'ex3_pv_tens', desc: '8 个十，每份 2 个十 → 还是分成 4 份，商是 4' },
-  { id: 'hundreds', expr: '800 ÷ 200', colIdx: 1, cue: 'ex3_pv_hundreds', desc: '8 个百，每份 2 个百 → 依然分成 4 份，商是 4' }
+  { id: 'ones', expr: '8 ÷ 2', colIdx: 2, cue: 'ex3_pv_ones', desc: '8 个一，每份 2 个一 → 分成 4 份，商是 4' },
+  { id: 'tens', expr: '80 ÷ 20', colIdx: 1, cue: 'ex3_pv_tens', desc: '8 个十，每份 2 个十 → 仍然分成 4 份，商是 4' },
+  { id: 'hundreds', expr: '800 ÷ 200', colIdx: 0, cue: 'ex3_pv_hundreds', desc: '8 个百，每份 2 个百 → 还是分成 4 份，商是 4' }
 ];
 
 const QUICK_ITEMS = [
@@ -74,6 +74,7 @@ const SHORT_CAP = {
   ex1_err: '想一想 120 乘几得 2400，30 乘几得 600，再看商变不变。',
   ex2_ok: '64 ÷ 2 ＝ 32，32 ÷ 2 ＝ 16，商依然是 2。',
   ex2_err: '核对红框：32 ÷ 2 ＝ 16，32 ÷ 4 ＝ 8；0 不能作除数。',
+  ex3_abacus_auto: '8 个一，每 2 个一分成一份，可以分成 4 份。',
   ex3_pv_ones: '8 个一，每 2 个一分成一份，可以分成 4 份。',
   ex3_pv_tens: '8 个十，每 2 个十分成一份，还是可以分成 4 份。',
   ex3_pv_hundreds: '8 个百，每 2 个百分成一份，依然可以分成 4 份。',
@@ -146,10 +147,11 @@ function makeInitialLocal() {
     s1Zero: null, // 'zero' | 'slow'
     s1Checked: false,
 
-    // Step 2: 计数器 + 划 0 简算 (4800÷400, 2400÷60)
+    // Step 2: 计数器自动两阶段演示 + 划 0 简算 (4800÷400, 2400÷60)
     s2Mode: 'ones',
-    s2Visited: { ones: false, tens: false, hundreds: false },
-    s2SumPlayed: false,
+    s2AbacusDone: false,
+    s2AbacusExpanded: true,
+    s2Phase2Open: false,
     s2Vals: { a: '', b: '' },
     s2Checked: false,
     s2SlashA: false,
@@ -384,6 +386,10 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     ['s2-cut-b1', 's2-cut-b2'].forEach((id) => {
       container.querySelector(`#${id}`)?.classList.toggle('is-slashed', Boolean(local.s2SlashB));
     });
+    const subA = container.querySelector('#s2-sub-a');
+    if (subA) subA.style.display = (local.feedback?.ok && local.s2SlashA) ? '' : 'none';
+    const subB = container.querySelector('#s2-sub-b');
+    if (subB) subB.style.display = (local.feedback?.ok && local.s2SlashB) ? '' : 'none';
     QUICK_ITEMS.forEach((it) => {
       const on = Boolean(local.s5Slash[it.id]);
       container.querySelector(`#s5-cut-${it.id}-a`)?.classList.toggle('is-slashed', on);
@@ -481,53 +487,132 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     });
   }
 
+  function syncAbacusDom() {
+    const curMode = PV_MODES.find((m) => m.id === local.s2Mode) || PV_MODES[0];
+    const glider = container.querySelector('#s2-pv-glider');
+    if (glider) glider.setAttribute('data-pos', curMode.id);
+    container.querySelectorAll('#s2-pv-tabs [data-pvm]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.pvm === curMode.id);
+    });
+    container.querySelectorAll('.u1l5-pv-col').forEach((col, idx) => {
+      col.classList.toggle('is-lit', idx === curMode.colIdx);
+      if (idx === curMode.colIdx) col.id = 's2-abacus-lit';
+      else if (col.id === 's2-abacus-lit') col.removeAttribute('id');
+    });
+    const descEl = container.querySelector('#s2-pv-desc');
+    if (descEl) descEl.textContent = curMode.desc;
+    container.querySelectorAll('[data-qchip]').forEach((el) => {
+      el.classList.toggle('is-cur', el.dataset.qchip === curMode.id);
+    });
+  }
+
+  function playEx3AutoDemo() {
+    local.s2Mode = 'ones';
+    local.s2AbacusExpanded = true;
+    local.explained[2] = true;
+    render();
+
+    const finishPhase1 = () => {
+      local.s2AbacusExpanded = false;
+      local.s2Phase2Open = true;
+      local.s2AbacusDone = true;
+      clearVoiceHl();
+      session.persist();
+      render();
+    };
+
+    playStepVoice([
+      cueObj('ex3_abacus_auto', {
+        onEnter: () => {
+          local.s2Mode = 'ones';
+          setStepSub('8 个一，每 2 个一分成一份，可以分成 4 份。');
+          syncAbacusDom();
+          flashIds(['s2-tab-ones']);
+        },
+        subCues: [
+          { atSec: 1.10, fn: () => flashIds(['s2-pair-0']) },
+          { atSec: 3.10, fn: () => flashIds(['s2-pair-0', 's2-pair-1', 's2-pair-2', 's2-pair-3']) },
+          {
+            atSec: 4.21,
+            fn: () => {
+              local.s2Mode = 'tens';
+              setStepSub('计数单位变成了十，8 个十，仍然可以分成 4 份。');
+              syncAbacusDom();
+              flashIds(['s2-tab-tens']);
+            }
+          },
+          { atSec: 6.90, fn: () => flashIds(['s2-pair-0', 's2-pair-1', 's2-pair-2', 's2-pair-3']) },
+          {
+            atSec: 7.99,
+            fn: () => {
+              local.s2Mode = 'hundreds';
+              setStepSub('计数单位变成了百，8 个百，还是分成 4 份。');
+              syncAbacusDom();
+              flashIds(['s2-tab-hundreds']);
+            }
+          },
+          { atSec: 10.45, fn: () => flashIds(['s2-pair-0', 's2-pair-1', 's2-pair-2', 's2-pair-3']) },
+          { atSec: 12.90, fn: () => { setStepSub('被除数和除数同时扩大到原来的 10 倍，商没有变化。'); flashIds(['s2-qstrip-4a']); } },
+          { atSec: 14.10, fn: () => flashIds(['s2-qstrip-4b']) },
+          { atSec: 14.95, fn: () => flashIds(['s2-qstrip-4c']) },
+          { atSec: 15.55, fn: () => flashIds(['s2-qstrip-4a', 's2-qstrip-4b', 's2-qstrip-4c']) },
+          {
+            atSec: 16.59,
+            fn: () => {
+              setStepSub('现在，我们利用刚才发现的规律来简便计算。');
+              local.s2AbacusExpanded = false;
+              local.s2Phase2Open = true;
+              local.s2AbacusDone = true;
+              clearVoiceHl();
+              // Smoothly collapse abacus box in place first, then reveal Phase 2 cleanly!
+              const collEl = container.querySelector('#s2-pv-collapsible');
+              if (collEl) collEl.classList.add('is-collapsed');
+              const tid = setTimeout(() => {
+                if (local.step === 2) render();
+              }, 480);
+              animState.timers.push(tid);
+            }
+          }
+        ]
+      })
+    ], {
+      onReplay: playEx3AutoDemo,
+      onSkip: finishPhase1,
+      onDone: finishPhase1
+    });
+  }
+
   function playEx3Abacus(modeId) {
     const mode = PV_MODES.find((m) => m.id === modeId) || PV_MODES[0];
     local.s2Mode = mode.id;
-    local.s2Visited[mode.id] = true;
+    local.s2AbacusExpanded = true;
     local.explained[2] = true;
-    const allVisited = local.s2Visited.ones && local.s2Visited.tens && local.s2Visited.hundreds;
-    const shouldChainSum = allVisited && !local.s2SumPlayed;
-    if (shouldChainSum) local.s2SumPlayed = true;
-    render();
+    syncAbacusDom();
 
     const pvSubs = mode.id === 'ones'
       ? [
-          { atSec: 0.10, fn: () => flashIds(['s2-tab-ones', 's2-abacus-lit']) },
+          { atSec: 0.10, fn: () => flashIds(['s2-tab-ones']) },
           { atSec: 1.07, fn: () => flashIds(['s2-pair-0']) },
           { atSec: 3.01, fn: () => flashIds(['s2-pair-0', 's2-pair-1', 's2-pair-2', 's2-pair-3']) }
         ]
       : mode.id === 'tens'
         ? [
-            { atSec: 0.10, fn: () => flashIds(['s2-tab-tens', 's2-abacus-lit']) },
+            { atSec: 0.10, fn: () => flashIds(['s2-tab-tens']) },
             { atSec: 3.75, fn: () => flashIds(['s2-pair-0']) },
             { atSec: 6.28, fn: () => flashIds(['s2-pair-0', 's2-pair-1', 's2-pair-2', 's2-pair-3']) }
           ]
         : [
-            { atSec: 0.10, fn: () => flashIds(['s2-tab-hundreds', 's2-abacus-lit']) },
+            { atSec: 0.10, fn: () => flashIds(['s2-tab-hundreds']) },
             { atSec: 3.48, fn: () => flashIds(['s2-pair-0']) },
             { atSec: 5.60, fn: () => flashIds(['s2-pair-0', 's2-pair-1', 's2-pair-2', 's2-pair-3']) }
           ];
 
-    const cues = [
+    playStepVoice([
       cueObj(mode.cue, {
-        onEnter: () => flashIds([`s2-tab-${mode.id}`, 's2-abacus-lit']),
+        onEnter: () => flashIds([`s2-tab-${mode.id}`]),
         subCues: pvSubs
       })
-    ];
-    if (shouldChainSum) {
-      cues.push(cueObj('ex3_pv_sum', {
-        onEnter: () => flashIds(['s2-tab-ones']),
-        subCues: [
-          { atSec: 1.39, fn: () => flashIds(['s2-tab-ones']) },
-          { atSec: 1.99, fn: () => flashIds(['s2-tab-tens']) },
-          { atSec: 3.10, fn: () => flashIds(['s2-tab-hundreds']) },
-          { atSec: 5.02, fn: () => flashIds(['s2-abacus-lit']) },
-          { atSec: 8.85, fn: () => flashIds(['s2-pair-0', 's2-pair-1', 's2-pair-2', 's2-pair-3']) }
-        ]
-      }));
-    }
-    playStepVoice(cues, {
+    ], {
       onReplay: () => playEx3Abacus(local.s2Mode),
       onDone: () => {
         session.persist();
@@ -1166,7 +1251,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
       <section class="u1v-card is-white" style="display:flex;flex-direction:column;gap:12px;">
         ${voiceRowHtml(showVoice)}
 
-        <div class="duo-pattern-card" style="margin:0;border:none;padding:4px 8px;background:transparent;">
+        <div class="duo-pattern-card" style="margin:0;border:none;box-shadow:none;padding:4px 8px;background:transparent;">
           <div class="duo-pattern-row">
             <span id="s0-n1" class="u1v-tok" style="min-width:58px;justify-content:center;">12</span>
             <span>÷</span>
@@ -1242,7 +1327,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
       <section class="u1v-card is-white" style="display:flex;flex-direction:column;gap:12px;">
         ${voiceRowHtml(showVoice)}
 
-        <div class="duo-pattern-card" style="margin:0;border:none;padding:4px 8px;background:transparent;">
+        <div class="duo-pattern-card" style="margin:0;border:none;box-shadow:none;padding:4px 8px;background:transparent;">
           <div class="duo-pattern-row">
             <span id="s1-n1" class="u1v-tok" style="min-width:48px;justify-content:center;">64</span>
             <span>÷</span>
@@ -1289,7 +1374,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
           </div>
         </div>
 
-        <div id="s1-zero-row" class="u1l5-card-hl" style="border-top:1px solid #EFE6D4;padding-top:10px;border-radius:10px;display:flex;flex-direction:column;gap:8px;">
+        <div id="s1-zero-row" style="border-top:1px solid #EFE6D4;padding-top:10px;display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:13.5px;font-weight:800;color:#26374E;">为什么规律要强调“零除外”？</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <button id="s1-opt-zero" class="${choiceCls('zero')}" data-s1z="zero" type="button" ${locked ? 'disabled' : ''}>0 不能作除数</button>
@@ -1306,10 +1391,10 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     const checked = Boolean(local.s2Checked);
     const curMode = PV_MODES.find((m) => m.id === local.s2Mode) || PV_MODES[0];
     const exp = { a: '12', b: '40' };
-    const pulseKey = findPulseKey(['a', 'b'], v, exp, checked, locked);
+    const pulseKey = local.s2Phase2Open ? findPulseKey(['a', 'b'], v, exp, checked, locked) : null;
     const showVoice = Boolean(local.narrationActive || local.explained[2]);
 
-    const pvLabels = ['千', '百', '十', '个'];
+    const pvLabels = ['百', '十', '个'];
     const pairsHtml = [0, 1, 2, 3].map((pi) => `
       <div id="s2-pair-${pi}" class="duo-pv-pair">
         <span class="duo-pv-bead"></span>
@@ -1317,42 +1402,80 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
       </div>
     `).join('');
 
+    const abacusOpen = Boolean(local.s2AbacusExpanded);
+
     return `
-      <h1 class="duo-prompt-stem">点一点切换计数单位，看看为什么 8÷2、80÷20、800÷200 的商都是 4，再用划 0 简算完成下面两题。</h1>
+      <h1 class="duo-prompt-stem">观察计数器中计数单位的变化，理解为什么商不变，再用划 0 简算完成下面两题。</h1>
 
       <div class="duo-stage" style="gap:10px;">
         <section class="u1v-card is-white" style="display:flex;flex-direction:column;gap:9px;padding:12px 13px;">
           ${voiceRowHtml(showVoice)}
-          <div id="s2-pv-tabs" class="duo-pv-tabs">
-            ${PV_MODES.map((m) => `
-              <button id="s2-tab-${m.id}" class="duo-pv-tab num-font ${local.s2Mode === m.id ? 'active' : ''}" data-pvm="${m.id}" type="button">${m.expr}</button>
-            `).join('')}
-          </div>
 
-          <div class="duo-pv-abacus" aria-label="计数单位珠子分组">
-            ${pvLabels.map((lb, idx) => `
-              <div ${idx === curMode.colIdx ? 'id="s2-abacus-lit"' : ''} class="duo-pv-col ${idx === curMode.colIdx ? 'is-lit' : ''}">
-                <div class="duo-pv-rod">${idx === curMode.colIdx ? pairsHtml : ''}</div>
-                <span class="duo-pv-label">${lb}</span>
+          ${local.s2Phase2Open && !abacusOpen ? `
+            <div class="u1l5-pv-recap-bar">
+              <span class="u1l5-pv-recap-txt num-font">✦ 计数单位：8÷2 ＝ 80÷20 ＝ 800÷200 ＝ 4</span>
+              <button id="btn-s2-toggle-abacus" class="u1l5-pv-toggle-btn" type="button">展开回顾</button>
+            </div>
+          ` : ''}
+
+          <div id="s2-pv-collapsible" class="u1l5-pv-collapsible ${abacusOpen ? '' : 'is-collapsed'}" style="display:flex;flex-direction:column;gap:9px;">
+            <div id="s2-pv-tabs" class="duo-pv-tabs">
+              ${PV_MODES.map((m) => `
+                <button id="s2-tab-${m.id}" class="duo-pv-tab num-font ${local.s2Mode === m.id ? 'active' : ''}" data-pvm="${m.id}" type="button">${m.expr}</button>
+              `).join('')}
+            </div>
+
+            <div class="u1l5-pv-stage" aria-label="计数单位珠子分组">
+              ${pvLabels.map((lb, idx) => `
+                <div ${idx === curMode.colIdx ? 'id="s2-abacus-lit"' : ''} class="u1l5-pv-col ${idx === curMode.colIdx ? 'is-lit' : ''}">
+                  <div class="u1l5-pv-rod"></div>
+                  <span class="duo-pv-label">${lb}</span>
+                </div>
+              `).join('')}
+              <div id="s2-pv-glider" class="u1l5-pv-glider" data-pos="${curMode.id}">
+                ${pairsHtml}
               </div>
-            `).join('')}
+            </div>
+
+            <div id="s2-pv-desc" class="duo-vdiv-note" style="color:#1B3B63;font-weight:700;">${curMode.desc}</div>
+
+            <div class="u1l5-pv-qstrip num-font">
+              <div class="u1l5-pv-qchip ${local.s2Mode === 'ones' ? 'is-cur' : ''}" data-qchip="ones">8÷2＝<span id="s2-qstrip-4a" class="u1v-tok" style="padding:0 3px;">4</span></div>
+              <div class="u1l5-pv-qchip ${local.s2Mode === 'tens' ? 'is-cur' : ''}" data-qchip="tens">80÷20＝<span id="s2-qstrip-4b" class="u1v-tok" style="padding:0 3px;">4</span></div>
+              <div class="u1l5-pv-qchip ${local.s2Mode === 'hundreds' ? 'is-cur' : ''}" data-qchip="hundreds">800÷200＝<span id="s2-qstrip-4c" class="u1v-tok" style="padding:0 3px;">4</span></div>
+            </div>
+
+            ${local.s2Phase2Open ? `
+              <div style="display:flex;justify-content:flex-end;">
+                <button id="btn-s2-toggle-abacus" class="u1l5-pv-toggle-btn" type="button">收起计数器</button>
+              </div>
+            ` : ''}
           </div>
-          <div class="duo-vdiv-note" style="color:#1B3B63;font-weight:700;">${curMode.desc}</div>
         </section>
 
-        <div id="s2-card-a" class="duo-dual-card u1l5-card-hl">
-          <div class="duo-dual-label num-font" style="font-size:19px;">
-            <span id="s2-num-a1" class="u1v-tok" style="padding:1px 2px;"><span id="s2-pre-a1" class="u1v-tok" style="padding:0 1px;">48</span><span id="s2-cut-a1" class="u1l5-cut0 ${local.s2SlashA ? 'is-slashed' : ''}">00</span></span> ÷ <span id="s2-num-a2" class="u1v-tok" style="padding:1px 2px;"><span id="s2-pre-a2" class="u1v-tok" style="padding:0 1px;">4</span><span id="s2-cut-a2" class="u1l5-cut0 ${local.s2SlashA ? 'is-slashed' : ''}">00</span></span> ＝
-          </div>
-          <button id="s2-b-a" class="${ds06BoxCls({ key: 'a', val: v.a, exp: '12', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-sm' })}" data-s2k="a" type="button" ${locked ? 'disabled' : ''}>${v.a || '?'}</button>
-        </div>
+        ${local.s2Phase2Open ? `
+          <div class="u1l5-p2-wrap">
+            <div id="s2-card-a" class="duo-dual-card u1l5-card-hl" style="flex-direction:column;align-items:stretch;gap:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
+                <div class="duo-dual-label num-font" style="font-size:19px;">
+                  <span id="s2-num-a1" class="u1v-tok" style="padding:1px 2px;"><span id="s2-pre-a1" class="u1v-tok" style="padding:0 1px;">48</span><span id="s2-cut-a1" class="u1l5-cut0 ${local.s2SlashA ? 'is-slashed' : ''}">00</span></span> ÷ <span id="s2-num-a2" class="u1v-tok" style="padding:1px 2px;"><span id="s2-pre-a2" class="u1v-tok" style="padding:0 1px;">4</span><span id="s2-cut-a2" class="u1l5-cut0 ${local.s2SlashA ? 'is-slashed' : ''}">00</span></span> ＝
+                </div>
+                <button id="s2-b-a" class="${ds06BoxCls({ key: 'a', val: v.a, exp: '12', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-sm' })}" data-s2k="a" type="button" ${locked ? 'disabled' : ''}>${v.a || '?'}</button>
+              </div>
+              <div id="s2-sub-a" class="u1l5-simp-sub num-font" style="${locked && local.s2SlashA ? '' : 'display:none;'}">48 ÷ 4 ＝ 12</div>
+            </div>
 
-        <div id="s2-card-b" class="duo-dual-card u1l5-card-hl">
-          <div class="duo-dual-label num-font" style="font-size:19px;">
-            <span id="s2-num-b1" class="u1v-tok" style="padding:1px 2px;"><span id="s2-pre-b1" class="u1v-tok" style="padding:0 1px;">240</span><span id="s2-cut-b1" class="u1l5-cut0 ${local.s2SlashB ? 'is-slashed' : ''}">0</span></span> ÷ <span id="s2-num-b2" class="u1v-tok" style="padding:1px 2px;"><span id="s2-pre-b2" class="u1v-tok" style="padding:0 1px;">6</span><span id="s2-cut-b2" class="u1l5-cut0 ${local.s2SlashB ? 'is-slashed' : ''}">0</span></span> ＝
+            <div id="s2-card-b" class="duo-dual-card u1l5-card-hl" style="flex-direction:column;align-items:stretch;gap:0;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
+                <div class="duo-dual-label num-font" style="font-size:19px;">
+                  <span id="s2-num-b1" class="u1v-tok" style="padding:1px 2px;"><span id="s2-pre-b1" class="u1v-tok" style="padding:0 1px;">240</span><span id="s2-cut-b1" class="u1l5-cut0 ${local.s2SlashB ? 'is-slashed' : ''}">0</span></span> ÷ <span id="s2-num-b2" class="u1v-tok" style="padding:1px 2px;"><span id="s2-pre-b2" class="u1v-tok" style="padding:0 1px;">6</span><span id="s2-cut-b2" class="u1l5-cut0 ${local.s2SlashB ? 'is-slashed' : ''}">0</span></span> ＝
+                </div>
+                <button id="s2-b-b" class="${ds06BoxCls({ key: 'b', val: v.b, exp: '40', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-sm' })}" data-s2k="b" type="button" ${locked ? 'disabled' : ''}>${v.b || '?'}</button>
+              </div>
+              <div id="s2-sub-b" class="u1l5-simp-sub num-font" style="${locked && local.s2SlashB ? '' : 'display:none;'}">240 ÷ 6 ＝ 40</div>
+            </div>
           </div>
-          <button id="s2-b-b" class="${ds06BoxCls({ key: 'b', val: v.b, exp: '40', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-sm' })}" data-s2k="b" type="button" ${locked ? 'disabled' : ''}>${v.b || '?'}</button>
-        </div>
+        ` : ''}
       </div>
     `;
   }
@@ -1758,6 +1881,13 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
         });
       });
     } else if (s === 2) {
+      mainEl.querySelector('#btn-s2-toggle-abacus')?.addEventListener('click', () => {
+        audio.tap();
+        keypad.close();
+        local.activeBlankKey = null;
+        local.s2AbacusExpanded = !local.s2AbacusExpanded;
+        render();
+      });
       mainEl.querySelectorAll('[data-pvm]').forEach((btn) => {
         btn.addEventListener('click', () => {
           audio.tap();
@@ -1978,6 +2108,11 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     bindStepInteractions(mainEl);
     syncVoicePillDom();
     session.persist();
+
+    // Auto-start Phase 1 3-rod abacus smooth-glide demo on fresh entry to Step 2
+    if (isNewStep && !locked && s === 2 && !local.s2AbacusDone) {
+      playEx3AutoDemo();
+    }
   }
 
   const session = createLessonSession({

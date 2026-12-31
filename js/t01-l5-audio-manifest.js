@@ -16,6 +16,10 @@ export const T01_L5_AUDIO = {
     "url": "./assets/audio/t01-l5/ex2_ok.mp3?v=282",
     "dur": 28.34
   },
+  "ex3_abacus_auto": {
+    "url": "./assets/audio/t01-l5/ex3_abacus_auto.mp3?v=285",
+    "dur": 20.71
+  },
   "ex3_err": {
     "url": "./assets/audio/t01-l5/ex3_err.mp3?v=282",
     "dur": 7.32
