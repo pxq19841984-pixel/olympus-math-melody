@@ -174,6 +174,8 @@ function makeInitialLocal() {
     // Step 6: 2 题辨析选一选 + 卡片内同步运算气泡动画
     s6Picks: { p1: null, p2: null },
     s6Checked: false,
+    s6Heard1: false,
+    s6Heard2: false,
     s6Anim1: 0, // 0=hidden, 1=a÷b=9, 2=÷3->(a÷3), 3=÷3->(b÷3), 4=green 9
     s6Anim2: 0, // 0=hidden, 1=600÷15=40, 2=×3->1800, 3=×3->45(or ?), 4=green 40
     s6Anim2ErrMode: false,
@@ -935,6 +937,8 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
         local.s6Anim1 = 4;
         local.s6Anim2 = 4;
         local.s6Anim2ErrMode = false;
+        local.s6Heard1 = true;
+        local.s6Heard2 = true;
         local.fullExplained[6] = true;
         clearVoiceHl();
         syncPr2AnimDom();
@@ -945,6 +949,8 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
         local.s6Anim1 = 4;
         local.s6Anim2 = 4;
         local.s6Anim2ErrMode = false;
+        local.s6Heard1 = true;
+        local.s6Heard2 = true;
         local.fullExplained[6] = true;
         syncPr2AnimDom();
         session.persist();
@@ -1243,20 +1249,37 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
       local.feedback = { ok };
       if (ok) {
         audio.correct();
-        if (local.fullExplained[6]) render();
-        else playPr2Ok();
+        if (local.fullExplained[6] || local.s6Heard1 || local.s6Heard2) {
+          // Unified no-replay rule: already heard explanation -> stop cleanly, show both completed bubble diagrams, activate Continue immediately!
+          narrationSync.stop();
+          clearVoiceHl();
+          local.narrationActive = false;
+          local.narrationMode = 'ended';
+          local.s6Anim1 = 4;
+          local.s6Anim2 = 4;
+          local.s6Anim2ErrMode = false;
+          local.s6Heard1 = true;
+          local.s6Heard2 = true;
+          local.fullExplained[6] = true;
+          replayHandler = playPr2Ok;
+          session.persist();
+          render();
+        } else {
+          playPr2Ok();
+        }
       } else {
         audio.gentleWrong();
         local.explained[6] = true;
-        render();
         const errId = !ok1 ? 'pr2_err_1' : 'pr2_err_2';
         if (!ok1) {
           local.s6Anim1 = 1;
           local.s6Anim2 = 0;
+          local.s6Heard1 = true;
         } else {
           local.s6Anim1 = 0;
           local.s6Anim2 = 1;
           local.s6Anim2ErrMode = true;
+          local.s6Heard2 = true;
         }
         render();
         const errSubs = !ok1
@@ -1272,10 +1295,16 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
               { atSec: 6.60, fn: () => { local.s6Anim2 = 3; syncPr2AnimDom(); flashIds(['s6-a2-15', 's6-a2-p2', 's6-a2-bot2']); } }
             ];
         const finishErrPr2 = () => {
-          if (!ok1) local.s6Anim1 = 4;
-          else local.s6Anim2 = 3;
+          if (!ok1) {
+            local.s6Anim1 = 4;
+            local.s6Heard1 = true;
+          } else {
+            local.s6Anim2 = 3;
+            local.s6Heard2 = true;
+          }
           clearVoiceHl();
           syncPr2AnimDom();
+          session.persist();
           syncVoicePillDom();
         };
         const playErrPr2 = () => playStepVoice([cueObj(errId, { subCues: errSubs })], {
