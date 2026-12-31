@@ -16033,3 +16033,113 @@ div.u1v-tok[style*="background: #"].u1v-sync-flash {
   text-align: left;
   width: 100%;
 }
+
+/* ==========================================================================
+   v286: Reusable Operation-Bubble Correspondence Animation (.u1l5-op-anim)
+   For 商不变 / 积的变化规律 / 运算定律 (strictly V1.5 flat palette)
+   ========================================================================== */
+@keyframes opBubblePop {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.76); }
+  70% { opacity: 1; transform: translateY(1px) scale(1.06); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.u1l5-op-anim {
+  margin-top: 10px;
+  padding: 10px 8px 10px;
+  border-radius: 12px;
+  background: #FAF6EE;
+  border: 1.3px solid #E5DAC5;
+  display: grid;
+  grid-template-columns: 1fr 22px 1fr 22px 1fr;
+  align-items: center;
+  justify-items: center;
+  row-gap: 4px;
+  animation: u1l5FadeSlideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.u1l5-op-role {
+  font-size: 11px;
+  font-weight: 800;
+  color: #2463A6;
+  line-height: 1.1;
+}
+.u1l5-op-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 16.5px;
+  font-weight: 900;
+  color: #26374E;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.u1l5-op-num.is-blue {
+  background: #E3F0FB;
+  color: #1F5B8E;
+}
+.u1l5-op-num.is-green {
+  background: #E6F5EE;
+  border: 1.4px solid #27966D;
+  color: #1B6D4E;
+}
+.u1l5-op-num.is-q {
+  background: #EFF6FF;
+  border: 1.5px dashed #5996C9;
+  color: #1F5B8E;
+  min-width: 40px;
+}
+.u1l5-op-sym {
+  font-size: 16px;
+  font-weight: 900;
+  color: #5A6678;
+}
+.u1l5-op-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  opacity: 0;
+  visibility: hidden;
+}
+.u1l5-op-link.is-on {
+  opacity: 1;
+  visibility: visible;
+  animation: opBubblePop 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.u1l5-op-dash {
+  width: 0;
+  height: 10px;
+  border-left: 2px dashed #5996C9;
+}
+.u1l5-op-dash.is-green {
+  height: 38px;
+  border-left-color: #27966D;
+}
+.u1l5-op-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #E3F0FB;
+  border: 1.3px solid #90C2E7;
+  color: #1F5B8E;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.u1l5-op-arrow {
+  font-size: 11px;
+  font-weight: 900;
+  color: #5996C9;
+  line-height: 0.9;
+}
+.u1l5-op-bot {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease;
+}
+.u1l5-op-bot.is-on {
+  opacity: 1;
+  visibility: visible;
+}

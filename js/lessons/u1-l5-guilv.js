@@ -171,9 +171,12 @@ function makeInitialLocal() {
     s5Checked: false,
     s5Slash: { q1: false, q2: false, q3: false, q4: false },
 
-    // Step 6: 2 题辨析选一选
+    // Step 6: 2 题辨析选一选 + 卡片内同步运算气泡动画
     s6Picks: { p1: null, p2: null },
     s6Checked: false,
+    s6Anim1: 0, // 0=hidden, 1=a÷b=9, 2=÷3->(a÷3), 3=÷3->(b÷3), 4=green 9
+    s6Anim2: 0, // 0=hidden, 1=600÷15=40, 2=×3->1800, 3=×3->45(or ?), 4=green 40
+    s6Anim2ErrMode: false,
 
     // Step 7: 铁丝长度（单条演进线段图 4 阶段）
     s7Vals: { len: '' },
@@ -796,29 +799,154 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     });
   }
 
+  function syncPr2AnimDom() {
+    const a1 = local.s6Anim1 || 0;
+    const b1 = container.querySelector('#s6-anim-1');
+    if (b1) {
+      b1.style.display = a1 >= 1 ? '' : 'none';
+      container.querySelector('#s6-a1-link1')?.classList.toggle('is-on', a1 >= 2);
+      container.querySelector('#s6-a1-bot1')?.classList.toggle('is-on', a1 >= 2);
+      container.querySelector('#s6-a1-sym1')?.classList.toggle('is-on', a1 >= 2);
+      container.querySelector('#s6-a1-link2')?.classList.toggle('is-on', a1 >= 3);
+      container.querySelector('#s6-a1-bot2')?.classList.toggle('is-on', a1 >= 3);
+      container.querySelector('#s6-a1-sym2')?.classList.toggle('is-on', a1 >= 3);
+      container.querySelector('#s6-a1-link3')?.classList.toggle('is-on', a1 >= 4);
+      container.querySelector('#s6-a1-bot3')?.classList.toggle('is-on', a1 >= 4);
+      container.querySelector('#s6-a1-9')?.classList.toggle('is-green', a1 >= 4);
+    }
+    const a2 = local.s6Anim2 || 0;
+    const b2 = container.querySelector('#s6-anim-2');
+    if (b2) {
+      b2.style.display = a2 >= 1 ? '' : 'none';
+      container.querySelector('#s6-a2-link1')?.classList.toggle('is-on', a2 >= 2);
+      container.querySelector('#s6-a2-bot1')?.classList.toggle('is-on', a2 >= 2);
+      container.querySelector('#s6-a2-sym1')?.classList.toggle('is-on', a2 >= 2);
+      container.querySelector('#s6-a2-bot2')?.classList.toggle('is-on', a2 >= 2);
+      container.querySelector('#s6-a2-sym2')?.classList.toggle('is-on', a2 >= 2);
+      container.querySelector('#s6-a2-bot3')?.classList.toggle('is-on', a2 >= 2);
+      container.querySelector('#s6-a2-link2')?.classList.toggle('is-on', a2 >= 3);
+      const bot2 = container.querySelector('#s6-a2-bot2');
+      if (bot2) {
+        const show45 = a2 >= 3 && !local.s6Anim2ErrMode;
+        bot2.textContent = show45 ? '45' : '?';
+        bot2.classList.toggle('is-green', show45);
+        bot2.classList.toggle('is-q', !show45);
+      }
+      container.querySelector('#s6-a2-link3')?.classList.toggle('is-on', a2 >= 4);
+      container.querySelector('#s6-a2-40')?.classList.toggle('is-green', a2 >= 4);
+      container.querySelector('#s6-a2-bot3')?.classList.toggle('is-green', a2 >= 4);
+    }
+  }
+
   function playPr2Ok() {
     local.explained[6] = true;
+    local.s6Anim1 = 1;
+    local.s6Anim2 = 0;
+    local.s6Anim2ErrMode = false;
     render();
     playStepVoice([
       cueObj('pr2_ok', {
-        onEnter: () => setStepSub('(1) a 和 b 同时除以 3，商不变，依然是 9。'),
+        onEnter: () => {
+          local.s6Anim1 = 1;
+          local.s6Anim2 = 0;
+          setStepSub('(1) a 代表被除数，b 代表除数，a ÷ b ＝ 9。');
+          syncPr2AnimDom();
+          flashIds(['s6-a1-a', 's6-a1-b']);
+        },
         subCues: [
-          { atSec: 1.26, fn: () => flashIds(['s6-ab9']) },
-          { atSec: 4.06, fn: () => flashIds(['s6-a']) },
-          { atSec: 4.98, fn: () => flashIds(['s6-b']) },
-          { atSec: 5.90, fn: () => flashIds(['s6-div3']) },
-          { atSec: 8.90, fn: () => flashIds(['s6-opt1-9']) },
-          { atSec: 10.61, fn: () => { setStepSub('(2) 600 × 3 ＝ 1800，除数 15 × 3 ＝ 45。'); flashIds(['s6-600']); } },
-          { atSec: 11.35, fn: () => flashIds(['s6-1800']) },
-          { atSec: 15.65, fn: () => flashIds(['s6-40']) },
-          { atSec: 17.02, fn: () => flashIds(['s6-15']) },
-          { atSec: 19.35, fn: () => flashIds(['s6-opt2-45']) }
+          { atSec: 1.26, fn: () => flashIds(['s6-a1-a', 's6-a1-b', 's6-a1-9']) },
+          { atSec: 3.80, fn: () => flashIds(['s6-a1-a']) },
+          { atSec: 4.80, fn: () => flashIds(['s6-a1-b']) },
+          {
+            atSec: 5.22,
+            fn: () => {
+              local.s6Anim1 = 2;
+              syncPr2AnimDom();
+              flashIds(['s6-a1-a', 's6-a1-p1']);
+            }
+          },
+          {
+            atSec: 5.95,
+            fn: () => {
+              local.s6Anim1 = 3;
+              syncPr2AnimDom();
+              flashIds(['s6-a1-b', 's6-a1-p2']);
+            }
+          },
+          {
+            atSec: 7.97,
+            fn: () => {
+              local.s6Anim1 = 4;
+              setStepSub('(1) 同时除以 3，商仍然是 9。');
+              syncPr2AnimDom();
+              flashIds(['s6-a1-9', 's6-a1-bot3']);
+            }
+          },
+          { atSec: 8.90, fn: () => flashIds(['s6-a1-bot3', 's6-opt1-9']) },
+          {
+            atSec: 9.80,
+            fn: () => {
+              local.s6Anim2 = 1;
+              setStepSub('(2) 已知 600 ÷ 15 ＝ 40。');
+              syncPr2AnimDom();
+              clearVoiceHl();
+              container.querySelector('#s6-card-2')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          },
+          {
+            atSec: 10.61,
+            fn: () => {
+              flashIds(['s6-a2-600']);
+            }
+          },
+          {
+            atSec: 11.35,
+            fn: () => {
+              local.s6Anim2 = 2;
+              setStepSub('(2) 600 变成 1800，被除数乘 3。');
+              syncPr2AnimDom();
+              flashIds(['s6-a2-600', 's6-a2-p1', 's6-a2-bot1']);
+            }
+          },
+          { atSec: 15.30, fn: () => flashIds(['s6-a2-40']) },
+          { atSec: 16.85, fn: () => flashIds(['s6-a2-15']) },
+          {
+            atSec: 17.88,
+            fn: () => {
+              local.s6Anim2 = 3;
+              setStepSub('(2) 要使商不变，除数 15 也要乘 3，变成 45。');
+              syncPr2AnimDom();
+              flashIds(['s6-a2-15', 's6-a2-p2', 's6-a2-bot2']);
+            }
+          },
+          {
+            atSec: 19.35,
+            fn: () => {
+              local.s6Anim2 = 4;
+              syncPr2AnimDom();
+              flashIds(['s6-a2-bot2', 's6-a2-40', 's6-a2-bot3', 's6-opt2-45']);
+            }
+          }
         ]
       })
     ], {
       onReplay: playPr2Ok,
-      onDone: () => {
+      onSkip: () => {
+        local.s6Anim1 = 4;
+        local.s6Anim2 = 4;
+        local.s6Anim2ErrMode = false;
         local.fullExplained[6] = true;
+        clearVoiceHl();
+        syncPr2AnimDom();
+        session.persist();
+        render();
+      },
+      onDone: () => {
+        local.s6Anim1 = 4;
+        local.s6Anim2 = 4;
+        local.s6Anim2ErrMode = false;
+        local.fullExplained[6] = true;
+        syncPr2AnimDom();
         session.persist();
         syncVoicePillDom();
       }
@@ -1122,17 +1250,40 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
         local.explained[6] = true;
         render();
         const errId = !ok1 ? 'pr2_err_1' : 'pr2_err_2';
+        if (!ok1) {
+          local.s6Anim1 = 1;
+          local.s6Anim2 = 0;
+        } else {
+          local.s6Anim1 = 0;
+          local.s6Anim2 = 1;
+          local.s6Anim2ErrMode = true;
+        }
+        render();
         const errSubs = !ok1
           ? [
-              { atSec: 3.15, fn: () => flashIds(['s6-div3']) },
-              { atSec: 5.20, fn: () => flashIds(['s6-ab9']) }
+              { atSec: 1.20, fn: () => { local.s6Anim1 = 1; syncPr2AnimDom(); flashIds(['s6-a1-a', 's6-a1-b']); } },
+              { atSec: 2.55, fn: () => { local.s6Anim1 = 2; syncPr2AnimDom(); flashIds(['s6-a1-a', 's6-a1-p1']); } },
+              { atSec: 3.18, fn: () => { local.s6Anim1 = 3; syncPr2AnimDom(); flashIds(['s6-a1-b', 's6-a1-p2']); } },
+              { atSec: 5.20, fn: () => { local.s6Anim1 = 4; syncPr2AnimDom(); flashIds(['s6-a1-9', 's6-a1-bot3']); } }
             ]
           : [
-              { atSec: 1.85, fn: () => flashIds(['s6-600']) },
-              { atSec: 2.58, fn: () => flashIds(['s6-1800']) },
-              { atSec: 6.60, fn: () => flashIds(['s6-15']) }
+              { atSec: 1.85, fn: () => { local.s6Anim2 = 1; syncPr2AnimDom(); flashIds(['s6-a2-600']); } },
+              { atSec: 2.58, fn: () => { local.s6Anim2 = 2; syncPr2AnimDom(); flashIds(['s6-a2-600', 's6-a2-p1', 's6-a2-bot1']); } },
+              { atSec: 6.60, fn: () => { local.s6Anim2 = 3; syncPr2AnimDom(); flashIds(['s6-a2-15', 's6-a2-p2', 's6-a2-bot2']); } }
             ];
-        const playErrPr2 = () => playStepVoice([cueObj(errId, { subCues: errSubs })], { onReplay: playErrPr2 });
+        const finishErrPr2 = () => {
+          if (!ok1) local.s6Anim1 = 4;
+          else local.s6Anim2 = 3;
+          clearVoiceHl();
+          syncPr2AnimDom();
+          syncVoicePillDom();
+        };
+        const playErrPr2 = () => playStepVoice([cueObj(errId, { subCues: errSubs })], {
+          onReplay: playErrPr2,
+          onSkip: finishErrPr2,
+          onDone: finishErrPr2
+        });
+        if (ok1) container.querySelector('#s6-card-2')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         playErrPr2();
       }
       return;
@@ -1625,13 +1776,17 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
       return parts.join(' ');
     };
 
+    const a1 = local.s6Anim1 || 0;
+    const a2 = local.s6Anim2 || 0;
+    const show45 = a2 >= 3 && !local.s6Anim2ErrMode;
+
     return `
       <h1 class="duo-prompt-stem">仔细思考，为下面 2 道题选出正确答案。</h1>
 
       <section class="u1v-card is-white" style="display:flex;flex-direction:column;gap:12px;">
         ${voiceRowHtml(showVoice)}
 
-        <div id="s6-card-1" class="duo-method-card u1l5-card-hl" style="margin:0;">
+        <div id="s6-card-1" class="duo-method-card" style="margin:0;">
           <div class="duo-method-body" style="font-size:15px;font-weight:800;color:#26374E;margin-bottom:9px;">
             (1) 已知 <span id="s6-ab9" class="u1v-tok num-font" style="padding:0 3px;">a ÷ b ＝ 9</span>，如果 <span id="s6-a" class="u1v-tok num-font" style="padding:0 3px;">a</span> 和 <span id="s6-b" class="u1v-tok num-font" style="padding:0 3px;">b</span> 同时除以 <span id="s6-div3" class="u1v-tok num-font" style="padding:0 3px;">3</span>，商是：
           </div>
@@ -1640,9 +1795,41 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
               <button id="s6-opt1-${opt}" class="${btnCls('p1', opt, '9')}" data-s6p="p1" data-s6v="${opt}" type="button" ${locked ? 'disabled' : ''}>${opt}</button>
             `).join('')}
           </div>
+
+          <div id="s6-anim-1" class="u1l5-op-anim num-font" style="${a1 >= 1 ? '' : 'display:none;'}" aria-label="a÷b=9 商不变对应变化图">
+            <span class="u1l5-op-role">被除数</span><span></span><span class="u1l5-op-role">除数</span><span></span><span class="u1l5-op-role" style="color:#1B6D4E;">商</span>
+
+            <span id="s6-a1-a" class="u1l5-op-num is-blue u1v-tok">a</span>
+            <span class="u1l5-op-sym">÷</span>
+            <span id="s6-a1-b" class="u1l5-op-num is-blue u1v-tok">b</span>
+            <span class="u1l5-op-sym">＝</span>
+            <span id="s6-a1-9" class="u1l5-op-num ${a1 >= 4 ? 'is-green' : ''} u1v-tok">9</span>
+
+            <div id="s6-a1-link1" class="u1l5-op-link ${a1 >= 2 ? 'is-on' : ''}">
+              <span class="u1l5-op-dash"></span>
+              <span id="s6-a1-p1" class="u1l5-op-pill u1v-tok">÷3</span>
+              <span class="u1l5-op-arrow">↓</span>
+            </div>
+            <span></span>
+            <div id="s6-a1-link2" class="u1l5-op-link ${a1 >= 3 ? 'is-on' : ''}">
+              <span class="u1l5-op-dash"></span>
+              <span id="s6-a1-p2" class="u1l5-op-pill u1v-tok">÷3</span>
+              <span class="u1l5-op-arrow">↓</span>
+            </div>
+            <span></span>
+            <div id="s6-a1-link3" class="u1l5-op-link ${a1 >= 4 ? 'is-on' : ''}">
+              <span class="u1l5-op-dash is-green"></span>
+            </div>
+
+            <span id="s6-a1-bot1" class="u1l5-op-num is-blue u1l5-op-bot ${a1 >= 2 ? 'is-on' : ''}" style="font-size:14.5px;padding:2px 6px;">(a÷3)</span>
+            <span id="s6-a1-sym1" class="u1l5-op-sym u1l5-op-bot ${a1 >= 2 ? 'is-on' : ''}">÷</span>
+            <span id="s6-a1-bot2" class="u1l5-op-num is-blue u1l5-op-bot ${a1 >= 3 ? 'is-on' : ''}" style="font-size:14.5px;padding:2px 6px;">(b÷3)</span>
+            <span id="s6-a1-sym2" class="u1l5-op-sym u1l5-op-bot ${a1 >= 3 ? 'is-on' : ''}">＝</span>
+            <span id="s6-a1-bot3" class="u1l5-op-num is-green u1v-tok u1l5-op-bot ${a1 >= 4 ? 'is-on' : ''}">9</span>
+          </div>
         </div>
 
-        <div id="s6-card-2" class="duo-method-card u1l5-card-hl" style="margin:0;">
+        <div id="s6-card-2" class="duo-method-card" style="margin:0;">
           <div class="duo-method-body" style="font-size:15px;font-weight:800;color:#26374E;margin-bottom:9px;">
             (2) <span id="s6-600" class="u1v-tok num-font" style="padding:0 3px;">600</span> ÷ <span id="s6-15" class="u1v-tok num-font" style="padding:0 3px;">15</span> ＝ <span id="s6-40" class="u1v-tok num-font" style="padding:0 3px;">40</span>，若被除数变成 <span id="s6-1800" class="u1v-tok num-font" style="padding:0 3px;">1800</span>，要使商不变，除数应变成：
           </div>
@@ -1650,6 +1837,36 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
             ${['5', '15', '45'].map((opt) => `
               <button id="s6-opt2-${opt}" class="${btnCls('p2', opt, '45')}" data-s6p="p2" data-s6v="${opt}" type="button" ${locked ? 'disabled' : ''}>${opt}</button>
             `).join('')}
+          </div>
+
+          <div id="s6-anim-2" class="u1l5-op-anim num-font" style="${a2 >= 1 ? '' : 'display:none;'}" aria-label="600÷15=40 商不变对应变化图">
+            <span id="s6-a2-600" class="u1l5-op-num u1v-tok">600</span>
+            <span class="u1l5-op-sym">÷</span>
+            <span id="s6-a2-15" class="u1l5-op-num u1v-tok">15</span>
+            <span class="u1l5-op-sym">＝</span>
+            <span id="s6-a2-40" class="u1l5-op-num ${a2 >= 4 ? 'is-green' : ''} u1v-tok">40</span>
+
+            <div id="s6-a2-link1" class="u1l5-op-link ${a2 >= 2 ? 'is-on' : ''}">
+              <span class="u1l5-op-dash"></span>
+              <span id="s6-a2-p1" class="u1l5-op-pill u1v-tok">×3</span>
+              <span class="u1l5-op-arrow">↓</span>
+            </div>
+            <span></span>
+            <div id="s6-a2-link2" class="u1l5-op-link ${a2 >= 3 ? 'is-on' : ''}">
+              <span class="u1l5-op-dash"></span>
+              <span id="s6-a2-p2" class="u1l5-op-pill u1v-tok">×3</span>
+              <span class="u1l5-op-arrow">↓</span>
+            </div>
+            <span></span>
+            <div id="s6-a2-link3" class="u1l5-op-link ${a2 >= 4 ? 'is-on' : ''}">
+              <span class="u1l5-op-dash is-green"></span>
+            </div>
+
+            <span id="s6-a2-bot1" class="u1l5-op-num u1v-tok u1l5-op-bot ${a2 >= 2 ? 'is-on' : ''}">1800</span>
+            <span id="s6-a2-sym1" class="u1l5-op-sym u1l5-op-bot ${a2 >= 2 ? 'is-on' : ''}">÷</span>
+            <span id="s6-a2-bot2" class="u1l5-op-num ${show45 ? 'is-green' : 'is-q'} u1v-tok u1l5-op-bot ${a2 >= 2 ? 'is-on' : ''}">${show45 ? '45' : '?'}</span>
+            <span id="s6-a2-sym2" class="u1l5-op-sym u1l5-op-bot ${a2 >= 2 ? 'is-on' : ''}">＝</span>
+            <span id="s6-a2-bot3" class="u1l5-op-num ${a2 >= 4 ? 'is-green' : ''} u1v-tok u1l5-op-bot ${a2 >= 2 ? 'is-on' : ''}">40</span>
           </div>
         </div>
       </section>
