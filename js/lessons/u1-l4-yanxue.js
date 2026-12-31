@@ -724,8 +724,9 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
   }
 
   function hasVoiceForStep(stepIdx) {
-    if (stepIdx === 0 || stepIdx === 1) return true;
+    if (stepIdx === 1) return true;
     if (local.feedback?.ok || local.narrationActive) return true;
+    if (stepIdx === 0) return Boolean(local.ex1Checked);
     if (stepIdx === 2) return Boolean(local.ex3ErrCue);
     if (stepIdx === 3) return Boolean(local.ex4Checked);
     if (stepIdx === 4) return Boolean(local.knErrCue);
@@ -820,7 +821,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
         }
       }
 
-      const choicesDisabled = locked || !local.ex1IntroDone;
+      const choicesDisabled = locked;
       return `
         <h2 class="duo-prompt-stem">研学旅行共有 648 人，每辆客车最多乘坐 24 人。计算 648 ÷ 24，商的十位应填几？</h2>
         <section class="u1v-card is-white" style="padding:14px 12px;">
@@ -1437,7 +1438,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
   function isStepReady() {
     const s = local.step;
     if (local.feedback?.ok) return true;
-    if (s === 0) return local.ex1IntroDone && Boolean(local.ex1Pick);
+    if (s === 0) return Boolean(local.ex1Pick);
     if (s === 1) return local.ex2IntroDone && local.ex2Q2 !== '';
     if (s === 2) return EX3_KEYS.every((k) => local[k] !== '');
     if (s === 3) return Boolean(local.ex4Pick);
@@ -1669,7 +1670,7 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     // Step 0 choices (1 / 2 / 3)
     mainEl.querySelectorAll('[data-ex1-pick]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        if (local.feedback?.ok || !local.ex1IntroDone) return;
+        if (local.feedback?.ok) return;
         audio.tap();
         local.ex1Pick = btn.dataset.ex1Pick;
         local.ex1Checked = false;
@@ -1946,11 +1947,9 @@ export function mountUnit1Lesson4Yanxue(container, ctx) {
     bindStepInteractions(mainEl);
     syncVoicePillDom();
 
-    // Auto-play intro explanation ONLY for Step 0 (648÷24 tens) & Step 1 (648÷24 ones) on fresh entry
+    // Step 0 enters quietly so the child reads & selects first; Step 1 animates dropping the ones digit
     if (isNewStep && !locked) {
-      if (s === 0 && !local.ex1IntroDone) {
-        playEx1Intro();
-      } else if (s === 1 && !local.ex2IntroDone) {
+      if (s === 1 && !local.ex2IntroDone) {
         playEx2Intro();
       }
     }
