@@ -16136,3 +16136,42 @@ div.u1v-tok[style*="background: #"].u1v-sync-flash {
   opacity: 1;
   visibility: visible;
 }
+
+/* ==========================================================================
+   v290: U1L5 Step 1 Progressive 8-Stage Experiment & Zero-Exclusion Card
+   ========================================================================== */
+.u1l5-op-num.is-red {
+  background: #FCEEEB;
+  border: 1.4px solid #E46B4D;
+  color: #A6331D;
+}
+.u1l5-z-note {
+  grid-column: 1 / -1;
+  width: 100%;
+  text-align: center;
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px dashed rgba(228, 107, 77, 0.35);
+  font-size: 12px;
+  font-weight: 800;
+  color: #A6331D;
+}
+.u1l5-ex2-grid [data-st] {
+  transition: opacity 0.35s ease;
+}
+.u1l5-ex2-grid[data-stage="1"] [data-st]:not([data-st="1"]) { opacity: 0.24; }
+.u1l5-ex2-grid[data-stage="2"] [data-st="3"],
+.u1l5-ex2-grid[data-stage="2"] [data-st="4"],
+.u1l5-ex2-grid[data-stage="2"] [data-st="5"],
+.u1l5-ex2-grid[data-stage="2"] [data-st="6"],
+.u1l5-ex2-grid[data-stage="2"] [data-st="7"] { opacity: 0.24; }
+.u1l5-ex2-grid[data-stage="3"] [data-st="4"],
+.u1l5-ex2-grid[data-stage="3"] [data-st="5"],
+.u1l5-ex2-grid[data-stage="3"] [data-st="6"],
+.u1l5-ex2-grid[data-stage="3"] [data-st="7"] { opacity: 0.24; }
+.u1l5-ex2-grid[data-stage="4"] [data-st="5"],
+.u1l5-ex2-grid[data-stage="4"] [data-st="6"],
+.u1l5-ex2-grid[data-stage="4"] [data-st="7"] { opacity: 0.24; }
+.u1l5-ex2-grid[data-stage="5"] [data-st="6"],
+.u1l5-ex2-grid[data-stage="5"] [data-st="7"] { opacity: 0.24; }
+.u1l5-ex2-grid[data-stage="6"] [data-st="7"] { opacity: 0.24; }

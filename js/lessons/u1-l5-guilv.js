@@ -25,10 +25,10 @@ import {
 } from '../lesson-kit.js?v=265';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision5Outro } from '../lesson-outro.js?v=282';
-import { T01_L5_AUDIO } from '../t01-l5-audio-manifest.js?v=287';
+import { T01_L5_AUDIO } from '../t01-l5-audio-manifest.js?v=290';
 
 const TOTAL_STEPS = 9;
-const SCHEMA_VER = 3;
+const SCHEMA_VER = 4;
 
 const HL_MUL = '<span class="kp-text-gold">同时乘</span>';
 const HL_DIV = '<span class="kp-text-gold">同时除以</span>';
@@ -72,8 +72,8 @@ const QUICK_ITEMS = [
 const SHORT_CAP = {
   ex1_ok: '12 × 10 ＝ 120，3 × 10 ＝ 30，商依然是 4。',
   ex1_err: '想一想 120 乘几得 2400，30 乘几得 600，再看商变不变。',
-  ex2_ok: '64 ÷ 2 ＝ 32，32 ÷ 2 ＝ 16，商依然是 2。',
-  ex2_err: '核对红框：32 ÷ 2 ＝ 16，32 ÷ 4 ＝ 8；0 不能作除数。',
+  ex2_ok: '我们来做数学实验：64 除以 2 变成 32，32 除以 2 变成 16。',
+  ex2_err: '核对红框：32 ÷ 2 ＝ 16，32 ÷ 4 ＝ 8；同时乘 0 或除以 0 商不能不变。',
   ex3_abacus_auto: '8 个一，每 2 个一分成一份，可以分成 4 份。',
   ex3_pv_ones: '8 个一，每 2 个一分成一份，可以分成 4 份。',
   ex3_pv_tens: '8 个十，每 2 个十分成一份，还是可以分成 4 份。',
@@ -142,10 +142,11 @@ function makeInitialLocal() {
     s0Rule: null, // 'same' | 'bigger'
     s0Checked: false,
 
-    // Step 1: 同时除以 (64÷32 → 32÷16 → 8÷4) + 零除外
+    // Step 1: 同时除以 (64÷32 → 32÷16 → 8÷4) + 同时乘0/除以0辨析
     s1Vals: { d1: '', d2: '', d3: '' },
-    s1Zero: null, // 'zero' | 'slow'
+    s1Zero: null, // 'yes' | 'no'
     s1Checked: false,
+    s1AnimStage: 0, // 0=pre-check all visible, 1..8=progressive experiment reveal, 9=settled + zero demo
 
     // Step 2: 计数器自动两阶段演示 + 划 0 简算 (4800÷400, 2400÷60)
     s2Mode: 'ones',
@@ -461,34 +462,130 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     });
   }
 
+  function syncEx2AnimDom() {
+    const grid = container.querySelector('#s1-ex2-grid');
+    if (grid) grid.setAttribute('data-stage', String(local.s1AnimStage || 0));
+    const zDemo = container.querySelector('#s1-zero-demo');
+    if (zDemo) {
+      const showZ = (local.s1AnimStage || 0) >= 9;
+      zDemo.style.display = showZ ? '' : 'none';
+    }
+  }
+
   function playEx2Ok() {
     local.explained[1] = true;
+    local.s1AnimStage = 1;
     render();
+    const finishEx2 = () => {
+      local.s1AnimStage = 9;
+      local.fullExplained[1] = true;
+      clearVoiceHl();
+      syncEx2AnimDom();
+      session.persist();
+      syncVoicePillDom();
+    };
     playStepVoice([
       cueObj('ex2_ok', {
-        onEnter: () => { setStepSub('64 ÷ 2 ＝ 32，32 ÷ 2 ＝ 16，商依然是 2。'); flashIds(['s1-n1']); },
+        onEnter: () => {
+          local.s1AnimStage = 1;
+          setStepSub('数学实验：把被除数和除数同时除以相同的数，看商变不变。');
+          syncEx2AnimDom();
+          flashIds(['s1-n1', 's1-d1', 's1-q1']);
+        },
         subCues: [
-          { atSec: 0.85, fn: () => flashIds(['s1-a1']) },
-          { atSec: 1.65, fn: () => flashIds(['s1-n2']) },
-          { atSec: 2.38, fn: () => flashIds(['s1-d1']) },
-          { atSec: 3.05, fn: () => flashIds(['s1-b-d1']) },
-          { atSec: 3.72, fn: () => flashIds(['s1-d2']) },
-          { atSec: 5.35, fn: () => flashIds(['s1-q2']) },
-          { atSec: 8.20, fn: () => { setStepSub('32 和 16 同时除以 4，变成 8 ÷ 4，商还是 2。'); flashIds(['s1-b-d2', 's1-b-d3']); } },
-          { atSec: 9.20, fn: () => flashIds(['s1-n3', 's1-d3']) },
-          { atSec: 10.10, fn: () => flashIds(['s1-q3']) },
-          { atSec: 15.25, fn: () => flashIds(['s1-q1', 's1-q2', 's1-q3']) },
-          { atSec: 17.70, fn: () => { setStepSub('0 不能作除数，所以规律必须强调“零除外”。'); flashIds(['s1-opt-zero']); } },
-          { atSec: 23.38, fn: () => flashIds(['s1-opt-zero']) }
+          {
+            atSec: 8.41,
+            fn: () => {
+              local.s1AnimStage = 2;
+              setStepSub('先把被除数 64 除以 2，变成 32。');
+              syncEx2AnimDom();
+              flashIds(['s1-n1', 's1-a1']);
+            }
+          },
+          { atSec: 10.00, fn: () => flashIds(['s1-n2']) },
+          {
+            atSec: 11.99,
+            fn: () => {
+              local.s1AnimStage = 3;
+              setStepSub('再把除数 32 也除以 2，变成 16。');
+              syncEx2AnimDom();
+              flashIds(['s1-d1', 's1-b-d1']);
+            }
+          },
+          { atSec: 13.95, fn: () => flashIds(['s1-d2']) },
+          {
+            atSec: 17.10,
+            fn: () => {
+              local.s1AnimStage = 4;
+              setStepSub('原来的算式变成了 32 ÷ 16，商仍然是 2。');
+              syncEx2AnimDom();
+              flashIds(['s1-n2', 's1-d2']);
+            }
+          },
+          { atSec: 19.55, fn: () => flashIds(['s1-q2']) },
+          {
+            atSec: 23.20,
+            fn: () => {
+              local.s1AnimStage = 5;
+              setStepSub('再把新的被除数 32 除以 4，变成 8。');
+              syncEx2AnimDom();
+              flashIds(['s1-n2', 's1-b-d2']);
+            }
+          },
+          { atSec: 24.80, fn: () => flashIds(['s1-n3']) },
+          {
+            atSec: 26.15,
+            fn: () => {
+              local.s1AnimStage = 6;
+              setStepSub('除数 16 也除以 4，变成 4。');
+              syncEx2AnimDom();
+              flashIds(['s1-d2', 's1-b-d3']);
+            }
+          },
+          { atSec: 28.05, fn: () => flashIds(['s1-d3']) },
+          {
+            atSec: 30.45,
+            fn: () => {
+              local.s1AnimStage = 7;
+              setStepSub('新的算式是 8 ÷ 4，商还是 2。');
+              syncEx2AnimDom();
+              flashIds(['s1-n3', 's1-d3']);
+            }
+          },
+          { atSec: 32.22, fn: () => flashIds(['s1-q3']) },
+          {
+            atSec: 37.25,
+            fn: () => {
+              local.s1AnimStage = 8;
+              setStepSub('同时除以相同的非零数，商保持不变。');
+              syncEx2AnimDom();
+              flashIds(['s1-q1', 's1-q2', 's1-q3']);
+            }
+          },
+          {
+            atSec: 39.00,
+            fn: () => {
+              local.s1AnimStage = 9;
+              setStepSub('如果同时乘 0，会变成 0 ÷ 0，因为 0 不能作除数！');
+              syncEx2AnimDom();
+              const zEl = container.querySelector('#s1-zero-demo');
+              if (zEl) {
+                const top = Math.max(0, window.scrollY + zEl.getBoundingClientRect().bottom - window.innerHeight + 96);
+                window.scrollTo({ top, behavior: 'smooth' });
+              }
+            }
+          },
+          { atSec: 41.45, fn: () => flashIds(['s1-z-64', 's1-z-32']) },
+          { atSec: 43.00, fn: () => flashIds(['s1-z-p1', 's1-z-p2']) },
+          { atSec: 44.45, fn: () => flashIds(['s1-z-b0', 's1-z-d0', 's1-z-q']) },
+          { atSec: 47.05, fn: () => flashIds(['s1-z-d0', 's1-z-note']) },
+          { atSec: 54.30, fn: () => flashIds(['s1-opt-no']) }
         ]
       })
     ], {
       onReplay: playEx2Ok,
-      onDone: () => {
-        local.fullExplained[1] = true;
-        session.persist();
-        syncVoicePillDom();
-      }
+      onSkip: finishEx2,
+      onDone: finishEx2
     });
   }
 
@@ -1109,13 +1206,17 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
 
     if (s === 1) {
       local.s1Checked = true;
-      const ok = local.s1Vals.d1.trim() === '2' && local.s1Vals.d2.trim() === '4' && local.s1Vals.d3.trim() === '4' && local.s1Zero === 'zero';
+      const ok = local.s1Vals.d1.trim() === '2' && local.s1Vals.d2.trim() === '4' && local.s1Vals.d3.trim() === '4' && local.s1Zero === 'no';
       recordStep(1, ok);
       local.feedback = { ok };
       if (ok) {
         audio.correct();
-        if (local.fullExplained[1]) render();
-        else playEx2Ok();
+        if (local.fullExplained[1]) {
+          local.s1AnimStage = 9;
+          render();
+        } else {
+          playEx2Ok();
+        }
       } else {
         audio.gentleWrong();
         local.explained[1] = true;
@@ -1493,22 +1594,23 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     const exp = { d1: '2', d2: '4', d3: '4' };
     const pulseKey = findPulseKey(['d1', 'd2', 'd3'], v, exp, checked, locked);
     const showVoice = Boolean(local.narrationActive || local.explained[1]);
+    const st = local.s1AnimStage || 0;
 
     const choiceCls = (val) => {
       const p = ['u1v-choice-btn'];
-      if (checked && local.s1Zero === val) p.push(val === 'zero' ? 'is-correct' : 'is-wrong');
+      if (checked && local.s1Zero === val) p.push(val === 'no' ? 'is-correct' : 'is-wrong');
       else if (local.s1Zero === val) p.push('is-selected');
       return p.join(' ');
     };
 
     return `
-      <h1 class="duo-prompt-stem">再观察下面这组算式从上往下的变化，填出分别除以几，并思考为什么“零除外”。</h1>
+      <h1 class="duo-prompt-stem">观察被除数和除数的变化，填出分别除以几，并思考下面的问题。</h1>
 
       <section class="u1v-card is-white" style="display:flex;flex-direction:column;gap:12px;">
         ${voiceRowHtml(showVoice)}
 
-        <div class="duo-pattern-card" style="margin:0;border:none;box-shadow:none;padding:4px 8px;background:transparent;">
-          <div class="duo-pattern-row">
+        <div id="s1-ex2-grid" class="duo-pattern-card u1l5-ex2-grid" data-stage="${st}" style="margin:0;border:none;box-shadow:none;padding:4px 8px;background:transparent;">
+          <div class="duo-pattern-row" data-st="1">
             <span id="s1-n1" class="u1v-tok" style="min-width:48px;justify-content:center;">64</span>
             <span>÷</span>
             <span id="s1-d1" class="u1v-tok" style="min-width:48px;justify-content:center;">32</span>
@@ -1516,50 +1618,80 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
             <span id="s1-q1" class="duo-pattern-q-badge u1v-tok">2</span>
           </div>
           <div class="duo-pattern-arrow-row num-font">
-            <span id="s1-a1" class="duo-pattern-cell u1v-tok" style="width:auto;justify-content:center;"><span class="duo-pattern-op">↓ ÷</span><span class="duo-pattern-static-num">2</span></span>
+            <span id="s1-a1" data-st="2" class="duo-pattern-cell u1v-tok" style="width:auto;justify-content:center;"><span class="duo-pattern-op">↓ ÷</span><span class="duo-pattern-static-num">2</span></span>
             <span></span>
-            <span class="duo-pattern-cell" style="width:auto;justify-content:center;gap:3px;">
+            <span data-st="3" class="duo-pattern-cell" style="width:auto;justify-content:center;gap:3px;">
               <span class="duo-pattern-op">↓ ÷</span>
               <button id="s1-b-d1" class="${ds06BoxCls({ key: 'd1', val: v.d1, exp: '2', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-compact' })}" data-s1k="d1" type="button" ${locked ? 'disabled' : ''}>${v.d1 || '?'}</button>
             </span>
             <span></span>
-            <span>商</span>
+            <span data-st="4">商</span>
           </div>
           <div class="duo-pattern-row">
-            <span id="s1-n2" class="u1v-tok" style="min-width:48px;justify-content:center;">32</span>
-            <span>÷</span>
-            <span id="s1-d2" class="u1v-tok" style="min-width:48px;justify-content:center;">16</span>
-            <span>＝</span>
-            <span id="s1-q2" class="duo-pattern-q-badge u1v-tok">2</span>
+            <span id="s1-n2" data-st="2" class="u1v-tok" style="min-width:48px;justify-content:center;">32</span>
+            <span data-st="4">÷</span>
+            <span id="s1-d2" data-st="3" class="u1v-tok" style="min-width:48px;justify-content:center;">16</span>
+            <span data-st="4">＝</span>
+            <span id="s1-q2" data-st="4" class="duo-pattern-q-badge u1v-tok">2</span>
           </div>
           <div class="duo-pattern-arrow-row num-font">
-            <span class="duo-pattern-cell" style="width:auto;justify-content:center;gap:3px;">
+            <span data-st="5" class="duo-pattern-cell" style="width:auto;justify-content:center;gap:3px;">
               <span class="duo-pattern-op">↓ ÷</span>
               <button id="s1-b-d2" class="${ds06BoxCls({ key: 'd2', val: v.d2, exp: '4', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-compact' })}" data-s1k="d2" type="button" ${locked ? 'disabled' : ''}>${v.d2 || '?'}</button>
             </span>
             <span></span>
-            <span class="duo-pattern-cell" style="width:auto;justify-content:center;gap:3px;">
+            <span data-st="6" class="duo-pattern-cell" style="width:auto;justify-content:center;gap:3px;">
               <span class="duo-pattern-op">↓ ÷</span>
               <button id="s1-b-d3" class="${ds06BoxCls({ key: 'd3', val: v.d3, exp: '4', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-compact' })}" data-s1k="d3" type="button" ${locked ? 'disabled' : ''}>${v.d3 || '?'}</button>
             </span>
             <span></span>
-            <span>不变</span>
+            <span data-st="7">不变</span>
           </div>
           <div class="duo-pattern-row">
-            <span id="s1-n3" class="u1v-tok" style="min-width:48px;justify-content:center;">8</span>
-            <span>÷</span>
-            <span id="s1-d3" class="u1v-tok" style="min-width:48px;justify-content:center;">4</span>
-            <span>＝</span>
-            <span id="s1-q3" class="duo-pattern-q-badge u1v-tok">2</span>
+            <span id="s1-n3" data-st="5" class="u1v-tok" style="min-width:48px;justify-content:center;">8</span>
+            <span data-st="7">÷</span>
+            <span id="s1-d3" data-st="6" class="u1v-tok" style="min-width:48px;justify-content:center;">4</span>
+            <span data-st="7">＝</span>
+            <span id="s1-q3" data-st="7" class="duo-pattern-q-badge u1v-tok">2</span>
           </div>
         </div>
 
         <div id="s1-zero-row" style="border-top:1px solid #EFE6D4;padding-top:10px;display:flex;flex-direction:column;gap:8px;">
-          <div style="font-size:13.5px;font-weight:800;color:#26374E;">为什么规律要强调“零除外”？</div>
+          <div style="font-size:13.5px;font-weight:800;color:#26374E;line-height:1.45;">如果被除数和除数同时乘 0 或除以 0，商还能保持不变吗？</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button id="s1-opt-zero" class="${choiceCls('zero')}" data-s1z="zero" type="button" ${locked ? 'disabled' : ''}>0 不能作除数</button>
-            <button class="${choiceCls('slow')}" data-s1z="slow" type="button" ${locked ? 'disabled' : ''}>乘 0 太麻烦</button>
+            <button id="s1-opt-yes" class="${choiceCls('yes')}" data-s1z="yes" type="button" ${locked ? 'disabled' : ''}>能</button>
+            <button id="s1-opt-no" class="${choiceCls('no')}" data-s1z="no" type="button" ${locked ? 'disabled' : ''}>不能</button>
           </div>
+        </div>
+
+        <div id="s1-zero-demo" class="u1l5-op-anim num-font" style="${st >= 9 ? '' : 'display:none;'}" aria-label="同时乘0无意义演示">
+          <span id="s1-z-64" class="u1l5-op-num u1v-tok">64</span>
+          <span class="u1l5-op-sym">÷</span>
+          <span id="s1-z-32" class="u1l5-op-num u1v-tok">32</span>
+          <span class="u1l5-op-sym">＝</span>
+          <span class="u1l5-op-num">2</span>
+
+          <div class="u1l5-op-link is-on">
+            <span class="u1l5-op-dash"></span>
+            <span id="s1-z-p1" class="u1l5-op-pill u1v-tok">×0</span>
+            <span class="u1l5-op-arrow">↓</span>
+          </div>
+          <span></span>
+          <div class="u1l5-op-link is-on">
+            <span class="u1l5-op-dash"></span>
+            <span id="s1-z-p2" class="u1l5-op-pill u1v-tok">×0</span>
+            <span class="u1l5-op-arrow">↓</span>
+          </div>
+          <span></span>
+          <span></span>
+
+          <span id="s1-z-b0" class="u1l5-op-num u1v-tok">0</span>
+          <span class="u1l5-op-sym">÷</span>
+          <span id="s1-z-d0" class="u1l5-op-num is-red u1v-tok">0</span>
+          <span class="u1l5-op-sym">＝</span>
+          <span id="s1-z-q" class="u1l5-op-num is-red u1v-tok">?</span>
+
+          <div id="s1-z-note" class="u1l5-z-note u1v-tok">0 不能作除数（同时 ×0 或 ÷0 均无意义）</div>
         </div>
       </section>
     `;
