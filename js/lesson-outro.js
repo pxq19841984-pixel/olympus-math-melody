@@ -2555,3 +2555,262 @@ export function mountDivision4Outro(container, cfg) {
     }
   };
 }
+
+
+// Unit 1 Lesson 5 《找规律》 Outro — 今天的数学发现（商不变的规律：同时乘除相同的数零除外 → 末尾划同样多的0 → 化繁为简变口算 → 下一课整理与复习）
+export function mountDivision5Outro(container, cfg) {
+  const god = GOD_VOICE_PROFILES[cfg.god] || GOD_VOICE_PROFILES.zeus;
+  const sceneTitle = cfg.sceneTitle || '今天的数学发现';
+  const finishLabel = cfg.finishLabel || '完成本课';
+
+  let unlocked = Boolean(cfg.alreadyCompletedOnce);
+  let destroyed = false;
+
+  if (cfg.soundEnabled && cfg.fullCue?.audioUrl) {
+    narrationSync.preload([cfg.fullCue.audioUrl]);
+  }
+
+  const vis = { step: unlocked ? 4 : 0 };
+  let voiceMode = unlocked ? 'ended' : (cfg.soundEnabled ? 'playing' : 'silent');
+  let voiceNotice = '';
+  let fallbackLine = '';
+  try { window.scrollTo(0, 0); } catch {}
+
+  container.innerHTML = `
+    <div class="duo-shell outro-shell" style="--god-accent:${god.accent};--god-soft:${god.accentSoft};">
+      <header class="outro-topbar">
+        <button class="intro-close-btn" id="btn-outro-back" type="button" aria-label="返回">✕</button>
+        <div class="outro-top-titles">
+          <div class="outro-top-kicker">${cfg.unitLabel} · 《${cfg.lessonTitle}》</div>
+          <div class="outro-top-title">${sceneTitle}</div>
+        </div>
+        <div class="u1v-voice-inline">
+          <button class="intro-voice-pill" id="btn-outro-voice" type="button" aria-label="语音重听">
+            <span class="intro-voice-ico" id="outro-voice-ico" aria-hidden="true"></span>
+            <span id="outro-voice-lbl">正在解说</span>
+          </button>
+          <button class="u1v-skip-btn is-dark" id="btn-outro-skip" type="button" style="display:none;">跳过</button>
+        </div>
+      </header>
+
+      <main class="outro-micro-main is-d1s" id="outro-main">
+        <div class="d1s-stack">
+          <div class="d1s-head">
+            <div class="d1s-head-sub">商不变的规律与简便计算</div>
+          </div>
+
+          <div id="d5s-c1" class="d1s-card ${vis.step >= 1 ? 'is-on' : ''}">
+            <div class="d1s-lbl">核心规律</div>
+            <div class="d1s-body">
+              <div style="font-size:15.5px;font-weight:900;color:#FAF1DD;">同时乘或除以相同的数（零除外）</div>
+              <div class="num-font" style="font-size:13px;color:#F1BD49;font-weight:800;margin-top:3px;">商不变（因为 0 不能作除数）</div>
+            </div>
+          </div>
+
+          <div class="d3s-trio" style="grid-template-columns:1fr 1fr;">
+            <div id="d5s-c2" class="d3s-mini ${vis.step >= 2 ? 'is-on' : ''}">
+              <div style="font-size:12.5px;font-weight:800;color:#FAF1DD;">末尾有 0</div>
+              <div style="font-size:16.5px;font-weight:900;color:#7CC0FA;line-height:1.2;">划同样多的 0</div>
+              <div class="num-font" style="font-size:11px;font-weight:700;color:rgba(250,241,221,0.75);">2400÷60 → 240÷6</div>
+            </div>
+            <div id="d5s-c3" class="d3s-mini ${vis.step >= 3 ? 'is-on' : ''}">
+              <div style="font-size:12.5px;font-weight:800;color:#FAF1DD;">化繁为简</div>
+              <div style="font-size:16.5px;font-weight:900;color:#6AE6B4;line-height:1.2;">大数变口算</div>
+              <div class="num-font" style="font-size:11px;font-weight:700;color:rgba(250,241,221,0.75);">810÷45 → 90÷5</div>
+            </div>
+          </div>
+
+          <div id="d5s-c4" class="d1s-card is-next ${vis.step >= 4 ? 'is-on' : ''}">
+            <div class="d1s-lbl">下一课 · 整理与复习</div>
+            <div class="d1s-body">
+              <div style="font-size:15.5px;font-weight:900;">串联全单元整数除法知识</div>
+              <div style="font-size:12px;color:rgba(250,241,221,0.78);margin-top:2px;">把口算、竖式试商调商与商不变规律融会贯通！</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="outro-fallback-bar" id="outro-fallback-bar" style="display:none;margin-top:8px;" aria-live="polite">
+          <div class="outro-fallback-notice" id="outro-fallback-notice"></div>
+          <div id="outro-fallback-text"></div>
+        </div>
+      </main>
+
+      <footer class="duo-footer outro-footer">
+        <div class="duo-footer-inner outro-footer-row">
+          ${typeof cfg.onRestart === 'function' ? `<button class="outro-restart-btn" id="btn-outro-restart" type="button" ${unlocked ? '' : 'style="display:none;"'}>↺ 重做本节</button>` : ''}
+          <button class="duo-cta-btn ${unlocked ? 'is-ok' : 'is-disabled'}" id="btn-outro-finish" type="button" ${unlocked ? '' : 'disabled'}>
+            ${unlocked ? finishLabel : '正在讲解，请观察动画…'}
+          </button>
+        </div>
+      </footer>
+    </div>
+  `;
+
+  const voiceBtn = container.querySelector('#btn-outro-voice');
+  const skipBtn = container.querySelector('#btn-outro-skip');
+  const voiceIco = container.querySelector('#outro-voice-ico');
+  const voiceLbl = container.querySelector('#outro-voice-lbl');
+  const finishBtn = container.querySelector('#btn-outro-finish');
+  const restartBtn = container.querySelector('#btn-outro-restart');
+  const fbBar = container.querySelector('#outro-fallback-bar');
+  const fbNotice = container.querySelector('#outro-fallback-notice');
+  const fbText = container.querySelector('#outro-fallback-text');
+
+  function syncFallbackBar() {
+    if (!fbBar) return;
+    const needBar = voiceMode === 'fallback' || voiceMode === 'silent';
+    fbBar.style.display = needBar && (fallbackLine || voiceNotice) ? 'block' : 'none';
+    if (fbNotice) fbNotice.textContent = voiceNotice || '';
+    if (fbText) fbText.textContent = fallbackLine || '';
+  }
+
+  function syncVoicePill() {
+    voiceBtn.classList.toggle('is-playing', voiceMode === 'playing');
+    voiceBtn.classList.toggle('is-needs-tap', voiceMode === 'blocked');
+    if (skipBtn) skipBtn.style.display = (voiceMode === 'playing' || voiceMode === 'silent' || voiceMode === 'fallback') ? '' : 'none';
+    if (voiceMode === 'playing') {
+      voiceIco.innerHTML = '<span class="intro-eq-bars"><i></i><i></i><i></i></span>';
+      voiceLbl.textContent = '正在解说';
+    } else if (voiceMode === 'blocked') {
+      voiceIco.textContent = '▶';
+      voiceLbl.textContent = '点击播放讲解';
+    } else if (voiceMode === 'fallback' || voiceMode === 'silent') {
+      voiceIco.textContent = '✦';
+      voiceLbl.textContent = '图示回顾中';
+    } else {
+      voiceIco.textContent = '↺';
+      voiceLbl.textContent = '重听';
+    }
+    syncFallbackBar();
+  }
+
+  function syncFinishBtn() {
+    if (restartBtn) restartBtn.style.display = unlocked ? '' : 'none';
+    if (unlocked) {
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ok';
+      finishBtn.textContent = finishLabel;
+    } else if (voiceMode === 'blocked') {
+      finishBtn.disabled = false;
+      finishBtn.className = 'duo-cta-btn is-ready';
+      finishBtn.textContent = '▶ 点击播放讲解';
+    } else {
+      finishBtn.disabled = true;
+      finishBtn.className = 'duo-cta-btn is-disabled';
+      finishBtn.textContent = '正在讲解，请观察动画…';
+    }
+  }
+
+  function applyVis() {
+    if (destroyed) return;
+    [1, 2, 3, 4].forEach((n) => {
+      const el = container.querySelector(`#d5s-c${n}`);
+      if (!el) return;
+      el.classList.toggle('is-on', vis.step >= n);
+      el.classList.toggle('is-hl', vis.step === n && voiceMode === 'playing');
+    });
+  }
+
+  function startSequence() {
+    if (destroyed) return;
+    vis.step = 0;
+    fallbackLine = '今天，我们发现了商不变的规律。';
+    applyVis();
+
+    const fullCue = {
+      id: cfg.fullCue?.id || 'outro_full',
+      audioUrl: cfg.fullCue?.audioUrl || '',
+      dur: cfg.fullCue?.dur || 22.75,
+      text: cfg.fullCue?.text || '',
+      postHoldMs: 300,
+      subCues: [
+        { atSec: 2.97, fn: () => { vis.step = 1; fallbackLine = '被除数和除数同时乘或除以相同的数（零除外），商不变。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 8.53, fn: () => { vis.step = 2; fallbackLine = '末尾有 0 时，可以同时划去同样多的 0。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 12.58, fn: () => { vis.step = 3; fallbackLine = '还能把两位数除法变成简单的一位数口算。'; applyVis(); syncFallbackBar(); } },
+        { atSec: 16.99, fn: () => { vis.step = 4; fallbackLine = '下一课《整理与复习》，把整数除法的知识串成一张网。'; applyVis(); syncFallbackBar(); } }
+      ]
+    };
+
+    narrationSync.run({
+      cues: [fullCue],
+      soundEnabled: Boolean(cfg.soundEnabled),
+      onStateChange: ({ mode, notice }) => {
+        if (destroyed) return;
+        voiceMode = mode;
+        voiceNotice = notice || '';
+        applyVis();
+        syncVoicePill();
+        syncFinishBtn();
+      },
+      onComplete: () => {
+        if (destroyed) return;
+        voiceMode = 'ended';
+        unlocked = true;
+        vis.step = 4;
+        applyVis();
+        syncVoicePill();
+        syncFinishBtn();
+        cfg.onCompletedOnce?.();
+      }
+    });
+  }
+
+  voiceBtn.addEventListener('click', () => {
+    audio.tap();
+    if (voiceMode === 'blocked') narrationSync.retryBlockedPlay();
+    else startSequence();
+  });
+
+  skipBtn?.addEventListener('click', () => {
+    audio.tap();
+    narrationSync.stop();
+    voiceMode = 'ended';
+    unlocked = true;
+    vis.step = 4;
+    applyVis();
+    syncVoicePill();
+    syncFinishBtn();
+    cfg.onCompletedOnce?.();
+  });
+
+  container.querySelector('#btn-outro-back')?.addEventListener('click', () => {
+    audio.tap();
+    destroyed = true;
+    narrationSync.stop();
+    cfg.onBack?.();
+  });
+
+  finishBtn.addEventListener('click', () => {
+    if (!unlocked && voiceMode === 'blocked') {
+      audio.tap();
+      narrationSync.retryBlockedPlay();
+      return;
+    }
+    if (!unlocked) return;
+    audio.tap();
+    destroyed = true;
+    narrationSync.stop();
+    cfg.onFinish?.();
+  });
+
+  if (restartBtn && typeof cfg.onRestart === 'function') {
+    restartBtn.addEventListener('click', () => {
+      audio.tap();
+      destroyed = true;
+      narrationSync.stop();
+      cfg.onRestart();
+    });
+  }
+
+  applyVis();
+  syncVoicePill();
+  syncFinishBtn();
+  startSequence();
+
+  return {
+    destroy() {
+      destroyed = true;
+      narrationSync.stop();
+    }
+  };
+}

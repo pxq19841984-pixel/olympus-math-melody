@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
   <title>奥林匹斯数学冒险 · 样式规范（V1.5）</title>
   <!-- Direct single-source production stylesheet: ZERO duplicated component CSS! -->
-  <link rel="stylesheet" href="./css/theme.css?v=280"/>
+  <link rel="stylesheet" href="./css/theme.css?v=282"/>
   <style>
     :root {
       --ds-bg: #FAF6EE;
@@ -485,7 +485,7 @@
       <div class="ds-brand-row">
         <div class="ds-brand">
           <h1>奥林匹斯数学冒险 · 样式规范</h1>
-          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v280）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code>、<code>js/lesson-kit.js</code> 与 <code>js/editorial-art.js</code></p>
+          <p>全站共用 Design System & 可交互体验组件库（V1.5 · v282）｜直接引用 <code>css/theme.css</code>、<code>js/keypad.js</code>、<code>js/long-division.js</code>、<code>js/lesson-kit.js</code> 与 <code>js/editorial-art.js</code></p>
         </div>
         <div class="ds-top-actions">
           <button class="size-btn" id="btn-size-toggle" type="button">插画切换大图</button>
@@ -1798,7 +1798,7 @@
               <tr><td><code>DS-09</code></td><td>多解法自动导览组件</td><td><code>css/theme.css</code> + <code>narrationSync</code></td><td><code>.u1v-ex4-stage</code> / <code>.u1v-method-tabs</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1 例4</td></tr>
               <tr><td><code>DS-10</code></td><td>语音逐词同步单次闪烁</td><td><code>css/theme.css</code></td><td><code>.u1v-tok</code> + <code>.u1v-sync-flash</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站所有解说算式/图形</td></tr>
               <tr><td><code>DS-11</code></td><td>学习进度纯数字题号弹窗</td><td><code>js/lesson-session.js</code></td><td><code>.duo-step-chips</code> / <code>.duo-step-chip</code></td><td><span class="art-tag is-ok">已验收</span></td><td>全站 24 课</td></tr>
-              <tr><td><code>DS-12</code></td><td>课后深蓝结构化总结</td><td><code>js/lesson-outro.js</code></td><td><code>mountDivision1Outro</code> – <code>mountDivision4Outro</code> / <code>mountFraction3Outro</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1–L4 / U6L1–L3</td></tr>
+              <tr><td><code>DS-12</code></td><td>课后深蓝结构化总结</td><td><code>js/lesson-outro.js</code></td><td><code>mountDivision1Outro</code> – <code>mountDivision5Outro</code> / <code>mountFraction3Outro</code></td><td><span class="art-tag is-ok">已验收</span></td><td>U1L1–L5 / U6L1–L3</td></tr>
               <tr><td><code>DS-13</code></td><td>通用竖式除法组件 LongDivision</td><td><code>js/long-division.js</code> + <code>css/theme.css</code></td><td><code>renderLongDivision</code> (<code>.ld-*</code>, <code>divisorEstimateBlanks</code>, <code>pairPill</code>)</td><td><span class="art-tag is-ok">已验收</span></td><td>U1L2–L4 起全站唯一调用</td></tr>
             </tbody>
           </table>
@@ -1808,7 +1808,7 @@
           <div class="ds-spec-chip"><strong>竖式自动定位铁律（V1.5 §3.3）</strong>一位数字一格；除法试商<strong>从高位向低位</strong>，乘积与减法<strong>从个位向高位</strong>（如 5×26 依次填 0→3→1），落下数字自动呈现不重复填；输入即按 <code>data-step-order</code> 自动跳空、删除「下一空」按钮，末空填完收起键盘解锁「检查」。</div>
           <div class="ds-spec-chip"><strong>弱网 / 无网降级铁律</strong>有网自动预缓存本课语音；无网且无缓存时，<strong>绝不整段倾倒语音文案</strong>且不反复提示网络异常，动画流程不变，在吸底按钮上方 <code>.u1v-footer-fb</code> 以分步精简字幕同步展示，语音胶囊 <code>DS-07</code> 显示为「重看」。</div>
           <div class="ds-spec-chip"><strong>统一解说触发铁律（全局规范）</strong>记录当前题完整解说是否已播放完毕（<code>fullExplained</code>）：首次答错播放完整纠错解说与动画，播完后保留图示最终状态；孩子修改正确后<strong>绝不重复播放</strong>，仅将答案变绿并直接激活「继续/总结」（若之前跳过仍保留「重听」入口）。</div>
-          <div class="ds-spec-chip"><strong>版本记录</strong>V1.5（v280）：升级键盘竖式防遮挡自动顶起（适配微信 640px 视口）、落地全局「答错听完解说后改对不再重复播放」触发铁律，优化竖式紧凑留白与解释卡左对齐。</div>
+          <div class="ds-spec-chip"><strong>版本记录</strong>V1.5（v282）：升级第一单元第 5 课《找规律》全部 9 关与深蓝课后小结（DS-06 五态输入框、33 条宙斯同步解说、计数器三切换语音、原位划 0 斜线、铁丝长度单条演进 4 阶段线段动画 + 改对不重播铁律、简便计算逐空精准纠错）。</div>
         </div>
       </section>
     `;
