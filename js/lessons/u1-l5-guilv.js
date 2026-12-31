@@ -203,9 +203,14 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
   let replayHandler = null;
   let skipHandler = null;
 
+  function clearVoiceHl() {
+    container.querySelectorAll('.is-voice-hl').forEach((el) => el.classList.remove('is-voice-hl'));
+  }
+
   function cleanupActive() {
     narrationSync.stop();
     stopAnimState(animState);
+    clearVoiceHl();
     if (outroCtrl) {
       outroCtrl.destroy();
       outroCtrl = null;
@@ -224,7 +229,9 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     el.classList.add('is-voice-hl');
   }
 
+  // Spotlight the exact number(s) currently being spoken (clears prior spotlight so eyes follow cleanly!)
   function flashIds(ids = []) {
+    clearVoiceHl();
     ids.forEach((id) => flashEl(`#${id}`));
   }
 
@@ -324,6 +331,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
         local.narrationActive = false;
         local.narrationMode = 'ended';
         local.narrationSubtitle = '';
+        clearVoiceHl();
         syncVoicePillDom();
         onDone?.();
       }
@@ -415,13 +423,21 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
       cueObj('ex1_ok', {
         onEnter: () => setStepSub('12 × 10 ＝ 120，3 × 10 ＝ 30，商依然是 4。'),
         subCues: [
-          { atSec: 1.52, fn: () => flashIds(['s0-n1', 's0-a1', 's0-n2']) },
-          { atSec: 4.23, fn: () => flashIds(['s0-d1', 's0-a2', 's0-d2']) },
-          { atSec: 6.72, fn: () => flashIds(['s0-q2']) },
-          { atSec: 9.69, fn: () => { setStepSub('120 × 20 ＝ 2400，30 × 20 ＝ 600，商还是 4。'); flashIds(['s0-n2', 's0-b-m1', 's0-n3']); } },
-          { atSec: 12.81, fn: () => flashIds(['s0-d2', 's0-b-m2', 's0-d3']) },
-          { atSec: 15.21, fn: () => flashIds(['s0-q3']) },
-          { atSec: 17.68, fn: () => { setStepSub('被除数和除数同时乘相同的数，商不变。'); flashIds(['s0-q1', 's0-q2', 's0-q3']); } }
+          { atSec: 2.15, fn: () => flashIds(['s0-n1']) },
+          { atSec: 2.65, fn: () => flashIds(['s0-a1']) },
+          { atSec: 3.40, fn: () => flashIds(['s0-n2']) },
+          { atSec: 4.55, fn: () => flashIds(['s0-d1']) },
+          { atSec: 5.05, fn: () => flashIds(['s0-a2']) },
+          { atSec: 5.90, fn: () => flashIds(['s0-d2']) },
+          { atSec: 7.70, fn: () => flashIds(['s0-q2']) },
+          { atSec: 9.65, fn: () => { setStepSub('120 × 20 ＝ 2400，30 × 20 ＝ 600，商还是 4。'); flashIds(['s0-n2']); } },
+          { atSec: 10.50, fn: () => flashIds(['s0-b-m1']) },
+          { atSec: 11.65, fn: () => flashIds(['s0-n3']) },
+          { atSec: 12.78, fn: () => flashIds(['s0-d2']) },
+          { atSec: 13.45, fn: () => flashIds(['s0-b-m2']) },
+          { atSec: 14.50, fn: () => flashIds(['s0-d3']) },
+          { atSec: 15.88, fn: () => flashIds(['s0-q3']) },
+          { atSec: 21.05, fn: () => { setStepSub('被除数和除数同时乘相同的数，商不变。'); flashIds(['s0-q1', 's0-q2', 's0-q3', 's0-opt-same']); } }
         ]
       })
     ], {
@@ -439,13 +455,20 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     render();
     playStepVoice([
       cueObj('ex2_ok', {
-        onEnter: () => { setStepSub('64 ÷ 2 ＝ 32，32 ÷ 2 ＝ 16，商依然是 2。'); flashIds(['s1-n1', 's1-a1', 's1-n2']); },
+        onEnter: () => { setStepSub('64 ÷ 2 ＝ 32，32 ÷ 2 ＝ 16，商依然是 2。'); flashIds(['s1-n1']); },
         subCues: [
-          { atSec: 2.38, fn: () => flashIds(['s1-d1', 's1-b-d1', 's1-d2']) },
-          { atSec: 4.41, fn: () => flashIds(['s1-q2']) },
-          { atSec: 6.80, fn: () => { setStepSub('32 和 16 同时除以 4，变成 8 ÷ 4，商还是 2。'); flashIds(['s1-b-d2', 's1-b-d3', 's1-n3', 's1-d3']); } },
-          { atSec: 9.45, fn: () => flashIds(['s1-q1', 's1-q2', 's1-q3']) },
-          { atSec: 16.72, fn: () => { setStepSub('0 不能作除数，所以规律必须强调“零除外”。'); flashIds(['s1-zero-row']); } }
+          { atSec: 0.85, fn: () => flashIds(['s1-a1']) },
+          { atSec: 1.65, fn: () => flashIds(['s1-n2']) },
+          { atSec: 2.38, fn: () => flashIds(['s1-d1']) },
+          { atSec: 3.05, fn: () => flashIds(['s1-b-d1']) },
+          { atSec: 3.72, fn: () => flashIds(['s1-d2']) },
+          { atSec: 5.35, fn: () => flashIds(['s1-q2']) },
+          { atSec: 8.20, fn: () => { setStepSub('32 和 16 同时除以 4，变成 8 ÷ 4，商还是 2。'); flashIds(['s1-b-d2', 's1-b-d3']); } },
+          { atSec: 9.20, fn: () => flashIds(['s1-n3', 's1-d3']) },
+          { atSec: 10.10, fn: () => flashIds(['s1-q3']) },
+          { atSec: 15.25, fn: () => flashIds(['s1-q1', 's1-q2', 's1-q3']) },
+          { atSec: 17.70, fn: () => { setStepSub('0 不能作除数，所以规律必须强调“零除外”。'); flashIds(['s1-opt-zero']); } },
+          { atSec: 23.38, fn: () => flashIds(['s1-opt-zero']) }
         ]
       })
     ], {
@@ -468,14 +491,40 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     if (shouldChainSum) local.s2SumPlayed = true;
     render();
 
+    const pvSubs = mode.id === 'ones'
+      ? [
+          { atSec: 0.10, fn: () => flashIds(['s2-tab-ones', 's2-abacus-lit']) },
+          { atSec: 1.07, fn: () => flashIds(['s2-pair-0']) },
+          { atSec: 3.01, fn: () => flashIds(['s2-pair-0', 's2-pair-1', 's2-pair-2', 's2-pair-3']) }
+        ]
+      : mode.id === 'tens'
+        ? [
+            { atSec: 0.10, fn: () => flashIds(['s2-tab-tens', 's2-abacus-lit']) },
+            { atSec: 3.75, fn: () => flashIds(['s2-pair-0']) },
+            { atSec: 6.28, fn: () => flashIds(['s2-pair-0', 's2-pair-1', 's2-pair-2', 's2-pair-3']) }
+          ]
+        : [
+            { atSec: 0.10, fn: () => flashIds(['s2-tab-hundreds', 's2-abacus-lit']) },
+            { atSec: 3.48, fn: () => flashIds(['s2-pair-0']) },
+            { atSec: 5.60, fn: () => flashIds(['s2-pair-0', 's2-pair-1', 's2-pair-2', 's2-pair-3']) }
+          ];
+
     const cues = [
       cueObj(mode.cue, {
-        onEnter: () => flashIds(['s2-abacus-lit'])
+        onEnter: () => flashIds([`s2-tab-${mode.id}`, 's2-abacus-lit']),
+        subCues: pvSubs
       })
     ];
     if (shouldChainSum) {
       cues.push(cueObj('ex3_pv_sum', {
-        onEnter: () => flashIds(['s2-pv-tabs', 's2-abacus-lit'])
+        onEnter: () => flashIds(['s2-tab-ones']),
+        subCues: [
+          { atSec: 1.39, fn: () => flashIds(['s2-tab-ones']) },
+          { atSec: 1.99, fn: () => flashIds(['s2-tab-tens']) },
+          { atSec: 3.10, fn: () => flashIds(['s2-tab-hundreds']) },
+          { atSec: 5.02, fn: () => flashIds(['s2-abacus-lit']) },
+          { atSec: 8.85, fn: () => flashIds(['s2-pair-0', 's2-pair-1', 's2-pair-2', 's2-pair-3']) }
+        ]
       }));
     }
     playStepVoice(cues, {
@@ -495,25 +544,43 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     playStepVoice([
       cueObj('ex3_ok', {
         onEnter: () => {
-          local.s2SlashA = true;
           setStepSub('4800 ÷ 400 各划去 2 个 0，变成 48 ÷ 4 ＝ 12。');
-          syncSlashDom();
-          flashIds(['s2-card-a', 's2-cut-a1', 's2-cut-a2']);
+          flashIds(['s2-num-a1']);
         },
         subCues: [
-          { atSec: 5.06, fn: () => flashIds(['s2-b-a']) },
+          { atSec: 0.99, fn: () => flashIds(['s2-num-a2']) },
+          {
+            atSec: 2.86,
+            fn: () => {
+              local.s2SlashA = true;
+              syncSlashDom();
+              flashIds(['s2-cut-a1', 's2-cut-a2']);
+            }
+          },
+          { atSec: 5.06, fn: () => flashIds(['s2-pre-a1']) },
+          { atSec: 5.75, fn: () => flashIds(['s2-pre-a2']) },
+          { atSec: 6.45, fn: () => flashIds(['s2-b-a']) },
           {
             atSec: 7.66,
             fn: () => {
-              local.s2SlashB = true;
               setStepSub('2400 ÷ 60 只能各划去 1 个 0，变成 240 ÷ 6 ＝ 40。');
-              syncSlashDom();
-              flashIds(['s2-card-b', 's2-cut-b1', 's2-cut-b2']);
+              flashIds(['s2-num-b1']);
             }
           },
-          { atSec: 12.28, fn: () => flashIds(['s2-b-b']) },
+          { atSec: 8.57, fn: () => flashIds(['s2-num-b2']) },
           {
-            atSec: 15.26,
+            atSec: 10.08,
+            fn: () => {
+              local.s2SlashB = true;
+              syncSlashDom();
+              flashIds(['s2-cut-b1', 's2-cut-b2']);
+            }
+          },
+          { atSec: 12.28, fn: () => flashIds(['s2-pre-b1']) },
+          { atSec: 13.10, fn: () => flashIds(['s2-pre-b2']) },
+          { atSec: 13.90, fn: () => flashIds(['s2-b-b']) },
+          {
+            atSec: 17.51,
             fn: () => {
               setStepSub('末尾划 0，两边必须划去同样多的 0！');
               flashIds(['s2-cut-a1', 's2-cut-a2', 's2-cut-b1', 's2-cut-b2']);
@@ -547,10 +614,21 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     render();
     playStepVoice([
       cueObj('ex4_ok', {
-        onEnter: () => { setStepSub('(1) 同时除以 10，48 ÷ 4 ＝ 12。'); flashIds(['s3-ref', 's3-r1']); },
+        onEnter: () => setStepSub('(1) 同时除以 10，48 ÷ 4 ＝ 12。'),
         subCues: [
-          { atSec: 7.81, fn: () => { setStepSub('(2) 被除数 ×2，除数也要 ×2。'); flashIds(['s3-ref', 's3-r2']); } },
-          { atSec: 14.36, fn: () => { setStepSub('(3) 除数 ×10 变 400，被除数也 ×10 变 4800。'); flashIds(['s3-ref', 's3-r3']); } }
+          { atSec: 0.82, fn: () => flashIds(['s3-ref-480']) },
+          { atSec: 1.81, fn: () => flashIds(['s3-ref-40']) },
+          { atSec: 4.07, fn: () => flashIds(['s3-r1-48']) },
+          { atSec: 4.67, fn: () => flashIds(['s3-r1-4']) },
+          { atSec: 6.75, fn: () => flashIds(['s3-b-v1']) },
+          { atSec: 9.20, fn: () => { setStepSub('(2) 被除数 ×2，除数也要 ×2。'); flashIds(['s3-r2-480', 's3-r2-x2']); } },
+          { atSec: 12.36, fn: () => flashIds(['s3-r2-40']) },
+          { atSec: 13.45, fn: () => flashIds(['s3-b-v2']) },
+          { atSec: 15.65, fn: () => { setStepSub('(3) 除数 ×10 变 400，被除数也 ×10 变 4800。'); flashIds(['s3-ref-40']); } },
+          { atSec: 16.80, fn: () => flashIds(['s3-r3-400']) },
+          { atSec: 19.65, fn: () => flashIds(['s3-ref-480']) },
+          { atSec: 20.90, fn: () => flashIds(['s3-b-v3']) },
+          { atSec: 22.88, fn: () => flashIds(['s3-r3-12', 's3-ref-12']) }
         ]
       })
     ], {
@@ -570,8 +648,10 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
       cueObj('kn_ok', {
         onEnter: () => setStepSub('被除数和除数同时乘或除以相同的数（零除外），商不变。'),
         subCues: [
-          { atSec: 1.23, fn: () => flashIds(['s4-item-1']) },
-          { atSec: 6.86, fn: () => { setStepSub('末尾都有 0 时，同时划去同样多的 0，商不变。'); flashIds(['s4-item-2']); } }
+          { atSec: 3.88, fn: () => flashIds(['s4-slot-0']) },
+          { atSec: 4.82, fn: () => flashIds(['s4-slot-1']) },
+          { atSec: 5.88, fn: () => flashIds(['s4-slot-2']) },
+          { atSec: 12.25, fn: () => { setStepSub('末尾都有 0 时，同时划去同样多的 0，商不变。'); flashIds(['s4-slot-3']); } }
         ]
       })
     ], {
@@ -590,40 +670,26 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     render();
     playStepVoice([
       cueObj('pr1_ok', {
-        onEnter: () => {
-          local.s5Slash.q1 = true;
-          setStepSub('2700 ÷ 900 各划 2 个 0，变成 27 ÷ 9 ＝ 3。');
-          syncSlashDom();
-          flashIds(['s5-card-q1']);
-        },
+        onEnter: () => setStepSub('2700 ÷ 900 各划 2 个 0，变成 27 ÷ 9 ＝ 3。'),
         subCues: [
-          {
-            atSec: 4.92,
-            fn: () => {
-              local.s5Slash.q2 = true;
-              setStepSub('5500 ÷ 500 各划 2 个 0，变成 55 ÷ 5 ＝ 11。');
-              syncSlashDom();
-              flashIds(['s5-card-q2']);
-            }
-          },
-          {
-            atSec: 9.80,
-            fn: () => {
-              local.s5Slash.q3 = true;
-              setStepSub('2000 ÷ 40 只能各划 1 个 0，变成 200 ÷ 4 ＝ 50。');
-              syncSlashDom();
-              flashIds(['s5-card-q3']);
-            }
-          },
-          {
-            atSec: 17.68,
-            fn: () => {
-              local.s5Slash.q4 = true;
-              setStepSub('9200 ÷ 400 各划 2 个 0，变成 92 ÷ 4 ＝ 23。');
-              syncSlashDom();
-              flashIds(['s5-card-q4']);
-            }
-          }
+          { atSec: 0.86, fn: () => { local.s5Slash.q1 = true; syncSlashDom(); flashIds(['s5-cut-q1-a', 's5-cut-q1-b']); } },
+          { atSec: 2.54, fn: () => flashIds(['s5-pre-q1-a']) },
+          { atSec: 3.30, fn: () => flashIds(['s5-pre-q1-b']) },
+          { atSec: 3.92, fn: () => flashIds(['s5-b-q1']) },
+          { atSec: 5.69, fn: () => { local.s5Slash.q2 = true; setStepSub('5500 ÷ 500 各划 2 个 0，变成 55 ÷ 5 ＝ 11。'); syncSlashDom(); flashIds(['s5-cut-q2-a', 's5-cut-q2-b']); } },
+          { atSec: 7.17, fn: () => flashIds(['s5-pre-q2-a']) },
+          { atSec: 7.90, fn: () => flashIds(['s5-pre-q2-b']) },
+          { atSec: 8.50, fn: () => flashIds(['s5-b-q2']) },
+          { atSec: 11.07, fn: () => { setStepSub('2000 ÷ 40 只能各划 1 个 0，变成 200 ÷ 4 ＝ 50。'); flashIds(['s5-num-q3-b']); } },
+          { atSec: 12.25, fn: () => flashIds(['s5-cut-q3-b']) },
+          { atSec: 13.76, fn: () => { local.s5Slash.q3 = true; syncSlashDom(); flashIds(['s5-cut-q3-a', 's5-cut-q3-b']); } },
+          { atSec: 15.29, fn: () => flashIds(['s5-pre-q3-a']) },
+          { atSec: 16.05, fn: () => flashIds(['s5-pre-q3-b']) },
+          { atSec: 16.62, fn: () => flashIds(['s5-b-q3']) },
+          { atSec: 18.50, fn: () => { local.s5Slash.q4 = true; setStepSub('9200 ÷ 400 各划 2 个 0，变成 92 ÷ 4 ＝ 23。'); syncSlashDom(); flashIds(['s5-cut-q4-a', 's5-cut-q4-b']); } },
+          { atSec: 20.22, fn: () => flashIds(['s5-pre-q4-a']) },
+          { atSec: 20.95, fn: () => flashIds(['s5-pre-q4-b']) },
+          { atSec: 21.55, fn: () => flashIds(['s5-b-q4']) }
         ]
       })
     ], {
@@ -650,9 +716,18 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     render();
     playStepVoice([
       cueObj('pr2_ok', {
-        onEnter: () => { setStepSub('(1) a 和 b 同时除以 3，商不变，依然是 9。'); flashIds(['s6-card-1']); },
+        onEnter: () => setStepSub('(1) a 和 b 同时除以 3，商不变，依然是 9。'),
         subCues: [
-          { atSec: 9.80, fn: () => { setStepSub('(2) 600 × 3 ＝ 1800，除数 15 × 3 ＝ 45。'); flashIds(['s6-card-2']); } }
+          { atSec: 1.26, fn: () => flashIds(['s6-ab9']) },
+          { atSec: 4.06, fn: () => flashIds(['s6-a']) },
+          { atSec: 4.98, fn: () => flashIds(['s6-b']) },
+          { atSec: 5.90, fn: () => flashIds(['s6-div3']) },
+          { atSec: 8.90, fn: () => flashIds(['s6-opt1-9']) },
+          { atSec: 10.61, fn: () => { setStepSub('(2) 600 × 3 ＝ 1800，除数 15 × 3 ＝ 45。'); flashIds(['s6-600']); } },
+          { atSec: 11.35, fn: () => flashIds(['s6-1800']) },
+          { atSec: 15.65, fn: () => flashIds(['s6-40']) },
+          { atSec: 17.02, fn: () => flashIds(['s6-15']) },
+          { atSec: 19.35, fn: () => flashIds(['s6-opt2-45']) }
         ]
       })
     ], {
@@ -678,36 +753,42 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
         syncWireStageDom();
       },
       subCues: [
+        { atSec: 0.86, fn: () => flashIds(['s7-wire-5m']) },
+        { atSec: 2.25, fn: () => flashIds(['s7-wire-250g']) },
         {
           atSec: 3.78,
           fn: () => {
             local.s7Stage = 1;
             setStepSub('一整捆同样的铁丝重 2500 克。');
             syncWireStageDom();
+            flashIds(['s7-wire-2500g']);
           }
         },
+        { atSec: 5.55, fn: () => flashIds(['s7-wire-2500g']) },
         {
           atSec: 11.90,
           fn: () => {
             local.s7Stage = 2;
             setStepSub('2500 ÷ 250 ＝ 10（倍），整捆重是 10 个 250 克。');
             syncWireStageDom();
-            flashIds(['s7-wire-eq1']);
+            flashIds(['s7-eq1-2500']);
           }
         },
+        { atSec: 12.90, fn: () => flashIds(['s7-eq1-250']) },
+        { atSec: 13.80, fn: () => flashIds(['s7-eq1-10']) },
         {
           atSec: 18.20,
           fn: () => {
             local.s7Stage = 3;
             setStepSub('重量是 10 倍，长度也是 10 倍：5 × 10 ＝ 50（米）。');
             syncWireStageDom();
-            flashIds(['s7-wire-eq2', 's7-wire-bot-lbl']);
+            flashIds(['s7-wire-bot-lbl']);
           }
         },
-        {
-          atSec: 21.17,
-          fn: () => flashIds(['s7-wire-eq2', 's7-wire-bot-lbl'])
-        }
+        { atSec: 21.17, fn: () => flashIds(['s7-eq2-5']) },
+        { atSec: 21.65, fn: () => flashIds(['s7-eq2-10']) },
+        { atSec: 22.25, fn: () => flashIds(['s7-eq2-50']) },
+        { atSec: 24.40, fn: () => flashIds(['s7-wire-bot-lbl', 's7-b-len']) }
       ]
     });
 
@@ -738,12 +819,22 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     render();
     playStepVoice([
       cueObj('pr4_ok', {
-        onEnter: () => { setStepSub('810 和 45 都是 9 的倍数，可以同时除以 9。'); flashIds(['s8-orig-a', 's8-orig-b']); },
+        onEnter: () => setStepSub('810 和 45 都是 9 的倍数，可以同时除以 9。'),
         subCues: [
-          { atSec: 6.97, fn: () => { setStepSub('被除数和除数同时除以 9，商不变。'); flashIds(['s8-div9a', 's8-b-d']); } },
-          { atSec: 12.11, fn: () => { setStepSub('810 ÷ 9 ＝ 90。'); flashIds(['s8-expr-a', 's8-b-a']); } },
-          { atSec: 14.35, fn: () => { setStepSub('45 ÷ 9 ＝ 5。'); flashIds(['s8-expr-b', 's8-b-b']); } },
-          { atSec: 16.63, fn: () => { setStepSub('90 ÷ 5 ＝ 18，两位数除法秒变一位数口算！'); flashIds(['s8-b-a', 's8-b-b', 's8-b-ans']); } }
+          { atSec: 0.60, fn: () => flashIds(['s8-orig-a']) },
+          { atSec: 1.45, fn: () => flashIds(['s8-orig-b']) },
+          { atSec: 2.93, fn: () => flashIds(['s8-orig-a']) },
+          { atSec: 4.49, fn: () => flashIds(['s8-orig-b']) },
+          { atSec: 5.71, fn: () => flashIds(['s8-div9a']) },
+          { atSec: 9.40, fn: () => { setStepSub('被除数和除数同时除以 9，商不变。'); flashIds(['s8-div9a']); } },
+          { atSec: 11.20, fn: () => flashIds(['s8-b-d']) },
+          { atSec: 12.11, fn: () => { setStepSub('810 ÷ 9 ＝ 90。'); flashIds(['s8-e-810', 's8-div9a']); } },
+          { atSec: 13.45, fn: () => flashIds(['s8-b-a']) },
+          { atSec: 14.35, fn: () => { setStepSub('45 ÷ 9 ＝ 5。'); flashIds(['s8-e-45', 's8-b-d']); } },
+          { atSec: 15.60, fn: () => flashIds(['s8-b-b']) },
+          { atSec: 18.41, fn: () => { setStepSub('90 ÷ 5 ＝ 18，两位数除法秒变一位数口算！'); flashIds(['s8-b-a']); } },
+          { atSec: 19.00, fn: () => flashIds(['s8-b-b']) },
+          { atSec: 19.58, fn: () => flashIds(['s8-b-ans']) }
         ]
       })
     ], {
@@ -910,10 +1001,22 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
         local.s5Slash[firstBad.id] = true;
         render();
         const errId = `pr1_err_${firstBad.id}`;
-        playStepVoice([cueObj(errId)], {
-          onReplay: () => playStepVoice([cueObj(errId)])
-        });
-        flashIds([`s5-card-${firstBad.id}`]);
+        const qid = firstBad.id;
+        const errSubs = qid === 'q3'
+          ? [
+              { atSec: 1.66, fn: () => flashIds(['s5-num-q3-b']) },
+              { atSec: 2.85, fn: () => flashIds(['s5-cut-q3-b']) },
+              { atSec: 4.75, fn: () => flashIds(['s5-cut-q3-a', 's5-cut-q3-b']) },
+              { atSec: 6.30, fn: () => flashIds(['s5-pre-q3-a', 's5-pre-q3-b']) }
+            ]
+          : [
+              { atSec: 1.15, fn: () => flashIds([`s5-num-${qid}-a`]) },
+              { atSec: 2.05, fn: () => flashIds([`s5-num-${qid}-b`]) },
+              { atSec: 3.80, fn: () => flashIds([`s5-cut-${qid}-a`, `s5-cut-${qid}-b`]) },
+              { atSec: 5.25, fn: () => flashIds([`s5-pre-${qid}-a`, `s5-pre-${qid}-b`]) }
+            ];
+        const playErrPr1 = () => playStepVoice([cueObj(errId, { subCues: errSubs })], { onReplay: playErrPr1 });
+        playErrPr1();
       }
       return;
     }
@@ -934,11 +1037,18 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
         local.explained[6] = true;
         render();
         const errId = !ok1 ? 'pr2_err_1' : 'pr2_err_2';
-        const cardId = !ok1 ? 's6-card-1' : 's6-card-2';
-        playStepVoice([cueObj(errId)], {
-          onReplay: () => playStepVoice([cueObj(errId)])
-        });
-        flashIds([cardId]);
+        const errSubs = !ok1
+          ? [
+              { atSec: 3.15, fn: () => flashIds(['s6-div3']) },
+              { atSec: 5.20, fn: () => flashIds(['s6-ab9']) }
+            ]
+          : [
+              { atSec: 1.85, fn: () => flashIds(['s6-600']) },
+              { atSec: 2.58, fn: () => flashIds(['s6-1800']) },
+              { atSec: 6.60, fn: () => flashIds(['s6-15']) }
+            ];
+        const playErrPr2 = () => playStepVoice([cueObj(errId, { subCues: errSubs })], { onReplay: playErrPr2 });
+        playErrPr2();
       }
       return;
     }
@@ -994,16 +1104,26 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
         local.explained[8] = true;
         render();
         const errId = `pr4_err_${firstBad}`;
-        const hlMap = {
-          d: ['s8-div9a', 's8-b-d'],
-          a: ['s8-expr-a', 's8-b-a'],
-          b: ['s8-expr-b', 's8-b-b'],
-          ans: ['s8-b-a', 's8-b-b', 's8-b-ans']
+        const errSubsMap = {
+          d: [
+            { atSec: 0.77, fn: () => flashIds(['s8-e-810', 's8-div9a']) },
+            { atSec: 3.75, fn: () => flashIds(['s8-e-45', 's8-b-d']) }
+          ],
+          a: [
+            { atSec: 1.05, fn: () => flashIds(['s8-e-810', 's8-div9a']) },
+            { atSec: 2.25, fn: () => flashIds(['s8-b-a']) }
+          ],
+          b: [
+            { atSec: 1.05, fn: () => flashIds(['s8-e-45', 's8-b-d']) },
+            { atSec: 2.70, fn: () => flashIds(['s8-b-b']) }
+          ],
+          ans: [
+            { atSec: 1.50, fn: () => flashIds(['s8-b-a', 's8-b-b']) },
+            { atSec: 3.55, fn: () => flashIds(['s8-b-ans']) }
+          ]
         };
-        playStepVoice([cueObj(errId)], {
-          onReplay: () => playStepVoice([cueObj(errId)])
-        });
-        flashIds(hlMap[firstBad] || []);
+        const playErrPr4 = () => playStepVoice([cueObj(errId, { subCues: errSubsMap[firstBad] || [] })], { onReplay: playErrPr4 });
+        playErrPr4();
       }
     }
   }
@@ -1093,7 +1213,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
         <div style="border-top:1px solid #EFE6D4;padding-top:10px;display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:13.5px;font-weight:800;color:#26374E;">被除数和除数同时乘相同的数，商：</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button class="${choiceCls('same')}" data-s0r="same" type="button" ${locked ? 'disabled' : ''}>不变</button>
+            <button id="s0-opt-same" class="${choiceCls('same')}" data-s0r="same" type="button" ${locked ? 'disabled' : ''}>不变</button>
             <button class="${choiceCls('bigger')}" data-s0r="bigger" type="button" ${locked ? 'disabled' : ''}>变大</button>
           </div>
         </div>
@@ -1172,7 +1292,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
         <div id="s1-zero-row" class="u1l5-card-hl" style="border-top:1px solid #EFE6D4;padding-top:10px;border-radius:10px;display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:13.5px;font-weight:800;color:#26374E;">为什么规律要强调“零除外”？</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button class="${choiceCls('zero')}" data-s1z="zero" type="button" ${locked ? 'disabled' : ''}>0 不能作除数</button>
+            <button id="s1-opt-zero" class="${choiceCls('zero')}" data-s1z="zero" type="button" ${locked ? 'disabled' : ''}>0 不能作除数</button>
             <button class="${choiceCls('slow')}" data-s1z="slow" type="button" ${locked ? 'disabled' : ''}>乘 0 太麻烦</button>
           </div>
         </div>
@@ -1190,8 +1310,8 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     const showVoice = Boolean(local.narrationActive || local.explained[2]);
 
     const pvLabels = ['千', '百', '十', '个'];
-    const pairsHtml = [1, 2, 3, 4].map(() => `
-      <div class="duo-pv-pair">
+    const pairsHtml = [0, 1, 2, 3].map((pi) => `
+      <div id="s2-pair-${pi}" class="duo-pv-pair">
         <span class="duo-pv-bead"></span>
         <span class="duo-pv-bead"></span>
       </div>
@@ -1205,7 +1325,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
           ${voiceRowHtml(showVoice)}
           <div id="s2-pv-tabs" class="duo-pv-tabs">
             ${PV_MODES.map((m) => `
-              <button class="duo-pv-tab num-font ${local.s2Mode === m.id ? 'active' : ''}" data-pvm="${m.id}" type="button">${m.expr}</button>
+              <button id="s2-tab-${m.id}" class="duo-pv-tab num-font ${local.s2Mode === m.id ? 'active' : ''}" data-pvm="${m.id}" type="button">${m.expr}</button>
             `).join('')}
           </div>
 
@@ -1222,14 +1342,14 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
 
         <div id="s2-card-a" class="duo-dual-card u1l5-card-hl">
           <div class="duo-dual-label num-font" style="font-size:19px;">
-            48<span id="s2-cut-a1" class="u1l5-cut0 ${local.s2SlashA ? 'is-slashed' : ''}">00</span> ÷ 4<span id="s2-cut-a2" class="u1l5-cut0 ${local.s2SlashA ? 'is-slashed' : ''}">00</span> ＝
+            <span id="s2-num-a1" class="u1v-tok" style="padding:1px 2px;"><span id="s2-pre-a1" class="u1v-tok" style="padding:0 1px;">48</span><span id="s2-cut-a1" class="u1l5-cut0 ${local.s2SlashA ? 'is-slashed' : ''}">00</span></span> ÷ <span id="s2-num-a2" class="u1v-tok" style="padding:1px 2px;"><span id="s2-pre-a2" class="u1v-tok" style="padding:0 1px;">4</span><span id="s2-cut-a2" class="u1l5-cut0 ${local.s2SlashA ? 'is-slashed' : ''}">00</span></span> ＝
           </div>
           <button id="s2-b-a" class="${ds06BoxCls({ key: 'a', val: v.a, exp: '12', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-sm' })}" data-s2k="a" type="button" ${locked ? 'disabled' : ''}>${v.a || '?'}</button>
         </div>
 
         <div id="s2-card-b" class="duo-dual-card u1l5-card-hl">
           <div class="duo-dual-label num-font" style="font-size:19px;">
-            240<span id="s2-cut-b1" class="u1l5-cut0 ${local.s2SlashB ? 'is-slashed' : ''}">0</span> ÷ 6<span id="s2-cut-b2" class="u1l5-cut0 ${local.s2SlashB ? 'is-slashed' : ''}">0</span> ＝
+            <span id="s2-num-b1" class="u1v-tok" style="padding:1px 2px;"><span id="s2-pre-b1" class="u1v-tok" style="padding:0 1px;">240</span><span id="s2-cut-b1" class="u1l5-cut0 ${local.s2SlashB ? 'is-slashed' : ''}">0</span></span> ÷ <span id="s2-num-b2" class="u1v-tok" style="padding:1px 2px;"><span id="s2-pre-b2" class="u1v-tok" style="padding:0 1px;">6</span><span id="s2-cut-b2" class="u1l5-cut0 ${local.s2SlashB ? 'is-slashed' : ''}">0</span></span> ＝
           </div>
           <button id="s2-b-b" class="${ds06BoxCls({ key: 'b', val: v.b, exp: '40', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-sm' })}" data-s2k="b" type="button" ${locked ? 'disabled' : ''}>${v.b || '?'}</button>
         </div>
@@ -1253,29 +1373,36 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
 
         <div id="s3-ref" class="u1l5-ref-bar">
           <span class="u1l5-ref-label">基准算式</span>
-          <span class="u1l5-ref-eq num-font">480 ÷ 40 ＝ 12</span>
+          <span class="u1l5-ref-eq num-font"><span id="s3-ref-480" class="u1v-tok">480</span> ÷ <span id="s3-ref-40" class="u1v-tok">40</span> ＝ <span id="s3-ref-12" class="u1v-tok">12</span></span>
         </div>
 
         <div id="s3-r1" class="duo-method-card u1l5-card-hl" style="margin:0;">
-          <div class="duo-method-body num-font" style="font-size:18px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span>(1) 48 ÷ 4 ＝</span>
+          <div class="duo-method-body num-font" style="font-size:18px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+            <span>(1)</span>
+            <span id="s3-r1-48" class="u1v-tok">48</span>
+            <span>÷</span>
+            <span id="s3-r1-4" class="u1v-tok">4</span>
+            <span>＝</span>
             <button id="s3-b-v1" class="${ds06BoxCls({ key: 'v1', val: v.v1, exp: '12', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-sm' })}" data-s3k="v1" type="button" ${locked ? 'disabled' : ''}>${v.v1 || '?'}</button>
           </div>
         </div>
 
         <div id="s3-r2" class="duo-method-card u1l5-card-hl" style="margin:0;">
-          <div class="duo-method-body num-font" style="font-size:16.5px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
-            <span>(2) (480 × 2) ÷ (40 ×</span>
+          <div class="duo-method-body num-font" style="font-size:16.5px;display:flex;align-items:center;gap:3px;flex-wrap:wrap;">
+            <span>(2) (<span id="s3-r2-480" class="u1v-tok" style="padding:0 2px;">480</span> × <span id="s3-r2-x2" class="u1v-tok" style="padding:0 2px;">2</span>) ÷ (<span id="s3-r2-40" class="u1v-tok" style="padding:0 2px;">40</span> ×</span>
             <button id="s3-b-v2" class="${ds06BoxCls({ key: 'v2', val: v.v2, exp: '2', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-compact' })}" data-s3k="v2" type="button" ${locked ? 'disabled' : ''}>${v.v2 || '?'}</button>
-            <span>) ＝ 12</span>
+            <span>) ＝ <span id="s3-r2-12" class="u1v-tok" style="padding:0 2px;">12</span></span>
           </div>
         </div>
 
         <div id="s3-r3" class="duo-method-card u1l5-card-hl" style="margin:0;">
-          <div class="duo-method-body num-font" style="font-size:18px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="duo-method-body num-font" style="font-size:18px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
             <span>(3)</span>
             <button id="s3-b-v3" class="${ds06BoxCls({ key: 'v3', val: v.v3, exp: '4800', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-sm' })}" data-s3k="v3" type="button" style="min-width:68px;" ${locked ? 'disabled' : ''}>${v.v3 || '?'}</button>
-            <span>÷ 400 ＝ 12</span>
+            <span>÷</span>
+            <span id="s3-r3-400" class="u1v-tok">400</span>
+            <span>＝</span>
+            <span id="s3-r3-12" class="u1v-tok">12</span>
           </div>
         </div>
       </section>
@@ -1351,7 +1478,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
             return `
               <div id="s5-card-${it.id}" class="duo-adjust-item u1l5-card-hl" style="padding:13px 10px;gap:9px;">
                 <div class="num-font" style="font-size:17px;font-weight:900;color:#26374E;">
-                  ${it.preA}<span id="s5-cut-${it.id}-a" class="u1l5-cut0 ${sl ? 'is-slashed' : ''}">${it.cutA}</span> ÷ ${it.preB}<span id="s5-cut-${it.id}-b" class="u1l5-cut0 ${sl ? 'is-slashed' : ''}">${it.cutB}</span> ＝
+                  <span id="s5-num-${it.id}-a" class="u1v-tok" style="padding:1px 2px;"><span id="s5-pre-${it.id}-a" class="u1v-tok" style="padding:0 1px;">${it.preA}</span><span id="s5-cut-${it.id}-a" class="u1l5-cut0 ${sl ? 'is-slashed' : ''}">${it.cutA}</span></span> ÷ <span id="s5-num-${it.id}-b" class="u1v-tok" style="padding:1px 2px;"><span id="s5-pre-${it.id}-b" class="u1v-tok" style="padding:0 1px;">${it.preB}</span><span id="s5-cut-${it.id}-b" class="u1l5-cut0 ${sl ? 'is-slashed' : ''}">${it.cutB}</span></span> ＝
                 </div>
                 <button id="s5-b-${it.id}" class="${ds06BoxCls({ key: it.id, val: v[it.id], exp: it.ans, checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-sm' })}" data-s5k="${it.id}" type="button" ${locked ? 'disabled' : ''}>${v[it.id] || '?'}</button>
               </div>
@@ -1383,22 +1510,22 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
 
         <div id="s6-card-1" class="duo-method-card u1l5-card-hl" style="margin:0;">
           <div class="duo-method-body" style="font-size:15px;font-weight:800;color:#26374E;margin-bottom:9px;">
-            (1) 已知 <span class="num-font">a ÷ b ＝ 9</span>，如果 <span class="num-font">a</span> 和 <span class="num-font">b</span> 同时除以 3，商是：
+            (1) 已知 <span id="s6-ab9" class="u1v-tok num-font" style="padding:0 3px;">a ÷ b ＝ 9</span>，如果 <span id="s6-a" class="u1v-tok num-font" style="padding:0 3px;">a</span> 和 <span id="s6-b" class="u1v-tok num-font" style="padding:0 3px;">b</span> 同时除以 <span id="s6-div3" class="u1v-tok num-font" style="padding:0 3px;">3</span>，商是：
           </div>
           <div class="u1l4-num-choices" style="margin-top:0;">
             ${['9', '3', '27'].map((opt) => `
-              <button class="${btnCls('p1', opt, '9')}" data-s6p="p1" data-s6v="${opt}" type="button" ${locked ? 'disabled' : ''}>${opt}</button>
+              <button id="s6-opt1-${opt}" class="${btnCls('p1', opt, '9')}" data-s6p="p1" data-s6v="${opt}" type="button" ${locked ? 'disabled' : ''}>${opt}</button>
             `).join('')}
           </div>
         </div>
 
         <div id="s6-card-2" class="duo-method-card u1l5-card-hl" style="margin:0;">
           <div class="duo-method-body" style="font-size:15px;font-weight:800;color:#26374E;margin-bottom:9px;">
-            (2) <span class="num-font">600 ÷ 15 ＝ 40</span>，若被除数变成 1800，要使商不变，除数应变成：
+            (2) <span id="s6-600" class="u1v-tok num-font" style="padding:0 3px;">600</span> ÷ <span id="s6-15" class="u1v-tok num-font" style="padding:0 3px;">15</span> ＝ <span id="s6-40" class="u1v-tok num-font" style="padding:0 3px;">40</span>，若被除数变成 <span id="s6-1800" class="u1v-tok num-font" style="padding:0 3px;">1800</span>，要使商不变，除数应变成：
           </div>
           <div class="u1l4-num-choices" style="margin-top:0;">
             ${['5', '15', '45'].map((opt) => `
-              <button class="${btnCls('p2', opt, '45')}" data-s6p="p2" data-s6v="${opt}" type="button" ${locked ? 'disabled' : ''}>${opt}</button>
+              <button id="s6-opt2-${opt}" class="${btnCls('p2', opt, '45')}" data-s6p="p2" data-s6v="${opt}" type="button" ${locked ? 'disabled' : ''}>${opt}</button>
             `).join('')}
           </div>
         </div>
@@ -1423,12 +1550,12 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
         ${local.s7ShowDiagram ? `
           <div id="s7-wire-stage" class="u1l5-wire-stage" data-stage="${local.s7Stage}" aria-label="铁丝重量与长度倍数关系示意图">
             <div class="u1l5-wire-top-full">
-              <div class="u1l5-wire-top-lbl num-font">整捆重 2500 克</div>
+              <div id="s7-wire-2500g" class="u1l5-wire-top-lbl num-font u1v-tok">整捆重 2500 克</div>
               <div class="u1l5-wire-bracket-top"></div>
             </div>
 
             <div class="u1l5-wire-top-unit">
-              <div class="u1l5-wire-unit-tag num-font">
+              <div id="s7-wire-250g" class="u1l5-wire-unit-tag num-font">
                 <span>250克</span>
                 <span class="u1l5-wire-unit-tick"></span>
               </div>
@@ -1438,7 +1565,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
               <div class="u1l5-wire-bar">${segsHtml}</div>
             </div>
 
-            <div class="u1l5-wire-bot-unit num-font">5米</div>
+            <div class="u1l5-wire-bot-unit num-font"><span id="s7-wire-5m" class="u1v-tok" style="padding:0 3px;">5米</span></div>
 
             <div class="u1l5-wire-bot-full">
               <div class="u1l5-wire-bracket-bot"></div>
@@ -1446,8 +1573,8 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
             </div>
 
             <div class="u1l5-wire-eqs num-font">
-              <span id="s7-wire-eq1" class="u1l5-wire-eq is-blue">2500 ÷ 250 ＝ 10(倍)</span>
-              <span id="s7-wire-eq2" class="u1l5-wire-eq is-green">5 × 10 ＝ 50(米)</span>
+              <span id="s7-wire-eq1" class="u1l5-wire-eq is-blue"><span id="s7-eq1-2500" class="u1v-tok">2500</span> ÷ <span id="s7-eq1-250" class="u1v-tok">250</span> ＝ <span id="s7-eq1-10" class="u1v-tok">10</span>(倍)</span>
+              <span id="s7-wire-eq2" class="u1l5-wire-eq is-green"><span id="s7-eq2-5" class="u1v-tok">5</span> × <span id="s7-eq2-10" class="u1v-tok">10</span> ＝ <span id="s7-eq2-50" class="u1v-tok">50</span>(米)</span>
             </div>
           </div>
         ` : ''}
@@ -1486,9 +1613,9 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
           <div class="duo-method-body num-font" style="font-size:16.5px;display:flex;flex-direction:column;gap:10px;padding-top:4px;">
             <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
               <span>＝</span>
-              <span id="s8-expr-a" class="u1v-tok">(810 ÷ <span id="s8-div9a" class="u1v-tok">9</span>)</span>
+              <span id="s8-expr-a" class="u1v-tok">(<span id="s8-e-810" class="u1v-tok" style="padding:0 2px;">810</span> ÷ <span id="s8-div9a" class="u1v-tok" style="padding:0 2px;">9</span>)</span>
               <span>÷</span>
-              <span id="s8-expr-b" class="u1v-tok" style="gap:3px;">(45 ÷ <button id="s8-b-d" class="${ds06BoxCls({ key: 'd', val: v.d, exp: '9', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-compact' })}" data-s8k="d" type="button" ${locked ? 'disabled' : ''}>${v.d || '?'}</button>)</span>
+              <span id="s8-expr-b" class="u1v-tok" style="gap:3px;">(<span id="s8-e-45" class="u1v-tok" style="padding:0 2px;">45</span> ÷ <button id="s8-b-d" class="${ds06BoxCls({ key: 'd', val: v.d, exp: '9', checked, activeKey: local.activeBlankKey, pulseKey, extra: 'is-compact' })}" data-s8k="d" type="button" ${locked ? 'disabled' : ''}>${v.d || '?'}</button>)</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <span>＝</span>
@@ -1588,6 +1715,7 @@ export function mountUnit1Lesson5Guilv(container, ctx) {
     mainEl.querySelector('#btn-u1v-skip')?.addEventListener('click', () => {
       audio.tap();
       narrationSync.stop();
+      clearVoiceHl();
       local.narrationActive = false;
       local.narrationMode = 'ended';
       local.narrationSubtitle = '';

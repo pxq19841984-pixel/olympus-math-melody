@@ -15643,6 +15643,51 @@ div.u1v-tok[style*="background: #"].u1v-sync-flash {
   box-shadow: 0 0 0 3px rgba(241, 189, 73, 0.48), 0 4px 12px rgba(20, 40, 69, 0.24);
 }
 
+/* Global Voice-Sync Number & Token Spotlight Highlight (.is-voice-hl) */
+@keyframes voiceNumPop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.16); }
+  100% { transform: scale(1.1); }
+}
+.u1v-tok.is-voice-hl,
+.duo-pattern-q-badge.is-voice-hl,
+.u1l5-cut0.is-voice-hl,
+.u1l5-wire-unit-tag.is-voice-hl,
+.u1l5-wire-top-lbl.is-voice-hl,
+.u1l5-wire-bot-unit.is-voice-hl,
+.u1l5-wire-bot-lbl.is-voice-hl {
+  position: relative;
+  z-index: 2;
+  background-color: #FFF0BE !important;
+  color: #8A4F00 !important;
+  border-radius: 8px;
+  box-shadow: 0 0 0 3px rgba(241, 189, 73, 0.78), 0 3px 10px rgba(241, 189, 73, 0.36) !important;
+  animation: voiceNumPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.u1l5-ref-bar .u1v-tok.is-voice-hl {
+  background-color: #F1BD49 !important;
+  color: #142845 !important;
+  box-shadow: 0 0 0 3px rgba(241, 189, 73, 0.58) !important;
+}
+.f2-int-box.is-voice-hl,
+.u1v-choice-btn.is-voice-hl,
+.duo-word-slot.is-voice-hl,
+.duo-pv-tab.is-voice-hl,
+.duo-pv-pair.is-voice-hl {
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 0 0 4px rgba(241, 189, 73, 0.88), 0 4px 14px rgba(241, 189, 73, 0.44) !important;
+  animation: voiceNumPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.duo-pv-col.is-voice-hl .duo-pv-rod {
+  box-shadow: 0 0 0 3px rgba(241, 189, 73, 0.75);
+  border-radius: 10px;
+}
+.u1l5-wire-eq .u1v-tok {
+  padding: 0 3px;
+  border-radius: 5px;
+}
+
 /* U1L5 Pattern & Method Card Highlight Helpers */
 .u1l5-expr-chip {
   display: inline-flex;
