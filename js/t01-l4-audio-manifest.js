@@ -9,8 +9,8 @@ export const T01_L4_AUDIO = {
     "dur": 11.45
   },
   "ex1_intro": {
-    "url": "./assets/audio/t01-l4/ex1_intro.mp3?v=276",
-    "dur": 21.67
+    "url": "./assets/audio/t01-l4/ex1_intro.mp3?v=281",
+    "dur": 21.58
   },
   "ex1_ok": {
     "url": "./assets/audio/t01-l4/ex1_ok.mp3?v=276",

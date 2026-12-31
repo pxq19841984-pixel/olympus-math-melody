@@ -22,7 +22,7 @@ import {
 } from '../lesson-kit.js?v=265';
 import { narrationSync } from '../narration-sync.js?v=235';
 import { mountDivision4Outro } from '../lesson-outro.js?v=276';
-import { T01_L4_AUDIO } from '../t01-l4-audio-manifest.js?v=278';
+import { T01_L4_AUDIO } from '../t01-l4-audio-manifest.js?v=281';
 import { renderLongDivision } from '../long-division.js?v=276';
 
 const TOTAL_STEPS = 9;

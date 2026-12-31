@@ -7,7 +7,7 @@
 
 import { audio } from './audio.js?v=230';
 import { narrationSync } from './narration-sync.js?v=230';
-import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=276';
+import { INTRO_CHAR_TIMINGS } from './lesson-intro-timings.js?v=281';
 
 // Permanent 9-God Voice Cast Registry (for current & all future units 1-9)
 export const GOD_VOICE_PROFILES = {
@@ -134,10 +134,10 @@ const LESSON_INTROS = {
     unitLabel: '第一单元 · 第 4 课',
     lessonTitle: '研学旅行',
     propType: 'compass',
-    audioRev: 2,
-    dur: 13.25,
+    audioRev: 3,
+    dur: 13.3,
     starts: [0.1, 3.37],
-    stageTimes: [3.37, 7.53],
+    stageTimes: [3.37, 7.40],
     lines: [
       '上一课，我们学会了试商和调商。',
       '今天，我们要继续学习怎样一位一位地计算商，完成除数是两位数的除法竖式，解决研学旅行中的实际问题。'
@@ -1165,7 +1165,7 @@ function renderScenePropSVG(propType) {
    ============================================================================ */
 const AUDIO_REV = {
   't01-l3': 4,
-  't01-l4': 2,
+  't01-l4': 3,
   't04-l1': 4,
   't05-l1': 4,
   't05-l2': 5,
