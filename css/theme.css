@@ -16175,3 +16175,278 @@ div.u1v-tok[style*="background: #"].u1v-sync-flash {
 .u1l5-ex2-grid[data-stage="5"] [data-st="6"],
 .u1l5-ex2-grid[data-stage="5"] [data-st="7"] { opacity: 0.24; }
 .u1l5-ex2-grid[data-stage="6"] [data-st="7"] { opacity: 0.24; }
+
+
+/* ==========================================================================
+   v291: U1L6 《整理与复习》 V1.5 Flat Styles (Outro 5-Card + Step 1/5/6/7/8)
+   ========================================================================== */
+.outro-micro-main.is-d6s {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding-top: 8px;
+  padding-bottom: 92px;
+}
+.d6s-stack {
+  gap: 7px !important;
+}
+.d6s-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 3px !important;
+  padding: 8px 12px 9px !important;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.2px solid rgba(250, 241, 221, 0.14);
+  border-radius: 13px;
+  opacity: 0.46;
+  transition: opacity 0.28s ease, border-color 0.28s ease, background-color 0.28s ease, box-shadow 0.28s ease;
+}
+.d6s-card.is-on {
+  opacity: 1;
+}
+.d6s-card.is-hl {
+  border-color: rgba(241, 189, 73, 0.85);
+  background: rgba(241, 189, 73, 0.12);
+  box-shadow: 0 0 0 2px rgba(241, 189, 73, 0.22);
+}
+.d6s-card-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #F1BD49;
+  line-height: 1.25;
+}
+.d6s-card-sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(250, 241, 221, 0.88);
+  line-height: 1.4;
+}
+.d6s-card-ex {
+  margin-top: 3px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 900;
+  color: #8FC8FA;
+  letter-spacing: 0.3px;
+}
+
+/* Step 1: Compact vertical operation-bubble link rows between 560÷14 / 280÷14 / 28÷14 */
+.u1l6-chain-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 12px;
+  border-radius: 14px;
+  background: #FAF6EE;
+  border: 1.3px solid #E5DAC5;
+}
+.u1l6-chain-row {
+  display: grid;
+  grid-template-columns: 1fr 22px 46px 22px 66px;
+  align-items: center;
+  justify-items: center;
+  font-size: 17px;
+  font-weight: 900;
+  color: #26374E;
+}
+.u1l6-chain-links {
+  display: grid;
+  grid-template-columns: 1fr 22px 46px 22px 66px;
+  align-items: center;
+  justify-items: center;
+  min-height: 22px;
+}
+.u1l6-chain-link-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease;
+}
+.u1l6-chain-link-cell.is-on {
+  opacity: 1;
+  visibility: visible;
+  animation: opBubblePop 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.u1l6-chain-same {
+  font-size: 11px;
+  font-weight: 800;
+  color: #8A7A5E;
+}
+
+/* Sub-equation reveal blocks (Steps 5, 6, 8) */
+.u1l6-calc-sub {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #F4F8FC;
+  border: 1.2px solid #D3E4F4;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: u1l5FadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.u1l6-calc-line {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1F5B8E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.u1l6-calc-line.is-green {
+  color: #1B6D4E;
+}
+
+/* Step 7 (380 ÷ 45 = 8 …… 20) 3-stage grouping & contrast diagram */
+.u1l6-grp-wrap {
+  margin-top: 10px;
+  padding: 11px 10px 10px;
+  border-radius: 14px;
+  background: #FAF6EE;
+  border: 1.3px solid #E5DAC5;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  animation: u1l5FadeSlideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.u1l6-grp-eq {
+  text-align: center;
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #26374E;
+}
+.u1l6-grp-total {
+  height: 24px;
+  border-radius: 8px;
+  background: #26374E;
+  color: #FAF1DD;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.u1l6-grp-bars {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  align-items: stretch;
+}
+.u1l6-grp-blk {
+  flex: 45;
+  height: 26px;
+  border-radius: 6px;
+  background: #5996C9;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.u1l6-grp-blk.is-rem {
+  flex: 26;
+  background: #E5B477;
+  color: #4A3010;
+}
+.u1l6-grp-brackets {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  margin-top: -4px;
+}
+.u1l6-grp-b-full {
+  flex: 360;
+  border-top: 1.6px dashed #27966D;
+  padding-top: 2px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #1B6D4E;
+}
+.u1l6-grp-b-rem {
+  flex: 26;
+  border-top: 1.6px dashed #C77E27;
+  padding-top: 2px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #9C5A10;
+  white-space: nowrap;
+}
+.u1l6-cmp-panel {
+  padding: 8px 9px;
+  border-radius: 11px;
+  background: #FFFFFF;
+  border: 1.2px solid #E2D9C8;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  animation: u1l5FadeSlideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.u1l6-cmp-panel.is-ceil {
+  border-color: #BBD8F0;
+  background: #F6FAFE;
+}
+.u1l6-cmp-panel.is-floor {
+  border-color: #B8DEC9;
+  background: #F4FBF7;
+}
+.u1l6-cmp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 900;
+  color: #26374E;
+}
+.u1l6-cmp-icons {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+  align-items: center;
+}
+.u1l6-ico-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 1px;
+  border-radius: 7px;
+  background: #E8F2FB;
+  border: 1px solid #C7DFEE;
+}
+.u1l6-ico-cell.is-extra {
+  background: #FDF1DF;
+  border: 1.2px dashed #D8943C;
+}
+.u1l6-ico-cell.is-lit {
+  background: #E6F5EE;
+  border: 1px solid #9FD5BC;
+}
+.u1l6-ico-cell.is-dim {
+  background: #F1F3F6;
+  border: 1px dashed #C8CFD8;
+  opacity: 0.62;
+}
+.u1l6-ico-lbl {
+  font-size: 9px;
+  font-weight: 800;
+  color: #26374E;
+  line-height: 1.1;
+  margin-top: 1px;
+}
+.u1l6-cmp-cap {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1F5B8E;
+  text-align: center;
+}
+.u1l6-cmp-panel.is-floor .u1l6-cmp-cap {
+  color: #1B6D4E;
+}
